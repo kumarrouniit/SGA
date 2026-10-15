@@ -19,12 +19,16 @@ Guava Trees host allowlist, DNS/SSRF protections, redirect controls, response
 limits, and read-only GET behavior as the existing crawl-backed audit routes.
 Saved evidence is analyzed without network access.
 
-Optional validated context includes matching M4A `OnPageAuditResponse`, M5
-`KeywordAuditResponse`, human-supplied page purpose and target intent, explicit
-viewport text, bounded analytics observations, and first-party subject-matter
-evidence with source, timestamp, and approval state. Optional page-level items
-must reference a page in the primary crawl. All collections and text fields
-have schema bounds; the API body is limited to 10 MB.
+Optional validated context includes matching M2 `CrawlResponse`, M3
+`TechnicalAuditResponse`, M4A `OnPageAuditResponse`, M4B `LinkAuditResponse`,
+and M5 `KeywordAuditResponse`, plus human-supplied page purpose and intent,
+rendered-viewport observations, snippet-format observations, bounded analytics,
+first-party subject-matter evidence, and trust evidence with source, timestamp,
+and approval state. Optional page-level items must reference a page in the
+primary crawl. Audit URL, page identity, and relevant timestamps are checked
+before evidence is combined. M4C backlink records are not accepted as evidence
+of on-page content. All collections and text fields have schema bounds; the
+API body is limited to 10 MB.
 
 Example using a previously saved crawl response:
 
@@ -59,28 +63,39 @@ local-caller authorization requirements are met.
 
 Profiles measure supplied main-body word count, sentence count, average
 sentence length, heading/H1/H2 counts, paragraph count, repeated fingerprint
-groups, and conservative page-type/intent candidates. Navigation and footer
-content are not independently parsed or removed: the engine analyzes only the
-crawler-selected `main_text` and reports its `main_content_source`. Missing or
-unconfirmed extraction provenance is reported as unavailable/partial rather
-than an empty page.
+groups, explicitly scoped required-topic coverage, and conservative
+page-type/intent candidates. An English Flesch reading-ease estimate and a
+count of sentences over 30 tokenized words are editorial cues only; syllable
+counting is approximate, the score is not a quality rating, and neither
+replaces human assessment. Navigation and footer content are not independently
+parsed or removed: the engine analyzes only the crawler-selected `main_text`
+and reports its `main_content_source`. Missing or unconfirmed extraction
+provenance is reported as unavailable/partial rather than an empty page.
 
 Findings can recommend `KEEP`, `EXPAND`, `SHORTEN`, `UPDATE`, `RESTRUCTURE`,
-`CONSOLIDATE`, or `NEEDS_HUMAN_REVIEW`. A provisional `KEEP` means that these
-deterministic checks found no supported concern; it is not a quality or
-completeness guarantee. No universal word-count threshold is applied.
-Cross-page consolidation is only a human-review candidate when exact supplied
-paragraph fingerprints overlap. The engine does not recommend URL deletion,
-invent redirects, or make URL decisions.
+`CONSOLIDATE`, or `NEEDS_HUMAN_REVIEW`. `KEEP` as a completeness judgment
+requires an explicitly supplied target scope with all required topics covered;
+without that evidence the engine abstains to human review. No universal
+word-count threshold is applied. Cross-page consolidation requires exact
+supplied paragraph-fingerprint overlap and is always a human-review candidate.
+M5 page/topic overlap is surfaced as a candidate, not as proof for
+consolidation. The engine does not recommend URL deletion, invent redirects,
+or make URL decisions.
 
-Checks use available paragraph fingerprints, supplied topic evidence, heading
-structure, approved target intent, viewport evidence, and human-supplied
-subject-matter evidence. A question-shaped M5 term may support an answer-format
-review, but the system never promises a featured snippet or ranking. Marketing
-and time-sensitive phrase matches are review cues, not proof a claim is false
-or outdated. E-E-A-T is qualitative; there is no score or ranking prediction.
-Interview questions and research briefs are draft-only; human approval is
-required before public use.
+Checks use available paragraph fingerprints, M5 topics/entities/relationships
+and page mappings, heading structure, approved target intent, explicitly
+supplied rendered-viewport observations, and attributable human-supplied
+subject-matter/trust evidence. Snippet-format assessments distinguish supplied
+observations for definitions, direct answers, Q&A, steps, lists, and comparison
+tables; a question-shaped M5 term may support an answer-format review, but the
+system never promises a featured snippet or ranking. A raw HTML page cannot
+establish what is visible above the fold. Marketing and explicitly dated text
+matches are review cues, not proof a claim is false or outdated. Unsupported
+factual claims are flagged for verification rather than declared false
+without sources. E-E-A-T dimensions are qualitative evidence inventories;
+there is no score or ranking prediction. Interview questions and research
+briefs are draft-only; human approval is required before public use, and
+partial SME evidence does not suppress requests for other missing facts.
 
 Pogo-sticking/return-to-search behavior is always `not_assessed`. Supplied
 engagement metrics are reproduced with their source, units, and timestamp, but
@@ -92,12 +107,13 @@ evidence is explicitly marked unavailable instead of guessed.
 
 Set `use_claude_semantics` only when an advisory is wanted and sufficiently
 grounded. The agent creates a bounded package (up to ten pages, with truncated
-main text and bounded headings), treats all page/research content as untrusted,
-and routes using the existing allowlisted router: one-page content evaluation
-uses the Balanced task route; larger cross-page analysis uses the Complex
-Strategy route. This is not an extra model-selection call. Every returned
-advisory must refer to supplied page URLs and evidence-reference IDs, is
-draft-only, and requires human review.
+main text and bounded headings), including aligned supplied M3/M4A/M4B/M5
+evidence and optional purpose, viewport, and trust observations. It treats all
+page/research content as untrusted, and routes using the existing allowlisted
+router: one- or two-page content evaluation uses the Balanced task route;
+three or more pages use the Complex Strategy route. This is not an extra
+model-selection call. Every returned advisory must refer to supplied page URLs
+and evidence-reference IDs, is draft-only, and requires human review.
 
 If no credential is configured, the budget is exhausted, the shared inference
 slot is busy, the provider times out/is unavailable, or the structured output
@@ -128,11 +144,14 @@ deterministic engine:
 
 ```sh
 uv run --locked --no-sync python scripts/benchmark_advanced_content.py
-uv run --locked --no-sync python scripts/benchmark_advanced_content.py --iterations 250 --pages 10
+uv run --locked --no-sync python scripts/benchmark_advanced_content.py --iterations 100 --pages 5
+uv run --locked --no-sync python scripts/benchmark_advanced_content.py --iterations 100 --pages 10
 ```
 
 It prints median and p95 wall time and peak traced Python allocations. Results
-are synthetic offline measurements, not live-site performance.
+are synthetic offline measurements, not live-site performance. The current
+crawl and benchmark schemas cap a run at 10 pages, so a 25-page benchmark is
+not supported without changing those existing limits.
 
 Run the offline regression suite and lint:
 

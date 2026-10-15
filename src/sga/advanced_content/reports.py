@@ -44,6 +44,15 @@ def render_report(audit: AdvancedContentAuditResponse) -> str:
         for profile in audit.profiles
     )
     lines.extend(["", "## Findings", ""])
+    if audit.integrated_evidence:
+        lines.extend(["## Integrated evidence references", ""])
+        lines.extend(
+            f"- {item.module}: `{_inline(item.reference)}` — "
+            f"`{_inline(item.url)}` at {item.observed_at.isoformat()}: "
+            f"{_inline(item.summary)}"
+            for item in audit.integrated_evidence
+        )
+        lines.append("")
     if not audit.findings:
         lines.extend(["No content findings were established from supplied evidence.", ""])
     for finding in audit.findings:
@@ -86,6 +95,25 @@ def render_report(audit: AdvancedContentAuditResponse) -> str:
         )
     else:
         lines.append("No unavailable checks were reported.")
+    if audit.snippet_assessments:
+        lines.extend(["", "## Supplied snippet-format evidence", ""])
+        lines.extend(
+            f"- `{_inline(item.url)}` — query `{_inline(item.target_query)}`: "
+            f"{', '.join(item.observed_formats) or 'no format observed'}; "
+            f"heading/query alignment: {item.heading_query_alignment}; "
+            f"status: {item.status}. {_inline(item.limitation)}"
+            for item in audit.snippet_assessments
+        )
+    if audit.trust_assessments:
+        lines.extend(["", "## Qualitative trust evidence inventory", ""])
+        lines.extend(
+            f"- `{_inline(item.url)}` — supplied categories: "
+            f"{', '.join(item.observed_categories) or 'none'}; not assessed: "
+            f"{', '.join(item.categories_not_assessed) or 'none'}; evidence IDs: "
+            f"{', '.join(_inline(value) for value in item.evidence_ids) or 'none'}. "
+            "No score or factual-verification conclusion is produced."
+            for item in audit.trust_assessments
+        )
     if audit.semantic_advisories:
         lines.extend(["", "## Draft semantic advisories", ""])
         lines.extend(
@@ -169,6 +197,16 @@ def render_interview_brief(audit: AdvancedContentAuditResponse) -> str:
         lines.extend(["No page-specific interview briefs were generated.", ""])
     for brief in audit.interview_briefs:
         lines.extend([f"## {_inline(brief.affected_url)}", ""])
+        related_ids = [
+            finding.finding_id
+            for finding in audit.findings
+            if finding.affected_url == brief.affected_url
+        ]
+        if related_ids:
+            lines.append(
+                "Related finding IDs: " + ", ".join(f"`{item}`" for item in related_ids)
+            )
+            lines.append("")
         if not brief.questions and not brief.requested_proof_points:
             lines.extend(["No specific evidence gaps were identified from supplied context.", ""])
             continue
@@ -208,6 +246,19 @@ def write_report_files(
 
 
 def _inline(value: str) -> str:
-    return escape(json.dumps(value, ensure_ascii=True), quote=False).replace(
-        "|", "&#124;"
-    ).replace("`", "&#96;")
+    entities = {
+        ord("|"): "&#124;",
+        ord("`"): "&#96;",
+        ord("["): "&#91;",
+        ord("]"): "&#93;",
+        ord("("): "&#40;",
+        ord(")"): "&#41;",
+        ord("!"): "&#33;",
+        ord("*"): "&#42;",
+        ord("_"): "&#95;",
+        ord("#"): "&#35;",
+        ord(">"): "&#62;",
+    }
+    return escape(json.dumps(value, ensure_ascii=True), quote=False).translate(
+        str.maketrans(entities)
+    )

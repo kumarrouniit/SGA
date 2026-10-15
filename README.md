@@ -327,10 +327,13 @@ uv run --locked --no-sync python scripts/benchmark_keyword_audit.py
 `POST /api/v1/seo/advanced-content-audit` analyzes saved M2 crawl evidence
 offline, or can use the existing crawler only when its established opt-in and
 local-caller restrictions are met. Deterministic findings and checks unavailable
-from supplied evidence are returned without Claude. Optional Claude semantics
-are per-request, advisory-only, and routed through the existing provider and
-budget controls. Consolidation candidates require exact paragraph-fingerprint
-overlap and human review; the endpoint does not make URL or publishing changes.
+from supplied evidence are returned without Claude. Matching M3, M4A, M4B and
+M5 evidence plus validated purpose, rendered-viewport, snippet, trust and
+first-party evidence can enrich the read-only analysis; M4C backlink evidence
+is not treated as on-page proof. Optional Claude semantics are per-request,
+advisory-only, and routed through the existing provider and budget controls.
+Consolidation candidates require exact paragraph-fingerprint overlap and human
+review; the endpoint does not make URL or publishing changes.
 
 See [ADVANCED_CONTENT_INTELLIGENCE.md](docs/ADVANCED_CONTENT_INTELLIGENCE.md)
 for request and evidence requirements, interpretation limits, report
@@ -339,8 +342,12 @@ benchmark with:
 
 ```sh
 uv run --locked --no-sync pytest -q tests/test_advanced_content.py
-uv run --locked --no-sync python scripts/benchmark_advanced_content.py
+uv run --locked --no-sync python scripts/benchmark_advanced_content.py --iterations 100 --pages 5
+uv run --locked --no-sync python scripts/benchmark_advanced_content.py --iterations 100 --pages 10
 ```
+
+The benchmark is synthetic and offline; 25-page inputs exceed the current
+10-page crawl/schema limit.
 
 To create `technical_seo_audit.json`, `TECHNICAL_SEO_REPORT.md`, and
 `SEO_IMPLEMENTATION_PLAN.md` from a saved M2 response:
