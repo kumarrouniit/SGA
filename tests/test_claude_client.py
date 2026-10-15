@@ -208,6 +208,37 @@ async def test_adapter_requires_key_before_initializing_provider_client() -> Non
         )
 
 
+def test_adapter_constructs_sdk_managed_http_client(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    captured: dict[str, object] = {}
+    sentinel_client = object()
+
+    def fake_async_anthropic(**kwargs: object) -> object:
+        captured.update(kwargs)
+        return sentinel_client
+
+    monkeypatch.setattr(
+        "sga.llm.anthropic_client.anthropic.AsyncAnthropic",
+        fake_async_anthropic,
+    )
+    adapter = AnthropicClaudeClient(
+        Settings(
+            _env_file=None,
+            anthropic_api_key=SecretStr("test-only"),
+            claude_api_timeout_seconds=17,
+        )
+    )
+
+    assert adapter._get_client() is sentinel_client
+    assert captured == {
+        "api_key": "test-only",
+        "timeout": 17,
+        "max_retries": 0,
+    }
+    assert "http_client" not in captured
+
+
 @pytest.mark.asyncio
 async def test_adapter_preflight_counts_prompt_schema_and_framing_before_dispatch() -> None:
     client = FakeClient(_response('{"result":"ok"}'))
