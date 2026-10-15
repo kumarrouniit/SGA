@@ -1,6 +1,7 @@
 import ipaddress
 import os
 import socket
+from collections.abc import Callable, Iterator, Mapping
 from pathlib import Path
 from typing import Any
 
@@ -35,20 +36,7 @@ class _OfflineAnthropicClient:
     messages = _BlockedAnthropicMessages()
 
 
-def _is_loopback(host: object) -> bool:
-    if isinstance(host, bytes):
-        host = host.decode("ascii", errors="ignore")
-    if not isinstance(host, str):
-        return False
-    if host.rstrip(".").casefold() == "localhost":
-        return True
-    try:
-        return ipaddress.ip_address(host.split("%", 1)[0]).is_loopback
-    except ValueError:
-        return False
-
-
-def _is_exact_test_selected(config: pytest.Config, nodeid: str) -> bool:
+def _selected_exactly(config: pytest.Config, nodeid: str) -> bool:
     expected_file, expected_test = nodeid.split("::", maxsplit=1)
     root = Path(str(config.rootpath))
     expected_path = (root / expected_file).resolve()
@@ -67,11 +55,108 @@ def _is_exact_test_selected(config: pytest.Config, nodeid: str) -> bool:
     return False
 
 
+def _authorized_anthropic_test(
+    config: pytest.Config,
+    nodeid: str,
+    environ: Mapping[str, str],
+) -> bool:
+    flag_names = _LIVE_TEST_FLAGS.get(nodeid)
+    return bool(
+        flag_names
+        and _selected_exactly(config, nodeid)
+        and any(environ.get(name) == "1" for name in flag_names)
+        and environ.get("ANTHROPIC_API_KEY")
+    )
+
+
+def _normalized_host(host: object) -> str | None:
+    if isinstance(host, bytes):
+        try:
+            host = host.decode("ascii")
+        except UnicodeDecodeError:
+            return None
+    if isinstance(host, str):
+        return host.rstrip(".").casefold()
+    return None
+
+
+def _is_loopback(host: object) -> bool:
+    normalized = _normalized_host(host)
+    if normalized is None:
+        return False
+    if normalized == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(normalized.split("%", 1)[0]).is_loopback
+    except ValueError:
+        return False
+
+
+def _ip_port(address: object) -> tuple[str, int] | None:
+    if not isinstance(address, tuple) or len(address) < 2:
+        return None
+    host, port = address[0], address[1]
+    if isinstance(host, bytes):
+        host = host.decode("ascii", errors="ignore")
+    if not isinstance(host, str) or isinstance(port, bool):
+        return None
+    try:
+        return ipaddress.ip_address(host.split("%", 1)[0]).compressed, int(port)
+    except (ValueError, TypeError):
+        return None
+
+
+class _NetworkPolicy:
+    def __init__(self, allow_anthropic: bool) -> None:
+        self.allow_anthropic = allow_anthropic
+        self._approved_addresses: set[tuple[str, int]] = set()
+
+    def resolve(
+        self,
+        original: Callable[..., Any],
+        host: str | bytes | None,
+        port: int | str | None,
+        *args: Any,
+        **kwargs: Any,
+    ) -> Any:
+        if host is None or _is_loopback(host):
+            return original(host, port, *args, **kwargs)
+        normalized = _normalized_host(host)
+        if not (
+            self.allow_anthropic
+            and normalized == "api.anthropic.com"
+            and port == 443
+        ):
+            raise ExternalNetworkAccessBlocked(
+                f"External DNS lookup blocked by the test network guard: {host!r}"
+            )
+        results = original(host, port, *args, **kwargs)
+        for result in results:
+            if len(result) < 5 or result[1] != socket.SOCK_STREAM:
+                continue
+            address = _ip_port(result[4])
+            if address is not None and address[1] == 443:
+                self._approved_addresses.add(address)
+        return results
+
+    def permits_connection(self, sock: socket.socket, address: object) -> bool:
+        if _is_loopback(address[0] if isinstance(address, tuple) and address else address):
+            return True
+        if not self.allow_anthropic or sock.type & 0xF != socket.SOCK_STREAM:
+            return False
+        normalized = _ip_port(address)
+        return normalized is not None and normalized in self._approved_addresses
+
+    def revoke(self) -> None:
+        self.allow_anthropic = False
+        self._approved_addresses.clear()
+
+
 @pytest.fixture(autouse=True)
 def isolate_test_network(
     monkeypatch: pytest.MonkeyPatch,
     request: pytest.FixtureRequest,
-) -> None:
+) -> Iterator[None]:
     nodeid = request.node.nodeid
     flag_names = _LIVE_TEST_FLAGS.get(nodeid)
     live_flag_set = bool(
@@ -79,10 +164,12 @@ def isolate_test_network(
         and any(os.getenv(name) == "1" for name in flag_names)
         and os.getenv("ANTHROPIC_API_KEY")
     )
-    live_test_selected = bool(
-        flag_names and _is_exact_test_selected(request.config, nodeid)
+    live_test_selected = bool(flag_names and _selected_exactly(request.config, nodeid))
+    allow_anthropic = _authorized_anthropic_test(
+        request.config,
+        nodeid,
+        os.environ,
     )
-    allow_anthropic = live_flag_set and live_test_selected
 
     if live_flag_set and not live_test_selected:
         pytest.skip(
@@ -95,60 +182,22 @@ def isolate_test_network(
         {**Settings.model_config, "env_file": None},
     )
 
+    policy = _NetworkPolicy(allow_anthropic)
     original_getaddrinfo = socket.getaddrinfo
-    allowed_anthropic_addresses: set[tuple[str, int]] = set()
-
-    def guarded_getaddrinfo(
-        host: str | bytes | None,
-        port: int | str | None,
-        *args: Any,
-        **kwargs: Any,
-    ) -> Any:
-        if host is None or _is_loopback(host):
-            return original_getaddrinfo(host, port, *args, **kwargs)
-        if (
-            allow_anthropic
-            and isinstance(host, str)
-            and host.casefold().rstrip(".") == "api.anthropic.com"
-            and port in {443, "443", "https"}
-        ):
-            results = original_getaddrinfo(host, port, *args, **kwargs)
-            for result in results:
-                sockaddr = result[4]
-                allowed_anthropic_addresses.add((str(sockaddr[0]), int(sockaddr[1])))
-            return results
-        raise ExternalNetworkAccessBlocked(
-            f"External DNS lookup blocked by the test network guard: {host!r}"
-        )
-
     original_connect = socket.socket.connect
     original_connect_ex = socket.socket.connect_ex
     original_sendto = socket.socket.sendto
     original_sendmsg = socket.socket.sendmsg
 
-    def network_address_allowed(address: object) -> bool:
-        if not isinstance(address, tuple) or len(address) < 2:
-            return True
-        host, port = address[0], address[1]
-        if _is_loopback(host):
-            return True
-        if isinstance(host, bytes):
-            host = host.decode("ascii", errors="ignore")
-        return (
-            allow_anthropic
-            and isinstance(host, str)
-            and (host, int(port)) in allowed_anthropic_addresses
-        )
-
     def guarded_connect(sock: socket.socket, address: Any) -> None:
-        if not network_address_allowed(address):
+        if not policy.permits_connection(sock, address):
             raise ExternalNetworkAccessBlocked(
                 "External socket connection blocked by the test network guard"
             )
         original_connect(sock, address)
 
     def guarded_connect_ex(sock: socket.socket, address: Any) -> int:
-        if not network_address_allowed(address):
+        if not policy.permits_connection(sock, address):
             raise ExternalNetworkAccessBlocked(
                 "External socket connection blocked by the test network guard"
             )
@@ -156,7 +205,7 @@ def isolate_test_network(
 
     def guarded_sendto(sock: socket.socket, data: Any, *args: Any) -> int:
         address = args[-1] if len(args) > 1 else args[0]
-        if not network_address_allowed(address):
+        if not _is_loopback(address[0] if isinstance(address, tuple) else address):
             raise ExternalNetworkAccessBlocked(
                 "External datagram send blocked by the test network guard"
             )
@@ -171,23 +220,37 @@ def isolate_test_network(
         address = kwargs.get("address")
         if address is None and len(args) >= 3:
             address = args[2]
-        if address is not None and not network_address_allowed(address):
+        if address is not None and not _is_loopback(
+            address[0] if isinstance(address, tuple) else address
+        ):
             raise ExternalNetworkAccessBlocked(
                 "External datagram send blocked by the test network guard"
             )
         return original_sendmsg(sock, buffers, *args, **kwargs)
 
-    monkeypatch.setattr(socket, "getaddrinfo", guarded_getaddrinfo)
+    monkeypatch.setattr(
+        socket,
+        "getaddrinfo",
+        lambda host, port, *args, **kwargs: policy.resolve(
+            original_getaddrinfo,
+            host,
+            port,
+            *args,
+            **kwargs,
+        ),
+    )
     monkeypatch.setattr(socket.socket, "connect", guarded_connect)
     monkeypatch.setattr(socket.socket, "connect_ex", guarded_connect_ex)
     monkeypatch.setattr(socket.socket, "sendto", guarded_sendto)
     monkeypatch.setattr(socket.socket, "sendmsg", guarded_sendmsg)
 
     if allow_anthropic:
-        return
-
-    monkeypatch.setattr(
-        anthropic,
-        "AsyncAnthropic",
-        lambda **kwargs: _OfflineAnthropicClient(),
-    )
+        yield
+    else:
+        monkeypatch.setattr(
+            anthropic,
+            "AsyncAnthropic",
+            lambda **kwargs: _OfflineAnthropicClient(),
+        )
+        yield
+    policy.revoke()
