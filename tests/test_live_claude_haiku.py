@@ -4,6 +4,7 @@ from types import SimpleNamespace
 from typing import Protocol, cast
 
 import anthropic
+import httpx
 import pytest
 from pydantic import SecretStr
 
@@ -243,10 +244,12 @@ async def test_live_claude_haiku_low_effort_structured_seo_response() -> None:
     api_key = os.environ["ANTHROPIC_API_KEY"]
     settings = _settings(SecretStr(api_key))
     decision, system, user, coordinator, budget = _prepare_request(settings)
+    http_client = httpx.AsyncClient(trust_env=False)
     provider = anthropic.AsyncAnthropic(
         api_key=api_key,
         max_retries=0,
         timeout=settings.claude_api_timeout_seconds,
+        http_client=http_client,
     )
     endpoint = _CountingMessages(cast(_MessagesEndpoint, provider.messages))
     adapter = AnthropicClaudeClient(

@@ -197,7 +197,7 @@ async def test_adapter_enforces_request_timeout() -> None:
 
 @pytest.mark.asyncio
 async def test_adapter_requires_key_before_initializing_provider_client() -> None:
-    adapter = AnthropicClaudeClient(Settings())
+    adapter = AnthropicClaudeClient(Settings(_env_file=None))
 
     with pytest.raises(ClaudeConfigurationError, match="ANTHROPIC_API_KEY"):
         await adapter.complete_json(

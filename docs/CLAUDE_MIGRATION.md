@@ -35,10 +35,12 @@ Without a key:
 
 The normal suite uses a fake async Claude adapter; it sends no paid request.
 Adapter tests validate JSON-schema output, truncation, timeout, usage/cost
-reconciliation, and route decisions. The live smoke test is skipped unless
-both `SGA_RUN_CLAUDE_INTEGRATION=1` and `ANTHROPIC_API_KEY` are set. That test
-may incur charges; run it only with explicit authorization and an account
-budget.
+reconciliation, and route decisions. External network access is blocked in
+tests by default, including when a key is available in `.env`. Only an
+exactly-selected live test with its matching opt-in flag and an environment
+API key can connect to `api.anthropic.com`; selecting a whole suite or file
+does not grant that permission. Live tests may incur charges and require
+explicit authorization and an account budget.
 
 Run:
 
@@ -50,6 +52,13 @@ uv run --locked --no-sync python scripts/benchmark_claude.py
 
 The benchmark is entirely mocked and intentionally measures application
 overhead, not Anthropic network/model latency.
+
+Optional live tests must be selected by their exact pytest node ID:
+
+```sh
+SGA_RUN_CLAUDE_INTEGRATION=1 uv run --locked --no-sync pytest -q tests/test_live_claude.py::test_live_claude_seo_analysis
+SGA_RUN_CLAUDE_HAIKU_LIVE=1 uv run --locked --no-sync pytest -q tests/test_live_claude_haiku.py::test_live_claude_haiku_low_effort_structured_seo_response
+```
 
 ## Operational safeguards
 

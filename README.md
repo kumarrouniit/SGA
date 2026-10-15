@@ -367,12 +367,22 @@ Run a fully mocked Claude-path benchmark with no external request:
 uv run --locked --no-sync python scripts/benchmark_claude.py
 ```
 
-An actual Claude connectivity test is separately marked and skipped unless
-both `SGA_RUN_CLAUDE_INTEGRATION=1` and `ANTHROPIC_API_KEY` are explicitly set.
-It may incur charges. Do not opt into it unless that is intended:
+Tests block external network access by default, including when an API key is
+available through `.env`. The guard permits only `api.anthropic.com` for an
+exactly selected live test with its matching opt-in flag and an environment
+API key. Selecting a whole test file or suite does not enable live access.
+
+The legacy Claude SEO smoke test may incur charges:
 
 ```sh
-SGA_RUN_CLAUDE_INTEGRATION=1 uv run --locked --no-sync pytest -q tests/test_live_claude.py
+SGA_RUN_CLAUDE_INTEGRATION=1 uv run --locked --no-sync pytest -q tests/test_live_claude.py::test_live_claude_seo_analysis
+```
+
+The constrained Haiku live test uses one API request, low effort, at most 256
+output tokens, and $0.01 per-request, tier, and audit ceilings:
+
+```sh
+SGA_RUN_CLAUDE_HAIKU_LIVE=1 uv run --locked --no-sync pytest -q tests/test_live_claude_haiku.py::test_live_claude_haiku_low_effort_structured_seo_response
 ```
 
 See [Claude architecture](docs/CLAUDE_ARCHITECTURE.md),
