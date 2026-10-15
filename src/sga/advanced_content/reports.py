@@ -129,6 +129,7 @@ def render_implementation_plan(audit: AdvancedContentAuditResponse) -> str:
             [
                 f"## {index}. {finding.decision} — {_inline(finding.title)}",
                 "",
+                f"- Finding ID: `{finding.finding_id}`",
                 f"- Affected URL: `{_inline(finding.affected_url)}`",
                 f"- Recommendation: {_inline(finding.recommendation)}",
                 f"- Rationale: {_inline(finding.rationale)}",

@@ -550,6 +550,9 @@ def test_reports_are_grounded_and_write_expected_files(tmp_path: Path) -> None:
     assert "does not measure" in report
     assert "human review" in plan.casefold()
     assert "Draft questions" in brief
+    for finding in result.findings:
+        assert finding.finding_id in report
+        assert finding.finding_id in plan
     assert {path.name for path in paths} == {
         AUDIT_JSON,
         REPORT_MARKDOWN,
