@@ -251,21 +251,50 @@ class AnthropicClaudeClient:
 
         assert usage is not None
         latency_ms = (time.perf_counter() - started) * 1000
-        raw_output = self._text(response)
-        if getattr(response, "stop_reason", None) in {
+        raw_stop_reason = getattr(response, "stop_reason", None)
+        stop_reason = raw_stop_reason if isinstance(raw_stop_reason, str) else None
+        if stop_reason in {
             "max_tokens",
             "model_context_window_exceeded",
         }:
-            self._log_validation(decision, usage, latency_ms, cost, retries, False)
+            self._log_validation(
+                decision,
+                usage,
+                latency_ms,
+                cost,
+                maximum_cost,
+                retries,
+                False,
+                stop_reason,
+            )
             raise ModelOutputError("Claude response was incomplete or truncated")
+        raw_output = self._text(response)
         try:
             response_schema.model_validate_json(raw_output)
         except (ValidationError, ValueError, TypeError) as exc:
-            self._log_validation(decision, usage, latency_ms, cost, retries, False)
+            self._log_validation(
+                decision,
+                usage,
+                latency_ms,
+                cost,
+                maximum_cost,
+                retries,
+                False,
+                stop_reason,
+            )
             raise ModelOutputError(
                 "Claude response did not match the required structured-output schema"
             ) from exc
-        self._log_validation(decision, usage, latency_ms, cost, retries, True)
+        self._log_validation(
+            decision,
+            usage,
+            latency_ms,
+            cost,
+            maximum_cost,
+            retries,
+            True,
+            stop_reason,
+        )
         return ClaudeCompletion(
             text=raw_output,
             telemetry=ClaudeTelemetry(
@@ -418,8 +447,10 @@ class AnthropicClaudeClient:
         usage: ClaudeUsage,
         latency_ms: float,
         cost: float,
+        reserved_cost: float,
         retries: int,
         valid: bool,
+        stop_reason: str | None,
     ) -> None:
         logger.info(
             "claude_request_completed",
@@ -429,11 +460,14 @@ class AnthropicClaudeClient:
                 "effort": decision.effort,
                 "task_category": decision.task_category,
                 "latency_ms": round(latency_ms, 2),
+                "stop_reason": stop_reason,
                 "input_tokens": usage.input_tokens,
                 "output_tokens": usage.output_tokens,
                 "cache_read_tokens": usage.cache_read_input_tokens,
                 "cache_creation_tokens": usage.cache_creation_input_tokens,
+                "reserved_cost_usd": round(reserved_cost, 8),
                 "estimated_cost_usd": round(cost, 8),
+                "reconciled_estimated_cost_usd": round(cost, 8),
                 "retry_count": retries,
                 "validation_succeeded": valid,
                 "escalation_count": decision.escalation_count,

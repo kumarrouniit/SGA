@@ -60,6 +60,12 @@ SGA_RUN_CLAUDE_INTEGRATION=1 uv run --locked --no-sync pytest -q tests/test_live
 SGA_RUN_CLAUDE_HAIKU_LIVE=1 uv run --locked --no-sync pytest -q tests/test_live_claude_haiku.py::test_live_claude_haiku_low_effort_structured_seo_response
 ```
 
+The dedicated Haiku test is fixed at one request, zero retries, low effort,
+1,024 maximum output tokens, and $0.01 request, tier, and audit ceilings. Its
+conservative reservation uses the full output ceiling before dispatch. Adapter
+diagnostics record stop reason, token usage, model/effort, latency, reserved
+cost, and reconciled estimated cost without recording prompts or responses.
+
 ## Operational safeguards
 
 No Anthropic connectivity check occurs at startup or in status endpoints.

@@ -28,7 +28,7 @@ from sga.llm.structured_schema import anthropic_schema_for
 from sga.schemas import SeoAnalysis, SeoEvidence
 
 LIVE_ENVIRONMENT_VARIABLE = "SGA_RUN_CLAUDE_HAIKU_LIVE"
-MAX_OUTPUT_TOKENS = 256
+MAX_OUTPUT_TOKENS = 1024
 BUDGET_CEILING_USD = 0.01
 SYSTEM_PROMPT = (
     "Analyze only the supplied SEO evidence. Report the supplied HTTP status; "
@@ -121,6 +121,11 @@ def _prepare_request(
         user_prompt,
         anthropic_schema_for(SeoAnalysis),
     )
+    maximum_reservation = get_model_spec(settings, "fast").maximum_cost(
+        input_bound,
+        MAX_OUTPUT_TOKENS,
+    )
+    assert maximum_reservation <= BUDGET_CEILING_USD
     coordinator = BudgetCoordinator(
         audit_limit_usd=BUDGET_CEILING_USD,
         request_limit_usd=BUDGET_CEILING_USD,

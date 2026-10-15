@@ -1,4 +1,5 @@
 import asyncio
+import logging
 from types import SimpleNamespace
 from typing import Any, Literal
 
@@ -104,7 +105,10 @@ class FakeClient:
 
 
 @pytest.mark.asyncio
-async def test_adapter_uses_structured_output_and_validates_result() -> None:
+async def test_adapter_uses_structured_output_and_validates_result(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    caplog.set_level(logging.INFO, logger="sga.llm.anthropic_client")
     client = FakeClient(_response('{"result":"ok"}'))
     adapter = AnthropicClaudeClient(
         Settings(anthropic_api_key=SecretStr("test-only")),
@@ -132,6 +136,19 @@ async def test_adapter_uses_structured_output_and_validates_result() -> None:
     }
     assert client.endpoint.request["thinking"] == {"type": "adaptive"}
     assert not hasattr(client.endpoint, "count_tokens")
+    diagnostic = next(
+        record
+        for record in caplog.records
+        if getattr(record, "event", None) == "claude_request_completed"
+    )
+    assert diagnostic.model == "claude-haiku-5-5"
+    assert diagnostic.effort == "medium"
+    assert diagnostic.stop_reason == "end_turn"
+    assert diagnostic.input_tokens == 20
+    assert diagnostic.output_tokens == 10
+    assert diagnostic.latency_ms >= 0
+    assert diagnostic.reserved_cost_usd > 0
+    assert diagnostic.reconciled_estimated_cost_usd == diagnostic.estimated_cost_usd
 
 
 @pytest.mark.asyncio
@@ -199,13 +216,16 @@ async def test_invalid_schema_http_400_is_not_retried() -> None:
     ("response", "message"),
     [
         (_response('{"result":""}'), "did not match"),
+        (_response('{"result":'), "did not match"),
         (_response('{"result":"partial"}', "max_tokens"), "incomplete or truncated"),
     ],
 )
 async def test_adapter_rejects_invalid_or_truncated_output(
     response: SimpleNamespace,
     message: str,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
+    caplog.set_level(logging.INFO, logger="sga.llm.anthropic_client")
     adapter = AnthropicClaudeClient(
         Settings(anthropic_api_key=SecretStr("test-only")),
         client=FakeClient(response),
@@ -218,6 +238,16 @@ async def test_adapter_rejects_invalid_or_truncated_output(
             response_schema=JsonResult,
             decision=_decision(),
         )
+    diagnostic = next(
+        record
+        for record in caplog.records
+        if getattr(record, "event", None) == "claude_request_completed"
+    )
+    assert diagnostic.stop_reason == response.stop_reason
+    assert diagnostic.input_tokens == response.usage.input_tokens
+    assert diagnostic.output_tokens == response.usage.output_tokens
+    assert diagnostic.reserved_cost_usd > 0
+    assert diagnostic.reconciled_estimated_cost_usd == diagnostic.estimated_cost_usd
 
 
 @pytest.mark.asyncio
