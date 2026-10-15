@@ -5,6 +5,10 @@ from threading import BoundedSemaphore
 from fastapi import APIRouter, FastAPI, HTTPException, Request, status
 from starlette.concurrency import run_in_threadpool
 
+from sga.advanced_content.schemas import (
+    AdvancedContentAuditRequest,
+    AdvancedContentAuditResponse,
+)
 from sga.agents.main_agent import MainAgent
 from sga.agents.seo_agent import SeoAgent
 from sga.backlink_audit.engine import BacklinkIntelligenceEngine
@@ -279,6 +283,73 @@ async def onpage_seo_audit(
 
 
 @router.post(
+    "/api/v1/seo/advanced-content-audit",
+    response_model=AdvancedContentAuditResponse,
+    tags=["advanced content"],
+    summary="Run evidence-first advanced content intelligence",
+)
+async def advanced_content_seo_audit(
+    payload: AdvancedContentAuditRequest,
+    request: Request,
+) -> AdvancedContentAuditResponse:
+    audit_slot: BoundedSemaphore = request.app.state.advanced_content_audit_slot
+    if not audit_slot.acquire(blocking=False):
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="An advanced content audit is already running",
+        )
+    try:
+        if payload.crawl_evidence is not None:
+            crawl_evidence = payload.crawl_evidence
+        else:
+            settings: Settings = request.app.state.settings
+            if not settings.crawler_enabled:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail="Website crawling is disabled",
+                )
+            _require_local_crawler_caller(request)
+            crawl_request = payload.crawl_request
+            if crawl_request is None:
+                raise HTTPException(
+                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    detail="A crawl request is required",
+                )
+            try:
+                canonicalize_url(crawl_request.url)
+            except UrlRejected as exc:
+                raise HTTPException(
+                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    detail=str(exc),
+                ) from exc
+            crawler: WebsiteCrawler = request.app.state.website_crawler
+            try:
+                crawl_evidence = await crawler.crawl(crawl_request)
+            except DnsRejected:
+                raise HTTPException(
+                    status_code=status.HTTP_502_BAD_GATEWAY,
+                    detail="Authorized host DNS validation failed",
+                ) from None
+
+        if payload.crawl_request is not None:
+            values = payload.model_dump(mode="python", exclude={"crawl_request"})
+            values["crawl_evidence"] = crawl_evidence
+            payload = AdvancedContentAuditRequest.model_validate(values)
+        main_agent: MainAgent = request.app.state.main_agent
+        return await main_agent.analyze_advanced_content_async(
+            crawl_evidence,
+            payload,
+        )
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(exc),
+        ) from exc
+    finally:
+        audit_slot.release()
+
+
+@router.post(
     "/api/v1/seo/link-audit",
     response_model=LinkAuditResponse,
     tags=["internal-link SEO"],
@@ -502,6 +573,7 @@ def create_app(
     app.state.technical_audit_slot = BoundedSemaphore(value=1)
     app.state.onpage_content_engine = OnPageContentEngine()
     app.state.onpage_audit_slot = BoundedSemaphore(value=1)
+    app.state.advanced_content_audit_slot = BoundedSemaphore(value=1)
     app.state.link_intelligence_engine = LinkIntelligenceEngine()
     app.state.link_audit_slot = BoundedSemaphore(value=1)
     app.add_middleware(LinkAuditBodyLimitMiddleware, max_bytes=10_000_000)
@@ -527,6 +599,12 @@ def create_app(
         max_bytes=10_000_000,
         path="/api/v1/seo/keyword-audit",
         label="Keyword-audit",
+    )
+    app.add_middleware(
+        LinkAuditBodyLimitMiddleware,
+        max_bytes=10_000_000,
+        path="/api/v1/seo/advanced-content-audit",
+        label="Advanced-content-audit",
     )
     app.include_router(router)
     return app

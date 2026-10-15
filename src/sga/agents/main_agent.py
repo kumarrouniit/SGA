@@ -5,8 +5,14 @@ from typing import Literal
 from langgraph.graph import END, START, StateGraph
 from typing_extensions import TypedDict
 
+from sga.advanced_content.agent import AdvancedContentAgent
+from sga.advanced_content.schemas import (
+    AdvancedContentAuditRequest,
+    AdvancedContentAuditResponse,
+)
 from sga.agents.seo_agent import SeoAgent, seo_analysis_prompt
 from sga.config import Settings
+from sga.crawler.schemas import CrawlResponse
 from sga.llm.anthropic_client import estimate_request_input_tokens
 from sga.llm.budget import AuditBudget
 from sga.llm.model_router import ModelRouter
@@ -29,6 +35,12 @@ class MainAgent:
     def __init__(self, seo_agent: SeoAgent, settings: Settings) -> None:
         self.seo_agent = seo_agent
         self.router = ModelRouter(settings)
+        self.advanced_content_agent = AdvancedContentAgent(
+            settings=settings,
+            client=seo_agent.client,
+            inference_slot=seo_agent.inference_slot,
+            budget_coordinator=seo_agent.budget_coordinator,
+        )
         graph = StateGraph(AgentState)
         graph.add_node("route_request", self._route_request)
         graph.add_node("deterministic_analysis", self._run_deterministic)
@@ -69,6 +81,13 @@ class MainAgent:
                     ),
                 },
             )
+
+    async def analyze_advanced_content_async(
+        self,
+        crawl: CrawlResponse,
+        request: AdvancedContentAuditRequest,
+    ) -> AdvancedContentAuditResponse:
+        return await self.advanced_content_agent.analyze(crawl, request)
 
     def _route_request(self, state: AgentState) -> AgentState:
         request = state.get("request")

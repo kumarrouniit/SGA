@@ -322,6 +322,26 @@ uv run --locked --no-sync pytest -q tests/test_keyword_audit.py
 uv run --locked --no-sync python scripts/benchmark_keyword_audit.py
 ```
 
+### Advanced content intelligence (M6)
+
+`POST /api/v1/seo/advanced-content-audit` analyzes saved M2 crawl evidence
+offline, or can use the existing crawler only when its established opt-in and
+local-caller restrictions are met. Deterministic findings and checks unavailable
+from supplied evidence are returned without Claude. Optional Claude semantics
+are per-request, advisory-only, and routed through the existing provider and
+budget controls. Consolidation candidates require exact paragraph-fingerprint
+overlap and human review; the endpoint does not make URL or publishing changes.
+
+See [ADVANCED_CONTENT_INTELLIGENCE.md](docs/ADVANCED_CONTENT_INTELLIGENCE.md)
+for request and evidence requirements, interpretation limits, report
+generation, and the synthetic offline benchmark. Run its focused tests and
+benchmark with:
+
+```sh
+uv run --locked --no-sync pytest -q tests/test_advanced_content.py
+uv run --locked --no-sync python scripts/benchmark_advanced_content.py
+```
+
 To create `technical_seo_audit.json`, `TECHNICAL_SEO_REPORT.md`, and
 `SEO_IMPLEMENTATION_PLAN.md` from a saved M2 response:
 
