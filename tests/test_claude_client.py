@@ -1,7 +1,9 @@
 import asyncio
 from types import SimpleNamespace
-from typing import Any
+from typing import Any, Literal
 
+import anthropic
+import httpx2
 import pytest
 from pydantic import BaseModel, Field, SecretStr
 
@@ -9,6 +11,7 @@ from sga.config import Settings
 from sga.errors import (
     ClaudeBudgetExceededError,
     ClaudeConfigurationError,
+    ClaudeSchemaError,
     ClaudeTimeoutError,
     ClaudeUnavailableError,
     ModelOutputError,
@@ -20,10 +23,15 @@ from sga.llm.anthropic_client import (
 from sga.llm.budget import BudgetCoordinator
 from sga.llm.model_registry import build_registry
 from sga.llm.schemas import RoutingDecision
+from sga.llm.structured_schema import anthropic_schema_for
 
 
 class JsonResult(BaseModel):
     result: str = Field(min_length=1)
+
+
+class ConstrainedResult(BaseModel):
+    values: list[Literal["supported"]] = Field(max_length=1)
 
 
 def _decision(**overrides: Any) -> RoutingDecision:
@@ -76,8 +84,10 @@ class FakeMessages:
     def __init__(self, response: object | Exception):
         self.response = response
         self.request: dict[str, object] | None = None
+        self.calls = 0
 
     async def create(self, **kwargs: object) -> object:
+        self.calls += 1
         self.request = kwargs
         if isinstance(self.response, Exception):
             raise self.response
@@ -116,12 +126,72 @@ async def test_adapter_uses_structured_output_and_validates_result() -> None:
     assert client.endpoint.request["output_config"] == {
         "format": {
             "type": "json_schema",
-            "schema": JsonResult.model_json_schema(),
+            "schema": anthropic_schema_for(JsonResult),
         },
         "effort": "medium",
     }
     assert client.endpoint.request["thinking"] == {"type": "adaptive"}
     assert not hasattr(client.endpoint, "count_tokens")
+
+
+@pytest.mark.asyncio
+async def test_original_pydantic_constraints_remain_authoritative() -> None:
+    client = FakeClient(_response('{"values":["supported","supported"]}'))
+    adapter = AnthropicClaudeClient(
+        Settings(anthropic_api_key=SecretStr("test-only")),
+        client=client,
+    )
+
+    with pytest.raises(ModelOutputError, match="did not match"):
+        await adapter.complete_json(
+            system="system",
+            user="input",
+            response_schema=ConstrainedResult,
+            decision=_decision(),
+        )
+
+    assert client.endpoint.request is not None
+    provider_schema = client.endpoint.request["output_config"]["format"]["schema"]
+    assert "maxItems" not in provider_schema["properties"]["values"]
+
+
+@pytest.mark.asyncio
+async def test_invalid_schema_http_400_is_not_retried() -> None:
+    error_body = {
+        "error": {
+            "type": "invalid_request_error",
+            "message": "output_config.format.schema: maxItems is unsupported",
+        }
+    }
+    response = httpx2.Response(
+        400,
+        request=httpx2.Request("POST", "https://api.anthropic.com/v1/messages"),
+    )
+    failure = anthropic.APIStatusError(
+        "invalid schema",
+        response=response,
+        body=error_body,
+    )
+    client = FakeClient(failure)
+    adapter = AnthropicClaudeClient(
+        Settings(
+            anthropic_api_key=SecretStr("test-only"),
+            claude_max_retries=2,
+        ),
+        client=client,
+    )
+
+    with pytest.raises(ClaudeSchemaError):
+        await adapter.complete_json(
+            system="system",
+            user="input",
+            response_schema=JsonResult,
+            decision=_decision(),
+        )
+
+    assert client.endpoint.request is not None
+    assert client.endpoint.response is failure
+    assert client.endpoint.calls == 1
 
 
 @pytest.mark.asyncio
@@ -311,7 +381,7 @@ async def test_adapter_retries_only_within_configured_bound(
     input_bound = estimate_request_input_tokens(
         "system",
         "input",
-        JsonResult.model_json_schema(),
+        anthropic_schema_for(JsonResult),
     )
     one_attempt_max = build_registry(adapter.settings)["fast"].maximum_cost(
         input_bound,

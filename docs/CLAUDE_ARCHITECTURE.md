@@ -23,13 +23,19 @@ and cost/token limits.
 3. The SEO agent calls the async Anthropic Messages adapter using the chosen
    model, bounded token limits, JSON-schema output, and configured thinking
    mode. No external URL is fetched as part of this request.
-4. Before dispatch, the adapter verifies the complete serialized prompt and
-   schema against a UTF-8-byte-based input bound with framing margin. It
-   reserves the maximum possible input/output cost atomically. Each response
+4. The adapter converts the Pydantic schema through Anthropic's SDK schema
+   transformer after checking the source keywords, references, and shape. It
+   keeps the original Pydantic model for strict post-response validation, so
+   provider-unsupported constraints (for example `maxItems`) remain enforced
+   locally. Unsafe conversions and deterministic provider schema errors fail
+   as configuration errors without retries.
+5. Before dispatch, the adapter verifies the complete serialized prompt and
+   converted schema against a UTF-8-byte-based input bound with framing margin.
+   It reserves the maximum possible input/output cost atomically. Each response
    reconciles that reservation using Anthropic's uncached, cache-read,
    5-minute cache-creation, and 1-hour cache-creation usage fields. Attempts
    without usage remain charged at their full reservation.
-5. Endpoint-specific validation checks that model-cited evidence references
+6. Endpoint-specific validation checks that model-cited evidence references
    were actually supplied. Unsupported or invalid output returns an explicit
    error, never a success-shaped fallback.
 

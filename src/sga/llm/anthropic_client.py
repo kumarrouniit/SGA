@@ -15,6 +15,7 @@ from sga.errors import (
     ClaudeBudgetExceededError,
     ClaudeConfigurationError,
     ClaudeRateLimitError,
+    ClaudeSchemaError,
     ClaudeTimeoutError,
     ClaudeUnavailableError,
     ModelOutputError,
@@ -27,6 +28,7 @@ from sga.llm.schemas import (
     ClaudeUsage,
     RoutingDecision,
 )
+from sga.llm.structured_schema import anthropic_schema_for
 
 logger = logging.getLogger(__name__)
 REQUEST_TOKEN_OVERHEAD = 512
@@ -101,8 +103,8 @@ class AnthropicClaudeClient:
         decision: RoutingDecision,
         budget: AuditBudget,
     ) -> ClaudeCompletion:
+        schema = anthropic_schema_for(response_schema)
         client = self._get_client()
-        schema = response_schema.model_json_schema()
         spec = build_registry(self.settings)[decision.tier]
         if spec.model_id != decision.model_id or not spec.approved:
             raise ClaudeConfigurationError(
@@ -202,6 +204,17 @@ class AnthropicClaudeClient:
                     await self._backoff(retries)
                     retries += 1
                     continue
+                if exc.status_code == 400:
+                    invalid_schema = self._is_invalid_schema_error(exc)
+                    category = "invalid_schema" if invalid_schema else "invalid_request"
+                    self._log_failure(decision, retries, category, started)
+                    if invalid_schema:
+                        raise ClaudeSchemaError(
+                            "Anthropic rejected the structured-output schema (HTTP 400)"
+                        ) from exc
+                    raise ClaudeConfigurationError(
+                        "Anthropic rejected the Claude request as invalid (HTTP 400)"
+                    ) from exc
                 self._log_failure(
                     decision,
                     retries,
@@ -301,6 +314,21 @@ class AnthropicClaudeClient:
         base = min(0.25 * (2**retry_index), 2.0)
         delay = min(retry_after if retry_after is not None else base, 5.0)
         await asyncio.sleep(delay + random.uniform(0, min(delay * 0.25, 0.25)))
+
+    @staticmethod
+    def _is_invalid_schema_error(error: anthropic.APIStatusError) -> bool:
+        if error.status_code != 400 or not isinstance(error.body, dict):
+            return False
+        provider_error = error.body.get("error")
+        if not isinstance(provider_error, dict):
+            return False
+        message = provider_error.get("message")
+        error_type = provider_error.get("type")
+        return (
+            isinstance(message, str)
+            and "schema" in message.casefold()
+            and error_type in {None, "invalid_request_error"}
+        )
 
     @staticmethod
     def _usage(response: object) -> ClaudeUsage:

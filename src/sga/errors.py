@@ -28,3 +28,7 @@ class ClaudeBudgetExceededError(Exception):
 
 class ClaudeConfigurationError(Exception):
     """The requested model, effort, or thinking combination is unsupported."""
+
+
+class ClaudeSchemaError(ClaudeConfigurationError):
+    """Anthropic rejected a structured-output schema as invalid."""

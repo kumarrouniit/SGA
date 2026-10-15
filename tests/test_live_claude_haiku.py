@@ -24,6 +24,7 @@ from sga.llm.anthropic_client import (
 from sga.llm.budget import AuditBudget, BudgetCoordinator
 from sga.llm.model_router import ModelRouter, get_model_spec
 from sga.llm.schemas import ClaudeCompletion, RouteRequest, RoutingDecision
+from sga.llm.structured_schema import anthropic_schema_for
 from sga.schemas import SeoAnalysis, SeoEvidence
 
 LIVE_ENVIRONMENT_VARIABLE = "SGA_RUN_CLAUDE_HAIKU_LIVE"
@@ -118,7 +119,7 @@ def _prepare_request(
     input_bound = estimate_request_input_tokens(
         SYSTEM_PROMPT,
         user_prompt,
-        SeoAnalysis.model_json_schema(),
+        anthropic_schema_for(SeoAnalysis),
     )
     coordinator = BudgetCoordinator(
         audit_limit_usd=BUDGET_CEILING_USD,

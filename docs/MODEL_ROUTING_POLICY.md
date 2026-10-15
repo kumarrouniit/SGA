@@ -54,14 +54,22 @@ thinking field. Structured JSON output remains required by the client.
 ## Token preflight
 
 Before routing and again before dispatch, the implementation bounds the actual
-system prompt, user evidence, serialized response schema, and request framing.
-It counts UTF-8 bytes plus a 512-token framing margin; this is intentionally
-more conservative than a characters-divided-by-four estimate. The bound must
-fit the configured input ceiling and model context window. It is not a provider
-invoice or tokenizer count. The implementation makes no token-counting API
-call, so ordinary tests and offline audits do not access Anthropic. Anthropic's
+system prompt, user evidence, Anthropic-converted response schema, and request
+framing. It counts UTF-8 bytes plus a 512-token framing margin; this is
+intentionally more conservative than a characters-divided-by-four estimate.
+The bound must fit the configured input ceiling and model context window. It is
+not a provider invoice or tokenizer count. The implementation makes no
+token-counting API call, so ordinary tests and offline audits do not access
+Anthropic. Anthropic's
 [token-counting endpoint](https://platform.claude.com/docs/en/build-with-claude/token-counting)
 can be added only as a separately authorized opt-in.
+
+The adapter validates Pydantic schema structure and local references before
+using Anthropic's supported SDK schema transformer. Provider-side unsupported
+validation keywords are not assumed to remain enforced by constrained output;
+the unmodified Pydantic model is always applied after JSON decoding. Schema
+conversion failures and deterministic HTTP 400 invalid-schema responses are
+configuration errors and are not retried.
 
 ## Cost and concurrency budgets
 

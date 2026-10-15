@@ -17,6 +17,7 @@ from sga.llm.anthropic_client import (
 from sga.llm.budget import BudgetCoordinator
 from sga.llm.model_router import ModelRouter
 from sga.llm.schemas import RouteRequest
+from sga.llm.structured_schema import anthropic_schema_for
 from sga.schemas import SeoAnalysis
 
 HAIKU_NODEID = (
@@ -178,7 +179,7 @@ async def test_dotenv_api_key_cannot_enable_anthropic_network_access() -> None:
             estimated_input_tokens=estimate_request_input_tokens(
                 system,
                 user,
-                SeoAnalysis.model_json_schema(),
+                anthropic_schema_for(SeoAnalysis),
             ),
         )
     )

@@ -15,6 +15,7 @@ from sga.llm.anthropic_client import ClaudeJsonClient, estimate_request_input_to
 from sga.llm.budget import AuditBudget, BudgetCoordinator
 from sga.llm.model_router import ModelRouter
 from sga.llm.schemas import RouteRequest, RoutingDecision
+from sga.llm.structured_schema import anthropic_schema_for
 from sga.schemas import (
     Finding,
     Recommendation,
@@ -230,7 +231,7 @@ class SeoAgent:
         if estimate_request_input_tokens(
             system,
             prompt,
-            SeoAnalysis.model_json_schema(),
+            anthropic_schema_for(SeoAnalysis),
         ) > decision.max_input_tokens:
             raise ClaudeBudgetExceededError(
                 "SEO prompt content exceeds the conservative routed input budget"

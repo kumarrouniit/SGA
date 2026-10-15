@@ -11,6 +11,7 @@ from sga.llm.anthropic_client import estimate_request_input_tokens
 from sga.llm.budget import AuditBudget
 from sga.llm.model_router import ModelRouter
 from sga.llm.schemas import RouteRequest, RoutingDecision
+from sga.llm.structured_schema import anthropic_schema_for
 from sga.schemas import SeoAnalysis, SeoAnalysisRequest, SeoAnalysisResponse
 
 logger = logging.getLogger(__name__)
@@ -83,7 +84,7 @@ class MainAgent:
         input_token_bound = estimate_request_input_tokens(
             system,
             user,
-            SeoAnalysis.model_json_schema(),
+            anthropic_schema_for(SeoAnalysis),
         )
         complex_content = evidence_size > 8_000 or len(request.headings or []) > 12
         category = (

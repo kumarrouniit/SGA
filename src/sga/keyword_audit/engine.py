@@ -53,6 +53,7 @@ from sga.llm.anthropic_client import (
 from sga.llm.budget import BudgetCoordinator
 from sga.llm.model_router import ModelRouter
 from sga.llm.schemas import RouteRequest
+from sga.llm.structured_schema import anthropic_schema_for
 
 logger = logging.getLogger(__name__)
 WORD_PATTERN = re.compile(r"[\w]+(?:['’][\w]+)*", re.UNICODE)
@@ -310,7 +311,7 @@ class KeywordIntelligenceEngine:
             input_token_bound = estimate_request_input_tokens(
                 system,
                 user,
-                ModelIntentAdvisoryResponse.model_json_schema(),
+                anthropic_schema_for(ModelIntentAdvisoryResponse),
             )
             decision = self.model_router.route(
                 RouteRequest(
