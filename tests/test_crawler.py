@@ -1,0 +1,613 @@
+import asyncio
+from collections import Counter
+from typing import Any
+
+import httpx
+import pytest
+from fastapi.testclient import TestClient
+
+from sga.api import create_app
+from sga.config import Settings
+from sga.crawler.errors import DnsRejected, UrlRejected
+from sga.crawler.schemas import CrawlRequest
+from sga.crawler.service import WebsiteCrawler
+from sga.crawler.transport import PinnedHttpxTransport, PinnedNetworkBackend
+from sga.crawler.urls import (
+    canonicalize_url,
+    parse_authorized_url,
+    resolve_public_addresses,
+)
+
+ROOT = "https://guavatrees.com/"
+ROBOTS = b"User-agent: *\nAllow: /\n"
+PUBLIC_IP = "8.8.8.8"
+
+
+def crawler_settings(**values: object) -> Settings:
+    defaults: dict[str, object] = {
+        "crawler_enabled": True,
+        "crawler_cache_ttl_seconds": 0,
+    }
+    defaults.update(values)
+    return Settings(**defaults)
+
+
+def response(
+    request: httpx.Request,
+    *,
+    content: bytes = b"<html><body><main>hello SEO</main></body></html>",
+    status_code: int = 200,
+    content_type: str = "text/html; charset=utf-8",
+    headers: dict[str, str] | None = None,
+) -> httpx.Response:
+    response_headers = {"content-type": content_type}
+    if headers:
+        response_headers.update(headers)
+    return httpx.Response(status_code, headers=response_headers, content=content, request=request)
+
+
+def mock_transport(handler: Any) -> httpx.MockTransport:
+    return httpx.MockTransport(handler)
+
+
+async def public_resolver(hostname: str) -> list[str]:
+    assert hostname in {"guavatrees.com", "www.guavatrees.com"}
+    return [PUBLIC_IP]
+
+
+def test_url_policy_accepts_only_canonical_authorized_https_hosts() -> None:
+    assert canonicalize_url("https://www.guavatrees.com/path#fragment") == (
+        "https://www.guavatrees.com/path"
+    )
+    for url in (
+        "http://guavatrees.com/",
+        "https://notguavatrees.com/",
+        "https://guavatrees.com.evil.test/",
+        "https://evil.test/guavatrees.com/",
+        "https://user@guavatrees.com/",
+        "https://guavatrees.com:8443/",
+        "https://127.0.0.1/",
+        "https://localhost/",
+        "https://guavatrees.com./",
+    ):
+        with pytest.raises(UrlRejected):
+            parse_authorized_url(url)
+
+
+@pytest.mark.parametrize(
+    "address",
+    [
+        "127.0.0.1",
+        "10.2.3.4",
+        "169.254.169.254",
+        "192.0.2.1",
+        "::1",
+        "fc00::1",
+        "fe80::1",
+    ],
+)
+def test_dns_rejects_private_reserved_loopback_and_link_local(
+    address: str,
+) -> None:
+    async def resolver(_: str) -> list[str]:
+        return [address]
+
+    with pytest.raises(DnsRejected):
+        asyncio.run(resolve_public_addresses("guavatrees.com", resolver))
+
+
+def test_dns_rebinding_second_resolution_never_fetches_private_destination() -> None:
+    lookups = 0
+    fetched: list[str] = []
+
+    async def resolver(_: str) -> list[str]:
+        nonlocal lookups
+        lookups += 1
+        return [PUBLIC_IP] if lookups == 1 else ["127.0.0.1"]
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        fetched.append(request.url.path)
+        if request.url.path == "/robots.txt":
+            return response(request, content=ROBOTS)
+        return response(request)
+
+    crawler = WebsiteCrawler(
+        crawler_settings(),
+        resolver=resolver,
+        transport=mock_transport(handler),
+    )
+    result = asyncio.run(crawler.crawl(CrawlRequest(url=ROOT, max_pages=1)))
+    assert fetched == ["/robots.txt"]
+    assert result.pages == []
+    assert result.failures[0].code == "dns_rejected"
+
+
+def test_pinned_backend_connects_to_validated_ip_not_hostname() -> None:
+    class FakeBackend:
+        def __init__(self) -> None:
+            self.hosts: list[str] = []
+
+        async def connect_tcp(self, host: str, port: int, **kwargs: object) -> str:
+            self.hosts.append(host)
+            return host
+
+        async def sleep(self, seconds: float) -> None:
+            return None
+
+    async def verify_pin() -> None:
+        backend = PinnedNetworkBackend()
+        fake = FakeBackend()
+        backend._backend = fake
+        backend.set_pins("guavatrees.com", [PUBLIC_IP])
+        assert (
+            await backend.connect_tcp(
+                "guavatrees.com",
+                443,
+                timeout=1,
+                local_address=None,
+                socket_options=None,
+            )
+            == PUBLIC_IP
+        )
+        assert fake.hosts == [PUBLIC_IP]
+        with pytest.raises(Exception, match="No validated DNS pin"):
+            await backend.connect_tcp("www.guavatrees.com", 443)
+
+    asyncio.run(verify_pin())
+
+
+def test_pinned_httpx_transport_wires_backend_without_proxy() -> None:
+    transport = PinnedHttpxTransport()
+    try:
+        assert transport._pool._network_backend is transport.pinned_backend
+        assert transport._pool._proxy is None
+    finally:
+        asyncio.run(transport.aclose())
+
+
+def test_redirect_to_unauthorized_host_is_blocked_before_request() -> None:
+    paths: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        paths.append(str(request.url))
+        if request.url.path == "/robots.txt":
+            return response(request, content=ROBOTS)
+        return response(
+            request,
+            status_code=302,
+            headers={"location": "https://evil.test/steal"},
+        )
+
+    crawler = WebsiteCrawler(
+        crawler_settings(),
+        resolver=public_resolver,
+        transport=mock_transport(handler),
+    )
+    result = asyncio.run(crawler.crawl(CrawlRequest(url=ROOT, max_pages=1)))
+    assert len(paths) == 2
+    assert all("evil.test" not in path for path in paths)
+    assert result.failures[0].code == "url_rejected"
+
+
+def test_robots_disallow_is_respected() -> None:
+    requested: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.method == "GET"
+        assert not request.headers.get("authorization")
+        assert not request.headers.get("cookie", "").strip()
+        requested.append(request.url.path)
+        if request.url.path == "/robots.txt":
+            return response(
+                request,
+                content=b"User-agent: *\nDisallow: /\n",
+            )
+        return response(request)
+
+    crawler = WebsiteCrawler(
+        crawler_settings(),
+        resolver=public_resolver,
+        transport=mock_transport(handler),
+    )
+    result = asyncio.run(crawler.crawl(CrawlRequest(url=ROOT, max_pages=1)))
+    assert requested == ["/robots.txt"]
+    assert result.failures[0].code == "robots_disallowed"
+
+
+def test_robots_fetch_error_fails_closed() -> None:
+    requested: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requested.append(request.url.path)
+        return response(request, status_code=503)
+
+    crawler = WebsiteCrawler(
+        crawler_settings(),
+        resolver=public_resolver,
+        transport=mock_transport(handler),
+    )
+    result = asyncio.run(crawler.crawl(CrawlRequest(url=ROOT, max_pages=1)))
+    assert requested == ["/robots.txt"]
+    assert result.failures[0].code == "robots_unavailable"
+
+
+def test_malformed_robots_rules_fail_closed() -> None:
+    requested: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requested.append(request.url.path)
+        return response(request, content=b"not a robots directive")
+
+    result = asyncio.run(
+        WebsiteCrawler(
+            crawler_settings(),
+            resolver=public_resolver,
+            transport=mock_transport(handler),
+        ).crawl(CrawlRequest(url=ROOT, max_pages=1))
+    )
+    assert requested == ["/robots.txt"]
+    assert result.failures[0].code == "robots_unavailable"
+
+
+def test_extracts_metadata_headings_links_images_and_visible_main_text() -> None:
+    html = b"""
+    <html>
+      <head>
+        <title> Guava Trees </title>
+        <meta name="description" content="Tree care services">
+        <meta name="robots" content="index, follow">
+        <link rel="canonical" href="/services">
+      </head>
+      <body>
+        <nav>Navigation text</nav>
+        <main>
+          <h1>Services</h1><h2>Tree Care</h2>
+          <a href="/about" rel="nofollow">About us</a>
+          <a href="https://outside.example/path">External partner</a>
+          <a href="mailto:hello@example.test">Mail</a>
+          <img src="/tree.jpg" alt="Mature tree">
+          <script>ignore this script</script>
+          <p style="display:none">hidden terms</p>
+          <p>Visible tree services.</p>
+        </main>
+      </body>
+    </html>
+    """
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/robots.txt":
+            return response(
+                request,
+                content=ROBOTS,
+                headers={"set-cookie": "crawler-test=must-not-be-sent"},
+            )
+        assert request.method == "GET"
+        assert not request.headers.get("authorization")
+        assert not request.headers.get("cookie", "").strip()
+        return response(request, content=html)
+
+    crawler = WebsiteCrawler(
+        crawler_settings(),
+        resolver=public_resolver,
+        transport=mock_transport(handler),
+    )
+    result = asyncio.run(crawler.crawl(CrawlRequest(url=ROOT, max_pages=1)))
+    page = result.pages[0]
+    assert str(page.final_url) == ROOT
+    assert page.http_status == 200
+    assert page.page_title == "Guava Trees"
+    assert page.meta_description == "Tree care services"
+    assert page.headings == ["Services", "Tree Care"]
+    assert str(page.canonical_url) == "https://guavatrees.com/services"
+    assert page.meta_robots == ["index", "follow"]
+    assert [(link.anchor_text, link.destination) for link in page.internal_links] == [
+        ("About us", "internal")
+    ]
+    assert page.internal_links[0].rel == ["nofollow"]
+    assert page.link_evidence_complete is True
+    assert [(link.anchor_text, link.destination) for link in page.outbound_links] == [
+        ("External partner", "outbound")
+    ]
+    assert page.images[0].alt == "Mature tree"
+    assert "Visible tree services." in page.main_text
+    assert "hidden terms" not in page.main_text
+    assert "ignore this script" not in page.main_text
+    assert page.word_count == len(page.main_text.split())
+    assert len(page.content_fingerprint) == 64
+
+
+def test_internal_link_extraction_preserves_raw_href_and_accessible_evidence() -> None:
+    html = b"""
+    <html><body><main>
+      <p>Tree care links:
+        <a href="/tree#services" aria-label="Tree care services"
+           title="Service details"><img src="/tree.jpg" alt="Tree pruning"></a>
+      </p>
+    </main></body></html>
+    """
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/robots.txt":
+            return response(request, content=ROBOTS)
+        return response(request, content=html)
+
+    result = asyncio.run(
+        WebsiteCrawler(
+            crawler_settings(),
+            resolver=public_resolver,
+            transport=mock_transport(handler),
+        ).crawl(CrawlRequest(url=ROOT, max_pages=1))
+    )
+    link = result.pages[0].internal_links[0]
+    assert link.raw_destination == "/tree#services"
+    assert link.anchor_text == ""
+    assert link.image_alt_text == "Tree pruning"
+    assert link.aria_label == "Tree care services"
+    assert link.title_text == "Service details"
+    assert "Tree care links" in (link.context or "")
+    assert result.pages[0].link_evidence_complete is True
+
+
+def test_link_extraction_cap_is_recorded_as_incomplete() -> None:
+    anchors = "".join(
+        f'<a href="/destination-{index}">destination {index}</a>'
+        for index in range(201)
+    ).encode()
+    html = b"<html><body><main>" + anchors + b"</main></body></html>"
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/robots.txt":
+            return response(request, content=ROBOTS)
+        return response(request, content=html)
+
+    result = asyncio.run(
+        WebsiteCrawler(
+            crawler_settings(),
+            resolver=public_resolver,
+            transport=mock_transport(handler),
+        ).crawl(CrawlRequest(url=ROOT, max_pages=1))
+    )
+    assert len(result.pages[0].internal_links) == 200
+    assert result.pages[0].link_evidence_available is True
+    assert result.pages[0].link_evidence_complete is False
+
+
+def test_missing_metadata_and_broken_html_are_returned_safely() -> None:
+    html = b"<html><main><h1>Broken<p>Still parseable &amp; visible"
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/robots.txt":
+            return response(request, content=ROBOTS)
+        return response(request, content=html)
+
+    crawler = WebsiteCrawler(
+        crawler_settings(),
+        resolver=public_resolver,
+        transport=mock_transport(handler),
+    )
+    result = asyncio.run(crawler.crawl(CrawlRequest(url=ROOT, max_pages=1)))
+    page = result.pages[0]
+    assert page.page_title is None
+    assert page.meta_description is None
+    assert page.canonical_url is None
+    assert page.main_text == "Broken Still parseable & visible"
+
+
+def test_http_404_is_observed_without_inventing_url_intent() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/robots.txt":
+            return response(request, content=ROBOTS)
+        return response(request, status_code=404, content=b"<main>Not found</main>")
+
+    result = asyncio.run(
+        WebsiteCrawler(
+            crawler_settings(),
+            resolver=public_resolver,
+            transport=mock_transport(handler),
+        ).crawl(CrawlRequest(url=ROOT, max_pages=1))
+    )
+    assert result.pages[0].http_status == 404
+    assert result.pages[0].main_text == "Not found"
+    assert result.failures == []
+
+
+def test_crawler_bounds_concurrent_requests_across_crawl_calls() -> None:
+    active = 0
+    peak = 0
+    lock = asyncio.Lock()
+
+    async def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal active, peak
+        async with lock:
+            active += 1
+            peak = max(peak, active)
+        try:
+            await asyncio.sleep(0.01)
+            if request.url.path == "/robots.txt":
+                return response(request, content=ROBOTS)
+            if request.url.path == "/":
+                return response(
+                    request,
+                    content=b'<main><a href="/a">A</a><a href="/b">B</a></main>',
+                )
+            return response(request, content=b"<main>bounded</main>")
+        finally:
+            async with lock:
+                active -= 1
+
+    crawler = WebsiteCrawler(
+        crawler_settings(),
+        resolver=public_resolver,
+        transport=httpx.MockTransport(handler),
+    )
+
+    async def run_crawls() -> None:
+        await asyncio.gather(
+            crawler.crawl(CrawlRequest(url=ROOT, max_pages=3, max_depth=1)),
+            crawler.crawl(
+                CrawlRequest(
+                    url="https://www.guavatrees.com/",
+                    max_pages=3,
+                    max_depth=1,
+                )
+            ),
+        )
+
+    asyncio.run(run_crawls())
+    assert peak == 2
+
+
+def test_duplicate_internal_links_are_fetched_once_and_capped() -> None:
+    counts: Counter[str] = Counter()
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        counts[request.url.path] += 1
+        if request.url.path == "/robots.txt":
+            return response(request, content=ROBOTS)
+        if request.url.path == "/":
+            return response(
+                request,
+                content=(
+                    b'<main><a href="/about">A</a><a href="/about#team">B</a>'
+                    b'<a href="/about?tab=one">C</a></main>'
+                ),
+            )
+        return response(request)
+
+    crawler = WebsiteCrawler(
+        crawler_settings(),
+        resolver=public_resolver,
+        transport=mock_transport(handler),
+    )
+    result = asyncio.run(
+        crawler.crawl(CrawlRequest(url=ROOT, max_pages=2, max_depth=1))
+    )
+    assert len(result.pages) == 2
+    assert counts["/about"] == 1
+    assert result.request_count == 3
+
+
+def test_oversized_content_is_rejected() -> None:
+    settings = crawler_settings(crawler_max_response_bytes=1024)
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/robots.txt":
+            return response(request, content=ROBOTS)
+        return response(
+            request,
+            content=b"x" * 2048,
+            headers={"content-length": "2048"},
+        )
+
+    crawler = WebsiteCrawler(
+        settings,
+        resolver=public_resolver,
+        transport=mock_transport(handler),
+    )
+    result = asyncio.run(crawler.crawl(CrawlRequest(url=ROOT, max_pages=1)))
+    assert result.failures[0].code == "response_too_large"
+    assert result.pages == []
+
+
+def test_timeout_and_wrong_content_type_are_explicit() -> None:
+    def timeout_handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/robots.txt":
+            return response(request, content=ROBOTS)
+        raise httpx.ReadTimeout(
+            "timeout",
+            request=request,
+        )
+
+    timed_out = asyncio.run(
+        WebsiteCrawler(
+            crawler_settings(),
+            resolver=public_resolver,
+            transport=mock_transport(timeout_handler),
+        ).crawl(CrawlRequest(url=ROOT, max_pages=1))
+    )
+    assert timed_out.failures[0].code == "timeout"
+
+    def type_handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/robots.txt":
+            return response(request, content=ROBOTS)
+        return response(request, content=b"plain", content_type="text/plain")
+
+    wrong_type = asyncio.run(
+        WebsiteCrawler(
+            crawler_settings(),
+            resolver=public_resolver,
+            transport=mock_transport(type_handler),
+        ).crawl(CrawlRequest(url=ROOT, max_pages=1))
+    )
+    assert wrong_type.failures[0].code == "unsupported_content_type"
+
+
+def test_cache_reuses_successful_crawl_without_network() -> None:
+    settings = crawler_settings(crawler_cache_ttl_seconds=60)
+    counts: Counter[str] = Counter()
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        counts[request.url.path] += 1
+        return response(request, content=ROBOTS if request.url.path == "/robots.txt" else b"<main>ok</main>")
+
+    crawler = WebsiteCrawler(
+        settings,
+        resolver=public_resolver,
+        transport=mock_transport(handler),
+    )
+    first = asyncio.run(crawler.crawl(CrawlRequest(url=ROOT, max_pages=1)))
+    second = asyncio.run(crawler.crawl(CrawlRequest(url=ROOT, max_pages=1)))
+    assert first.cached is False
+    assert second.cached is True
+    assert counts == Counter({"/robots.txt": 1, "/": 1})
+
+
+def test_api_disabled_by_default_and_requires_loopback() -> None:
+    app = create_app(
+        Settings(),
+    )
+    disabled = TestClient(app, client=("127.0.0.1", 1234)).post(
+        "/api/v1/crawl",
+        json={"url": ROOT},
+    )
+    assert disabled.status_code == 404
+
+    enabled = create_app(
+        crawler_settings(),
+    )
+    nonlocal_client = TestClient(enabled, client=("203.0.113.10", 1234)).post(
+        "/api/v1/crawl",
+        json={"url": ROOT},
+    )
+    assert nonlocal_client.status_code == 403
+    forwarded_client = TestClient(enabled, client=("127.0.0.1", 1234)).post(
+        "/api/v1/crawl",
+        headers={"x-forwarded-for": "127.0.0.1"},
+        json={"url": ROOT},
+    )
+    assert forwarded_client.status_code == 403
+
+
+def test_crawl_api_works_without_calling_claude() -> None:
+    requested: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert not request.headers.get("authorization")
+        assert not request.headers.get("cookie", "").strip()
+        requested.append(request.url.path)
+        return response(
+            request,
+            content=ROBOTS if request.url.path == "/robots.txt" else b"<main>read-only</main>",
+        )
+
+    app = create_app(crawler_settings())
+    app.state.website_crawler = WebsiteCrawler(
+        crawler_settings(),
+        resolver=public_resolver,
+        transport=mock_transport(handler),
+    )
+    client = TestClient(app, client=("127.0.0.1", 1234))
+    result = client.post("/api/v1/crawl", json={"url": ROOT, "max_pages": 1})
+    assert result.status_code == 200
+    assert result.json()["pages"][0]["main_text"] == "read-only"
+    assert requested == ["/robots.txt", "/"]

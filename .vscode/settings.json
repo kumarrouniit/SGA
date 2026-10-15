@@ -1,0 +1,8 @@
+{
+    "chat.tools.terminal.autoApprove": {
+        "/^git status --short && printf '\\\\n--- top-level ---\\\\n' && ls -la && printf '\\\\n--- src/sga tree ---\\\\n' && find src/sga -print$/": {
+            "approve": true,
+            "matchCommandLine": true
+        }
+    }
+}

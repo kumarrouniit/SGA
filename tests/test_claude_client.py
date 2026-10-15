@@ -1,0 +1,236 @@
+import asyncio
+from types import SimpleNamespace
+from typing import Any
+
+import pytest
+from pydantic import BaseModel, Field, SecretStr
+
+from sga.config import Settings
+from sga.errors import (
+    ClaudeBudgetExceededError,
+    ClaudeConfigurationError,
+    ClaudeTimeoutError,
+    ModelOutputError,
+)
+from sga.llm.anthropic_client import AnthropicClaudeClient
+from sga.llm.schemas import RoutingDecision
+
+
+class JsonResult(BaseModel):
+    result: str = Field(min_length=1)
+
+
+def _decision(**overrides: Any) -> RoutingDecision:
+    values: dict[str, Any] = {
+        "task_category": "simple_classification",
+        "tier": "fast",
+        "model_id": "claude-haiku-5-5",
+        "effort": "medium",
+        "thinking_mode": "adaptive",
+        "max_input_tokens": 256,
+        "max_output_tokens": 128,
+        "estimated_cost_usd": 0.001,
+        "request_cost_limit_usd": 0.02,
+        "explanation": "test",
+        "escalation_count": 0,
+    }
+    values.update(overrides)
+    return RoutingDecision(**values)
+
+
+def _response(text: str, stop_reason: str = "end_turn") -> SimpleNamespace:
+    return SimpleNamespace(
+        content=[SimpleNamespace(type="text", text=text)],
+        usage=SimpleNamespace(
+            input_tokens=20,
+            output_tokens=10,
+            cache_read_input_tokens=0,
+            cache_creation_input_tokens=0,
+        ),
+        stop_reason=stop_reason,
+    )
+
+
+class FakeMessages:
+    def __init__(self, response: object | Exception):
+        self.response = response
+        self.request: dict[str, object] | None = None
+
+    async def create(self, **kwargs: object) -> object:
+        self.request = kwargs
+        if isinstance(self.response, Exception):
+            raise self.response
+        return self.response
+
+
+class FakeClient:
+    def __init__(self, response: object | Exception):
+        self.endpoint = FakeMessages(response)
+
+    @property
+    def messages(self) -> FakeMessages:
+        return self.endpoint
+
+
+@pytest.mark.asyncio
+async def test_adapter_uses_structured_output_and_validates_result() -> None:
+    client = FakeClient(_response('{"result":"ok"}'))
+    adapter = AnthropicClaudeClient(
+        Settings(anthropic_api_key=SecretStr("test-only")),
+        client=client,
+    )
+
+    completion = await adapter.complete_json(
+        system="Use only supplied evidence.",
+        user='{"evidence":"test"}',
+        response_schema=JsonResult,
+        decision=_decision(),
+    )
+
+    assert JsonResult.model_validate_json(completion.text).result == "ok"
+    assert completion.telemetry.validation_succeeded
+    assert completion.telemetry.usage.input_tokens == 20
+    assert client.endpoint.request is not None
+    assert client.endpoint.request["model"] == "claude-haiku-5-5"
+    assert client.endpoint.request["output_config"] == {
+        "format": {
+            "type": "json_schema",
+            "schema": JsonResult.model_json_schema(),
+        },
+        "effort": "medium",
+    }
+    assert client.endpoint.request["thinking"] == {"type": "adaptive"}
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("response", "message"),
+    [
+        (_response('{"result":""}'), "did not match"),
+        (_response('{"result":"partial"}', "max_tokens"), "incomplete or truncated"),
+    ],
+)
+async def test_adapter_rejects_invalid_or_truncated_output(
+    response: SimpleNamespace,
+    message: str,
+) -> None:
+    adapter = AnthropicClaudeClient(
+        Settings(anthropic_api_key=SecretStr("test-only")),
+        client=FakeClient(response),
+    )
+
+    with pytest.raises(ModelOutputError, match=message):
+        await adapter.complete_json(
+            system="system",
+            user="input",
+            response_schema=JsonResult,
+            decision=_decision(),
+        )
+
+
+@pytest.mark.asyncio
+async def test_adapter_reconciles_actual_cost_against_request_limit() -> None:
+    adapter = AnthropicClaudeClient(
+        Settings(anthropic_api_key=SecretStr("test-only")),
+        client=FakeClient(_response('{"result":"ok"}')),
+    )
+
+    with pytest.raises(ClaudeBudgetExceededError, match="Actual Claude usage"):
+        await adapter.complete_json(
+            system="system",
+            user="input",
+            response_schema=JsonResult,
+            decision=_decision(request_cost_limit_usd=0.000001),
+        )
+
+
+@pytest.mark.asyncio
+async def test_adapter_enforces_request_timeout() -> None:
+    class SlowMessages(FakeMessages):
+        async def create(self, **kwargs: object) -> object:
+            self.request = kwargs
+            await asyncio.sleep(0.1)
+            return self.response
+
+    class SlowClient(FakeClient):
+        def __init__(self) -> None:
+            self.endpoint = SlowMessages(_response('{"result":"ok"}'))
+
+    adapter = AnthropicClaudeClient(
+        Settings(
+            anthropic_api_key=SecretStr("test-only"),
+            claude_api_timeout_seconds=0.001,
+        ),
+        client=SlowClient(),
+    )
+
+    with pytest.raises(ClaudeTimeoutError):
+        await adapter.complete_json(
+            system="system",
+            user="input",
+            response_schema=JsonResult,
+            decision=_decision(),
+        )
+
+
+@pytest.mark.asyncio
+async def test_adapter_requires_key_before_initializing_provider_client() -> None:
+    adapter = AnthropicClaudeClient(Settings())
+
+    with pytest.raises(ClaudeConfigurationError, match="ANTHROPIC_API_KEY"):
+        await adapter.complete_json(
+            system="system",
+            user="input",
+            response_schema=JsonResult,
+            decision=_decision(),
+        )
+
+
+@pytest.mark.asyncio
+async def test_adapter_retries_only_within_configured_bound(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class TransientConnectionError(Exception):
+        pass
+
+    monkeypatch.setattr(
+        "sga.llm.anthropic_client.anthropic.APIConnectionError",
+        TransientConnectionError,
+    )
+    calls = 0
+
+    class FlakyMessages(FakeMessages):
+        async def create(self, **kwargs: object) -> object:
+            nonlocal calls
+            self.request = kwargs
+            calls += 1
+            if calls == 1:
+                raise TransientConnectionError
+            return self.response
+
+    class FlakyClient(FakeClient):
+        def __init__(self) -> None:
+            self.endpoint = FlakyMessages(_response('{"result":"ok"}'))
+
+    adapter = AnthropicClaudeClient(
+        Settings(anthropic_api_key=SecretStr("test-only"), claude_max_retries=1),
+        client=FlakyClient(),
+    )
+
+    async def no_delay(
+        retry_index: int,
+        error: object = None,
+    ) -> None:
+        _ = retry_index, error
+
+    monkeypatch.setattr(adapter, "_backoff", no_delay)
+    completion = await adapter.complete_json(
+        system="system",
+        user="input",
+        response_schema=JsonResult,
+        decision=_decision(),
+    )
+
+    assert JsonResult.model_validate_json(completion.text).result == "ok"
+    assert calls == 2
+    assert completion.telemetry.retry_count == 1
