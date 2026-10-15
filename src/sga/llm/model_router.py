@@ -1,6 +1,12 @@
+from math import isfinite
+
 from sga.config import Settings
 from sga.errors import ClaudeBudgetExceededError, ClaudeConfigurationError
-from sga.llm.model_registry import ModelSpec, build_registry
+from sga.llm.model_registry import (
+    CAPABILITY_REGISTRY_VERSION,
+    ModelSpec,
+    build_registry,
+)
 from sga.llm.schemas import ModelTier, ReasoningEffort, RouteRequest, RoutingDecision
 
 TIER_ORDER: tuple[ModelTier, ...] = ("fast", "balanced", "advanced")
@@ -23,14 +29,17 @@ class ModelRouter:
             raise ClaudeConfigurationError(
                 f"The {tier} Claude model tier is not configured"
             )
+        if not spec.approved:
+            raise ClaudeConfigurationError(
+                f"Claude model {spec.model_id!r} is not in the approved "
+                f"{CAPABILITY_REGISTRY_VERSION} registry"
+            )
         effort = self._effort(request, tier)
         if effort not in spec.supported_efforts:
             raise ClaudeConfigurationError(
                 f"Effort {effort!r} is unsupported for configured {tier} model"
             )
-        thinking_mode = (
-            "adaptive" if "adaptive" in spec.thinking_modes else "none"
-        )
+        thinking_mode = next(iter(spec.thinking_modes))
         if not spec.structured_outputs:
             raise ClaudeConfigurationError(
                 f"Structured output is unsupported for configured {tier} model"
@@ -42,7 +51,17 @@ class ModelRouter:
         )
         if output_tokens < 1:
             raise ClaudeBudgetExceededError("No Claude output-token budget remains")
-        estimated_input = max(1, (request.evidence_chars + 3) // 4)
+        estimated_input = request.estimated_input_tokens
+        if estimated_input is None:
+            if request.evidence_chars < 0:
+                raise ClaudeBudgetExceededError("Invalid Claude input-size estimate")
+            estimated_input = request.evidence_chars * 4 + 512
+        if (
+            not isinstance(estimated_input, int)
+            or isinstance(estimated_input, bool)
+            or estimated_input < 1
+        ):
+            raise ClaudeBudgetExceededError("Invalid Claude input-token bound")
         if estimated_input > self.settings.claude_max_input_tokens:
             raise ClaudeBudgetExceededError(
                 "Estimated request tokens exceed the configured input-token budget"
@@ -51,11 +70,21 @@ class ModelRouter:
             raise ClaudeBudgetExceededError(
                 "Estimated request tokens exceed the configured model context"
             )
-        estimated_cost = spec.estimate_cost(estimated_input, output_tokens)
-        cost_limit = min(
+        estimated_cost = spec.maximum_cost(estimated_input, output_tokens)
+        if not isfinite(estimated_cost):
+            raise ClaudeBudgetExceededError("Unable to establish a finite Claude cost bound")
+        request_limits = [
             request.request_cost_limit_usd,
+            self.settings.claude_request_cost_limit_usd,
             spec.maximum_request_cost_usd,
             self.settings.claude_audit_cost_limit_usd,
+        ]
+        if request.remaining_audit_budget_usd is not None:
+            request_limits.append(request.remaining_audit_budget_usd)
+        if any(not isfinite(limit) or limit <= 0 for limit in request_limits):
+            raise ClaudeBudgetExceededError("Invalid Claude request or audit cost budget")
+        cost_limit = min(
+            *request_limits,
         )
         if estimated_cost > cost_limit:
             raise ClaudeBudgetExceededError(
@@ -71,6 +100,7 @@ class ModelRouter:
             max_output_tokens=output_tokens,
             estimated_cost_usd=estimated_cost,
             request_cost_limit_usd=cost_limit,
+            task_cost_limit_usd=request.request_cost_limit_usd,
             explanation=self._explanation(request, tier, effort, estimated_input),
             escalation_count=1 if request.prior_validation_failures else 0,
         )
@@ -95,18 +125,19 @@ class ModelRouter:
             raise ClaudeConfigurationError(
                 "Validation escalation requires a high-quality task"
             )
-        current = self._initial_tier(request)
+        current = request.current_tier or self._initial_tier(request)
         next_index = TIER_ORDER.index(current) + 1
         if next_index >= len(TIER_ORDER):
             raise ClaudeConfigurationError("No approved Claude escalation tier remains")
         return TIER_ORDER[next_index]
 
-    @staticmethod
-    def _effort(request: RouteRequest, tier: ModelTier) -> ReasoningEffort:
-        if request.quality == "routine" or request.latency == "low":
+    def _effort(self, request: RouteRequest, tier: ModelTier) -> ReasoningEffort:
+        if request.quality == "routine":
             return "low"
         if request.quality == "high":
             return "high"
+        if request.latency == "low":
+            return "low"
         return "medium"
 
     @staticmethod
@@ -126,3 +157,6 @@ class ModelRouter:
 
 def get_model_spec(settings: Settings, tier: ModelTier) -> ModelSpec:
     return build_registry(settings)[tier]
+
+
+

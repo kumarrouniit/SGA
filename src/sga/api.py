@@ -30,6 +30,7 @@ from sga.link_audit.engine import LinkIntelligenceEngine
 from sga.link_audit.middleware import LinkAuditBodyLimitMiddleware
 from sga.link_audit.schemas import LinkAuditRequest, LinkAuditResponse
 from sga.llm.anthropic_client import AnthropicClaudeClient, ClaudeJsonClient
+from sga.llm.budget import BudgetCoordinator
 from sga.observability import configure_logging
 from sga.onpage_audit.engine import OnPageContentEngine
 from sga.onpage_audit.schemas import OnPageAuditRequest, OnPageAuditResponse
@@ -468,11 +469,19 @@ def create_app(
 ) -> FastAPI:
     configure_logging()
     configured_settings = settings or get_settings()
-    client = claude_client or AnthropicClaudeClient(configured_settings)
+    budget_coordinator = BudgetCoordinator(
+        configured_settings.claude_audit_cost_limit_usd,
+        configured_settings.claude_request_cost_limit_usd,
+    )
+    client = claude_client or AnthropicClaudeClient(
+        configured_settings,
+        budget_coordinator=budget_coordinator,
+    )
     seo_agent = SeoAgent(
         settings=configured_settings,
         client=client,
         inference_slot=BoundedSemaphore(value=1),
+        budget_coordinator=budget_coordinator,
     )
     main_agent = MainAgent(seo_agent, configured_settings)
 
@@ -510,6 +519,7 @@ def create_app(
         client=client,
         settings=configured_settings,
         inference_slot=seo_agent.inference_slot,
+        budget_coordinator=budget_coordinator,
     )
     app.state.keyword_audit_slot = BoundedSemaphore(value=1)
     app.add_middleware(

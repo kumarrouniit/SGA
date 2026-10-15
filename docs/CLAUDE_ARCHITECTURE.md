@@ -18,33 +18,44 @@ and cost/token limits.
 
 1. FastAPI validates request data against the endpoint's Pydantic request model.
 2. The main agent classifies the supplied task and asks the deterministic
-   router for a configured tier and effort.
+   router for an allowlisted tier and compatible effort. The registry is
+   versioned and unknown model IDs fail closed.
 3. The SEO agent calls the async Anthropic Messages adapter using the chosen
    model, bounded token limits, JSON-schema output, and configured thinking
    mode. No external URL is fetched as part of this request.
-4. The adapter checks the response schema and stop reason, computes an
-   estimated cost from returned token usage, and rejects output exceeding the
-   request's reconciled budget.
+4. Before dispatch, the adapter verifies the complete serialized prompt and
+   schema against a UTF-8-byte-based input bound with framing margin. It
+   reserves the maximum possible input/output cost atomically. Each response
+   reconciles that reservation using Anthropic's uncached, cache-read,
+   5-minute cache-creation, and 1-hour cache-creation usage fields. Attempts
+   without usage remain charged at their full reservation.
 5. Endpoint-specific validation checks that model-cited evidence references
    were actually supplied. Unsupported or invalid output returns an explicit
    error, never a success-shaped fallback.
 
 The adapter disables the SDK's implicit retries and implements a small,
 bounded retry policy only for retryable rate-limit, connection, and transient
-server failures. Authentication, timeout, invalid output, budget and
-configuration failures are not retried. Cancellation is propagated.
+server failures. Every retry reserves independently, and retry/escalation spend
+is cumulative within the logical audit. The effective cap is the minimum of
+the task, tier, global request, audit, and remaining audit budgets. Overlapping
+audits use a shared, atomic reservation ceiling. Authentication, timeout,
+invalid output, budget and configuration failures are not retried.
+Cancellation is propagated.
 
 ## Privacy and observability
 
 Application telemetry records model ID, tier/effort, task category, latency,
-token counts, estimated cost, retry count, output validation status, and
-escalation count. It does not record API keys, request prompts, page content,
-or full provider responses. Do not add evidence-bearing fields to log records.
+token counts, usage-based cost estimate, retry count, output validation
+status, and escalation count. Neither preflight nor telemetry cost estimates
+are actual billed amounts. It does not record API keys, request prompts, page
+content, or full provider responses. Do not add evidence-bearing fields to
+log records.
 
-Pricing is a configurable estimate. It can differ from billing due to current
-provider pricing, tokenization, discounts, caching, and other provider-side
-factors. Operators must review current pricing and set per-tier price and
-request limits.
+Token preflight uses a conservative local bound and does not call the token
+counting endpoint. Ordinary tests remain offline and do not make paid model
+calls. Pricing defaults and cache-duration categories are documented in
+[MODEL_ROUTING_POLICY.md](./MODEL_ROUTING_POLICY.md); usage multiplied by
+configured prices remains an estimate and can differ from the invoice.
 
 ## Deterministic features
 

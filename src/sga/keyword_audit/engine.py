@@ -46,7 +46,11 @@ from sga.keyword_audit.schemas import (
 )
 from sga.link_audit.engine import LinkIntelligenceEngine, _normalize_url
 from sga.link_audit.schemas import LinkAuditRequest
-from sga.llm.anthropic_client import ClaudeJsonClient, estimate_input_chars
+from sga.llm.anthropic_client import (
+    ClaudeJsonClient,
+    estimate_request_input_tokens,
+)
+from sga.llm.budget import BudgetCoordinator
 from sga.llm.model_router import ModelRouter
 from sga.llm.schemas import RouteRequest
 
@@ -115,12 +119,21 @@ class KeywordIntelligenceEngine:
         settings: Settings | None = None,
         inference_slot: BoundedSemaphore | None = None,
         model_router: ModelRouter | None = None,
+        budget_coordinator: BudgetCoordinator | None = None,
     ) -> None:
         self.client = client
         self.settings = settings
         self.inference_slot = inference_slot
         self.model_router = model_router or (
             ModelRouter(settings) if settings is not None else None
+        )
+        self.budget_coordinator = budget_coordinator or (
+            BudgetCoordinator(
+                settings.claude_audit_cost_limit_usd,
+                settings.claude_request_cost_limit_usd,
+            )
+            if settings is not None
+            else None
         )
 
     def analyze(self, crawl: CrawlResponse, request: KeywordAuditRequest) -> KeywordAuditResponse:
@@ -267,7 +280,12 @@ class KeywordIntelligenceEngine:
         self,
         candidates: list[KeywordCandidate],
     ) -> list[KeywordCandidate]:
-        if self.client is None or self.settings is None or self.inference_slot is None:
+        if (
+            self.client is None
+            or self.settings is None
+            or self.inference_slot is None
+            or self.budget_coordinator is None
+        ):
             raise ClaudeConfigurationError(
                 "Model intent advice requires configured Claude client and settings"
             )
@@ -280,6 +298,7 @@ class KeywordIntelligenceEngine:
             return candidates
         if not self.inference_slot.acquire(blocking=False):
             raise InferenceBusyError
+        budget = self.budget_coordinator.begin_audit()
         try:
             user = _json([item.keyword for item in ambiguous])
             system = (
@@ -288,18 +307,21 @@ class KeywordIntelligenceEngine:
                 "matching the schema. These are advisory hypotheses only; do not "
                 "claim rankings, demand, user behavior, or company facts."
             )
+            input_token_bound = estimate_request_input_tokens(
+                system,
+                user,
+                ModelIntentAdvisoryResponse.model_json_schema(),
+            )
             decision = self.model_router.route(
                 RouteRequest(
                     task_category="keyword_intent",
-                    evidence_chars=estimate_input_chars(
-                        system,
-                        user,
-                        ModelIntentAdvisoryResponse,
-                    ),
+                    evidence_chars=len(user),
                     quality="routine",
                     latency="standard",
                     token_budget=min(256, self.settings.claude_max_output_tokens),
                     request_cost_limit_usd=self.settings.claude_request_cost_limit_usd,
+                    estimated_input_tokens=input_token_bound,
+                    remaining_audit_budget_usd=budget.remaining_usd,
                 )
             )
             completion = asyncio.run(
@@ -308,9 +330,11 @@ class KeywordIntelligenceEngine:
                     user=user,
                     response_schema=ModelIntentAdvisoryResponse,
                     decision=decision,
+                    budget=budget,
                 )
             )
         finally:
+            budget.close()
             self.inference_slot.release()
         try:
             advisory_response = ModelIntentAdvisoryResponse.model_validate_json(

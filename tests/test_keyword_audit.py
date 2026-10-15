@@ -39,6 +39,7 @@ from sga.keyword_audit.schemas import (
     TargetTopic,
 )
 from sga.link_audit.schemas import PageTopicMapping
+from sga.llm.budget import AuditBudget
 from sga.llm.schemas import (
     ClaudeCompletion,
     ClaudeTelemetry,
@@ -447,8 +448,9 @@ def test_model_advisory_is_opt_in_and_does_not_override_deterministic_intent() -
             user: str,
             response_schema: type[BaseModel],
             decision: RoutingDecision,
+            budget: AuditBudget | None = None,
         ) -> ClaudeCompletion:
-            _ = system, user, response_schema, decision
+            _ = system, user, response_schema, decision, budget
             return ClaudeCompletion(
                 text=json.dumps(
                     {
@@ -506,8 +508,9 @@ def test_model_advisory_errors_are_explicit() -> None:
             user: str,
             response_schema: type[BaseModel],
             decision: RoutingDecision,
+            budget: AuditBudget | None = None,
         ) -> ClaudeCompletion:
-            _ = system, user, response_schema, decision
+            _ = system, user, response_schema, decision, budget
             raise ClaudeTimeoutError
 
     crawl = make_crawl(make_page("/"))

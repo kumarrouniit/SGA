@@ -1,16 +1,17 @@
 import asyncio
-import json
 import logging
 from typing import Literal
 
 from langgraph.graph import END, START, StateGraph
 from typing_extensions import TypedDict
 
-from sga.agents.seo_agent import SeoAgent
+from sga.agents.seo_agent import SeoAgent, seo_analysis_prompt
 from sga.config import Settings
+from sga.llm.anthropic_client import estimate_request_input_tokens
+from sga.llm.budget import AuditBudget
 from sga.llm.model_router import ModelRouter
 from sga.llm.schemas import RouteRequest, RoutingDecision
-from sga.schemas import SeoAnalysisRequest, SeoAnalysisResponse
+from sga.schemas import SeoAnalysis, SeoAnalysisRequest, SeoAnalysisResponse
 
 logger = logging.getLogger(__name__)
 
@@ -19,6 +20,7 @@ class AgentState(TypedDict, total=False):
     request: SeoAnalysisRequest
     route: Literal["deterministic", "claude"]
     decision: RoutingDecision
+    budget: AuditBudget
     result: SeoAnalysisResponse
 
 
@@ -50,10 +52,12 @@ class MainAgent:
         import time
 
         started = time.perf_counter()
+        budget = self.seo_agent.budget_coordinator.begin_audit()
         try:
-            state = await self.graph.ainvoke({"request": request})
+            state = await self.graph.ainvoke({"request": request, "budget": budget})
             return state["result"]
         finally:
+            budget.close()
             logger.info(
                 "langgraph_execution_completed",
                 extra={
@@ -67,14 +71,19 @@ class MainAgent:
 
     def _route_request(self, state: AgentState) -> AgentState:
         request = state.get("request")
-        if request is None:
+        budget = state.get("budget")
+        if request is None or budget is None:
             raise RuntimeError("Main Agent state is missing its SEO request")
         if request.http_status == 404 or (
             request.http_status is not None and request.http_status >= 500
         ):
             return {"route": "deterministic"}
-        evidence_size = len(
-            json.dumps(request.supplied_evidence(), ensure_ascii=True)
+        system, user = seo_analysis_prompt(request)
+        evidence_size = len(user)
+        input_token_bound = estimate_request_input_tokens(
+            system,
+            user,
+            SeoAnalysis.model_json_schema(),
         )
         complex_content = evidence_size > 8_000 or len(request.headings or []) > 12
         category = (
@@ -91,6 +100,8 @@ class MainAgent:
                 latency="standard",
                 token_budget=self.router.settings.claude_max_output_tokens,
                 request_cost_limit_usd=self.router.settings.claude_request_cost_limit_usd,
+                estimated_input_tokens=input_token_bound,
+                remaining_audit_budget_usd=budget.remaining_usd,
             )
         )
         logger.info(
@@ -117,11 +128,13 @@ class MainAgent:
     async def _run_claude(self, state: AgentState) -> AgentState:
         request = state.get("request")
         decision = state.get("decision")
-        if request is None or decision is None:
+        budget = state.get("budget")
+        if request is None or decision is None or budget is None:
             raise RuntimeError("Claude route state is missing request or decision")
         return {
             "result": await self.seo_agent.analyze(
                 request,
                 decision,
+                budget,
             )
         }

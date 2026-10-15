@@ -42,6 +42,10 @@ Supported settings use the `SGA_` prefix:
 | `SGA_CLAUDE_MAX_RETRIES` | `2` | Bounded transient-failure retries (maximum 3) |
 | `SGA_CLAUDE_REQUEST_COST_LIMIT_USD` | `0.10` | Request cost guard; tier-specific limits also apply |
 | `SGA_CLAUDE_AUDIT_COST_LIMIT_USD` | `0.50` | Aggregate audit and escalation cost guard |
+| `SGA_CLAUDE_FAST_CACHE_WRITE_1H_USD_PER_MILLION` | `0.20` | Haiku 5.5 one-hour prompt-cache creation price |
+| `SGA_CLAUDE_BALANCED_CACHE_WRITE_1H_USD_PER_MILLION` | `4.0` | Sonnet 5.5 one-hour prompt-cache creation price |
+| `SGA_CLAUDE_ADVANCED_CACHE_WRITE_1H_USD_PER_MILLION` | `8.0` | Opus 5.5 one-hour prompt-cache creation price |
+| `SGA_CLAUDE_FAST_LARGE_INPUT_USD_PER_MILLION` | `0.50` | Haiku 5.5 input price for prompts above 100K tokens |
 | `SGA_CRAWLER_ENABLED` | `false` | Explicitly enable the local-only read-only crawl API |
 | `SGA_CRAWLER_TIMEOUT_SECONDS` | `10` | Per-request timeout (maximum 30 seconds) |
 | `SGA_CRAWLER_TOTAL_TIMEOUT_SECONDS` | `60` | Total crawl timeout (maximum 120 seconds) |
@@ -49,12 +53,17 @@ Supported settings use the `SGA_` prefix:
 | `SGA_CRAWLER_CACHE_TTL_SECONDS` | `60` | Bounded in-memory cache TTL; `0` disables cache |
 | `SGA_CRAWLER_USER_AGENT` | `SGAReadOnlyCrawler/1.0 (+https://guavatrees.com/robots)` | Descriptive user agent used for robots rules |
 
-Cost estimates rely on configurable token prices and are not guaranteed invoice
-totals. Check current Anthropic pricing and configure tier-specific input,
-output, cache, and cost values for the account. Keep keys in an untracked local
-`.env` file or secret manager, never in URLs or logs. A Claude API call occurs
-only for endpoints/tasks that explicitly need model analysis and only when a
-key is configured.
+The router accepts only the versioned Claude IDs and capabilities documented
+in [the routing policy](docs/MODEL_ROUTING_POLICY.md); arbitrary environment
+values do not approve new models. Cost ceilings are enforced before dispatch,
+including the global request limit, and shared reservations prevent overlapping
+audits from overspending. Token preflight uses all request content and a
+conservative local bound; it makes no token-count API call. Usage-based costs
+are estimates, not actual billed amounts. Review current Anthropic pricing and
+configure tier-specific prices. Keep keys in an untracked local `.env` file or
+secret manager, never in URLs or logs. A Claude API call occurs only for
+endpoints/tasks that explicitly need model analysis and only when a key is
+configured.
 
 ## Start the API
 
@@ -345,6 +354,12 @@ Run the offline test suite and Ruff:
 uv run --locked --no-sync pytest -q
 uv run --locked --no-sync ruff check .
 ```
+
+These commands use fake provider clients and do not call Anthropic's model or
+token-counting APIs. Deterministic M2–M5 audits continue to run without an API
+key. The unit coverage includes concurrent reservations, retries, escalation,
+token boundaries, model capability checks, cache pricing, and budget
+reconciliation.
 
 Run a fully mocked Claude-path benchmark with no external request:
 

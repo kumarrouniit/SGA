@@ -10,9 +10,15 @@ from sga.errors import (
     ClaudeBudgetExceededError,
     ClaudeConfigurationError,
     ClaudeTimeoutError,
+    ClaudeUnavailableError,
     ModelOutputError,
 )
-from sga.llm.anthropic_client import AnthropicClaudeClient
+from sga.llm.anthropic_client import (
+    AnthropicClaudeClient,
+    estimate_request_input_tokens,
+)
+from sga.llm.budget import BudgetCoordinator
+from sga.llm.model_registry import build_registry
 from sga.llm.schemas import RoutingDecision
 
 
@@ -27,7 +33,7 @@ def _decision(**overrides: Any) -> RoutingDecision:
         "model_id": "claude-haiku-5-5",
         "effort": "medium",
         "thinking_mode": "adaptive",
-        "max_input_tokens": 256,
+        "max_input_tokens": 4096,
         "max_output_tokens": 128,
         "estimated_cost_usd": 0.001,
         "request_cost_limit_usd": 0.02,
@@ -38,14 +44,29 @@ def _decision(**overrides: Any) -> RoutingDecision:
     return RoutingDecision(**values)
 
 
-def _response(text: str, stop_reason: str = "end_turn") -> SimpleNamespace:
+def _response(
+    text: str,
+    stop_reason: str = "end_turn",
+    *,
+    input_tokens: int = 20,
+    output_tokens: int = 10,
+    cache_read_tokens: int = 0,
+    cache_creation_5m_tokens: int = 0,
+    cache_creation_1h_tokens: int = 0,
+) -> SimpleNamespace:
     return SimpleNamespace(
         content=[SimpleNamespace(type="text", text=text)],
         usage=SimpleNamespace(
-            input_tokens=20,
-            output_tokens=10,
-            cache_read_input_tokens=0,
-            cache_creation_input_tokens=0,
+            input_tokens=input_tokens,
+            output_tokens=output_tokens,
+            cache_read_input_tokens=cache_read_tokens,
+            cache_creation_input_tokens=(
+                cache_creation_5m_tokens + cache_creation_1h_tokens
+            ),
+            cache_creation=SimpleNamespace(
+                ephemeral_5m_input_tokens=cache_creation_5m_tokens,
+                ephemeral_1h_input_tokens=cache_creation_1h_tokens,
+            ),
         ),
         stop_reason=stop_reason,
     )
@@ -100,6 +121,7 @@ async def test_adapter_uses_structured_output_and_validates_result() -> None:
         "effort": "medium",
     }
     assert client.endpoint.request["thinking"] == {"type": "adaptive"}
+    assert not hasattr(client.endpoint, "count_tokens")
 
 
 @pytest.mark.asyncio
@@ -132,7 +154,7 @@ async def test_adapter_rejects_invalid_or_truncated_output(
 async def test_adapter_reconciles_actual_cost_against_request_limit() -> None:
     adapter = AnthropicClaudeClient(
         Settings(anthropic_api_key=SecretStr("test-only")),
-        client=FakeClient(_response('{"result":"ok"}')),
+        client=FakeClient(_response('{"result":"ok"}', output_tokens=1_000_000)),
     )
 
     with pytest.raises(ClaudeBudgetExceededError, match="Actual Claude usage"):
@@ -140,7 +162,7 @@ async def test_adapter_reconciles_actual_cost_against_request_limit() -> None:
             system="system",
             user="input",
             response_schema=JsonResult,
-            decision=_decision(request_cost_limit_usd=0.000001),
+            decision=_decision(request_cost_limit_usd=0.001),
         )
 
 
@@ -187,6 +209,25 @@ async def test_adapter_requires_key_before_initializing_provider_client() -> Non
 
 
 @pytest.mark.asyncio
+async def test_adapter_preflight_counts_prompt_schema_and_framing_before_dispatch() -> None:
+    client = FakeClient(_response('{"result":"ok"}'))
+    adapter = AnthropicClaudeClient(
+        Settings(anthropic_api_key=SecretStr("test-only")),
+        client=client,
+    )
+
+    with pytest.raises(ClaudeBudgetExceededError, match="request-content token bound"):
+        await adapter.complete_json(
+            system="system prompt",
+            user="supplied evidence",
+            response_schema=JsonResult,
+            decision=_decision(max_input_tokens=512),
+        )
+
+    assert client.endpoint.request is None
+
+
+@pytest.mark.asyncio
 async def test_adapter_retries_only_within_configured_bound(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -224,6 +265,49 @@ async def test_adapter_retries_only_within_configured_bound(
         _ = retry_index, error
 
     monkeypatch.setattr(adapter, "_backoff", no_delay)
+    budget = BudgetCoordinator(0.02).begin_audit()
+    completion = await adapter.complete_json(
+        system="system",
+        user="input",
+        response_schema=JsonResult,
+        decision=_decision(),
+        budget=budget,
+    )
+
+    assert JsonResult.model_validate_json(completion.text).result == "ok"
+    assert calls == 2
+    assert completion.telemetry.retry_count == 1
+    input_bound = estimate_request_input_tokens(
+        "system",
+        "input",
+        JsonResult.model_json_schema(),
+    )
+    one_attempt_max = build_registry(adapter.settings)["fast"].maximum_cost(
+        input_bound,
+        128,
+    )
+    assert budget.spent_usd > completion.telemetry.estimated_cost_usd
+    assert budget.spent_usd == pytest.approx(
+        one_attempt_max + completion.telemetry.estimated_cost_usd
+    )
+    budget.close()
+
+
+@pytest.mark.asyncio
+async def test_adapter_prices_cache_read_and_both_write_durations_separately() -> None:
+    response = _response(
+        '{"result":"ok"}',
+        input_tokens=0,
+        output_tokens=0,
+        cache_read_tokens=1000,
+        cache_creation_5m_tokens=2000,
+        cache_creation_1h_tokens=3000,
+    )
+    adapter = AnthropicClaudeClient(
+        Settings(anthropic_api_key=SecretStr("test-only")),
+        client=FakeClient(response),
+    )
+
     completion = await adapter.complete_json(
         system="system",
         user="input",
@@ -231,6 +315,35 @@ async def test_adapter_retries_only_within_configured_bound(
         decision=_decision(),
     )
 
-    assert JsonResult.model_validate_json(completion.text).result == "ok"
-    assert calls == 2
-    assert completion.telemetry.retry_count == 1
+    assert completion.telemetry.estimated_cost_usd == pytest.approx(0.00086)
+    assert completion.telemetry.usage.cache_read_input_tokens == 1000
+    assert completion.telemetry.usage.cache_creation_5m_input_tokens == 2000
+    assert completion.telemetry.usage.cache_creation_1h_input_tokens == 3000
+
+
+@pytest.mark.asyncio
+async def test_adapter_reports_provider_connection_failure_without_network(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class ConnectionFailure(Exception):
+        pass
+
+    monkeypatch.setattr(
+        "sga.llm.anthropic_client.anthropic.APIConnectionError",
+        ConnectionFailure,
+    )
+    adapter = AnthropicClaudeClient(
+        Settings(
+            anthropic_api_key=SecretStr("test-only"),
+            claude_max_retries=0,
+        ),
+        client=FakeClient(ConnectionFailure()),
+    )
+
+    with pytest.raises(ClaudeUnavailableError):
+        await adapter.complete_json(
+            system="system",
+            user="input",
+            response_schema=JsonResult,
+            decision=_decision(),
+        )

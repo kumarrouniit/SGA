@@ -1,9 +1,14 @@
 from functools import lru_cache
+from math import isfinite
+from typing import Literal
 
 from pydantic import AliasChoices, Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from sga.crawler.urls import ALLOWED_HOSTS
+
+ClaudeEffortSetting = Literal["low", "medium", "high", "max"]
+ClaudeThinkingSetting = Literal["adaptive", "none"]
 
 
 class Settings(BaseSettings):
@@ -21,12 +26,12 @@ class Settings(BaseSettings):
     claude_fast_model: str = Field(default="claude-haiku-5-5", min_length=1, max_length=120)
     claude_balanced_model: str = Field(default="claude-sonnet-5-5", min_length=1, max_length=120)
     claude_advanced_model: str = Field(default="claude-opus-5-5", min_length=1, max_length=120)
-    claude_fast_efforts: list[str] = Field(default=["low", "medium", "high", "max"])
-    claude_balanced_efforts: list[str] = Field(default=["low", "medium", "high", "max"])
-    claude_advanced_efforts: list[str] = Field(default=["low", "medium", "high", "max"])
-    claude_fast_thinking_mode: str = Field(default="adaptive")
-    claude_balanced_thinking_mode: str = Field(default="adaptive")
-    claude_advanced_thinking_mode: str = Field(default="adaptive")
+    claude_fast_efforts: list[ClaudeEffortSetting] = Field(default=["low", "medium", "high", "max"])
+    claude_balanced_efforts: list[ClaudeEffortSetting] = Field(default=["low", "medium", "high", "max"])
+    claude_advanced_efforts: list[ClaudeEffortSetting] = Field(default=["low", "medium", "high", "max"])
+    claude_fast_thinking_mode: ClaudeThinkingSetting = Field(default="adaptive")
+    claude_balanced_thinking_mode: ClaudeThinkingSetting = Field(default="adaptive")
+    claude_advanced_thinking_mode: ClaudeThinkingSetting = Field(default="adaptive")
     claude_fast_context_tokens: int = Field(default=1_000_000, ge=256, le=1_000_000)
     claude_balanced_context_tokens: int = Field(default=1_000_000, ge=256, le=1_000_000)
     claude_advanced_context_tokens: int = Field(default=1_000_000, ge=256, le=1_000_000)
@@ -49,14 +54,21 @@ class Settings(BaseSettings):
     claude_fast_output_usd_per_million: float = Field(default=0.50, ge=0, le=1000)
     claude_fast_cache_read_usd_per_million: float = Field(default=0.01, ge=0, le=1000)
     claude_fast_cache_write_usd_per_million: float = Field(default=0.125, ge=0, le=1000)
+    claude_fast_cache_write_1h_usd_per_million: float = Field(default=0.20, ge=0, le=1000)
+    claude_fast_large_input_usd_per_million: float = Field(default=0.50, ge=0, le=1000)
+    claude_fast_large_cache_read_usd_per_million: float = Field(default=0.05, ge=0, le=1000)
+    claude_fast_large_cache_write_usd_per_million: float = Field(default=0.625, ge=0, le=1000)
+    claude_fast_large_cache_write_1h_usd_per_million: float = Field(default=1.0, ge=0, le=1000)
     claude_balanced_input_usd_per_million: float = Field(default=2.0, ge=0, le=1000)
     claude_balanced_output_usd_per_million: float = Field(default=10.0, ge=0, le=1000)
     claude_balanced_cache_read_usd_per_million: float = Field(default=0.10, ge=0, le=1000)
     claude_balanced_cache_write_usd_per_million: float = Field(default=2.50, ge=0, le=1000)
+    claude_balanced_cache_write_1h_usd_per_million: float = Field(default=4.0, ge=0, le=1000)
     claude_advanced_input_usd_per_million: float = Field(default=4.0, ge=0, le=1000)
     claude_advanced_output_usd_per_million: float = Field(default=20.0, ge=0, le=1000)
     claude_advanced_cache_read_usd_per_million: float = Field(default=0.20, ge=0, le=1000)
     claude_advanced_cache_write_usd_per_million: float = Field(default=5.0, ge=0, le=1000)
+    claude_advanced_cache_write_1h_usd_per_million: float = Field(default=8.0, ge=0, le=1000)
     crawler_enabled: bool = False
     crawler_timeout_seconds: float = Field(default=10.0, gt=0, le=30)
     crawler_total_timeout_seconds: float = Field(default=60.0, gt=0, le=120)
@@ -85,9 +97,11 @@ class Settings(BaseSettings):
 
     @field_validator("claude_fast_efforts", "claude_balanced_efforts", "claude_advanced_efforts")
     @classmethod
-    def validate_claude_efforts(cls, value: list[str]) -> list[str]:
-        supported = {"low", "medium", "high", "max"}
-        if not value or not set(value).issubset(supported):
+    def validate_claude_efforts(
+        cls,
+        value: list[ClaudeEffortSetting],
+    ) -> list[ClaudeEffortSetting]:
+        if not value:
             raise ValueError("Claude effort settings must use supported effort names")
         return sorted(set(value))
 
@@ -97,9 +111,39 @@ class Settings(BaseSettings):
         "claude_advanced_thinking_mode",
     )
     @classmethod
-    def validate_thinking_mode(cls, value: str) -> str:
-        if value not in {"adaptive", "none"}:
-            raise ValueError("Claude thinking mode must be adaptive or none")
+    def validate_thinking_mode(cls, value: ClaudeThinkingSetting) -> ClaudeThinkingSetting:
+        return value
+
+    @field_validator(
+        "claude_request_cost_limit_usd",
+        "claude_audit_cost_limit_usd",
+        "claude_fast_request_cost_limit_usd",
+        "claude_balanced_request_cost_limit_usd",
+        "claude_advanced_request_cost_limit_usd",
+        "claude_fast_input_usd_per_million",
+        "claude_fast_output_usd_per_million",
+        "claude_fast_cache_read_usd_per_million",
+        "claude_fast_cache_write_usd_per_million",
+        "claude_fast_cache_write_1h_usd_per_million",
+        "claude_fast_large_input_usd_per_million",
+        "claude_fast_large_cache_read_usd_per_million",
+        "claude_fast_large_cache_write_usd_per_million",
+        "claude_fast_large_cache_write_1h_usd_per_million",
+        "claude_balanced_input_usd_per_million",
+        "claude_balanced_output_usd_per_million",
+        "claude_balanced_cache_read_usd_per_million",
+        "claude_balanced_cache_write_usd_per_million",
+        "claude_balanced_cache_write_1h_usd_per_million",
+        "claude_advanced_input_usd_per_million",
+        "claude_advanced_output_usd_per_million",
+        "claude_advanced_cache_read_usd_per_million",
+        "claude_advanced_cache_write_usd_per_million",
+        "claude_advanced_cache_write_1h_usd_per_million",
+    )
+    @classmethod
+    def validate_finite_claude_costs(cls, value: float) -> float:
+        if not isfinite(value):
+            raise ValueError("Claude prices and cost limits must be finite")
         return value
 
 @lru_cache

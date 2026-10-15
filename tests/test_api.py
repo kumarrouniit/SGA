@@ -16,6 +16,7 @@ from sga.errors import (
     ClaudeUnavailableError,
     ModelOutputError,
 )
+from sga.llm.budget import AuditBudget
 from sga.llm.schemas import (
     ClaudeCompletion,
     ClaudeTelemetry,
@@ -53,6 +54,7 @@ class FakeClaudeClient:
     def __init__(self, result: dict[str, object] | Exception | str | None = None):
         self.result = result if result is not None else valid_analysis()
         self.calls: list[dict[str, object]] = []
+        self.reported_cost_usd = 0.0001
 
     async def complete_json(
         self,
@@ -61,7 +63,9 @@ class FakeClaudeClient:
         user: str,
         response_schema: type[BaseModel],
         decision: RoutingDecision,
+        budget: AuditBudget | None = None,
     ) -> ClaudeCompletion:
+        _ = budget
         self.calls.append(
             {
                 "system": system,
@@ -73,7 +77,7 @@ class FakeClaudeClient:
         if isinstance(self.result, Exception):
             raise self.result
         text = self.result if isinstance(self.result, str) else json.dumps(self.result)
-        return ClaudeCompletion(
+        completion = ClaudeCompletion(
             text=text,
             telemetry=ClaudeTelemetry(
                 model_id=decision.model_id,
@@ -81,11 +85,18 @@ class FakeClaudeClient:
                 task_category=decision.task_category,
                 latency_ms=2,
                 usage=ClaudeUsage(input_tokens=20, output_tokens=30),
-                estimated_cost_usd=0.0001,
+                estimated_cost_usd=self.reported_cost_usd,
                 retry_count=0,
                 validation_succeeded=True,
             ),
         )
+        if budget is not None:
+            reservation = budget.reserve(
+                decision.estimated_cost_usd,
+                decision.request_cost_limit_usd,
+            )
+            reservation.reconcile(completion.telemetry.estimated_cost_usd)
+        return completion
 
 
 def test_health_and_system_status_do_not_call_claude() -> None:
@@ -147,6 +158,91 @@ def test_semantic_seo_analysis_uses_configured_claude_tier() -> None:
     assert isinstance(decision, RoutingDecision)
     assert decision.tier == "fast"
     assert decision.effort == "medium"
+
+
+def test_validation_failure_escalates_once_and_tracks_actual_spend() -> None:
+    class ValidationThenValid(FakeClaudeClient):
+        async def complete_json(
+            self,
+            *,
+            system: str,
+            user: str,
+            response_schema: type[BaseModel],
+            decision: RoutingDecision,
+            budget: AuditBudget | None = None,
+        ) -> ClaudeCompletion:
+            self.result = {"invalid": "first response"} if not self.calls else valid_analysis()
+            self.reported_cost_usd = 0.0001
+            return await super().complete_json(
+                system=system,
+                user=user,
+                response_schema=response_schema,
+                decision=decision,
+                budget=budget,
+            )
+
+    client = ValidationThenValid()
+    response = TestClient(
+        create_app(Settings(anthropic_api_key=SecretStr("test-only")), client)
+    ).post(
+        "/api/v1/seo/analyze",
+        json={
+            "url": "https://example.com/services",
+            "http_status": 200,
+            "headings": [f"heading {index}" for index in range(13)],
+        },
+    )
+
+    assert response.status_code == 200
+    assert [call["decision"].tier for call in client.calls] == [
+        "balanced",
+        "advanced",
+    ]
+    assert client.calls[1]["decision"].escalation_count == 1
+
+
+def test_escalation_is_rejected_when_cumulative_budget_is_insufficient() -> None:
+    class ExpensiveFirstAttempt(FakeClaudeClient):
+        async def complete_json(
+            self,
+            *,
+            system: str,
+            user: str,
+            response_schema: type[BaseModel],
+            decision: RoutingDecision,
+            budget: AuditBudget | None = None,
+        ) -> ClaudeCompletion:
+            self.result = {"invalid": "first response"}
+            self.reported_cost_usd = decision.estimated_cost_usd * 0.99
+            return await super().complete_json(
+                system=system,
+                user=user,
+                response_schema=response_schema,
+                decision=decision,
+                budget=budget,
+            )
+
+    client = ExpensiveFirstAttempt()
+    response = TestClient(
+        create_app(
+            Settings(
+                anthropic_api_key=SecretStr("test-only"),
+                claude_request_cost_limit_usd=0.015,
+                claude_max_output_tokens=128,
+            ),
+            client,
+        )
+    ).post(
+        "/api/v1/seo/analyze",
+        json={
+            "url": "https://example.com/services",
+            "http_status": 200,
+            "headings": [f"heading {index}" for index in range(13)],
+        },
+    )
+
+    assert response.status_code == 502
+    assert len(client.calls) == 1
 
 
 def test_unconfigured_inference_fails_without_fabricated_analysis() -> None:
@@ -227,6 +323,7 @@ def test_health_stays_responsive_during_inference() -> None:
             user: str,
             response_schema: type[BaseModel],
             decision: RoutingDecision,
+            budget: AuditBudget | None = None,
         ) -> ClaudeCompletion:
             entered.set()
             await asyncio.to_thread(release.wait, 3)
@@ -235,6 +332,7 @@ def test_health_stays_responsive_during_inference() -> None:
                 user=user,
                 response_schema=response_schema,
                 decision=decision,
+                budget=budget,
             )
 
     client = TestClient(

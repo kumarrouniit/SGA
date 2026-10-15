@@ -3,6 +3,7 @@ import json
 import logging
 import random
 import time
+from math import isfinite
 from typing import Protocol, cast
 
 import anthropic
@@ -18,6 +19,7 @@ from sga.errors import (
     ClaudeUnavailableError,
     ModelOutputError,
 )
+from sga.llm.budget import AuditBudget, BudgetCoordinator
 from sga.llm.model_registry import build_registry
 from sga.llm.schemas import (
     ClaudeCompletion,
@@ -27,6 +29,7 @@ from sga.llm.schemas import (
 )
 
 logger = logging.getLogger(__name__)
+REQUEST_TOKEN_OVERHEAD = 512
 
 
 class MessagesEndpoint(Protocol):
@@ -46,6 +49,7 @@ class ClaudeJsonClient(Protocol):
         user: str,
         response_schema: type[BaseModel],
         decision: RoutingDecision,
+        budget: AuditBudget | None = None,
     ) -> ClaudeCompletion: ...
 
 
@@ -56,9 +60,14 @@ class AnthropicClaudeClient:
         self,
         settings: Settings,
         client: AsyncClientProtocol | None = None,
+        budget_coordinator: BudgetCoordinator | None = None,
     ) -> None:
         self.settings = settings
         self._client = client
+        self.budget_coordinator = budget_coordinator or BudgetCoordinator(
+            settings.claude_audit_cost_limit_usd,
+            settings.claude_request_cost_limit_usd,
+        )
 
     async def complete_json(
         self,
@@ -67,9 +76,67 @@ class AnthropicClaudeClient:
         user: str,
         response_schema: type[BaseModel],
         decision: RoutingDecision,
+        budget: AuditBudget | None = None,
+    ) -> ClaudeCompletion:
+        owns_budget = budget is None
+        active_budget = budget or self.budget_coordinator.begin_audit()
+        try:
+            return await self._complete_json(
+                system=system,
+                user=user,
+                response_schema=response_schema,
+                decision=decision,
+                budget=active_budget,
+            )
+        finally:
+            if owns_budget:
+                active_budget.close()
+
+    async def _complete_json(
+        self,
+        *,
+        system: str,
+        user: str,
+        response_schema: type[BaseModel],
+        decision: RoutingDecision,
+        budget: AuditBudget,
     ) -> ClaudeCompletion:
         client = self._get_client()
         schema = response_schema.model_json_schema()
+        spec = build_registry(self.settings)[decision.tier]
+        if spec.model_id != decision.model_id or not spec.approved:
+            raise ClaudeConfigurationError(
+                f"Claude model {decision.model_id!r} is not approved"
+            )
+        if (
+            decision.effort not in spec.supported_efforts
+            or decision.thinking_mode not in spec.thinking_modes
+            or not spec.structured_outputs
+            or decision.max_output_tokens > spec.output_tokens
+        ):
+            raise ClaudeConfigurationError(
+                "Claude route uses unsupported model capabilities"
+            )
+        input_token_bound = estimate_request_input_tokens(system, user, schema)
+        if (
+            input_token_bound > decision.max_input_tokens
+            or input_token_bound > self.settings.claude_max_input_tokens
+            or input_token_bound + decision.max_output_tokens > spec.context_tokens
+        ):
+            raise ClaudeBudgetExceededError(
+                "Conservative request-content token bound exceeds the routed input or context budget"
+            )
+        maximum_cost = spec.maximum_cost(
+            input_token_bound,
+            decision.max_output_tokens,
+        )
+        if (
+            not isfinite(maximum_cost)
+            or maximum_cost > decision.request_cost_limit_usd
+        ):
+            raise ClaudeBudgetExceededError(
+                "Conservative Claude request reservation exceeds the configured budget"
+            )
         request = {
             "model": decision.model_id,
             "max_tokens": decision.max_output_tokens,
@@ -84,13 +151,22 @@ class AnthropicClaudeClient:
             request["thinking"] = {"type": "adaptive"}
         retries = 0
         started = time.perf_counter()
+        usage: ClaudeUsage | None = None
+        cost = 0.0
         while True:
+            reservation = budget.reserve(
+                maximum_cost,
+                decision.request_cost_limit_usd,
+            )
             try:
-                response = await asyncio.wait_for(
-                    client.messages.create(**request),
-                    timeout=self.settings.claude_api_timeout_seconds,
-                )
-                break
+                try:
+                    response = await asyncio.wait_for(
+                        client.messages.create(**request),
+                        timeout=self.settings.claude_api_timeout_seconds,
+                    )
+                except BaseException:
+                    reservation.reconcile(None)
+                    raise
             except asyncio.CancelledError:
                 logger.info(
                     "claude_request_cancelled",
@@ -136,23 +212,32 @@ class AnthropicClaudeClient:
                     raise ClaudeAuthenticationError from exc
                 raise ClaudeUnavailableError from exc
 
+            try:
+                usage = self._usage(response)
+                cost = spec.estimate_cost(
+                    usage.input_tokens,
+                    usage.output_tokens,
+                    usage.cache_read_input_tokens,
+                    usage.cache_creation_5m_input_tokens,
+                    usage.cache_creation_1h_input_tokens,
+                    total_input_tokens=(
+                        usage.input_tokens
+                        + usage.cache_read_input_tokens
+                        + usage.cache_creation_input_tokens
+                    ),
+                )
+            except BaseException:
+                reservation.reconcile(None)
+                raise
+            reservation.reconcile(cost)
+            if cost > decision.request_cost_limit_usd:
+                raise ClaudeBudgetExceededError(
+                    "Actual Claude usage exceeded the reconciled request budget"
+                )
+            break
+
+        assert usage is not None
         latency_ms = (time.perf_counter() - started) * 1000
-        usage = self._usage(response)
-        spec = next(
-            spec
-            for spec in build_registry(self.settings).values()
-            if spec.model_id == decision.model_id
-        )
-        cost = spec.estimate_cost(
-            usage.input_tokens,
-            usage.output_tokens,
-            usage.cache_read_input_tokens,
-            usage.cache_creation_input_tokens,
-        )
-        if cost > decision.request_cost_limit_usd:
-            raise ClaudeBudgetExceededError(
-                "Actual Claude usage exceeded the reconciled request budget"
-            )
         raw_output = self._text(response)
         if getattr(response, "stop_reason", None) in {
             "max_tokens",
@@ -220,16 +305,51 @@ class AnthropicClaudeClient:
     @staticmethod
     def _usage(response: object) -> ClaudeUsage:
         raw = getattr(response, "usage", None)
+        if raw is None:
+            raise ModelOutputError("Claude response did not include usage data")
 
-        def usage_count(name: str) -> int:
-            value = getattr(raw, name, 0)
-            return value if isinstance(value, int) and value >= 0 else 0
+        def usage_count(name: str, *, required: bool = False) -> int:
+            value = getattr(raw, name, None)
+            if value is None and not required:
+                return 0
+            if (
+                not isinstance(value, int)
+                or isinstance(value, bool)
+                or value < 0
+            ):
+                raise ModelOutputError(
+                    f"Claude response contained invalid {name} usage"
+                )
+            return value
+
+        input_tokens = usage_count("input_tokens", required=True)
+        output_tokens = usage_count("output_tokens", required=True)
+        cache_creation_total = usage_count("cache_creation_input_tokens")
+        cache_creation = getattr(raw, "cache_creation", None)
+        if cache_creation is None:
+            cache_creation_5m = 0
+            cache_creation_1h = cache_creation_total
+        else:
+            cache_creation_5m = usage_count_from(
+                cache_creation, "ephemeral_5m_input_tokens"
+            )
+            cache_creation_1h = usage_count_from(
+                cache_creation, "ephemeral_1h_input_tokens"
+            )
+            duration_total = cache_creation_5m + cache_creation_1h
+            if cache_creation_total and cache_creation_total != duration_total:
+                raise ModelOutputError(
+                    "Claude cache-creation usage totals do not reconcile"
+                )
+            cache_creation_total = duration_total
 
         return ClaudeUsage(
-            input_tokens=usage_count("input_tokens"),
-            output_tokens=usage_count("output_tokens"),
+            input_tokens=input_tokens,
+            output_tokens=output_tokens,
             cache_read_input_tokens=usage_count("cache_read_input_tokens"),
-            cache_creation_input_tokens=usage_count("cache_creation_input_tokens"),
+            cache_creation_input_tokens=cache_creation_total,
+            cache_creation_5m_input_tokens=cache_creation_5m,
+            cache_creation_1h_input_tokens=cache_creation_1h,
         )
 
     @staticmethod
@@ -297,3 +417,25 @@ def estimate_input_chars(system: str, user: str, schema: type[BaseModel]) -> int
     return len(system) + len(user) + len(
         json.dumps(schema.model_json_schema(), separators=(",", ":"))
     )
+
+
+def estimate_request_input_tokens(
+    system: str,
+    user: str,
+    schema: dict[str, object],
+) -> int:
+    schema_text = json.dumps(schema, separators=(",", ":"), ensure_ascii=True)
+    request_bytes = sum(
+        len(value.encode("utf-8"))
+        for value in (system, user, schema_text)
+    )
+    return request_bytes + REQUEST_TOKEN_OVERHEAD
+
+
+def usage_count_from(raw: object, name: str) -> int:
+    value = getattr(raw, name, None)
+    if value is None:
+        return 0
+    if not isinstance(value, int) or isinstance(value, bool) or value < 0:
+        raise ModelOutputError(f"Claude response contained invalid {name} usage")
+    return value

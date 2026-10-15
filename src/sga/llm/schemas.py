@@ -28,6 +28,7 @@ class RoutingDecision(BaseModel):
     request_cost_limit_usd: float = Field(gt=0)
     explanation: str = Field(min_length=1, max_length=500)
     escalation_count: int = Field(ge=0, le=1)
+    task_cost_limit_usd: float | None = Field(default=None, gt=0)
 
 
 @dataclass(frozen=True, slots=True)
@@ -40,6 +41,9 @@ class RouteRequest:
     request_cost_limit_usd: float
     prior_validation_failures: int = 0
     calls_made: int = 0
+    estimated_input_tokens: int | None = None
+    remaining_audit_budget_usd: float | None = None
+    current_tier: ModelTier | None = None
 
 
 class ClaudeUsage(BaseModel):
@@ -49,6 +53,8 @@ class ClaudeUsage(BaseModel):
     output_tokens: int = Field(ge=0)
     cache_read_input_tokens: int = Field(default=0, ge=0)
     cache_creation_input_tokens: int = Field(default=0, ge=0)
+    cache_creation_5m_input_tokens: int = Field(default=0, ge=0)
+    cache_creation_1h_input_tokens: int = Field(default=0, ge=0)
 
 
 class ClaudeTelemetry(BaseModel):
