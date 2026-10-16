@@ -1,6 +1,6 @@
 import socket
+from dataclasses import dataclass
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 from conftest import (
@@ -35,6 +35,12 @@ SAMPLE_DNS_RESULTS = [
 ]
 
 
+@dataclass
+class FakeNetworkTestConfig:
+    rootpath: Path
+    args: list[str]
+
+
 def test_external_dns_lookup_is_blocked_by_default() -> None:
     with pytest.raises(RuntimeError, match="External DNS lookup blocked"):
         socket.getaddrinfo("api.anthropic.com", 443)
@@ -65,16 +71,22 @@ def test_authorized_policy_allows_anthropic_hostname_and_resolved_tcp_address(
         port: int | str | None,
         *_: object,
         **__: object,
-    ) -> list[tuple[int, int, int, str, tuple[str, int]]]:
+    ) -> list[
+        tuple[
+            socket.AddressFamily,
+            socket.SocketKind,
+            int,
+            str,
+            tuple[str, int],
+        ]
+    ]:
         assert host == hostname
         assert port == 443
         return SAMPLE_DNS_RESULTS
 
     assert policy.resolve(resolver, hostname, 443) == SAMPLE_DNS_RESULTS
-    assert policy.permits_connection(
-        SimpleNamespace(type=socket.SOCK_STREAM),  # type: ignore[arg-type]
-        ("192.0.2.9", 443),
-    )
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as stream_socket:
+        assert policy.permits_connection(stream_socket, ("192.0.2.9", 443))
 
 
 @pytest.mark.parametrize("hostname", ["example.com", b"example.com"])
@@ -89,12 +101,13 @@ def test_authorized_policy_still_blocks_other_dns_hosts(
 
 def test_authorized_policy_blocks_non_tls_or_unresolved_tcp_connections() -> None:
     policy = _NetworkPolicy(allow_anthropic=True)
-    stream_socket = SimpleNamespace(type=socket.SOCK_STREAM)
-    datagram_socket = SimpleNamespace(type=socket.SOCK_DGRAM)
-
-    assert not policy.permits_connection(stream_socket, ("192.0.2.9", 443))  # type: ignore[arg-type]
-    assert not policy.permits_connection(datagram_socket, ("192.0.2.9", 443))  # type: ignore[arg-type]
-    assert not policy.permits_connection(stream_socket, ("192.0.2.9", 80))  # type: ignore[arg-type]
+    with (
+        socket.socket(socket.AF_INET, socket.SOCK_STREAM) as stream_socket,
+        socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as datagram_socket,
+    ):
+        assert not policy.permits_connection(stream_socket, ("192.0.2.9", 443))
+        assert not policy.permits_connection(datagram_socket, ("192.0.2.9", 443))
+        assert not policy.permits_connection(stream_socket, ("192.0.2.9", 80))
 
 
 @pytest.mark.parametrize(
@@ -132,10 +145,7 @@ def test_live_permission_requires_exact_test_flag_and_key(
     environment: dict[str, str],
     expected: bool,
 ) -> None:
-    config = SimpleNamespace(
-        rootpath=Path("/workspace"),
-        args=selected,
-    )
+    config = FakeNetworkTestConfig(rootpath=Path("/workspace"), args=selected)
 
     assert _authorized_anthropic_test(config, HAIKU_NODEID, environment) is expected
 
@@ -148,15 +158,20 @@ def test_live_permission_is_revoked_after_test_scope() -> None:
 
     assert not policy.allow_anthropic
     assert not policy._approved_addresses
-    assert not policy.permits_connection(
-        SimpleNamespace(type=socket.SOCK_STREAM),  # type: ignore[arg-type]
-        ("192.0.2.9", 443),
-    )
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as stream_socket:
+        assert not policy.permits_connection(stream_socket, ("192.0.2.9", 443))
 
 
 @pytest.mark.asyncio
-async def test_dotenv_api_key_cannot_enable_anthropic_network_access() -> None:
-    settings = Settings(_env_file=".env")
+async def test_dotenv_api_key_cannot_enable_anthropic_network_access(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        Settings,
+        "model_config",
+        {**Settings.model_config, "env_file": ".env"},
+    )
+    settings = Settings()
     if settings.anthropic_api_key is None:
         pytest.skip("No Anthropic key is configured in the repository .env file")
     assert settings.anthropic_api_key is not None

@@ -84,7 +84,7 @@ def _response(
 class FakeMessages:
     def __init__(self, response: object | Exception):
         self.response = response
-        self.request: dict[str, object] | None = None
+        self.request: dict[str, Any] | None = None
         self.calls = 0
 
     async def create(self, **kwargs: object) -> object:
@@ -141,14 +141,17 @@ async def test_adapter_uses_structured_output_and_validates_result(
         for record in caplog.records
         if getattr(record, "event", None) == "claude_request_completed"
     )
-    assert diagnostic.model == "claude-haiku-5-5"
-    assert diagnostic.effort == "medium"
-    assert diagnostic.stop_reason == "end_turn"
-    assert diagnostic.input_tokens == 20
-    assert diagnostic.output_tokens == 10
-    assert diagnostic.latency_ms >= 0
-    assert diagnostic.reserved_cost_usd > 0
-    assert diagnostic.reconciled_estimated_cost_usd == diagnostic.estimated_cost_usd
+    assert diagnostic.__dict__["model"] == "claude-haiku-5-5"
+    assert diagnostic.__dict__["effort"] == "medium"
+    assert diagnostic.__dict__["stop_reason"] == "end_turn"
+    assert diagnostic.__dict__["input_tokens"] == 20
+    assert diagnostic.__dict__["output_tokens"] == 10
+    assert diagnostic.__dict__["latency_ms"] >= 0
+    assert diagnostic.__dict__["reserved_cost_usd"] > 0
+    assert (
+        diagnostic.__dict__["reconciled_estimated_cost_usd"]
+        == diagnostic.__dict__["estimated_cost_usd"]
+    )
 
 
 @pytest.mark.asyncio
@@ -243,11 +246,14 @@ async def test_adapter_rejects_invalid_or_truncated_output(
         for record in caplog.records
         if getattr(record, "event", None) == "claude_request_completed"
     )
-    assert diagnostic.stop_reason == response.stop_reason
-    assert diagnostic.input_tokens == response.usage.input_tokens
-    assert diagnostic.output_tokens == response.usage.output_tokens
-    assert diagnostic.reserved_cost_usd > 0
-    assert diagnostic.reconciled_estimated_cost_usd == diagnostic.estimated_cost_usd
+    assert diagnostic.__dict__["stop_reason"] == response.stop_reason
+    assert diagnostic.__dict__["input_tokens"] == response.usage.input_tokens
+    assert diagnostic.__dict__["output_tokens"] == response.usage.output_tokens
+    assert diagnostic.__dict__["reserved_cost_usd"] > 0
+    assert (
+        diagnostic.__dict__["reconciled_estimated_cost_usd"]
+        == diagnostic.__dict__["estimated_cost_usd"]
+    )
 
 
 @pytest.mark.asyncio
@@ -297,7 +303,7 @@ async def test_adapter_enforces_request_timeout() -> None:
 
 @pytest.mark.asyncio
 async def test_adapter_requires_key_before_initializing_provider_client() -> None:
-    adapter = AnthropicClaudeClient(Settings(_env_file=None))
+    adapter = AnthropicClaudeClient(Settings())
 
     with pytest.raises(ClaudeConfigurationError, match="ANTHROPIC_API_KEY"):
         await adapter.complete_json(
@@ -324,7 +330,6 @@ def test_adapter_constructs_sdk_managed_http_client(
     )
     adapter = AnthropicClaudeClient(
         Settings(
-            _env_file=None,
             anthropic_api_key=SecretStr("test-only"),
             claude_api_timeout_seconds=17,
         )

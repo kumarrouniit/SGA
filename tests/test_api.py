@@ -1,6 +1,7 @@
 import asyncio
 import json
 import threading
+from typing import TypedDict
 
 import pytest
 from fastapi.testclient import TestClient
@@ -23,6 +24,13 @@ from sga.llm.schemas import (
     ClaudeUsage,
     RoutingDecision,
 )
+
+
+class RecordedClaudeCall(TypedDict):
+    system: str
+    user: str
+    response_schema: type[BaseModel]
+    decision: RoutingDecision
 
 
 def valid_analysis() -> dict[str, object]:
@@ -53,7 +61,7 @@ def valid_analysis() -> dict[str, object]:
 class FakeClaudeClient:
     def __init__(self, result: dict[str, object] | Exception | str | None = None):
         self.result = result if result is not None else valid_analysis()
-        self.calls: list[dict[str, object]] = []
+        self.calls: list[RecordedClaudeCall] = []
         self.reported_cost_usd = 0.0001
 
     async def complete_json(

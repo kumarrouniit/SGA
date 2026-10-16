@@ -1,9 +1,9 @@
 import ipaddress
 import os
 import socket
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
 import anthropic
 import pytest
@@ -18,6 +18,14 @@ _LIVE_TEST_FLAGS = {
         "SGA_RUN_CLAUDE_HAIKU_LIVE",
     ),
 }
+
+
+class _TestConfig(Protocol):
+    @property
+    def rootpath(self) -> Path: ...
+
+    @property
+    def args(self) -> Sequence[str]: ...
 
 
 class ExternalNetworkAccessBlocked(RuntimeError):
@@ -36,7 +44,7 @@ class _OfflineAnthropicClient:
     messages = _BlockedAnthropicMessages()
 
 
-def _selected_exactly(config: pytest.Config, nodeid: str) -> bool:
+def _selected_exactly(config: _TestConfig, nodeid: str) -> bool:
     expected_file, expected_test = nodeid.split("::", maxsplit=1)
     root = Path(str(config.rootpath))
     expected_path = (root / expected_file).resolve()
@@ -56,7 +64,7 @@ def _selected_exactly(config: pytest.Config, nodeid: str) -> bool:
 
 
 def _authorized_anthropic_test(
-    config: pytest.Config,
+    config: _TestConfig,
     nodeid: str,
     environ: Mapping[str, str],
 ) -> bool:
@@ -204,7 +212,7 @@ def isolate_test_network(
         return original_connect_ex(sock, address)
 
     def guarded_sendto(sock: socket.socket, data: Any, *args: Any) -> int:
-        address = args[-1] if len(args) > 1 else args[0]
+        address = next(iter(args[-1:]), None)
         if not _is_loopback(address[0] if isinstance(address, tuple) else address):
             raise ExternalNetworkAccessBlocked(
                 "External datagram send blocked by the test network guard"

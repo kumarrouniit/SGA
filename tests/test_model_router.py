@@ -143,7 +143,7 @@ def test_router_fails_closed_for_missing_or_unapproved_capabilities(
     message: str,
 ) -> None:
     with pytest.raises(ClaudeConfigurationError, match=message):
-        ModelRouter(Settings(**settings)).route(_request())
+        ModelRouter(Settings.model_validate(settings)).route(_request())
 
 
 def test_token_budget_exact_boundary_and_overflow() -> None:
@@ -162,7 +162,7 @@ def test_configuration_rejects_nonfinite_or_unsupported_values() -> None:
     with pytest.raises(ValidationError):
         Settings(claude_request_cost_limit_usd=float("inf"))
     with pytest.raises(ValidationError):
-        Settings(claude_fast_thinking_mode="disabled")
+        Settings.model_validate({"claude_fast_thinking_mode": "disabled"})
 
 
 def test_cache_pricing_handles_duration_and_large_prompt_modifiers() -> None:
