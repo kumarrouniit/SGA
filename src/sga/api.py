@@ -160,7 +160,7 @@ async def crawl_website(payload: CrawlRequest, request: Request) -> CrawlRespons
         canonicalize_url(payload.url)
     except UrlRejected as exc:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=str(exc),
         ) from exc
 
@@ -204,14 +204,14 @@ async def technical_seo_audit(
             crawl_request = payload.crawl_request
             if crawl_request is None:
                 raise HTTPException(
-                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                     detail="A crawl request is required",
                 )
             try:
                 canonicalize_url(crawl_request.url)
             except UrlRejected as exc:
                 raise HTTPException(
-                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                     detail=str(exc),
                 ) from exc
             crawler: WebsiteCrawler = request.app.state.website_crawler
@@ -258,14 +258,14 @@ async def onpage_seo_audit(
             crawl_request = payload.crawl_request
             if crawl_request is None:
                 raise HTTPException(
-                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                     detail="A crawl request is required",
                 )
             try:
                 canonicalize_url(crawl_request.url)
             except UrlRejected as exc:
                 raise HTTPException(
-                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                     detail=str(exc),
                 ) from exc
             crawler: WebsiteCrawler = request.app.state.website_crawler
@@ -312,14 +312,14 @@ async def advanced_content_seo_audit(
             crawl_request = payload.crawl_request
             if crawl_request is None:
                 raise HTTPException(
-                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                     detail="A crawl request is required",
                 )
             try:
                 canonicalize_url(crawl_request.url)
             except UrlRejected as exc:
                 raise HTTPException(
-                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                     detail=str(exc),
                 ) from exc
             crawler: WebsiteCrawler = request.app.state.website_crawler
@@ -342,7 +342,7 @@ async def advanced_content_seo_audit(
         )
     except ValueError as exc:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=str(exc),
         ) from exc
     finally:
@@ -379,14 +379,14 @@ async def internal_link_seo_audit(
             crawl_request = payload.crawl_request
             if crawl_request is None:
                 raise HTTPException(
-                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                     detail="A crawl request is required",
                 )
             try:
                 canonicalize_url(crawl_request.url)
             except UrlRejected as exc:
                 raise HTTPException(
-                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                     detail=str(exc),
                 ) from exc
             crawler: WebsiteCrawler = request.app.state.website_crawler
@@ -424,7 +424,7 @@ async def external_backlink_seo_audit(
         return await run_in_threadpool(engine.analyze, payload)
     except ValueError as exc:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=str(exc),
         ) from exc
     finally:
@@ -461,14 +461,14 @@ async def keyword_seo_audit(
             crawl_request = payload.crawl_request
             if crawl_request is None:
                 raise HTTPException(
-                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                     detail="A crawl request is required",
                 )
             try:
                 canonicalize_url(crawl_request.url)
             except UrlRejected as exc:
                 raise HTTPException(
-                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                     detail=str(exc),
                 ) from exc
             crawler: WebsiteCrawler = request.app.state.website_crawler
@@ -509,7 +509,7 @@ async def keyword_seo_audit(
         ) from exc
     except ValueError as exc:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=str(exc),
         ) from exc
     finally:

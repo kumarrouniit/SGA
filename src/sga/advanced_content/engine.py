@@ -263,10 +263,16 @@ def _profile(
 ) -> PageContentProfile:
     text = page.main_text.strip()
     words = WORD_PATTERN.findall(text)
+    sentences = [part for part in SENTENCE_PATTERN.split(text) if part.strip()]
     if not page.main_content_available:
         evidence_status = "unavailable" if not text else "partial"
     else:
         evidence_status = "available"
+    if words and not sentences:
+        sentences = [text]
+    long_sentence_count = sum(
+        len(WORD_PATTERN.findall(sentence)) > 30 for sentence in sentences
+    )
     headings = page.heading_elements if page.heading_structure_available else []
     h1_count = sum(item.tag == "h1" for item in headings)
     h2_count = sum(item.tag == "h2" for item in headings)
@@ -285,13 +291,12 @@ def _profile(
         ),
         None,
     )
-    sentences = [part for part in SENTENCE_PATTERN.split(text) if part.strip()]
-    if words and not sentences:
-        sentences = [text]
-    long_sentence_count = sum(
-        len(WORD_PATTERN.findall(sentence)) > 30 for sentence in sentences
+    missing_topics = _missing_topics(text, required_topics)
+    reading_ease = (
+        _flesch_reading_ease(words, sentences)
+        if words and sentences
+        else None
     )
-    reading_ease = _flesch_reading_ease(words, sentences) if words and sentences else None
     if target:
         intent_confidence = 0.9
     elif intent != "unknown":
@@ -316,13 +321,13 @@ def _profile(
             "not_assessed"
             if not required_topics or evidence_status == "unavailable"
             else "supported_for_supplied_scope"
-            if not _missing_topics(text, required_topics)
+            if not missing_topics
             else "candidate_gaps"
         ),
         covered_required_topics=[
-            term for term in required_topics if term not in _missing_topics(text, [term])
+            term for term in required_topics if term not in missing_topics
         ],
-        missing_required_topics=_missing_topics(text, required_topics),
+        missing_required_topics=missing_topics,
         inferred_page_type=page_type,
         inferred_intent=target or intent,
         intent_confidence=intent_confidence,
@@ -356,6 +361,8 @@ def _syllable_count(word: str) -> int:
 
 
 def _missing_topics(text: str, topics: list[str]) -> list[str]:
+    if not topics:
+        return []
     normalized = WHITESPACE_PATTERN.sub(" ", text.casefold())
     return [
         topic
