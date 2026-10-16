@@ -5,8 +5,12 @@ from urllib.parse import urlsplit, urlunsplit
 
 from pydantic import AnyHttpUrl, Field, field_validator, model_validator
 
+from sga.advanced_content.schemas import AdvancedContentAuditResponse
 from sga.crawler.schemas import CrawlResponse
 from sga.crawler.urls import ALLOWED_HOSTS
+from sga.keyword_audit.schemas import KeywordAuditResponse
+from sga.link_audit.schemas import LinkAuditResponse
+from sga.onpage_audit.schemas import OnPageAuditResponse
 from sga.schemas import StrictModel
 
 CompetitorClass = Literal[
@@ -17,6 +21,22 @@ CompetitorClass = Literal[
     "insufficient_evidence",
 ]
 GapStatus = Literal["OBSERVED_GAP", "CANDIDATE_GAP", "NOT_ASSESSED"]
+MAX_COMPETITOR_ANALYSIS_TOPICS = 50
+ComparisonDimension = Literal[
+    "service_coverage",
+    "search_intent",
+    "page_purpose",
+    "heading_organization",
+    "technical_topics",
+    "supporting_examples",
+    "calls_to_action",
+    "content_freshness",
+    "content_extent",
+    "content_quality",
+    "trust_evidence",
+    "navigation_context",
+]
+ComparisonStatus = Literal["observed", "candidate", "not_assessed"]
 
 
 def _canonical_external_url(value: AnyHttpUrl) -> AnyHttpUrl:
@@ -71,6 +91,28 @@ class CompetitorPageEvidence(StrictModel):
         max_length=100,
     )
     main_text: str = Field(default="", max_length=20_000)
+    purpose: str | None = Field(default=None, max_length=500)
+    intent: Literal[
+        "informational",
+        "navigational",
+        "commercial",
+        "transactional",
+        "mixed",
+        "unknown",
+    ] = "unknown"
+    technical_topics: list[Annotated[str, Field(min_length=1, max_length=200)]] = Field(
+        default_factory=list,
+        max_length=50,
+    )
+    examples: list[Annotated[str, Field(min_length=1, max_length=500)]] = Field(
+        default_factory=list,
+        max_length=20,
+    )
+    calls_to_action: list[Annotated[str, Field(min_length=1, max_length=200)]] = Field(
+        default_factory=list,
+        max_length=20,
+    )
+    published_at: datetime | None = None
     extraction_complete: bool = False
 
     @field_validator("url")
@@ -82,6 +124,31 @@ class CompetitorPageEvidence(StrictModel):
     @classmethod
     def observed_at_must_be_aware(cls, value: datetime) -> datetime:
         return _require_aware(value)
+
+    @field_validator("published_at")
+    @classmethod
+    def published_at_must_be_aware(
+        cls,
+        value: datetime | None,
+    ) -> datetime | None:
+        return _require_aware(value) if value is not None else None
+
+
+class CompetitorProfileConflict(StrictModel):
+    dimension: Literal["service", "audience", "market", "business_type"]
+    claim_a: str = Field(min_length=1, max_length=200)
+    claim_b: str = Field(min_length=1, max_length=200)
+    evidence_ids: list[Annotated[str, Field(min_length=1, max_length=100)]] = Field(
+        min_length=2,
+        max_length=10,
+    )
+
+    @field_validator("evidence_ids")
+    @classmethod
+    def evidence_ids_must_be_unique(cls, value: list[str]) -> list[str]:
+        if len(value) != len(set(value)):
+            raise ValueError("conflicting claim evidence IDs must be unique")
+        return value
 
 
 class CompetitorBusinessProfile(StrictModel):
@@ -101,6 +168,10 @@ class CompetitorBusinessProfile(StrictModel):
     evidence_ids: list[Annotated[str, Field(min_length=1, max_length=100)]] = Field(
         default_factory=list,
         max_length=20,
+    )
+    conflicting_claims: list[CompetitorProfileConflict] = Field(
+        default_factory=list,
+        max_length=10,
     )
 
 
@@ -127,8 +198,18 @@ class CompetitorCandidate(StrictModel):
             raise ValueError("competitor page evidence IDs must be unique")
         if len({str(page.url) for page in self.pages}) != len(self.pages):
             raise ValueError("competitor page URLs must be unique")
+        if any(
+            page.published_at is not None and page.published_at > page.observed_at
+            for page in self.pages
+        ):
+            raise ValueError("publication timestamps cannot postdate evidence observation")
         if not set(self.profile.evidence_ids).issubset(page_ids):
             raise ValueError("profile evidence IDs must reference supplied competitor pages")
+        if any(
+            not set(conflict.evidence_ids).issubset(page_ids)
+            for conflict in self.profile.conflicting_claims
+        ):
+            raise ValueError("conflicting claims must reference supplied competitor pages")
         return self
 
 
@@ -149,6 +230,10 @@ class CompetitorAuditRequest(StrictModel):
         max_length=20,
     )
     candidates: list[CompetitorCandidate] = Field(min_length=1, max_length=10)
+    onpage_evidence: OnPageAuditResponse | None = None
+    link_evidence: LinkAuditResponse | None = None
+    keyword_evidence: KeywordAuditResponse | None = None
+    advanced_content_evidence: AdvancedContentAuditResponse | None = None
 
     @field_validator("audited_at")
     @classmethod
@@ -160,9 +245,91 @@ class CompetitorAuditRequest(StrictModel):
         crawl = self.guava_crawl_evidence
         _require_guava_url(crawl.requested_url)
         crawl_urls = {str(page.final_url) for page in crawl.pages}
+        page_timestamps = [page.fetched_at for page in crawl.pages]
+        if crawl.completed_at is not None:
+            page_timestamps.append(crawl.completed_at)
+        latest_crawl_timestamp = max(page_timestamps, default=self.audited_at)
         selected_urls = {str(url) for url in self.guava_service_page_urls}
         if not selected_urls.issubset(crawl_urls):
             raise ValueError("Guava Trees service pages must reference supplied crawl pages")
+        if len(selected_urls) != len(self.guava_service_page_urls):
+            raise ValueError("Guava Trees service page URLs must be unique")
+        if self.onpage_evidence is not None:
+            onpage = self.onpage_evidence
+            if onpage.requested_url != crawl.requested_url:
+                raise ValueError("M4A on-page evidence must match the supplied crawl request")
+            if onpage.audited_at > self.audited_at:
+                raise ValueError("audit timestamp predates M4A on-page evidence")
+            if onpage.audited_at < latest_crawl_timestamp:
+                raise ValueError("M4A evidence predates the supplied crawl")
+            onpage_urls = {
+                item.url for item in onpage.page_statistics
+            } | {item.url for item in onpage.keyword_assessments} | {
+                item.url for item in onpage.intent_assessments
+            } | {finding.affected_url for finding in onpage.findings}
+            if not onpage_urls.issubset(crawl_urls):
+                raise ValueError("M4A findings reference pages outside the supplied crawl")
+        if self.link_evidence is not None:
+            links = self.link_evidence
+            if links.requested_url != crawl.requested_url:
+                raise ValueError("M4B link evidence must match the supplied crawl request")
+            if links.audited_at > self.audited_at:
+                raise ValueError("audit timestamp predates M4B link evidence")
+            if links.audited_at < latest_crawl_timestamp:
+                raise ValueError("M4B evidence predates the supplied crawl")
+            link_source_urls = {
+                item.source_url for item in links.observations
+            } | {item.url for item in links.graph.page_statistics}
+            if not link_source_urls.issubset(crawl_urls):
+                raise ValueError("M4B evidence references pages outside the supplied crawl")
+            page_by_url = {str(page.final_url): page for page in crawl.pages}
+            if any(
+                item.provenance.page_fetched_at
+                != page_by_url[item.source_url].fetched_at
+                for item in links.observations
+            ):
+                raise ValueError("M4B evidence timestamps conflict with the supplied crawl")
+        if self.keyword_evidence is not None:
+            keyword = self.keyword_evidence
+            if keyword.requested_url != crawl.requested_url:
+                raise ValueError("M5 keyword evidence must match the supplied crawl request")
+            if keyword.audited_at > self.audited_at:
+                raise ValueError("audit timestamp predates M5 keyword evidence")
+            if keyword.audited_at < latest_crawl_timestamp:
+                raise ValueError("M5 keyword evidence predates the supplied crawl")
+            referenced_keyword_urls = {
+                keyword.requested_url,
+                *(url for entity in keyword.semantic_entities for url in entity.page_urls),
+                *(url for gap in keyword.topic_gaps for url in gap.page_urls),
+                *(url for mapping in keyword.page_mappings for url in [mapping.page_url]),
+            }
+            if not referenced_keyword_urls.issubset(crawl_urls):
+                raise ValueError("M5 keyword evidence references pages outside the supplied crawl")
+        if self.advanced_content_evidence is not None:
+            advanced = self.advanced_content_evidence
+            if advanced.requested_url != crawl.requested_url:
+                raise ValueError("M6 content evidence must match the supplied crawl request")
+            if advanced.audited_at > self.audited_at:
+                raise ValueError("audit timestamp predates M6 content evidence")
+            if advanced.audited_at < latest_crawl_timestamp:
+                raise ValueError("M6 content evidence predates the supplied crawl")
+            referenced_content_urls = {
+                finding.affected_url for finding in advanced.findings
+            } | {profile.url for profile in advanced.profiles}
+            referenced_content_urls.update(
+                item.url for item in advanced.trust_assessments
+            )
+            referenced_content_urls.update(
+                item.url for item in advanced.snippet_assessments
+            )
+            referenced_content_urls.update(
+                item.affected_url for item in advanced.semantic_advisories
+            )
+            referenced_content_urls.update(
+                item.url for item in advanced.integrated_evidence
+            )
+            if not referenced_content_urls.issubset(crawl_urls):
+                raise ValueError("M6 content evidence references pages outside the supplied crawl")
         for page in crawl.pages:
             _require_guava_url(str(page.final_url))
             if (
@@ -188,6 +355,19 @@ class CompetitorAuditRequest(StrictModel):
         total_pages = sum(len(candidate.pages) for candidate in self.candidates)
         if total_pages > 50:
             raise ValueError("competitor evidence exceeds 50 pages")
+        imported_topic_count = (
+            len(self.target_services)
+            + (
+                len(self.keyword_evidence.topic_gaps)
+                + len(self.keyword_evidence.semantic_entities)
+                if self.keyword_evidence is not None
+                else 0
+            )
+        )
+        if imported_topic_count > MAX_COMPETITOR_ANALYSIS_TOPICS:
+            raise ValueError(
+                f"combined competitor analysis topics exceed {MAX_COMPETITOR_ANALYSIS_TOPICS}"
+            )
         source_timestamps = [
             page.observed_at
             for candidate in self.candidates
@@ -218,14 +398,48 @@ class CompetitorGap(StrictModel):
     status: GapStatus
     guava_page_urls: list[AnyHttpUrl] = Field(min_length=1, max_length=10)
     competitor_evidence_refs: list[str] = Field(min_length=1, max_length=10)
+    guava_evidence_refs: list[str] = Field(default_factory=list, max_length=20)
     rationale: str
     human_review_required: bool = True
+
+
+class ComparisonObservation(StrictModel):
+    candidate_id: str
+    competitor_page_url: AnyHttpUrl
+    dimension: ComparisonDimension
+    status: ComparisonStatus
+    summary: str = Field(min_length=1, max_length=500)
+    competitor_evidence_refs: list[str] = Field(max_length=10)
+    guava_evidence_refs: list[str] = Field(max_length=20)
+
+
+class CompetitorOpportunity(StrictModel):
+    opportunity_id: str = Field(pattern=r"^M7-[a-f0-9]{16}$")
+    candidate_id: str
+    affected_url: AnyHttpUrl
+    opportunity: str
+    classification: Literal[
+        "improve_existing_page",
+        "research_supporting_topic",
+        "clarify_positioning",
+        "collect_first_party_evidence",
+    ]
+    evidence_sufficiency: Literal["high", "medium", "low", "insufficient"]
+    priority: Literal["high", "medium", "low", "not_prioritized"]
+    priority_rationale: str
+    confidence: Literal["high", "medium", "low", "insufficient"]
+    competitor_evidence_refs: list[str] = Field(min_length=1, max_length=10)
+    guava_evidence_refs: list[str] = Field(max_length=20)
+    human_review_required: bool = True
+    acceptance_test: str
 
 
 class CompetitorAuditResponse(StrictModel):
     audited_at: datetime
     qualifications: list[CompetitorQualification] = Field(max_length=10)
-    gaps: list[CompetitorGap] = Field(max_length=300)
+    comparisons: list[ComparisonObservation] = Field(max_length=3100)
+    gaps: list[CompetitorGap] = Field(max_length=2500)
+    opportunities: list[CompetitorOpportunity] = Field(max_length=2500)
     limitations: list[str] = Field(min_length=1, max_length=20)
 
 
