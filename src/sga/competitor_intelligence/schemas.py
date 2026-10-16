@@ -35,8 +35,70 @@ ComparisonDimension = Literal[
     "content_quality",
     "trust_evidence",
     "navigation_context",
+    "content_completeness",
+    "intent_alignment",
+    "firsthand_experience",
+    "expertise_attribution",
+    "company_transparency",
+    "source_references",
+    "claim_support",
+    "trust_signals",
+    "readability_cues",
+    "repetition",
+    "generic_language",
+    "unsupported_claims",
+    "topic_completeness",
 ]
 ComparisonStatus = Literal["observed", "candidate", "not_assessed"]
+EvidenceReviewStatus = Literal[
+    "supported_in_supplied_evidence",
+    "requires_independent_review",
+    "not_assessed",
+]
+
+
+class TargetQueryIntent(StrictModel):
+    query: str = Field(min_length=1, max_length=200)
+    intent: Literal[
+        "informational",
+        "navigational",
+        "commercial",
+        "commercial_investigation",
+        "transactional",
+        "mixed",
+        "unknown",
+    ]
+    source_name: str = Field(min_length=1, max_length=100)
+    observed_at: datetime
+
+    @field_validator("observed_at")
+    @classmethod
+    def observed_at_must_be_aware(cls, value: datetime) -> datetime:
+        return _require_aware(value)
+
+
+class CompetitorTrustEvidence(StrictModel):
+    evidence_id: str = Field(min_length=1, max_length=100)
+    category: Literal[
+        "firsthand_experience",
+        "expertise",
+        "author_transparency",
+        "company_transparency",
+        "source_credibility",
+        "claim_support",
+        "credential",
+        "case_study",
+    ]
+    statement: str = Field(min_length=1, max_length=500)
+    source_reference: str = Field(min_length=1, max_length=200)
+    source_kind: Literal[
+        "page_text",
+        "author_block",
+        "case_study",
+        "external_reference",
+        "credential_claim",
+    ]
+    independently_verified: Literal[False] = False
 
 
 def _canonical_external_url(value: AnyHttpUrl) -> AnyHttpUrl:
@@ -113,6 +175,10 @@ class CompetitorPageEvidence(StrictModel):
         max_length=20,
     )
     published_at: datetime | None = None
+    trust_evidence: list[CompetitorTrustEvidence] = Field(
+        default_factory=list,
+        max_length=20,
+    )
     extraction_complete: bool = False
 
     @field_validator("url")
@@ -198,6 +264,21 @@ class CompetitorCandidate(StrictModel):
             raise ValueError("competitor page evidence IDs must be unique")
         if len({str(page.url) for page in self.pages}) != len(self.pages):
             raise ValueError("competitor page URLs must be unique")
+        trust_evidence_ids = [
+            evidence.evidence_id
+            for page in self.pages
+            for evidence in page.trust_evidence
+        ]
+        if len(trust_evidence_ids) != len(set(trust_evidence_ids)):
+            raise ValueError("competitor trust evidence IDs must be unique")
+        if any(
+            evidence.source_reference not in {page.evidence_id, str(page.url)}
+            for page in self.pages
+            for evidence in page.trust_evidence
+        ):
+            raise ValueError(
+                "trust evidence source references must identify the containing page record"
+            )
         if any(
             page.published_at is not None and page.published_at > page.observed_at
             for page in self.pages
@@ -230,6 +311,10 @@ class CompetitorAuditRequest(StrictModel):
         max_length=20,
     )
     candidates: list[CompetitorCandidate] = Field(min_length=1, max_length=10)
+    target_query_intents: list[TargetQueryIntent] = Field(
+        default_factory=list,
+        max_length=30,
+    )
     onpage_evidence: OnPageAuditResponse | None = None
     link_evidence: LinkAuditResponse | None = None
     keyword_evidence: KeywordAuditResponse | None = None
@@ -330,6 +415,15 @@ class CompetitorAuditRequest(StrictModel):
             )
             if not referenced_content_urls.issubset(crawl_urls):
                 raise ValueError("M6 content evidence references pages outside the supplied crawl")
+            profile_urls = [profile.url for profile in advanced.profiles]
+            if len(profile_urls) != len(set(profile_urls)):
+                raise ValueError("M6 content profiles must have unique page URLs")
+            if any(
+                profile.topic_coverage_status == "supported_for_supplied_scope"
+                and profile.missing_required_topics
+                for profile in advanced.profiles
+            ):
+                raise ValueError("M6 topic-completeness fields contain contradictory evidence")
         for page in crawl.pages:
             _require_guava_url(str(page.final_url))
             if (
@@ -378,6 +472,8 @@ class CompetitorAuditRequest(StrictModel):
         source_timestamps.extend(page.fetched_at for page in crawl.pages)
         if source_timestamps and self.audited_at < max(source_timestamps):
             raise ValueError("audit timestamp predates supplied source evidence")
+        if any(item.observed_at > self.audited_at for item in self.target_query_intents):
+            raise ValueError("audit timestamp predates target-query intent evidence")
         return self
 
 
@@ -407,7 +503,7 @@ class ComparisonObservation(StrictModel):
     candidate_id: str
     competitor_page_url: AnyHttpUrl
     dimension: ComparisonDimension
-    status: ComparisonStatus
+    status: ComparisonStatus | EvidenceReviewStatus
     summary: str = Field(min_length=1, max_length=500)
     competitor_evidence_refs: list[str] = Field(max_length=10)
     guava_evidence_refs: list[str] = Field(max_length=20)

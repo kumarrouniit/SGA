@@ -2,7 +2,13 @@ import hashlib
 import re
 import unicodedata
 
-from sga.advanced_content.schemas import AdvancedContentAuditResponse
+from sga.advanced_content.engine import TextQualitySignals, measure_text_quality
+from sga.advanced_content.schemas import (
+    AdvancedContentAuditResponse,
+    AdvancedContentFinding,
+    PageContentProfile,
+    TrustAssessment,
+)
 from sga.competitor_intelligence.schemas import (
     ComparisonDimension,
     ComparisonObservation,
@@ -14,6 +20,8 @@ from sga.competitor_intelligence.schemas import (
     CompetitorOpportunity,
     CompetitorPageEvidence,
     CompetitorQualification,
+    CompetitorTrustEvidence,
+    EvidenceReviewStatus,
 )
 from sga.crawler.schemas import PageEvidence
 
@@ -36,6 +44,12 @@ class CompetitorIntelligenceEngine:
             )
             for page in selected_pages
         }
+        normalized_guava_text = " ".join(
+            normalized_guava_texts[str(page.final_url)] for page in selected_pages
+        )
+        normalized_target_services = [
+            (service, _normalize(service)) for service in request.target_services
+        ]
         topics = [
             (topic, references, _normalize(topic))
             for topic, references in self._comparison_topics(request)
@@ -72,6 +86,8 @@ class CompetitorIntelligenceEngine:
                         selected_pages,
                         request,
                         competitor_text,
+                        normalized_guava_text,
+                        normalized_target_services,
                     )
                 )
                 for service, m5_refs, normalized_service in topics:
@@ -183,6 +199,8 @@ class CompetitorIntelligenceEngine:
         selected_pages: list[PageEvidence],
         request: CompetitorAuditRequest,
         normalized_competitor_text: str,
+        normalized_guava_text: str,
+        normalized_target_services: list[tuple[str, str]],
     ) -> list[ComparisonObservation]:
         guava_refs = [f"M2:{page.final_url}" for page in selected_pages]
         selected_page_urls = {str(page.final_url) for page in selected_pages}
@@ -230,6 +248,7 @@ class CompetitorIntelligenceEngine:
             else page.word_count
             for page in selected_pages
         ]
+        competitor_quality = measure_text_quality(competitor_page.main_text)
         competitor_word_count = len(WORD_PATTERN.findall(competitor_page.main_text))
         guava_anchor_count = (
             sum(
@@ -240,19 +259,38 @@ class CompetitorIntelligenceEngine:
             if link_audit is not None
             else 0
         )
-        guava_text = _normalize(
-            " ".join(
-                " ".join(
-                    (
-                        page.page_title or "",
-                        *page.headings,
-                        page.main_text,
-                    )
-                )
-                for page in selected_pages
-            )
-        )
         guava_intents = _guava_intents(selected_pages, m6)
+        m6_profiles: dict[str, PageContentProfile] = (
+            {
+                profile.url: profile
+                for profile in m6.profiles
+                if profile.url in selected_page_urls
+            }
+            if m6 is not None
+            else {}
+        )
+        guava_trust: dict[str, TrustAssessment] = (
+            {
+                item.url: item
+                for item in m6.trust_assessments
+                if item.url in selected_page_urls
+            }
+            if m6 is not None
+            else {}
+        )
+        purpose_profiles = [
+            profile
+            for profile in m6_profiles.values()
+            if profile.evidence_status == "available"
+        ]
+        competitor_trust_by_category = {
+            item.category: item for item in competitor_page.trust_evidence
+        }
+        guava_trust_categories = {
+            category
+            for item in guava_trust.values()
+            for category in item.observed_categories
+        }
         competitor_technical_topics = {
             _normalize(term) for term in competitor_page.technical_topics
         }
@@ -273,21 +311,29 @@ class CompetitorIntelligenceEngine:
                     competitor_page,
                     "service_coverage",
                     (
-                        "observed"
+                        "candidate"
+                        if not competitor_page.extraction_complete
+                        or not all(page.main_content_available for page in selected_pages)
+                        else "observed"
                         if _contains_phrase(
-                            normalized_competitor_text, _normalize(service)
+                            normalized_competitor_text, normalized_service
                         )
-                        and _contains_phrase(guava_text, _normalize(service))
+                        and _contains_phrase(normalized_guava_text, normalized_service)
                         else "candidate"
                         if _contains_phrase(
-                            normalized_competitor_text, _normalize(service)
+                            normalized_competitor_text, normalized_service
                         )
                         else "not_assessed"
                     ),
-                    f"Target service “{service}” is evaluated only as an explicit phrase in the supplied page text.",
+                    (
+                        f"Target service “{service}” appears in a competitor record with incomplete extraction; this is not a confirmed comparison."
+                        if not competitor_page.extraction_complete
+                        or not all(page.main_content_available for page in selected_pages)
+                        else f"Target service “{service}” is evaluated only as an explicit phrase in the supplied page text."
+                    ),
                     guava_refs,
                 )
-                for service in request.target_services
+                for service, normalized_service in normalized_target_services
             ],
             self._observation(
                 candidate.candidate_id,
@@ -323,9 +369,26 @@ class CompetitorIntelligenceEngine:
                 candidate.candidate_id,
                 competitor_page,
                 "page_purpose",
-                "observed" if competitor_page.purpose else "not_assessed",
+                "candidate"
+                if competitor_page.purpose and purpose_profiles
+                else "not_assessed",
                 (
-                    f"Competitor page purpose is caller-supplied: {competitor_page.purpose}."
+                    f"Competitor purpose is caller-supplied as “{competitor_page.purpose}”; "
+                    "Guava Trees M6 page-type inference is "
+                    + ", ".join(
+                        sorted(
+                            {
+                                profile.inferred_page_type
+                                for profile in purpose_profiles
+                            }
+                        )
+                    )
+                    + ". Inferred page type is not a verified statement of intended purpose."
+                    if competitor_page.purpose and purpose_profiles
+                    else (
+                        "Competitor purpose was supplied, but comparable Guava Trees "
+                        "page-purpose evidence is unavailable."
+                    )
                     if competitor_page.purpose
                     else "Competitor page purpose was not supplied."
                 ),
@@ -418,7 +481,31 @@ class CompetitorIntelligenceEngine:
                 competitor_page,
                 "trust_evidence",
                 "not_assessed",
-                "No comparative trust, E-E-A-T, credential, or factual-support judgment is made from the supplied page text.",
+                "No comparative trust, E-E-A-T, credential, or factual-support judgment is inferred from page text alone.",
+                guava_refs,
+            ),
+            *self._m6_quality_observations(
+                candidate.candidate_id,
+                competitor_page,
+                selected_pages,
+                m6_profiles,
+                competitor_quality,
+                request,
+                guava_refs,
+            ),
+            *self._trust_observations(
+                candidate.candidate_id,
+                competitor_page,
+                guava_trust_categories,
+                competitor_trust_by_category,
+                guava_trust,
+                guava_refs,
+            ),
+            *self._intent_observations(
+                candidate.candidate_id,
+                competitor_page,
+                selected_pages,
+                request,
                 guava_refs,
             ),
             self._observation(
@@ -439,14 +526,334 @@ class CompetitorIntelligenceEngine:
         ]
         return rows
 
+    def _m6_quality_observations(
+        self,
+        candidate_id: str,
+        competitor_page: CompetitorPageEvidence,
+        selected_pages: list[PageEvidence],
+        m6_profiles: dict[str, PageContentProfile],
+        competitor_quality: TextQualitySignals,
+        request: CompetitorAuditRequest,
+        guava_refs: list[str],
+    ) -> list[ComparisonObservation]:
+        competitor_evidence_ref = competitor_page.evidence_id
+        rows: list[ComparisonObservation] = []
+        profile_list = [
+            m6_profiles[str(page.final_url)]
+            for page in selected_pages
+            if str(page.final_url) in m6_profiles
+        ]
+        available = bool(
+            competitor_page.extraction_complete
+            and profile_list
+            and all(profile.evidence_status == "available" for profile in profile_list)
+        )
+        rows.append(
+            self._observation(
+                candidate_id,
+                competitor_page,
+                "readability_cues",
+                "candidate" if available else "not_assessed",
+                (
+                    "M6-derived cues (not quality scores): competitor supplied text has "
+                    f"{competitor_quality.word_count} words, "
+                    f"{competitor_quality.long_sentence_count} long sentences, and "
+                    f"estimated reading-ease {competitor_quality.estimated_reading_ease}; "
+                    "Guava Trees M6 profiles have long-sentence counts "
+                    + ", ".join(str(profile.long_sentence_count) for profile in profile_list)
+                    + ". Methods are descriptive and approximate."
+                    if available
+                    else "Comparable complete competitor text and available M6 page metrics are required."
+                ),
+                guava_refs,
+                competitor_refs=[competitor_evidence_ref],
+            )
+        )
+
+        cue_groups: tuple[
+            tuple[ComparisonDimension, tuple[str, ...], str, str], ...
+        ] = (
+            (
+                "repetition",
+                ("repeated sentence groups",)
+                if competitor_quality.repeated_sentence_groups
+                else (),
+                "M6_REPEATED_PASSAGE",
+                "repetition",
+            ),
+            (
+                "generic_language",
+                competitor_quality.generic_language_cues,
+                "M6_GENERIC_LANGUAGE_REVIEW",
+                "generic-language/jargon",
+            ),
+            (
+                "unsupported_claims",
+                competitor_quality.claim_review_cues,
+                "M6_CLAIM_REVIEW",
+                "claim-review",
+            ),
+        )
+        for dimension, cues, rule_id, label in cue_groups:
+            competitor_ids = list(cues)
+            guava_findings = [
+                finding
+                for finding in self._m6_findings_for(selected_pages, request)
+                if finding.rule_id == rule_id
+            ]
+            guava_ids = [
+                evidence.reference
+                for finding in guava_findings
+                for evidence in finding.evidence
+            ]
+            has_comparable = competitor_page.extraction_complete and bool(profile_list)
+            status = (
+                "requires_independent_review"
+                if competitor_ids or guava_findings
+                else "supported_in_supplied_evidence"
+                if has_comparable
+                else "not_assessed"
+            )
+            summary = (
+                f"Competitor text contains M6 {label} cues: {', '.join(competitor_ids)}. "
+                f"Guava Trees M6 matching finding references: {', '.join(guava_ids) or 'none recorded'}. "
+                "Cues require human verification and do not establish falsity or authorship."
+                if competitor_ids or guava_findings
+                else "No matching M6 review cues were found in comparable supplied evidence."
+                if has_comparable
+                else "Comparable complete competitor text and M6 profiles are unavailable."
+            )
+            rows.append(
+                self._observation(
+                    candidate_id,
+                    competitor_page,
+                    dimension,
+                    status,
+                    summary,
+                    [
+                        *(reference for reference in guava_refs if reference.startswith("M2:")),
+                        *guava_ids,
+                        *guava_refs,
+                    ],
+                    competitor_refs=[
+                        competitor_evidence_ref,
+                        *(
+                            evidence.evidence_id
+                            for evidence in competitor_page.trust_evidence
+                            if dimension == "unsupported_claims"
+                        ),
+                    ],
+                )
+            )
+
+        m6_topics = {
+            topic
+            for profile in profile_list
+            for topic in profile.covered_required_topics
+        }
+        m6_missing_topics = {
+            topic
+            for profile in profile_list
+            for topic in profile.missing_required_topics
+        }
+        competitor_topics = {_normalize(topic) for topic in competitor_page.technical_topics}
+        topic_match = bool(
+            competitor_topics
+            & {_normalize(topic) for topic in m6_topics | m6_missing_topics}
+        )
+        rows.append(
+            self._observation(
+                candidate_id,
+                competitor_page,
+                "topic_completeness",
+                "candidate" if available and topic_match else "not_assessed",
+                (
+                    "M6 supplied-scope topic coverage is compared only to caller-annotated competitor technical topics; this is not site-wide completeness."
+                    if available and topic_match
+                    else "Comparable M6 topic scope and competitor topic annotations are unavailable."
+                ),
+                guava_refs,
+            )
+        )
+        return rows
+
+    @staticmethod
+    def _m6_findings_for(
+        selected_pages: list[PageEvidence],
+        request: CompetitorAuditRequest,
+    ) -> list[AdvancedContentFinding]:
+        if request.advanced_content_evidence is None:
+            return []
+        page_urls = {str(page.final_url) for page in selected_pages}
+        return [
+            finding
+            for finding in request.advanced_content_evidence.findings
+            if finding.affected_url in page_urls
+        ]
+
+    def _trust_observations(
+        self,
+        candidate_id: str,
+        competitor_page: CompetitorPageEvidence,
+        guava_categories: set[str],
+        competitor_by_category: dict[str, CompetitorTrustEvidence],
+        guava_trust: dict[str, TrustAssessment],
+        guava_refs: list[str],
+    ) -> list[ComparisonObservation]:
+        dimensions: dict[str, ComparisonDimension] = {
+            "firsthand_experience": "firsthand_experience",
+            "expertise": "expertise_attribution",
+            "author_transparency": "expertise_attribution",
+            "company_transparency": "company_transparency",
+            "source_credibility": "source_references",
+            "claim_support": "claim_support",
+            "credential": "trust_signals",
+            "case_study": "firsthand_experience",
+        }
+        rows = []
+        for category, dimension in dimensions.items():
+            guava_present = category in guava_categories
+            competitor_item = competitor_by_category.get(category)
+            if not guava_present and competitor_item is None:
+                continue
+            category_refs = [
+                evidence_id
+                for trust in guava_trust.values()
+                if category in trust.observed_categories
+                for evidence_id in trust.evidence_ids
+            ]
+            refs = [
+                *(reference for reference in guava_refs if reference.startswith("M2:")),
+                *category_refs,
+                *guava_refs,
+            ]
+            if competitor_item is not None:
+                summary = (
+                    f"Competitor record {competitor_item.evidence_id} contains an "
+                    f"{category} assertion. It is not independently verified; review "
+                    f"source {competitor_item.source_reference} before relying on it. "
+                    f"Guava Trees M6 record: {'present' if guava_present else 'not observed'}."
+                )
+                status = "requires_independent_review"
+                competitor_refs = [
+                    competitor_page.evidence_id,
+                    competitor_item.evidence_id,
+                ]
+            else:
+                summary = (
+                    f"Guava Trees M6 trust assessment records {category}; comparable "
+                    "competitor evidence was not supplied. This is qualitative and not a score."
+                )
+                status = "not_assessed"
+                competitor_refs = [competitor_page.evidence_id]
+            rows.append(
+                self._observation(
+                    candidate_id,
+                    competitor_page,
+                    dimension,
+                    status,
+                    summary,
+                    refs,
+                    competitor_refs=competitor_refs,
+                )
+            )
+        return rows
+
+    def _intent_observations(
+        self,
+        candidate_id: str,
+        competitor_page: CompetitorPageEvidence,
+        selected_pages: list[PageEvidence],
+        request: CompetitorAuditRequest,
+        guava_refs: list[str],
+    ) -> list[ComparisonObservation]:
+        rows = []
+        page_urls = {str(page.final_url) for page in selected_pages}
+        m6_profiles = (
+            {
+                profile.url: profile
+                for profile in request.advanced_content_evidence.profiles
+                if profile.url in page_urls and profile.intent_confidence >= 0.9
+            }
+            if request.advanced_content_evidence is not None
+            else {}
+        )
+        m4_targets = (
+            {
+                item.url: item.target_intent
+                for item in request.onpage_evidence.intent_assessments
+                if item.url in page_urls and item.target_intent is not None
+            }
+            if request.onpage_evidence is not None
+            else {}
+        )
+        guava_intents = set(m4_targets.values()) | {
+            profile.inferred_intent for profile in m6_profiles.values()
+        }
+        if not request.target_query_intents:
+            return [
+                self._observation(
+                    candidate_id,
+                    competitor_page,
+                    "intent_alignment",
+                    "not_assessed",
+                    "Target-query intent evidence was not supplied; no query/page-intent alignment is inferred.",
+                    guava_refs,
+                )
+            ]
+        for query in request.target_query_intents:
+            if query.intent == "unknown" or competitor_page.intent == "unknown":
+                status = "not_assessed"
+                summary = f"Intent for target query “{query.query}” or competitor page is unknown."
+            else:
+                target_intent = _normalize_intent(query.intent)
+                competitor_intent = _normalize_intent(competitor_page.intent)
+                guava_aligned = any(
+                    _normalize_intent(intent) == target_intent
+                    for intent in guava_intents
+                )
+                competitor_aligned = competitor_intent == target_intent
+                if not guava_intents:
+                    status = "not_assessed"
+                    summary = (
+                        f"Target query intent is {query.intent}, but no explicit Guava Trees "
+                        "target-intent evidence is available."
+                    )
+                elif not guava_aligned or not competitor_aligned:
+                    status = "candidate"
+                    summary = (
+                        f"Supplied target query intent ({query.intent}) is not supported by "
+                        f"{'both page records' if not guava_aligned and not competitor_aligned else 'Guava Trees' if not guava_aligned else 'competitor'} "
+                        "intent evidence; investigate page-purpose evidence. This is not SERP or user-behavior evidence."
+                    )
+                else:
+                    status = "observed"
+                    summary = (
+                        f"Supplied target query intent ({query.intent}) aligns with both "
+                        "page-intent records."
+                    )
+            rows.append(
+                self._observation(
+                    candidate_id,
+                    competitor_page,
+                    "intent_alignment",
+                    status,
+                    summary,
+                    [*guava_refs, f"QUERY:{query.source_name}:{query.observed_at.isoformat()}"],
+                )
+            )
+        return rows
+
     @staticmethod
     def _observation(
         candidate_id: str,
         page: CompetitorPageEvidence,
         dimension: ComparisonDimension,
-        status: ComparisonStatus,
+        status: ComparisonStatus | EvidenceReviewStatus,
         summary: str,
         guava_refs: list[str],
+        *,
+        competitor_refs: list[str] | None = None,
     ) -> ComparisonObservation:
         return ComparisonObservation(
             candidate_id=candidate_id,
@@ -454,8 +861,8 @@ class CompetitorIntelligenceEngine:
             dimension=dimension,
             status=status,
             summary=summary,
-            competitor_evidence_refs=[page.evidence_id],
-            guava_evidence_refs=guava_refs,
+            competitor_evidence_refs=competitor_refs or [page.evidence_id],
+            guava_evidence_refs=_bounded_references(guava_refs, limit=20),
         )
 
     @staticmethod
@@ -622,9 +1029,19 @@ def _guava_intents(
         {
             profile.inferred_intent
             for profile in advanced.profiles
-            if profile.url in page_urls and profile.inferred_intent != "unknown"
+            if (
+                profile.url in page_urls
+                and profile.intent_confidence >= 0.9
+                and profile.inferred_intent != "unknown"
+            )
         }
     )
+
+
+def _normalize_intent(value: str) -> str:
+    if value in {"commercial", "commercial_investigation"}:
+        return "commercial"
+    return value
 
 
 def _normalize(value: str) -> str:
@@ -645,3 +1062,7 @@ def _overlaps(left: list[str], right: list[str]) -> bool:
 def _finding_id(candidate_id: str, topic: str, url: str) -> str:
     digest = hashlib.sha256(f"{candidate_id}|{topic}|{url}".encode()).hexdigest()[:16]
     return f"M7-{digest}"
+
+
+def _bounded_references(references: list[str], *, limit: int) -> list[str]:
+    return list(dict.fromkeys(references))[:limit]

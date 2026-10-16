@@ -2,6 +2,7 @@ import hashlib
 import json
 import re
 from collections import Counter
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Literal
 
@@ -56,6 +57,54 @@ INTENT_MARKERS: dict[SearchIntent, tuple[str, ...]] = {
     "commercial": ("best", "compare", "comparison", "review", "versus"),
     "transactional": ("buy", "book", "pricing", "quote", "order", "schedule"),
 }
+
+
+@dataclass(frozen=True, slots=True)
+class TextQualitySignals:
+    word_count: int
+    sentence_count: int
+    average_sentence_words: float
+    long_sentence_count: int
+    estimated_reading_ease: float | None
+    repeated_sentence_groups: int
+    generic_language_cues: tuple[str, ...]
+    claim_review_cues: tuple[str, ...]
+
+
+def measure_text_quality(text: str) -> TextQualitySignals:
+    """Reuse M6's deterministic readability and editorial-review cues."""
+    words = WORD_PATTERN.findall(text.strip())
+    sentences = [part for part in SENTENCE_PATTERN.split(text.strip()) if part.strip()]
+    if words and not sentences:
+        sentences = [text.strip()]
+    repeated_sentences = sum(
+        count > 1
+        for count in Counter(_normalize_sentence(item) for item in sentences).values()
+    )
+    return TextQualitySignals(
+        word_count=len(words),
+        sentence_count=len(sentences),
+        average_sentence_words=len(words) / len(sentences) if sentences else 0,
+        long_sentence_count=sum(
+            len(WORD_PATTERN.findall(sentence)) > 30 for sentence in sentences
+        ),
+        estimated_reading_ease=(
+            _flesch_reading_ease(words, sentences) if words and sentences else None
+        ),
+        repeated_sentence_groups=repeated_sentences,
+        generic_language_cues=tuple(
+            phrase
+            for phrase in (*GENERIC_PHRASES, *JARGON_MARKERS)
+            if phrase in text.casefold()
+        ),
+        claim_review_cues=tuple(
+            marker for marker in CLAIM_MARKERS if marker in text.casefold()
+        ),
+    )
+
+
+def _normalize_sentence(value: str) -> str:
+    return WHITESPACE_PATTERN.sub(" ", value.casefold()).strip(" .!?")
 
 
 class ContentIntelligenceEngine:
