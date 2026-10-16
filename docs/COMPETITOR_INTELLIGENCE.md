@@ -1,4 +1,4 @@
-# Competitor Intelligence (M7.2 checkpoint)
+# Competitor Intelligence (M7.3 checkpoint)
 
 ## Current scope
 
@@ -52,6 +52,42 @@ investigation candidates only; the comparison does not infer SERP ownership,
 click behavior, or conversions. Mixed or unknown intent remains limited to
 the supplied classifications.
 
+M7.3 adds bounded semantic observations only where caller-provided competitor
+annotations map to M5 taxonomy entities whose labels or aliases were observed
+in the supplied Guava Trees crawl. M5 page-topic mappings and topic clusters
+are cited as scope/context, not treated as demand or ranking evidence. M5
+`co_observed_on_page` relationships can support candidate observations only;
+co-observation does not establish synonymy, hierarchy, causation, or a general
+semantic relation. Unsupported taxonomy terms are rejected, and missing M5
+evidence produces no inferred semantic relationship.
+
+Semantic gaps are `OBSERVED_GAP` only when a corresponding M5 record explicitly
+reports insufficient coverage, the Guava crawl is marked complete, every
+successful crawl page is selected, all selected page content is available,
+the M5 gap's page scope is within the selected pages, and competitor extraction
+is complete. Otherwise supported mappings can be candidates or `NOT_ASSESSED`.
+All findings are confined to those supplied page scopes. Opportunities are
+human-review research candidates, not automatic publication instructions.
+Relationship observations are bounded to ten per supplied competitor page;
+the request accepts at most 200 competitor entity annotations and 200 snippet
+annotations across the audit.
+
+M6 snippet-format evidence is compared with supplied competitor format
+annotations only when an M5 or explicit target query matches and usable M6
+evidence exists. The comparison concerns content formats (definition,
+direct-answer, Q&A, numbered steps, list, or comparison table); it does not
+claim Google featured-snippet ownership, eligibility, or acquisition.
+Differing formats can produce a low-confidence, human-reviewed content
+structure candidate. When caller-supplied competitor records include
+firsthand-experience, expertise, case-study, or credential evidence and M6 has
+a corresponding Guava assessment, a separate low-confidence candidate may
+suggest internal subject-matter research or approved first-party evidence
+collection. Those records are not verified and are not claims of competitor
+superiority. Supplied competitor examples can create an insufficient-evidence
+research candidate only when comparable Guava page content is available.
+Comparable use-case inventories are not derived from free text; relative
+use-case coverage remains unassessed without structured matching evidence.
+
 All of these observations are returned by the existing endpoint and included
 in all four generated reports. Imported evidence does not authorize or trigger
 another crawl or model request. Missing or incomparable dimensions are
@@ -59,7 +95,9 @@ reported as `not_assessed`.
 
 `write_reports(audit, output_dir)` writes the four deterministic
 JSON/Markdown deliverables. Markdown values are escaped; the API itself does
-not write reports. The synthetic benchmark runs offline:
+not write reports. The synthetic benchmark runs offline and includes supplied
+M5 entity/relationship evidence, M6 snippet-format evidence, and competitor
+annotations so it exercises the M7.3 paths:
 
 ```sh
 uv run --locked --no-sync python scripts/benchmark_competitor_intelligence.py \
@@ -67,9 +105,10 @@ uv run --locked --no-sync python scripts/benchmark_competitor_intelligence.py \
   --competitor-pages 2 --topics 10
 ```
 
-This M7.2 checkpoint adds deterministic page, M6-quality, trust-evidence, and
-intent comparisons; it does not complete M7.3 or later, provide provider-backed
-semantic comparison, or constitute full M7 acceptance.
+This M7.3 checkpoint adds deterministic M5-taxonomy-grounded entity and topic
+comparisons and M6-backed content-format comparisons. Competitor annotations
+remain unverified supplied claims. It does not complete M7.4 or later or
+constitute full M7 acceptance.
 
 ## Offline validation
 

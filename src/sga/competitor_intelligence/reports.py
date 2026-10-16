@@ -90,6 +90,8 @@ def render_semantic_gap_report(audit: CompetitorAuditResponse) -> str:
                 "",
                 _inline(item.rationale),
                 "",
+                f"M5 relationship evidence: **{_inline(item.relationship_status)}**.",
+                "",
                 f"Human review required: **{item.human_review_required}**.",
             ]
         )
@@ -126,6 +128,8 @@ def render_opportunity_plan(audit: CompetitorAuditResponse) -> str:
                 f"- Evidence sufficiency: {item.evidence_sufficiency}; confidence: {item.confidence}",
                 f"- Competitor evidence: {_inline(', '.join(item.competitor_evidence_refs))}",
                 f"- Guava Trees evidence: {_inline(', '.join(item.guava_evidence_refs)) or 'not supplied'}",
+                f"- Observed comparison: {_inline(item.observed_comparison) or 'not supplied'}",
+                f"- Limitations: {_inline('; '.join(item.limitations)) or 'not supplied'}",
                 f"- Acceptance test: {_inline(item.acceptance_test)}",
                 f"- Human review required: {item.human_review_required}",
                 "",

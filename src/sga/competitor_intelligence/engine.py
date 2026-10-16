@@ -10,6 +10,7 @@ from sga.advanced_content.schemas import (
     TrustAssessment,
 )
 from sga.competitor_intelligence.schemas import (
+    MAX_COMPETITOR_RELATION_OBSERVATIONS_PER_PAGE,
     ComparisonDimension,
     ComparisonObservation,
     ComparisonStatus,
@@ -24,6 +25,7 @@ from sga.competitor_intelligence.schemas import (
     EvidenceReviewStatus,
 )
 from sga.crawler.schemas import PageEvidence
+from sga.keyword_audit.schemas import KeywordCluster, KeywordPageMapping
 
 WORD_PATTERN = re.compile(r"[\w]+", re.UNICODE)
 
@@ -90,6 +92,87 @@ class CompetitorIntelligenceEngine:
                         normalized_target_services,
                     )
                 )
+                semantic_comparisons, semantic_gaps, semantic_opportunities = (
+                    self._semantic_intelligence(
+                        candidate,
+                        competitor_page,
+                        selected_pages,
+                        request,
+                    )
+                )
+                comparisons.extend(semantic_comparisons)
+                for gap in semantic_gaps:
+                    gaps.setdefault(gap.finding_id, gap)
+                for opportunity in semantic_opportunities:
+                    opportunities.setdefault(opportunity.opportunity_id, opportunity)
+                snippet_observations = self._snippet_intelligence(
+                    candidate,
+                    competitor_page,
+                    selected_pages,
+                    request,
+                )
+                comparisons.extend(snippet_observations)
+                for observation in snippet_observations:
+                    if observation.status != "candidate":
+                        continue
+                    snippet_id = hashlib.sha256(
+                        (
+                            f"{candidate.candidate_id}|snippet|"
+                            f"{competitor_page.evidence_id}|"
+                            f"{'|'.join(observation.competitor_evidence_refs)}|"
+                            f"{observation.summary}"
+                        ).encode()
+                    ).hexdigest()[:16]
+                    opportunities.setdefault(
+                        f"M7-{snippet_id}",
+                        CompetitorOpportunity(
+                            opportunity_id=f"M7-{snippet_id}",
+                            candidate_id=candidate.candidate_id,
+                            affected_url=min(request.guava_service_page_urls, key=str),
+                            opportunity=(
+                                "Human-review whether a clearer, query-aligned answer "
+                                "format would serve the supplied page purpose."
+                            ),
+                            classification="improve_content_clarity",
+                            evidence_sufficiency="low",
+                            priority="not_prioritized",
+                            priority_rationale="No search-result or business-impact evidence is supplied.",
+                            confidence="low",
+                            competitor_evidence_refs=observation.competitor_evidence_refs,
+                            guava_evidence_refs=observation.guava_evidence_refs,
+                            acceptance_test=(
+                                "An editor verifies the approved query, page purpose, "
+                                "accuracy, and factual support; no SERP placement is claimed."
+                            ),
+                            observed_comparison=observation.summary,
+                            limitations=[
+                                "Caller-supplied content-format annotations are unverified.",
+                                "No Google featured-snippet ownership or acquisition is inferred.",
+                            ],
+                        ),
+                    )
+                trust_opportunity = self._trust_research_opportunity(
+                    candidate,
+                    competitor_page,
+                    selected_pages,
+                    request,
+                )
+                if trust_opportunity is not None:
+                    opportunities.setdefault(
+                        trust_opportunity.opportunity_id,
+                        trust_opportunity,
+                    )
+                use_case_opportunity = self._use_case_research_opportunity(
+                    candidate,
+                    competitor_page,
+                    selected_pages,
+                    request,
+                )
+                if use_case_opportunity is not None:
+                    opportunities.setdefault(
+                        use_case_opportunity.opportunity_id,
+                        use_case_opportunity,
+                    )
                 for service, m5_refs, normalized_service in topics:
                     competitor_observed = _contains_phrase(
                         competitor_text,
@@ -184,8 +267,10 @@ class CompetitorIntelligenceEngine:
             ),
             limitations=[
                 "Competitor records are user-supplied and are not independently verified.",
-                "M5 topics and M6 findings are imported as evidence references only; no model-generated semantic inference is performed.",
+                "Semantic entity matches use explicit caller annotations mapped to validated M5 taxonomy; competitor mapping annotations remain candidates.",
+                "M5 co-observation relationships are evidence of co-occurrence only, not causal, hierarchical, or synonymous relationships.",
                 "Content quality, trust, experience, expertise, and factual support are not compared unless explicitly evidenced; no score is produced.",
+                "Snippet-format comparisons are editorial observations only and do not establish Google featured-snippet ownership or eligibility.",
                 "Only the selected Guava Trees URLs were compared; absence does not imply site-wide absence.",
                 "No competitor sites, search engines, or external services were contacted.",
                 "All recommendations and gap findings require human review.",
@@ -645,7 +730,6 @@ class CompetitorIntelligenceEngine:
                     ],
                 )
             )
-
         m6_topics = {
             topic
             for profile in profile_list
@@ -676,6 +760,593 @@ class CompetitorIntelligenceEngine:
             )
         )
         return rows
+
+    def _semantic_intelligence(
+        self,
+        candidate: CompetitorCandidate,
+        competitor_page: CompetitorPageEvidence,
+        selected_pages: list[PageEvidence],
+        request: CompetitorAuditRequest,
+    ) -> tuple[
+        list[ComparisonObservation],
+        list[CompetitorGap],
+        list[CompetitorOpportunity],
+    ]:
+        keyword = request.keyword_evidence
+        if keyword is None or not competitor_page.semantic_entities:
+            return [], [], []
+
+        selected_urls = {str(page.final_url) for page in selected_pages}
+        entities = {item.entity_id: item for item in keyword.semantic_entities}
+        annotations = {
+            item.entity_id: item for item in competitor_page.semantic_entities
+        }
+        mappings_by_term: dict[str, list[KeywordPageMapping]] = {}
+        for mapping in keyword.page_mappings:
+            if mapping.mapping_status == "candidate" and mapping.page_url in selected_urls:
+                mappings_by_term.setdefault(_normalize(mapping.keyword), []).append(
+                    mapping
+                )
+        clusters_by_term: dict[str, dict[str, KeywordCluster]] = {}
+        for cluster in keyword.keyword_clusters:
+            for term in {cluster.main_topic, *cluster.keywords}:
+                normalized_term = _normalize(term)
+                clusters_by_term.setdefault(normalized_term, {})[
+                    cluster.cluster_id
+                ] = cluster
+        observations: list[ComparisonObservation] = []
+        gaps: list[CompetitorGap] = []
+        opportunities: list[CompetitorOpportunity] = []
+        for entity_id, annotation in sorted(annotations.items()):
+            entity = entities[entity_id]
+            page_urls = set(entity.page_urls)
+            normalized_entity_terms = {
+                _normalize(entity.label),
+                *(_normalize(item) for item in entity.aliases_observed),
+            }
+            matching_mappings = [
+                mapping
+                for term in sorted(normalized_entity_terms)
+                for mapping in mappings_by_term.get(term, [])
+            ]
+            mapped_page_urls = {mapping.page_url for mapping in matching_mappings}
+            selected_coverage = (page_urls & selected_urls) | mapped_page_urls
+            related_clusters_by_id: dict[str, KeywordCluster] = {}
+            for term in normalized_entity_terms:
+                related_clusters_by_id.update(clusters_by_term.get(term, {}))
+            related_clusters = [
+                related_clusters_by_id[cluster_id]
+                for cluster_id in sorted(related_clusters_by_id)
+            ]
+            observed_selected = bool(selected_coverage)
+            observations.append(
+                self._observation(
+                    candidate.candidate_id,
+                    competitor_page,
+                    "semantic_topic_alignment",
+                    "observed"
+                    if observed_selected and competitor_page.extraction_complete
+                    else "candidate"
+                    if competitor_page.extraction_complete
+                    else "not_assessed",
+                    (
+                        f"M5 entity “{entity.label}” ({entity.category}) is mapped by "
+                        f"the supplied competitor annotation and evidenced on "
+                        f"{len(selected_coverage)} selected Guava page(s); "
+                        f"{len(related_clusters)} related M5 topic cluster(s) are referenced."
+                        if observed_selected
+                        else f"M5 entity “{entity.label}” ({entity.category}) is mapped by "
+                        "the supplied competitor annotation but is not evidenced on "
+                        "the selected Guava page set."
+                    )
+                    if competitor_page.extraction_complete
+                    else "Competitor extraction is incomplete; its supplied M5 entity mapping is not assessed as page coverage.",
+                    list(
+                        dict.fromkeys(
+                            [
+                                f"M5:{keyword.audit_id}",
+                                *sorted(selected_coverage),
+                                *(cluster.cluster_id for cluster in related_clusters),
+                                *(
+                                    f"M5_MAPPING:{mapping.keyword_id}:{mapping.page_url}"
+                                    for mapping in matching_mappings
+                                ),
+                            ]
+                        )
+                    )[:20],
+                    competitor_refs=[
+                        competitor_page.evidence_id,
+                        annotation.source_reference,
+                    ],
+                )
+            )
+
+            related_gaps = [
+                gap
+                for gap in keyword.topic_gaps
+                if _normalize(gap.topic) in normalized_entity_terms
+                and gap.status
+                in {
+                    "observed_insufficient_topic_coverage",
+                    "potential_missing_supporting_page",
+                    "candidate_related_subtopic",
+                    "requires_further_research",
+                }
+            ]
+            if selected_coverage and not any(
+                gap.status == "observed_insufficient_topic_coverage"
+                for gap in related_gaps
+            ):
+                continue
+            applicable_gaps = related_gaps or ([None] if not selected_coverage else [])
+            for m5_gap in applicable_gaps:
+                gap_status = (
+                    "NOT_ASSESSED"
+                    if not competitor_page.extraction_complete
+                    or not all(page.main_content_available for page in selected_pages)
+                    else "OBSERVED_GAP"
+                    if m5_gap is not None
+                    and m5_gap.status == "observed_insufficient_topic_coverage"
+                    and set(m5_gap.page_urls).issubset(selected_urls)
+                    and request.guava_crawl_evidence.crawl_coverage_complete
+                    and selected_urls
+                    == {
+                        str(page.final_url)
+                        for page in request.guava_crawl_evidence.pages
+                    }
+                    else "CANDIDATE_GAP"
+                )
+                finding_id = _finding_id(
+                    candidate.candidate_id,
+                    entity_id,
+                    str(competitor_page.url),
+                )
+                evidence_refs = [
+                    f"M5:{keyword.audit_id}",
+                    *(
+                        f"M5_TOPIC:{m5_gap.topic}:{m5_gap.status}"
+                        for _ in [0]
+                        if m5_gap is not None
+                    ),
+                    *(m5_gap.page_urls if m5_gap is not None else ()),
+                    *(
+                        (
+                            f"M5_REL:{relationship.source_entity_id}:"
+                            f"{relationship.target_entity_id}"
+                        )
+                        for relationship in keyword.entity_relationships
+                        if relationship.source_entity_id == entity_id
+                        or relationship.target_entity_id == entity_id
+                    ),
+                ]
+                gaps.append(
+                    CompetitorGap(
+                        finding_id=finding_id,
+                        candidate_id=candidate.candidate_id,
+                        topic=entity.label,
+                        status=gap_status,
+                        guava_page_urls=request.guava_service_page_urls,
+                        competitor_evidence_refs=list(
+                            dict.fromkeys(
+                                [
+                                    competitor_page.evidence_id,
+                                    annotation.source_reference,
+                                ]
+                            )
+                        ),
+                        guava_evidence_refs=evidence_refs[:20],
+                        rationale=(
+                            f"M5 explicitly records topic coverage status "
+                            f"{m5_gap.status!r} for “{entity.label}”; the supplied "
+                            f"competitor page maps the same validated taxonomy entity. "
+                            if m5_gap is not None
+                            else f"The M5 taxonomy entity “{entity.label}” is evidenced on "
+                            "other supplied Guava pages, but not the selected page scope; "
+                            "the competitor page supplies a candidate mapping to that entity. "
+                        )
+                        + (
+                            f"This is limited to the selected Guava page scope ({gap_status}) "
+                            "and is not a recommendation to publish."
+                        ),
+                        relationship_status=(
+                            "validated_m5_relationship"
+                            if any(
+                                relationship.source_entity_id == entity_id
+                                or relationship.target_entity_id == entity_id
+                                for relationship in keyword.entity_relationships
+                            )
+                            else "not_applicable"
+                        ),
+                    )
+                )
+                matching_plan = next(
+                    (
+                        plan
+                        for plan in keyword.topic_cluster_plans
+                        if _normalize(plan.main_topic) in normalized_entity_terms
+                        or any(
+                            _normalize(topic) in normalized_entity_terms
+                            for topic in plan.supporting_topics
+                        )
+                    ),
+                    None,
+                )
+                classification = (
+                    "propose_candidate_supporting_page"
+                    if matching_plan is not None
+                    and matching_plan.potential_pillar_page is None
+                    and gap_status != "NOT_ASSESSED"
+                    else "improve_existing_page"
+                )
+                opportunity_suffix = hashlib.sha256(
+                    f"{candidate.candidate_id}|semantic|{entity_id}|{competitor_page.evidence_id}".encode()
+                ).hexdigest()[:16]
+                opportunities.append(
+                    CompetitorOpportunity(
+                        opportunity_id=f"M7-{opportunity_suffix}",
+                        candidate_id=candidate.candidate_id,
+                        affected_url=(
+                            request.guava_service_page_urls[0]
+                            if classification == "propose_candidate_supporting_page"
+                            else min(
+                                request.guava_service_page_urls,
+                                key=str,
+                            )
+                        ),
+                        opportunity=(
+                            f"Human-review whether “{entity.label}” belongs in the existing service-page scope."
+                            if classification == "improve_existing_page"
+                            else f"Research whether “{entity.label}” merits a supporting-page candidate; do not publish without approval."
+                        ),
+                        classification=classification,
+                        evidence_sufficiency=(
+                            "high" if gap_status == "OBSERVED_GAP" else "low"
+                        ),
+                        priority="not_prioritized",
+                        priority_rationale="No independently verified business value or implementation effort is supplied.",
+                        confidence="medium" if gap_status == "OBSERVED_GAP" else "low",
+                        competitor_evidence_refs=list(
+                            dict.fromkeys(
+                                [
+                                    competitor_page.evidence_id,
+                                    annotation.source_reference,
+                                ]
+                            )
+                        ),
+                        guava_evidence_refs=evidence_refs[:20],
+                        acceptance_test=(
+                            "A human editor verifies page scope, taxonomy mapping, supporting evidence, and user value; no competitor copy or unsupported claim is reused."
+                        ),
+                        observed_comparison=(
+                            f"Competitor page annotation maps to M5 entity {entity.entity_id} "
+                            f"(“{entity.label}”); "
+                            f"{f'M5 topic-gap status is {m5_gap.status}.' if m5_gap is not None else 'M5 shows the entity on other crawl pages, outside the selected page scope.'}"
+                        ),
+                        limitations=[
+                            "Competitor entity mapping is caller-supplied and unverified.",
+                            "The finding describes only supplied page scope, not rankings, demand, or site-wide absence.",
+                        ],
+                    )
+                )
+                observations.append(
+                    self._observation(
+                        candidate.candidate_id,
+                        competitor_page,
+                        "differentiation",
+                        "candidate",
+                        opportunities[-1].observed_comparison
+                        + " Human-reviewed research only; do not copy competitor content or claim superiority.",
+                        evidence_refs[:20],
+                        competitor_refs=[
+                            competitor_page.evidence_id,
+                            annotation.source_reference,
+                        ],
+                    )
+                )
+
+        relationship_pairs = {
+            frozenset((item.source_entity_id, item.target_entity_id)): item
+            for item in keyword.entity_relationships
+        }
+        for pair, relationship in sorted(
+            relationship_pairs.items(),
+            key=lambda item: tuple(sorted(item[0])),
+        )[:MAX_COMPETITOR_RELATION_OBSERVATIONS_PER_PAGE]:
+            if len(pair) != 2 or not pair.issubset(annotations):
+                continue
+            left_id, right_id = sorted(pair)
+            left, right = entities[left_id], entities[right_id]
+            observations.append(
+                self._observation(
+                    candidate.candidate_id,
+                    competitor_page,
+                    "entity_relationship",
+                    "candidate",
+                    f"M5 records {relationship.relationship} co-observation for “{left.label}” and “{right.label}”; both are annotated on this supplied competitor page. Co-observation does not establish synonymy, hierarchy, or causation.",
+                    [
+                        f"M5:{keyword.audit_id}",
+                        *relationship.evidence_page_urls,
+                    ],
+                    competitor_refs=[
+                        competitor_page.evidence_id,
+                        annotations[left_id].source_reference,
+                        annotations[right_id].source_reference,
+                    ],
+                )
+            )
+        return observations, gaps, opportunities
+
+    def _snippet_intelligence(
+        self,
+        candidate: CompetitorCandidate,
+        competitor_page: CompetitorPageEvidence,
+        selected_pages: list[PageEvidence],
+        request: CompetitorAuditRequest,
+    ) -> list[ComparisonObservation]:
+        if not competitor_page.snippet_evidence:
+            return []
+        keyword_queries = (
+            {
+                _normalize(item.keyword): item.keyword_id
+                for item in request.keyword_evidence.keywords
+            }
+            if request.keyword_evidence is not None
+            else {}
+        )
+        target_queries = {
+            _normalize(item.query): f"QUERY:{item.source_name}:{item.observed_at.isoformat()}"
+            for item in request.target_query_intents
+        }
+        snippet_assessments = (
+            {
+                (_normalize(item.target_query), item.url): item
+                for item in request.advanced_content_evidence.snippet_assessments
+            }
+            if request.advanced_content_evidence is not None
+            else {}
+        )
+        rows: list[ComparisonObservation] = []
+        page_urls = {str(page.final_url) for page in selected_pages}
+        for evidence in competitor_page.snippet_evidence:
+            normalized_query = _normalize(evidence.target_query)
+            m6_matches = [
+                assessment
+                for (query, url), assessment in snippet_assessments.items()
+                if query == normalized_query and url in page_urls
+            ]
+            if (
+                normalized_query not in keyword_queries
+                and normalized_query not in target_queries
+            ):
+                status = "not_assessed"
+                summary = (
+                    f"Competitor evidence annotates {evidence.format}, but no M5 or "
+                    "explicit target-query evidence validates this query in the audit."
+                )
+            elif not m6_matches or not any(
+                assessment.status in {"observed", "candidate_gap"}
+                for assessment in m6_matches
+            ):
+                status = "not_assessed"
+                summary = (
+                    f"Competitor evidence annotates {evidence.format} for a supplied query, "
+                    "but comparable usable M6 query/format evidence is unavailable. No SERP feature is inferred."
+                )
+            else:
+                guava_formats = {
+                    format_name
+                    for assessment in m6_matches
+                    for format_name in assessment.observed_formats
+                }
+                if not competitor_page.extraction_complete:
+                    status = "not_assessed"
+                    summary = "Competitor extraction is incomplete; no comparative content-format assessment is made."
+                elif evidence.format in guava_formats:
+                    status = "observed"
+                    summary = (
+                        f"Both supplied records annotate the {evidence.format} format for "
+                        f"query “{evidence.target_query}”. This is a content-format observation, "
+                        "not a Google featured-snippet ownership or eligibility claim."
+                    )
+                else:
+                    status = "candidate"
+                    summary = (
+                        f"The supplied competitor page annotates {evidence.format} for "
+                        f"query “{evidence.target_query}”; matching M6 observations list "
+                        f"{', '.join(sorted(guava_formats)) or 'no answer format'}. "
+                        "Editorial review only; no SERP feature or placement is inferred."
+                    )
+            rows.append(
+                self._observation(
+                    candidate.candidate_id,
+                    competitor_page,
+                    "featured_snippet_opportunity",
+                    status,
+                    summary,
+                    [
+                        *(f"M2:{url}" for url in sorted(page_urls)),
+                        *(
+                            [
+                                f"M6:{request.advanced_content_evidence.audit_id}"
+                            ]
+                            if request.advanced_content_evidence is not None
+                            else []
+                        ),
+                        *(
+                            [
+                                f"M5:{request.keyword_evidence.audit_id}",
+                                *(
+                                    [f"KEYWORD:{keyword_queries[normalized_query]}"]
+                                    if normalized_query in keyword_queries
+                                    else []
+                                ),
+                            ]
+                            if request.keyword_evidence is not None
+                            else []
+                        ),
+                        *(
+                            [target_queries[normalized_query]]
+                            if normalized_query in target_queries
+                            else []
+                        ),
+                    ],
+                    competitor_refs=[
+                        competitor_page.evidence_id,
+                        evidence.source_reference,
+                    ],
+                )
+            )
+        return rows
+
+    def _trust_research_opportunity(
+        self,
+        candidate: CompetitorCandidate,
+        competitor_page: CompetitorPageEvidence,
+        selected_pages: list[PageEvidence],
+        request: CompetitorAuditRequest,
+    ) -> CompetitorOpportunity | None:
+        m6 = request.advanced_content_evidence
+        relevant_categories = {
+            "firsthand_experience": "firsthand_experience",
+            "case_study": "firsthand_experience",
+            "expertise": "expertise",
+            "credential": "credential",
+        }
+        competitor_evidence = [
+            evidence
+            for evidence in competitor_page.trust_evidence
+            if evidence.category in relevant_categories
+        ]
+        if m6 is None or not competitor_evidence:
+            return None
+
+        selected_urls = {str(page.final_url) for page in selected_pages}
+        guava_assessments = [
+            assessment
+            for assessment in m6.trust_assessments
+            if assessment.url in selected_urls
+        ]
+        if not guava_assessments:
+            return None
+        guava_observed = {
+            category
+            for assessment in guava_assessments
+            for category in assessment.observed_categories
+        }
+        candidate_evidence_by_category: dict[str, CompetitorTrustEvidence] = {}
+        for evidence in competitor_evidence:
+            category = relevant_categories[evidence.category]
+            if category not in guava_observed:
+                candidate_evidence_by_category.setdefault(category, evidence)
+        candidate_evidence = [
+            candidate_evidence_by_category[category]
+            for category in sorted(candidate_evidence_by_category)
+        ]
+        if not candidate_evidence:
+            return None
+
+        missing_categories = sorted(
+            {
+                relevant_categories[evidence.category]
+                for evidence in candidate_evidence
+            }
+        )
+        suffix = hashlib.sha256(
+            (
+                f"{candidate.candidate_id}|first-party-research|"
+                f"{competitor_page.evidence_id}|{','.join(missing_categories)}"
+            ).encode()
+        ).hexdigest()[:16]
+        return CompetitorOpportunity(
+            opportunity_id=f"M7-{suffix}",
+            candidate_id=candidate.candidate_id,
+            affected_url=min(request.guava_service_page_urls, key=str),
+            opportunity=(
+                "Human-review whether internal subject-matter research or "
+                "approved first-party project evidence could substantiate "
+                "distinctive service messaging."
+            ),
+            classification="collect_first_party_evidence",
+            evidence_sufficiency="low",
+            priority="not_prioritized",
+            priority_rationale="The supplied competitor assertions are unverified and do not establish business value.",
+            confidence="low",
+            competitor_evidence_refs=[
+                competitor_page.evidence_id,
+                *(item.evidence_id for item in candidate_evidence),
+            ][:10],
+            guava_evidence_refs=[
+                f"M6:{m6.audit_id}",
+                *(
+                    reference
+                    for assessment in guava_assessments
+                    for reference in assessment.evidence_ids
+                ),
+            ][:20],
+            acceptance_test=(
+                "A subject-matter expert verifies attribution, current facts, "
+                "supporting documentation, and approval before any public claim."
+            ),
+            observed_comparison=(
+                "Caller-supplied competitor trust annotations concern "
+                f"{', '.join(missing_categories)}; the comparable M6 Guava "
+                "assessment does not record those categories."
+            ),
+            limitations=[
+                "Competitor trust assertions are not independently verified.",
+                "Missing M6 observations do not establish that evidence is absent from the wider site.",
+            ],
+        )
+
+    def _use_case_research_opportunity(
+        self,
+        candidate: CompetitorCandidate,
+        competitor_page: CompetitorPageEvidence,
+        selected_pages: list[PageEvidence],
+        request: CompetitorAuditRequest,
+    ) -> CompetitorOpportunity | None:
+        if (
+            not competitor_page.extraction_complete
+            or not competitor_page.examples
+            or not all(page.main_content_available for page in selected_pages)
+        ):
+            return None
+
+        suffix = hashlib.sha256(
+            f"{candidate.candidate_id}|use-case-research|{competitor_page.evidence_id}".encode()
+        ).hexdigest()[:16]
+        return CompetitorOpportunity(
+            opportunity_id=f"M7-{suffix}",
+            candidate_id=candidate.candidate_id,
+            affected_url=min(request.guava_service_page_urls, key=str),
+            opportunity=(
+                "Research whether a first-party service use-case inventory "
+                "would help explain scope and applicability."
+            ),
+            classification="improve_content_clarity",
+            evidence_sufficiency="insufficient",
+            priority="not_prioritized",
+            priority_rationale="Comparable use-case coverage is not established by the supplied evidence.",
+            confidence="insufficient",
+            competitor_evidence_refs=[competitor_page.evidence_id],
+            guava_evidence_refs=[
+                f"M2:{page.final_url}" for page in selected_pages
+            ],
+            acceptance_test=(
+                "An editor compares equivalent service scopes, confirms any use "
+                "case with Guava Trees first-party evidence, and does not reuse "
+                "competitor wording."
+            ),
+            observed_comparison=(
+                f"The supplied competitor record includes {len(competitor_page.examples)} "
+                "example(s); no validated comparable Guava use-case inventory is "
+                "available, so relative coverage is not assessed."
+            ),
+            limitations=[
+                "Competitor examples are caller-supplied and unverified.",
+                "No comparable Guava use-case inventory means absence and superiority are not inferred.",
+            ],
+        )
 
     @staticmethod
     def _m6_findings_for(
@@ -861,7 +1532,9 @@ class CompetitorIntelligenceEngine:
             dimension=dimension,
             status=status,
             summary=summary,
-            competitor_evidence_refs=competitor_refs or [page.evidence_id],
+            competitor_evidence_refs=list(
+                dict.fromkeys(competitor_refs or [page.evidence_id])
+            ),
             guava_evidence_refs=_bounded_references(guava_refs, limit=20),
         )
 
@@ -933,6 +1606,14 @@ class CompetitorIntelligenceEngine:
             acceptance_test=(
                 "A human reviewer verifies service relevance, evidence provenance, page intent, and whether the existing page should be updated; no unsupported claims are added."
             ),
+            observed_comparison=(
+                f"The supplied competitor page annotates “{topic}”; the corresponding "
+                f"selected Guava page set has status {gap_status} for this exact phrase."
+            ),
+            limitations=[
+                "Competitor evidence is caller-supplied and not independently verified.",
+                "The comparison is limited to the supplied pages and does not establish demand, rankings, or superiority.",
+            ],
         )
 
     def _qualify(

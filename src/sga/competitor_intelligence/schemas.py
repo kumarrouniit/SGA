@@ -1,4 +1,6 @@
 import ipaddress
+import re
+import unicodedata
 from datetime import datetime
 from typing import Annotated, Literal
 from urllib.parse import urlsplit, urlunsplit
@@ -22,6 +24,9 @@ CompetitorClass = Literal[
 ]
 GapStatus = Literal["OBSERVED_GAP", "CANDIDATE_GAP", "NOT_ASSESSED"]
 MAX_COMPETITOR_ANALYSIS_TOPICS = 50
+MAX_COMPETITOR_SEMANTIC_ANNOTATIONS = 200
+MAX_COMPETITOR_SNIPPET_ANNOTATIONS = 200
+MAX_COMPETITOR_RELATION_OBSERVATIONS_PER_PAGE = 10
 ComparisonDimension = Literal[
     "service_coverage",
     "search_intent",
@@ -48,6 +53,10 @@ ComparisonDimension = Literal[
     "generic_language",
     "unsupported_claims",
     "topic_completeness",
+    "semantic_topic_alignment",
+    "entity_relationship",
+    "featured_snippet_opportunity",
+    "differentiation",
 ]
 ComparisonStatus = Literal["observed", "candidate", "not_assessed"]
 EvidenceReviewStatus = Literal[
@@ -101,6 +110,26 @@ class CompetitorTrustEvidence(StrictModel):
     independently_verified: Literal[False] = False
 
 
+class CompetitorEntityEvidence(StrictModel):
+    entity_id: str = Field(pattern=r"^ENTITY-[a-f0-9]{16}$")
+    observed_text: str = Field(min_length=1, max_length=200)
+    source_reference: str = Field(min_length=1, max_length=100)
+
+
+class CompetitorSnippetEvidence(StrictModel):
+    target_query: str = Field(min_length=1, max_length=100)
+    format: Literal[
+        "definition",
+        "direct_answer",
+        "question_answer",
+        "numbered_steps",
+        "list",
+        "comparison_table",
+    ]
+    heading: str = Field(min_length=1, max_length=200)
+    source_reference: str = Field(min_length=1, max_length=100)
+
+
 def _canonical_external_url(value: AnyHttpUrl) -> AnyHttpUrl:
     raw = str(value)
     parsed = urlsplit(raw)
@@ -141,6 +170,12 @@ def _require_aware(value: datetime) -> datetime:
     return value
 
 
+def _normalize_annotation(value: str) -> str:
+    return " ".join(
+        re.findall(r"[\w]+", unicodedata.normalize("NFKC", value).casefold())
+    )
+
+
 class CompetitorPageEvidence(StrictModel):
     evidence_id: str = Field(min_length=1, max_length=100, pattern=r"^[A-Za-z0-9_.:-]+$")
     url: AnyHttpUrl = Field(max_length=2048)
@@ -178,6 +213,14 @@ class CompetitorPageEvidence(StrictModel):
     trust_evidence: list[CompetitorTrustEvidence] = Field(
         default_factory=list,
         max_length=20,
+    )
+    semantic_entities: list[CompetitorEntityEvidence] = Field(
+        default_factory=list,
+        max_length=50,
+    )
+    snippet_evidence: list[CompetitorSnippetEvidence] = Field(
+        default_factory=list,
+        max_length=50,
     )
     extraction_complete: bool = False
 
@@ -280,6 +323,31 @@ class CompetitorCandidate(StrictModel):
                 "trust evidence source references must identify the containing page record"
             )
         if any(
+            evidence.source_reference not in {page.evidence_id, str(page.url)}
+            for page in self.pages
+            for evidence in [*page.semantic_entities, *page.snippet_evidence]
+        ):
+            raise ValueError(
+                "semantic and snippet evidence references must identify the containing page record"
+            )
+        if any(
+            len({item.entity_id for item in page.semantic_entities})
+            != len(page.semantic_entities)
+            for page in self.pages
+        ):
+            raise ValueError("competitor page semantic entity IDs must be unique")
+        if any(
+            len(
+                {
+                    (item.target_query.casefold(), item.format, item.heading.casefold())
+                    for item in page.snippet_evidence
+                }
+            )
+            != len(page.snippet_evidence)
+            for page in self.pages
+        ):
+            raise ValueError("competitor snippet evidence must be unique")
+        if any(
             page.published_at is not None and page.published_at > page.observed_at
             for page in self.pages
         ):
@@ -328,6 +396,22 @@ class CompetitorAuditRequest(StrictModel):
     @model_validator(mode="after")
     def validate_evidence_scope(self) -> "CompetitorAuditRequest":
         crawl = self.guava_crawl_evidence
+        if sum(
+            len(page.semantic_entities)
+            for candidate in self.candidates
+            for page in candidate.pages
+        ) > MAX_COMPETITOR_SEMANTIC_ANNOTATIONS:
+            raise ValueError(
+                f"competitor semantic annotations exceed {MAX_COMPETITOR_SEMANTIC_ANNOTATIONS}"
+            )
+        if sum(
+            len(page.snippet_evidence)
+            for candidate in self.candidates
+            for page in candidate.pages
+        ) > MAX_COMPETITOR_SNIPPET_ANNOTATIONS:
+            raise ValueError(
+                f"competitor snippet annotations exceed {MAX_COMPETITOR_SNIPPET_ANNOTATIONS}"
+            )
         _require_guava_url(crawl.requested_url)
         crawl_urls = {str(page.final_url) for page in crawl.pages}
         page_timestamps = [page.fetched_at for page in crawl.pages]
@@ -390,6 +474,76 @@ class CompetitorAuditRequest(StrictModel):
             }
             if not referenced_keyword_urls.issubset(crawl_urls):
                 raise ValueError("M5 keyword evidence references pages outside the supplied crawl")
+            entities_by_id = {
+                entity.entity_id: entity for entity in keyword.semantic_entities
+            }
+            entity_urls = {
+                entity.entity_id: set(entity.page_urls)
+                for entity in keyword.semantic_entities
+            }
+            crawl_pages_by_url = {
+                str(page.final_url): page for page in crawl.pages
+            }
+            for entity in keyword.semantic_entities:
+                evidence_urls = {
+                    item.page_url for item in entity.evidence if item.page_url is not None
+                }
+                if evidence_urls != set(entity.page_urls) or any(
+                    item.evidence_status != "verified_crawl"
+                    or item.page_url not in crawl_pages_by_url
+                    or item.observed_at
+                    != crawl_pages_by_url[item.page_url].fetched_at
+                    for item in entity.evidence
+                ):
+                    raise ValueError(
+                        "M5 semantic entity provenance must match supplied crawl pages and timestamps"
+                    )
+            if any(
+                not set(item.evidence_page_urls).issubset(
+                    entity_urls.get(item.source_entity_id, set())
+                    & entity_urls.get(item.target_entity_id, set())
+                )
+                for item in keyword.entity_relationships
+            ):
+                raise ValueError(
+                    "M5 entity relationship provenance must be present on both entities"
+                )
+            for candidate in self.candidates:
+                for page in candidate.pages:
+                    for annotation in page.semantic_entities:
+                        if annotation.entity_id not in entities_by_id:
+                            raise ValueError(
+                                "competitor semantic annotations must reference supplied M5 entities"
+                            )
+                        entity = entities_by_id[annotation.entity_id]
+                        known_terms = {
+                            _normalize_annotation(entity.label),
+                            *(
+                                _normalize_annotation(alias)
+                                for alias in entity.aliases_observed
+                            ),
+                        }
+                        if _normalize_annotation(annotation.observed_text) not in known_terms:
+                            raise ValueError(
+                                "competitor entity annotation must use an M5-validated label or observed alias"
+                            )
+            relationships = keyword.entity_relationships
+            entity_ids = set(entities_by_id)
+            if any(
+                item.source_entity_id not in entity_ids
+                or item.target_entity_id not in entity_ids
+                or not set(item.evidence_page_urls).issubset(crawl_urls)
+                for item in relationships
+            ):
+                raise ValueError("M5 entity relationships must reference supplied entities and crawl pages")
+        elif any(
+            page.semantic_entities
+            for candidate in self.candidates
+            for page in candidate.pages
+        ):
+            raise ValueError(
+                "competitor semantic annotations require validated M5 taxonomy evidence"
+            )
         if self.advanced_content_evidence is not None:
             advanced = self.advanced_content_evidence
             if advanced.requested_url != crawl.requested_url:
@@ -497,6 +651,9 @@ class CompetitorGap(StrictModel):
     guava_evidence_refs: list[str] = Field(default_factory=list, max_length=20)
     rationale: str
     human_review_required: bool = True
+    relationship_status: Literal["not_applicable", "validated_m5_relationship"] = (
+        "not_applicable"
+    )
 
 
 class ComparisonObservation(StrictModel):
@@ -519,6 +676,8 @@ class CompetitorOpportunity(StrictModel):
         "research_supporting_topic",
         "clarify_positioning",
         "collect_first_party_evidence",
+        "propose_candidate_supporting_page",
+        "improve_content_clarity",
     ]
     evidence_sufficiency: Literal["high", "medium", "low", "insufficient"]
     priority: Literal["high", "medium", "low", "not_prioritized"]
@@ -528,14 +687,16 @@ class CompetitorOpportunity(StrictModel):
     guava_evidence_refs: list[str] = Field(max_length=20)
     human_review_required: bool = True
     acceptance_test: str
+    observed_comparison: str = Field(default="", max_length=500)
+    limitations: list[str] = Field(default_factory=list, max_length=10)
 
 
 class CompetitorAuditResponse(StrictModel):
     audited_at: datetime
     qualifications: list[CompetitorQualification] = Field(max_length=10)
     comparisons: list[ComparisonObservation] = Field(max_length=3100)
-    gaps: list[CompetitorGap] = Field(max_length=2500)
-    opportunities: list[CompetitorOpportunity] = Field(max_length=2500)
+    gaps: list[CompetitorGap] = Field(max_length=3000)
+    opportunities: list[CompetitorOpportunity] = Field(max_length=3000)
     limitations: list[str] = Field(min_length=1, max_length=20)
 
 

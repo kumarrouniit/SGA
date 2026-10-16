@@ -11,9 +11,22 @@ from time import perf_counter
 
 from pydantic import AnyHttpUrl, TypeAdapter
 
+from sga.advanced_content.engine import ContentIntelligenceEngine
+from sga.advanced_content.schemas import (
+    AdvancedContentAuditRequest,
+    SnippetEvidence,
+    SnippetFormatObservation,
+)
 from sga.competitor_intelligence.engine import CompetitorIntelligenceEngine
 from sga.competitor_intelligence.schemas import CompetitorAuditRequest
 from sga.crawler.schemas import CrawlResponse, HeadingEvidence, PageEvidence
+from sga.keyword_audit.engine import KeywordIntelligenceEngine
+from sga.keyword_audit.schemas import (
+    EntityTaxonomyEntry,
+    KeywordAuditRequest,
+    KeywordEvidence,
+    TargetTopic,
+)
 
 NOW = datetime(2026, 1, 1, tzinfo=UTC)
 URL_TYPE = TypeAdapter(AnyHttpUrl)
@@ -57,7 +70,7 @@ def _fixture(
             )
         )
     crawl = CrawlResponse(
-        requested_url="https://guavatrees.com/benchmark/",
+        requested_url=str(pages[0].final_url),
         pages=pages,
         failures=[],
         site_discovery_urls=[page.final_url for page in pages],
@@ -68,6 +81,69 @@ def _fixture(
         completed_at=NOW,
     )
     services = [f"synthetic topic {index}" for index in range(topics)]
+    pages = [
+        page.model_copy(
+            update={
+                "main_text": f"{page.main_text} {' '.join(services)}",
+                "word_count": len(f"{page.main_text} {' '.join(services)}".split()),
+            }
+        )
+        for page in pages
+    ]
+    crawl = crawl.model_copy(
+        update={
+            "pages": pages,
+            "completed_at": NOW,
+        }
+    )
+    keyword = KeywordIntelligenceEngine().analyze(
+        crawl,
+        KeywordAuditRequest(
+            audited_at=NOW,
+            crawl_evidence=crawl,
+            keyword_evidence=[
+                KeywordEvidence(
+                    keyword=services[0],
+                    evidence_kind="search_query_evidence",
+                    source_name="synthetic benchmark fixture",
+                    observed_at=NOW,
+                    evidence_status="independently_verified",
+                )
+            ],
+            target_topics=[
+                TargetTopic(topic=service, business_relevance="high")
+                for service in services
+            ],
+            entity_taxonomy=[
+                EntityTaxonomyEntry(label=service, category="concept")
+                for service in services
+            ],
+        ),
+    )
+    snippet_evidence = [
+        SnippetEvidence(
+            url=str(pages[0].final_url),
+            observed_at=NOW,
+            source="synthetic benchmark fixture",
+            target_queries=[services[0]],
+            formats=[
+                SnippetFormatObservation(
+                    format="definition",
+                    observed_text=f"A definition of {services[0]}",
+                    heading=services[0],
+                    source="synthetic benchmark fixture",
+                )
+            ],
+        )
+    ]
+    advanced_content = ContentIntelligenceEngine().analyze(
+        crawl,
+        AdvancedContentAuditRequest(
+            crawl_evidence=crawl,
+            keyword_evidence=keyword,
+            snippet_evidence=snippet_evidence,
+        ),
+    )
     candidates = []
     for candidate_index in range(competitors):
         host = f"competitor-{candidate_index}.example"
@@ -90,6 +166,22 @@ def _fixture(
                         + " service information for homeowners in San Diego. "
                     )
                     * 10,
+                    "semantic_entities": [
+                        {
+                            "entity_id": entity.entity_id,
+                            "observed_text": entity.label,
+                            "source_reference": evidence_id,
+                        }
+                        for entity in keyword.semantic_entities
+                    ],
+                    "snippet_evidence": [
+                        {
+                            "target_query": services[0],
+                            "format": "definition",
+                            "heading": services[0],
+                            "source_reference": evidence_id,
+                        }
+                    ],
                     "extraction_complete": True,
                 }
             )
@@ -117,6 +209,8 @@ def _fixture(
             "target_audiences": ["homeowners"],
             "target_markets": ["San Diego"],
             "candidates": candidates,
+            "keyword_evidence": keyword,
+            "advanced_content_evidence": advanced_content,
         }
     )
 
