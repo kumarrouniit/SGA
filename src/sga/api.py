@@ -13,6 +13,11 @@ from sga.agents.main_agent import MainAgent
 from sga.agents.seo_agent import SeoAgent
 from sga.backlink_audit.engine import BacklinkIntelligenceEngine
 from sga.backlink_audit.schemas import BacklinkAuditRequest, BacklinkAuditResponse
+from sga.competitor_intelligence.engine import CompetitorIntelligenceEngine
+from sga.competitor_intelligence.schemas import (
+    CompetitorAuditRequest,
+    CompetitorAuditResponse,
+)
 from sga.config import Settings, get_settings
 from sga.crawler.errors import DnsRejected, UrlRejected
 from sga.crawler.schemas import CrawlRequest, CrawlResponse
@@ -350,6 +355,31 @@ async def advanced_content_seo_audit(
 
 
 @router.post(
+    "/api/v1/seo/competitor-audit",
+    response_model=CompetitorAuditResponse,
+    tags=["competitor intelligence"],
+    summary="Compare supplied Guava Trees and competitor evidence offline",
+)
+async def competitor_intelligence_audit(
+    payload: CompetitorAuditRequest,
+    request: Request,
+) -> CompetitorAuditResponse:
+    audit_slot: BoundedSemaphore = request.app.state.competitor_audit_slot
+    if not audit_slot.acquire(blocking=False):
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="A competitor intelligence audit is already running",
+        )
+    try:
+        engine: CompetitorIntelligenceEngine = (
+            request.app.state.competitor_intelligence_engine
+        )
+        return await run_in_threadpool(engine.analyze, payload)
+    finally:
+        audit_slot.release()
+
+
+@router.post(
     "/api/v1/seo/link-audit",
     response_model=LinkAuditResponse,
     tags=["internal-link SEO"],
@@ -574,6 +604,8 @@ def create_app(
     app.state.onpage_content_engine = OnPageContentEngine()
     app.state.onpage_audit_slot = BoundedSemaphore(value=1)
     app.state.advanced_content_audit_slot = BoundedSemaphore(value=1)
+    app.state.competitor_intelligence_engine = CompetitorIntelligenceEngine()
+    app.state.competitor_audit_slot = BoundedSemaphore(value=1)
     app.state.link_intelligence_engine = LinkIntelligenceEngine()
     app.state.link_audit_slot = BoundedSemaphore(value=1)
     app.add_middleware(LinkAuditBodyLimitMiddleware, max_bytes=10_000_000)
@@ -605,6 +637,12 @@ def create_app(
         max_bytes=10_000_000,
         path="/api/v1/seo/advanced-content-audit",
         label="Advanced-content-audit",
+    )
+    app.add_middleware(
+        LinkAuditBodyLimitMiddleware,
+        max_bytes=10_000_000,
+        path="/api/v1/seo/competitor-audit",
+        label="Competitor-audit",
     )
     app.include_router(router)
     return app

@@ -349,6 +349,23 @@ uv run --locked --no-sync python scripts/benchmark_advanced_content.py --iterati
 The benchmark is synthetic and offline; 25-page inputs exceed the current
 10-page crawl/schema limit.
 
+### Competitor intelligence (M7 checkpoint)
+
+`POST /api/v1/seo/competitor-audit` is an offline, read-only checkpoint for
+qualifying supplied competitor profiles and comparing explicit target-service
+terms against selected saved crawl pages. It does not fetch competitor URLs,
+search the web, or make Claude calls. Competitor profile and page records are
+caller-supplied and are not independently verified; resulting gaps require
+human review and are limited to the supplied page set. The broader M7
+acceptance scope is not yet implemented.
+
+See [COMPETITOR_INTELLIGENCE.md](docs/COMPETITOR_INTELLIGENCE.md) for the
+supported request fields and limitations. Run its tests with:
+
+```sh
+uv run --locked --no-sync pytest -q tests/test_competitor_intelligence.py
+```
+
 To create `technical_seo_audit.json`, `TECHNICAL_SEO_REPORT.md`, and
 `SEO_IMPLEMENTATION_PLAN.md` from a saved M2 response:
 
