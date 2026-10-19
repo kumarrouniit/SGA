@@ -109,6 +109,28 @@ def render_structured_data_report(audit: StructuredDataAuditResponse) -> str:
                 "",
             ]
         )
+    if audit.semantic_analysis_status != "not_requested":
+        lines.extend(["## Claude semantic advisories", ""])
+        if not audit.semantic_findings:
+            lines.append(
+                "No validated Claude semantic advisories were returned; deterministic findings remain the authoritative result."
+            )
+        for item in audit.semantic_findings:
+            lines.extend(
+                [
+                    f"### `{_inline(item.finding_id)}` — `{_inline(item.affected_url)}`",
+                    "",
+                    f"- Source entity: `{_inline(item.entity_id or 'page-level')}`",
+                    f"- Finding type: {item.finding_type}",
+                    f"- Confidence: {item.confidence:.2f}",
+                    f"- Summary: {_inline(item.summary)}",
+                    f"- Recommendation: {_inline(item.recommendation)}",
+                    f"- Evidence references: {_inline(', '.join(item.evidence_refs))}",
+                    f"- Limitations: {_inline('; '.join(item.limitations) or 'none')}",
+                    "- Human review required: yes",
+                    "",
+                ]
+            )
     lines.extend(["## Unavailable checks", ""])
     if not audit.unavailable_checks:
         lines.append("No additional unavailable checks were recorded.")

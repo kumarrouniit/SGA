@@ -35,6 +35,7 @@ class StructuredDataAuditRequest(StrictModel):
     crawl_request: CrawlRequest | None = None
     onpage_evidence: OnPageAuditResponse | None = None
     advanced_content_evidence: AdvancedContentAuditResponse | None = None
+    use_claude_semantics: bool = False
 
     @model_validator(mode="after")
     def require_one_source(self) -> "StructuredDataAuditRequest":
@@ -265,6 +266,55 @@ class StructuredDataUnavailableCheck(StrictModel):
     reason: str = Field(min_length=1, max_length=500)
 
 
+class StructuredDataSemanticAdvisory(StrictModel):
+    affected_url: str = Field(min_length=1, max_length=2048)
+    entity_id: str | None = Field(
+        default=None,
+        pattern=r"^ENTITY-[a-f0-9]{16}$",
+    )
+    finding_type: Literal[
+        "identity",
+        "service_description",
+        "article",
+        "navigation",
+        "faq",
+        "rating",
+        "relationship",
+        "other",
+    ] = "other"
+    summary: str = Field(min_length=1, max_length=400)
+    recommendation: Literal[
+        "Have an editor compare the cited evidence.",
+        "Have an editor verify the cited evidence.",
+        "Ask a subject-matter expert to review the cited evidence.",
+        "Research this question before taking action.",
+    ] = "Have an editor compare the cited evidence."
+    evidence_refs: list[str] = Field(min_length=1, max_length=10)
+    confidence: float = Field(ge=0.0, le=1.0)
+    limitations: list[str] = Field(min_length=1, max_length=5)
+    human_review_required: Literal[True] = True
+
+
+class StructuredDataSemanticOutput(StrictModel):
+    findings: list[StructuredDataSemanticAdvisory] = Field(max_length=50)
+    limitations: list[str] = Field(min_length=1, max_length=10)
+
+
+class StructuredDataSemanticFinding(StructuredDataSemanticAdvisory):
+    finding_id: str = Field(pattern=r"^SD-[a-f0-9]{16}$")
+
+
+class SemanticModelMetadata(StrictModel):
+    task_category: Literal["content_evaluation", "complex_strategy"]
+    tier: Literal["balanced", "advanced"]
+    model_id: str = Field(min_length=1, max_length=120)
+    effort: Literal["low", "medium", "high", "max"]
+    estimated_cost_usd: float = Field(ge=0.0)
+    reconciled_cost_usd: float | None = Field(default=None, ge=0.0)
+    latency_ms: float | None = Field(default=None, ge=0.0)
+    retry_count: int = Field(default=0, ge=0)
+
+
 class StructuredDataAuditResponse(StrictModel):
     audit_id: str = Field(pattern=r"^SDAUDIT-[a-f0-9]{16}$")
     audited_at: datetime
@@ -278,4 +328,27 @@ class StructuredDataAuditResponse(StrictModel):
     )
     findings: list[StructuredDataFinding] = Field(max_length=5000)
     unavailable_checks: list[StructuredDataUnavailableCheck] = Field(max_length=100)
+    semantic_analysis_status: Literal["not_requested", "completed", "unavailable"] = (
+        "not_requested"
+    )
+    semantic_model: SemanticModelMetadata | None = None
+    semantic_findings: list[StructuredDataSemanticFinding] = Field(
+        default_factory=list,
+        max_length=100,
+    )
+    limitations: list[str] = Field(default_factory=list, max_length=20)
     summary: str = Field(min_length=1, max_length=2000)
+
+    @model_validator(mode="after")
+    def validate_semantic_response(self) -> "StructuredDataAuditResponse":
+        if (
+            self.semantic_analysis_status == "completed"
+            and self.semantic_model is None
+        ):
+            raise ValueError("completed semantic analysis requires model metadata")
+        if (
+            self.semantic_analysis_status != "completed"
+            and self.semantic_findings
+        ):
+            raise ValueError("semantic findings require completed semantic analysis")
+        return self

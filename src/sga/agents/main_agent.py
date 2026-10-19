@@ -42,6 +42,11 @@ from sga.llm.model_router import ModelRouter
 from sga.llm.schemas import RouteRequest, RoutingDecision
 from sga.llm.structured_schema import anthropic_schema_for
 from sga.schemas import SeoAnalysis, SeoAnalysisRequest, SeoAnalysisResponse
+from sga.structured_data.agent import StructuredDataAgent
+from sga.structured_data.schemas import (
+    StructuredDataAuditRequest,
+    StructuredDataAuditResponse,
+)
 
 logger = logging.getLogger(__name__)
 _DISALLOWED_SEMANTIC_CLAIMS = re.compile(
@@ -103,6 +108,12 @@ class MainAgent:
             inference_slot=seo_agent.inference_slot,
             budget_coordinator=seo_agent.budget_coordinator,
         )
+        self.structured_data_agent = StructuredDataAgent(
+            settings=settings,
+            client=seo_agent.client,
+            inference_slot=seo_agent.inference_slot,
+            budget_coordinator=seo_agent.budget_coordinator,
+        )
         graph = StateGraph(AgentState)
         graph.add_node("route_request", self._route_request)
         graph.add_node("deterministic_analysis", self._run_deterministic)
@@ -143,6 +154,18 @@ class MainAgent:
                     ),
                 },
             )
+
+    async def analyze_structured_data_async(
+        self,
+        request: StructuredDataAuditRequest,
+    ) -> StructuredDataAuditResponse:
+        return await self.structured_data_agent.analyze_async(request)
+
+    def analyze_structured_data(
+        self,
+        request: StructuredDataAuditRequest,
+    ) -> StructuredDataAuditResponse:
+        return self.structured_data_agent.analyze(request)
 
     async def analyze_advanced_content_async(
         self,
