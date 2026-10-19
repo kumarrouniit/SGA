@@ -52,7 +52,6 @@ from sga.schemas import (
     SeoAnalysisResponse,
     SystemStatus,
 )
-from sga.structured_data.agent import StructuredDataAgent
 from sga.structured_data.engine import StructuredDataEngine
 from sga.structured_data.schemas import (
     StructuredDataAuditRequest,
@@ -291,7 +290,7 @@ async def structured_data_seo_audit(
                     detail="Authorized host DNS validation failed",
                 ) from None
         if payload.use_claude_semantics:
-            agent: StructuredDataAgent = request.app.state.structured_data_agent
+            main_agent: MainAgent = request.app.state.main_agent
             request_payload = StructuredDataAuditRequest(
                 crawl_evidence=crawl_evidence,
                 onpage_evidence=payload.onpage_evidence,
@@ -299,7 +298,7 @@ async def structured_data_seo_audit(
                 use_claude_semantics=True,
             )
             try:
-                return await run_in_threadpool(agent.analyze, request_payload)
+                return await main_agent.analyze_structured_data_async(request_payload)
             except ValueError as exc:
                 raise HTTPException(
                     status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
@@ -704,12 +703,6 @@ def create_app(
     app.state.technical_audit_engine = TechnicalAuditEngine()
     app.state.technical_audit_slot = BoundedSemaphore(value=1)
     app.state.structured_data_engine = StructuredDataEngine()
-    app.state.structured_data_agent = StructuredDataAgent(
-        settings=configured_settings,
-        client=client,
-        inference_slot=seo_agent.inference_slot,
-        budget_coordinator=budget_coordinator,
-    )
     app.state.structured_data_audit_slot = BoundedSemaphore(value=1)
     app.state.onpage_content_engine = OnPageContentEngine()
     app.state.onpage_audit_slot = BoundedSemaphore(value=1)

@@ -111,6 +111,32 @@ def render_structured_data_report(audit: StructuredDataAuditResponse) -> str:
         )
     if audit.semantic_analysis_status != "not_requested":
         lines.extend(["## Claude semantic advisories", ""])
+        model = audit.semantic_model
+        if model is not None:
+            lines.extend(
+                [
+                    (
+                        f"- Model route: {model.tier} / `{_inline(model.model_id)}`; "
+                        f"task: {model.task_category}; effort: {model.effort}"
+                    ),
+                    (
+                        f"- Cost (estimated / reconciled): "
+                        f"${model.estimated_cost_usd:.8f} / "
+                        f"{'not available' if model.reconciled_cost_usd is None else f'${model.reconciled_cost_usd:.8f}'}"
+                    ),
+                    (
+                        f"- Usage (input / output tokens): "
+                        f"{model.input_tokens if model.input_tokens is not None else 'not available'} / "
+                        f"{model.output_tokens if model.output_tokens is not None else 'not available'}"
+                    ),
+                    (
+                        f"- Provider latency / retries: "
+                        f"{'not available' if model.latency_ms is None else f'{model.latency_ms:.2f} ms'} / "
+                        f"{model.retry_count}"
+                    ),
+                    "",
+                ]
+            )
         if not audit.semantic_findings:
             lines.append(
                 "No validated Claude semantic advisories were returned; deterministic findings remain the authoritative result."
@@ -171,6 +197,22 @@ def render_implementation_plan(audit: StructuredDataAuditResponse) -> str:
                 f"- Source: `{_inline(item.affected_url)}`",
                 f"- Evidence: {_inline(', '.join(item.evidence_refs))}",
                 "- Authorization: human approval required; no changes are made by this system.",
+                "",
+            ]
+        )
+    lines.extend(["## Claude advisory review steps", ""])
+    if not audit.semantic_findings:
+        lines.append("No semantic advisory review steps were produced.")
+    for item in audit.semantic_findings:
+        lines.extend(
+            [
+                f"### `{_inline(item.finding_id)}`",
+                "",
+                f"- Review action: {_inline(item.recommendation)}",
+                f"- Affected page: `{_inline(item.affected_url)}`",
+                f"- Evidence references: {_inline(', '.join(item.evidence_refs))}",
+                "- Acceptance test: Have a human reviewer validate the cited page evidence and deterministic claim assessment before approving any change.",
+                "- Authorization: human approval required; no markup is generated or changed automatically.",
                 "",
             ]
         )

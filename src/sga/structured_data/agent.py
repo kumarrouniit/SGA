@@ -40,7 +40,8 @@ _DISALLOWED_SEMANTIC_CLAIMS = re.compile(
     r"\b(?:rank(?:ing|ings)?|traffic|impressions?|search volume|clicks?|"
     r"conversions?|featured snippet ownership|serp position|serp|"
     r"google results?|search performance|market leader|superior|"
-    r"number\s+one|top[- ]ranked|guarantee(?:d|s)?)\b",
+    r"number\s+one|top[- ]ranked|guarantee(?:d|s)?|rich[- ]results?|"
+    r"eligibility|eligible|google[- ]approved)\b",
     re.IGNORECASE,
 )
 _SEMANTIC_WORD = re.compile(r"[\w]+", re.UNICODE)
@@ -50,7 +51,9 @@ _SEMANTIC_SYSTEM_PROMPT = (
     "invent company credentials, addresses, reviews, dates, or ranking claims. "
     "Return only cautious, evidence-grounded advisory findings with explicit "
     "evidence references and clear human-review requirements. Distinguish fact-like "
-    "excerpts from interpretive recommendations."
+    "excerpts from interpretive recommendations. Do not define or override "
+    "Schema.org vocabulary or Google feature-eligibility policy; deterministic "
+    "rule and policy findings remain authoritative."
 )
 
 
@@ -91,7 +94,9 @@ class StructuredDataAgent:
         self.engine = StructuredDataEngine()
         self.router = ModelRouter(settings)
 
-    def analyze(self, request: StructuredDataAuditRequest) -> StructuredDataAuditResponse:
+    def analyze(
+        self, request: StructuredDataAuditRequest
+    ) -> StructuredDataAuditResponse:
         return asyncio.run(self.analyze_async(request))
 
     async def analyze_async(
@@ -157,7 +162,14 @@ class StructuredDataAgent:
         if request.crawl_evidence is None:
             raise ValueError("A saved crawl is required for Claude semantic review")
         crawl = request.crawl_evidence
-        payload, valid_urls, valid_refs, evidence_by_ref = _bounded_evidence(crawl, deterministic)
+        (
+            payload,
+            valid_urls,
+            valid_refs,
+            evidence_by_ref,
+            reference_urls,
+            entity_urls,
+        ) = _bounded_evidence(crawl, deterministic)
         user = json.dumps(payload, ensure_ascii=True, separators=(",", ":"))
         schema = anthropic_schema_for(StructuredDataSemanticOutput)
         input_bound = estimate_request_input_tokens(
@@ -204,6 +216,20 @@ class StructuredDataAgent:
                 raise ModelOutputError(
                     "Claude semantic finding referenced evidence that was not supplied"
                 )
+            if any(
+                reference_urls.get(ref) != {advisory.affected_url}
+                for ref in advisory.evidence_refs
+            ):
+                raise ModelOutputError(
+                    "Claude semantic finding referenced evidence from a different page"
+                )
+            if (
+                advisory.entity_id is not None
+                and entity_urls.get(advisory.entity_id) != advisory.affected_url
+            ):
+                raise ModelOutputError(
+                    "Claude semantic finding referenced an entity outside its affected page"
+                )
             cited_text = [
                 excerpt
                 for ref in advisory.evidence_refs
@@ -230,7 +256,9 @@ class StructuredDataAgent:
             ).hexdigest()[:16]
             finding_id = f"SD-{suffix}"
             if finding_id in used_ids:
-                raise ModelOutputError("Claude semantic output contained duplicate findings")
+                raise ModelOutputError(
+                    "Claude semantic output contained duplicate findings"
+                )
             used_ids.add(finding_id)
             findings.append(
                 StructuredDataSemanticFinding(
@@ -253,6 +281,8 @@ class StructuredDataAgent:
             effort=decision.effort,
             estimated_cost_usd=decision.estimated_cost_usd,
             reconciled_cost_usd=completion.telemetry.estimated_cost_usd,
+            input_tokens=completion.telemetry.usage.input_tokens,
+            output_tokens=completion.telemetry.usage.output_tokens,
             latency_ms=completion.telemetry.latency_ms,
             retry_count=completion.telemetry.retry_count,
         )
@@ -282,9 +312,9 @@ def _semantic_unavailable(
         update={
             "semantic_analysis_status": "unavailable",
             "semantic_findings": [],
-            "limitations": list(
-                dict.fromkeys([*response.limitations, limitation])
-            )[:20],
+            "limitations": list(dict.fromkeys([*response.limitations, limitation]))[
+                :20
+            ],
         }
     )
 
@@ -292,17 +322,29 @@ def _semantic_unavailable(
 def _bounded_evidence(
     crawl: CrawlResponse,
     deterministic: StructuredDataAuditResponse,
-) -> tuple[dict[str, object], set[str], set[str], dict[str, list[str]]]:
+) -> tuple[
+    dict[str, object],
+    set[str],
+    set[str],
+    dict[str, list[str]],
+    dict[str, set[str]],
+    dict[str, str],
+]:
     pages: list[dict[str, object]] = []
-    valid_urls: set[str] = {str(page.final_url) for page in crawl.pages}
+    valid_urls: set[str] = set()
     valid_refs: set[str] = set()
     evidence_by_ref: dict[str, list[str]] = {}
+    reference_urls: dict[str, set[str]] = {}
+    entity_urls: dict[str, str] = {}
     for index, page in enumerate(crawl.pages[:10]):
         url = str(page.final_url)
+        valid_urls.add(url)
         page_ref = f"page:{index}:main_text"
         heading_ref = f"page:{index}:headings"
         valid_refs.add(page_ref)
         valid_refs.add(heading_ref)
+        reference_urls[page_ref] = {url}
+        reference_urls[heading_ref] = {url}
         evidence_by_ref.setdefault(page_ref, [page.main_text[:300]])
         evidence_by_ref.setdefault(heading_ref, page.headings[:10])
         pages.append(
@@ -311,24 +353,46 @@ def _bounded_evidence(
                 "title": page.page_title[:120] if page.page_title else None,
                 "headings": page.headings[:10],
                 "main_text_excerpt": page.main_text[:300],
-                "content_truncated": len(page.main_text) > 300,
+                "excerpt_truncated": len(page.main_text) > 300,
+                "main_content_available": page.main_content_available,
+                "structured_data_extraction_available": (
+                    page.structured_data_extraction_available
+                ),
+                "structured_data_markup_truncated": (
+                    page.structured_data_markup_truncated
+                ),
             }
         )
-    for entity in deterministic.entities:
+    for entity in deterministic.entities[:100]:
         valid_refs.add(entity.entity_id)
+        entity_urls[entity.entity_id] = entity.source_page_url
+        reference_urls.setdefault(entity.entity_id, set()).add(entity.source_page_url)
         for ref in entity.source_refs:
             valid_refs.add(ref)
+            reference_urls.setdefault(ref, set()).add(entity.source_page_url)
         for refs in entity.property_evidence_refs.values():
             valid_refs.update(refs)
+            for ref in refs:
+                reference_urls.setdefault(ref, set()).add(entity.source_page_url)
         for ref in entity.source_refs:
-            evidence_by_ref.setdefault(ref, [f"{entity.entity_id} {json.dumps(entity.properties, ensure_ascii=True, sort_keys=True)}"])
-    for claim in deterministic.claim_assessments:
+            evidence_by_ref.setdefault(
+                ref,
+                [
+                    f"{entity.entity_id} {json.dumps(entity.properties, ensure_ascii=True, sort_keys=True)}"
+                ],
+            )
+    for claim in deterministic.claim_assessments[:25]:
         valid_refs.update(claim.evidence_refs)
         for ref in claim.evidence_refs:
-            evidence_by_ref.setdefault(ref, [claim.claim_value.__str__()])
-    for finding in deterministic.findings:
+            reference_urls.setdefault(ref, set()).add(claim.source_page_url)
+            evidence_by_ref.setdefault(
+                ref,
+                [json.dumps(claim.claim_value, ensure_ascii=True, sort_keys=True)],
+            )
+    for finding in deterministic.findings[:25]:
         valid_refs.update(finding.evidence_refs)
         for ref in finding.evidence_refs:
+            reference_urls.setdefault(ref, set()).add(finding.affected_url)
             evidence_by_ref.setdefault(ref, [finding.observed[:200]])
     payload = {
         "requested_url": crawl.requested_url,
@@ -360,15 +424,25 @@ def _bounded_evidence(
                 "property_path": claim.property_path,
                 "status": claim.status,
                 "source_url": claim.source_page_url,
-                "value": json.dumps(claim.claim_value, ensure_ascii=True, sort_keys=True),
+                "value": json.dumps(
+                    claim.claim_value, ensure_ascii=True, sort_keys=True
+                ),
                 "evidence_refs": claim.evidence_refs,
             }
             for claim in deterministic.claim_assessments[:25]
         ],
         "evidence_limitations": [
             "All evidence is caller-supplied and unverified.",
-            "Long page excerpts are intentionally bounded.",
+            "Excerpt truncation and source extraction completeness are reported separately.",
+            "Absence from incomplete or truncated evidence must not be treated as proof of absence.",
             "Deterministic findings remain authoritative and unchanged.",
         ],
     }
-    return payload, valid_urls, valid_refs, evidence_by_ref
+    return (
+        payload,
+        valid_urls,
+        valid_refs,
+        evidence_by_ref,
+        reference_urls,
+        entity_urls,
+    )

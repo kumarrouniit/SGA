@@ -28,6 +28,9 @@ ClaimType = Literal[
     "relationship",
     "other",
 ]
+SemanticLimitation = Literal[
+    "This advisory is interpretive, is not independent factual verification, and requires human review."
+]
 
 
 class StructuredDataAuditRequest(StrictModel):
@@ -291,13 +294,13 @@ class StructuredDataSemanticAdvisory(StrictModel):
     ] = "Have an editor compare the cited evidence."
     evidence_refs: list[str] = Field(min_length=1, max_length=10)
     confidence: float = Field(ge=0.0, le=1.0)
-    limitations: list[str] = Field(min_length=1, max_length=5)
+    limitations: list[SemanticLimitation] = Field(min_length=1, max_length=1)
     human_review_required: Literal[True] = True
 
 
 class StructuredDataSemanticOutput(StrictModel):
     findings: list[StructuredDataSemanticAdvisory] = Field(max_length=50)
-    limitations: list[str] = Field(min_length=1, max_length=10)
+    limitations: list[SemanticLimitation] = Field(min_length=1, max_length=1)
 
 
 class StructuredDataSemanticFinding(StructuredDataSemanticAdvisory):
@@ -311,6 +314,8 @@ class SemanticModelMetadata(StrictModel):
     effort: Literal["low", "medium", "high", "max"]
     estimated_cost_usd: float = Field(ge=0.0)
     reconciled_cost_usd: float | None = Field(default=None, ge=0.0)
+    input_tokens: int | None = Field(default=None, ge=0)
+    output_tokens: int | None = Field(default=None, ge=0)
     latency_ms: float | None = Field(default=None, ge=0.0)
     retry_count: int = Field(default=0, ge=0)
 
@@ -341,14 +346,8 @@ class StructuredDataAuditResponse(StrictModel):
 
     @model_validator(mode="after")
     def validate_semantic_response(self) -> "StructuredDataAuditResponse":
-        if (
-            self.semantic_analysis_status == "completed"
-            and self.semantic_model is None
-        ):
+        if self.semantic_analysis_status == "completed" and self.semantic_model is None:
             raise ValueError("completed semantic analysis requires model metadata")
-        if (
-            self.semantic_analysis_status != "completed"
-            and self.semantic_findings
-        ):
+        if self.semantic_analysis_status != "completed" and self.semantic_findings:
             raise ValueError("semantic findings require completed semantic analysis")
         return self

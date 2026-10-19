@@ -343,9 +343,9 @@ class MainAgent:
                 "semantic_analysis_status": "unavailable",
                 "semantic_model": metadata,
                 "semantic_findings": [],
-                "limitations": list(
-                    dict.fromkeys([*response.limitations, limitation])
-                )[:20],
+                "limitations": list(dict.fromkeys([*response.limitations, limitation]))[
+                    :20
+                ],
             }
         )
 
@@ -390,7 +390,8 @@ class MainAgent:
         allowed_refs = {
             str(page.final_url)
             for page in request.guava_crawl_evidence.pages
-            if str(page.final_url) in {str(url) for url in request.guava_service_page_urls}
+            if str(page.final_url)
+            in {str(url) for url in request.guava_service_page_urls}
         }
         allowed_refs.update(
             reference
@@ -440,14 +441,16 @@ class MainAgent:
         for gap in response.gaps:
             if gap.candidate_id not in qualified_ids or len(semantic_gaps) >= 5:
                 continue
-            semantic_gaps.append({
-                "finding_id": gap.finding_id,
-                "candidate_id": gap.candidate_id,
-                "topic": gap.topic,
-                "status": gap.status,
-                "competitor_evidence_refs": gap.competitor_evidence_refs[:1],
-                "guava_evidence_refs": gap.guava_evidence_refs[:1],
-            })
+            semantic_gaps.append(
+                {
+                    "finding_id": gap.finding_id,
+                    "candidate_id": gap.candidate_id,
+                    "topic": gap.topic,
+                    "status": gap.status,
+                    "competitor_evidence_refs": gap.competitor_evidence_refs[:1],
+                    "guava_evidence_refs": gap.guava_evidence_refs[:1],
+                }
+            )
             allowed_refs.add(gap.finding_id)
             allowed_refs.update(gap.competitor_evidence_refs[:1])
             allowed_refs.update(gap.guava_evidence_refs[:1])
@@ -461,7 +464,8 @@ class MainAgent:
                     "main_text_truncated": len(page.main_text) > 200,
                 }
                 for page in request.guava_crawl_evidence.pages
-                if str(page.final_url) in {str(url) for url in request.guava_service_page_urls}
+                if str(page.final_url)
+                in {str(url) for url in request.guava_service_page_urls}
             ],
             "candidates": candidates,
             "deterministic_observations": deterministic_findings,
@@ -503,9 +507,7 @@ class MainAgent:
             if page.page_type == "service"
         }
         evidence_text_by_ref: dict[str, list[str]] = {}
-        selected_guava_urls = {
-            str(url) for url in request.guava_service_page_urls
-        }
+        selected_guava_urls = {str(url) for url in request.guava_service_page_urls}
         for page in request.guava_crawl_evidence.pages:
             page_url = str(page.final_url)
             if page_url not in selected_guava_urls:
@@ -554,24 +556,27 @@ class MainAgent:
                 if reference in allowed_refs:
                     evidence_text_by_ref.setdefault(reference, gap_text)
         findings: list[CompetitorSemanticFinding] = []
-        if any(
-            _DISALLOWED_SEMANTIC_CLAIMS.search(item)
-            for item in output.limitations
-        ):
+        if any(_DISALLOWED_SEMANTIC_CLAIMS.search(item) for item in output.limitations):
             raise ModelOutputError(
                 "Claude semantic output limitations contained an unsupported search-performance claim"
             )
         used_ids: set[str] = set()
         for advisory in output.findings:
             page_url = str(advisory.competitor_page_url)
-            if advisory.candidate_id not in allowed_candidates or (
-                advisory.candidate_id,
-                page_url,
-            ) not in allowed_pages:
+            if (
+                advisory.candidate_id not in allowed_candidates
+                or (
+                    advisory.candidate_id,
+                    page_url,
+                )
+                not in allowed_pages
+            ):
                 raise ModelOutputError(
                     "Claude semantic finding referenced an unqualified candidate or page"
                 )
-            if any(reference not in allowed_refs for reference in advisory.evidence_refs):
+            if any(
+                reference not in allowed_refs for reference in advisory.evidence_refs
+            ):
                 raise ModelOutputError(
                     "Claude semantic finding referenced evidence that was not supplied"
                 )
@@ -597,7 +602,9 @@ class MainAgent:
             ).hexdigest()[:16]
             finding_id = f"M7-{suffix}"
             if finding_id in used_ids:
-                raise ModelOutputError("Claude semantic output contained duplicate findings")
+                raise ModelOutputError(
+                    "Claude semantic output contained duplicate findings"
+                )
             used_ids.add(finding_id)
             findings.append(
                 CompetitorSemanticFinding(
