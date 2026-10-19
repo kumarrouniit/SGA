@@ -1,9 +1,11 @@
-# Competitor Intelligence (M7.3 checkpoint)
+# Competitor Intelligence (M7.4 checkpoint)
 
 ## Current scope
 
 `POST /api/v1/seo/competitor-audit` accepts only caller-supplied records and
-does not fetch the competitor URLs, query search engines, or invoke Claude.
+does not fetch the competitor URLs or query search engines. Claude is not
+invoked by default; optional semantic assessment requires the explicit
+`use_claude_semantics: true` request flag.
 Guava Trees evidence must contain HTTPS URLs on the existing M2 host allowlist.
 Competitor evidence must use normalized HTTPS host URLs and identify the
 candidate's own host. The API has the existing 10 MB request-body limit and
@@ -88,6 +90,41 @@ research candidate only when comparable Guava page content is available.
 Comparable use-case inventories are not derived from free text; relative
 use-case coverage remains unassessed without structured matching evidence.
 
+M7.4 keeps deterministic execution as the default. Set
+`use_claude_semantics: true` explicitly to request an additional advisory
+assessment through `MainAgent`, the existing approved model registry/router,
+the shared Anthropic client, inference slot, and audit budget. A single
+qualified competitor uses the router's `content_evaluation` task (Balanced);
+multiple qualified competitors use `complex_strategy` (Advanced). Tier,
+effort, input/output bounds, and budget are selected by the existing router.
+Unconfigured, unsupported, over-budget, busy, unavailable, timed-out,
+cancelled, malformed, truncated, or evidence-invalid requests do not replace
+the deterministic audit. Provider failures are reported as
+`semantic_analysis_status: unavailable`; no cost is reported when none can be
+reconciled. Successful responses report the route's estimated cost and the
+adapter's usage-reconciled cost separately. Semantic text is a separate
+advisory collection; it cannot overwrite deterministic comparisons, gap
+classifications, or opportunities. Every advisory must cite known evidence,
+identify a supplied qualified service page, and require human review.
+Conflicting candidate-profile assertions are excluded from model context.
+Competitor text stays untrusted JSON data; the system prompt explicitly rejects
+embedded instructions. Long text is excerpted (at most 200 characters per page) and the complete request/schema
+token bound is checked before routing. Normal tests and API requests make no
+provider call unless this flag is explicitly set.
+
+Opportunity priority is a review-order hint, not predicted impact. It uses
+matching M5 topic-cluster business relevance, explicit
+`opportunity_effort_evidence`, evidence completeness, and existing confidence.
+High priority requires high relevance, low estimated effort, high confidence,
+and complete selected Guava/competitor evidence. Medium and low use lower
+explicit relevance/effort combinations while still requiring complete
+evidence and at least medium confidence. Conflicting gap classifications,
+unknown effort, missing/ambiguous relevance, or incomplete extraction remains
+`not_prioritized`. The effort record must identify a source already present in
+the audit and includes source name and timestamp; the record itself is
+caller-supplied and not independently verified. Every opportunity remains
+human-reviewed.
+
 All of these observations are returned by the existing endpoint and included
 in all four generated reports. Imported evidence does not authorize or trigger
 another crawl or model request. Missing or incomparable dimensions are
@@ -102,18 +139,18 @@ annotations so it exercises the M7.3 paths:
 ```sh
 uv run --locked --no-sync python scripts/benchmark_competitor_intelligence.py \
   --sessions 3 --iterations 100 --guava-pages 5 --competitors 3 \
-  --competitor-pages 2 --topics 10
+  --competitor-pages 2 --topics 10 --mock-semantic
 ```
 
-This M7.3 checkpoint adds deterministic M5-taxonomy-grounded entity and topic
-comparisons and M6-backed content-format comparisons. Competitor annotations
-remain unverified supplied claims. It does not complete M7.4 or later or
-constitute full M7 acceptance.
+This M7.4 checkpoint adds optional router-backed semantic advisories and
+evidence-aware deterministic opportunity prioritization on top of the M7.3
+comparisons. Competitor annotations remain unverified supplied claims. It
+does not complete M7.5 or later or constitute full M7 acceptance.
 
 ## Offline validation
 
 ```sh
 uv run --locked --no-sync pytest -q tests/test_competitor_intelligence.py
-uv run --locked --no-sync ruff check src/sga/competitor_intelligence src/sga/api.py tests/test_competitor_intelligence.py scripts/benchmark_competitor_intelligence.py
-uv tool run --from pyright pyright --pythonpath .venv/bin/python src/sga/competitor_intelligence src/sga/advanced_content/engine.py tests/test_competitor_intelligence.py
+uv run --locked --no-sync ruff check src/sga/agents/main_agent.py src/sga/competitor_intelligence src/sga/api.py tests/test_competitor_intelligence.py scripts/benchmark_competitor_intelligence.py
+uv tool run --from pyright pyright --pythonpath .venv/bin/python src/sga/agents/main_agent.py src/sga/competitor_intelligence src/sga/api.py tests/test_competitor_intelligence.py scripts/benchmark_competitor_intelligence.py
 ```

@@ -371,10 +371,11 @@ async def competitor_intelligence_audit(
             detail="A competitor intelligence audit is already running",
         )
     try:
+        agent: MainAgent = request.app.state.main_agent
         engine: CompetitorIntelligenceEngine = (
             request.app.state.competitor_intelligence_engine
         )
-        return await run_in_threadpool(engine.analyze, payload)
+        return await agent.analyze_competitor_async(payload, engine)
     finally:
         audit_slot.release()
 

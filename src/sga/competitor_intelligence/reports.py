@@ -26,6 +26,16 @@ def render_comparison_report(audit: CompetitorAuditResponse) -> str:
         f"- Audit timestamp: `{_inline(audit.audited_at.isoformat())}`",
         f"- Qualified candidates: {len(audit.qualifications)}",
         f"- Comparison observations: {len(audit.comparisons)}",
+        f"- Semantic analysis: {audit.semantic_analysis_status}",
+        (
+            f"- Semantic model: {audit.semantic_model.tier} / "
+            f"{audit.semantic_model.model_id} / effort {audit.semantic_model.effort}; "
+            f"estimated cost ${audit.semantic_model.estimated_cost_usd:.8f}; "
+            f"reconciled cost "
+            f"{'unavailable' if audit.semantic_model.reconciled_cost_usd is None else f'${audit.semantic_model.reconciled_cost_usd:.8f}'}"
+            if audit.semantic_model is not None
+            else "- Semantic model: not used"
+        ),
         "",
         "> Competitor records are user-supplied and are not independently verified.",
         "> This report makes no ranking, traffic, or superiority claims. Human review",
@@ -55,6 +65,23 @@ def render_comparison_report(audit: CompetitorAuditResponse) -> str:
                 "",
             ]
         )
+    lines.extend(["## Claude semantic advisories", ""])
+    if not audit.semantic_findings:
+        lines.extend(["No validated Claude advisories were returned.", ""])
+    for item in audit.semantic_findings:
+        lines.extend(
+            [
+                f"### {_inline(item.finding_type)} — `{_inline(item.finding_id)}`",
+                "",
+                f"- Candidate/page: `{_inline(item.candidate_id)}` / `{_inline(str(item.competitor_page_url))}`",
+                f"- Advisory: {_inline(item.summary)}",
+                f"- Human-reviewed action: {_inline(item.recommendation)}",
+                f"- Evidence references: {_inline(', '.join(item.evidence_refs))}",
+                f"- Confidence: {item.confidence:.2f}; human review required: {item.human_review_required}",
+                f"- Limitations: {_inline('; '.join(item.limitations))}",
+                "",
+            ]
+        )
     lines.extend(_limitations(audit))
     return "\n".join(lines)
 
@@ -64,6 +91,7 @@ def render_semantic_gap_report(audit: CompetitorAuditResponse) -> str:
         "# Semantic Gap Analysis",
         "",
         f"- Audit timestamp: `{_inline(audit.audited_at.isoformat())}`",
+        f"- Optional Claude analysis: {_semantic_metadata_line(audit)}",
         "",
         "> Gap statuses describe only the supplied page set. No search demand, rankings,",
         "> impressions, traffic, or site-wide absence are inferred.",
@@ -104,6 +132,7 @@ def render_opportunity_plan(audit: CompetitorAuditResponse) -> str:
         "# Competitor Opportunity Plan",
         "",
         f"- Audit timestamp: `{_inline(audit.audited_at.isoformat())}`",
+        f"- Optional Claude analysis: {_semantic_metadata_line(audit)}",
         "",
         "## Guardrails",
         "",
@@ -125,6 +154,7 @@ def render_opportunity_plan(audit: CompetitorAuditResponse) -> str:
                 f"- Affected URL: `{_inline(str(item.affected_url))}`",
                 f"- Classification: {item.classification}",
                 f"- Priority: {item.priority} — {_inline(item.priority_rationale)}",
+                f"- Priority evidence: {_inline(', '.join(item.priority_evidence_refs)) or 'not supplied'}",
                 f"- Evidence sufficiency: {item.evidence_sufficiency}; confidence: {item.confidence}",
                 f"- Competitor evidence: {_inline(', '.join(item.competitor_evidence_refs))}",
                 f"- Guava Trees evidence: {_inline(', '.join(item.guava_evidence_refs)) or 'not supplied'}",
@@ -132,6 +162,22 @@ def render_opportunity_plan(audit: CompetitorAuditResponse) -> str:
                 f"- Limitations: {_inline('; '.join(item.limitations)) or 'not supplied'}",
                 f"- Acceptance test: {_inline(item.acceptance_test)}",
                 f"- Human review required: {item.human_review_required}",
+                "",
+            ]
+        )
+    lines.extend(["## Claude semantic advisories", ""])
+    if not audit.semantic_findings:
+        lines.extend(["No validated Claude advisories were returned.", ""])
+    for item in audit.semantic_findings:
+        lines.extend(
+            [
+                f"### {_inline(item.finding_type)} — `{_inline(item.finding_id)}`",
+                "",
+                f"- Candidate/page: `{_inline(item.candidate_id)}` / `{_inline(str(item.competitor_page_url))}`",
+                f"- Advisory: {_inline(item.summary)}",
+                f"- Human-reviewed action: {_inline(item.recommendation)}",
+                f"- Evidence references: {_inline(', '.join(item.evidence_refs))}",
+                f"- Confidence: {item.confidence:.2f}; human review required: {item.human_review_required}",
                 "",
             ]
         )
@@ -176,3 +222,19 @@ def _inline(value: str) -> str:
 
 def _cell(value: str) -> str:
     return _inline(value)
+
+
+def _semantic_metadata_line(audit: CompetitorAuditResponse) -> str:
+    if audit.semantic_model is None:
+        return _inline(audit.semantic_analysis_status)
+    model = audit.semantic_model
+    reconciled = (
+        "unavailable"
+        if model.reconciled_cost_usd is None
+        else f"${model.reconciled_cost_usd:.8f}"
+    )
+    return _inline(
+        f"{audit.semantic_analysis_status}; {model.tier}; {model.model_id}; "
+        f"effort={model.effort}; estimated=${model.estimated_cost_usd:.8f}; "
+        f"reconciled={reconciled}"
+    )

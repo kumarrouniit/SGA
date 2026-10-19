@@ -64,6 +64,7 @@ EvidenceReviewStatus = Literal[
     "requires_independent_review",
     "not_assessed",
 ]
+SemanticAnalysisStatus = Literal["not_requested", "completed", "unavailable"]
 
 
 class TargetQueryIntent(StrictModel):
@@ -128,6 +129,19 @@ class CompetitorSnippetEvidence(StrictModel):
     ]
     heading: str = Field(min_length=1, max_length=200)
     source_reference: str = Field(min_length=1, max_length=100)
+
+
+class OpportunityEffortEvidence(StrictModel):
+    topic: str = Field(min_length=1, max_length=100)
+    estimated_effort: Literal["low", "medium", "high", "unknown"]
+    source_name: str = Field(min_length=1, max_length=100)
+    source_reference: str = Field(min_length=1, max_length=200)
+    observed_at: datetime
+
+    @field_validator("observed_at")
+    @classmethod
+    def observed_at_must_be_aware(cls, value: datetime) -> datetime:
+        return _require_aware(value)
 
 
 def _canonical_external_url(value: AnyHttpUrl) -> AnyHttpUrl:
@@ -379,6 +393,11 @@ class CompetitorAuditRequest(StrictModel):
         max_length=20,
     )
     candidates: list[CompetitorCandidate] = Field(min_length=1, max_length=10)
+    use_claude_semantics: bool = False
+    opportunity_effort_evidence: list[OpportunityEffortEvidence] = Field(
+        default_factory=list,
+        max_length=100,
+    )
     target_query_intents: list[TargetQueryIntent] = Field(
         default_factory=list,
         max_length=30,
@@ -396,6 +415,8 @@ class CompetitorAuditRequest(StrictModel):
     @model_validator(mode="after")
     def validate_evidence_scope(self) -> "CompetitorAuditRequest":
         crawl = self.guava_crawl_evidence
+        if any(item.observed_at > self.audited_at for item in self.opportunity_effort_evidence):
+            raise ValueError("audit timestamp predates opportunity effort evidence")
         if sum(
             len(page.semantic_entities)
             for candidate in self.candidates
@@ -600,6 +621,50 @@ class CompetitorAuditRequest(StrictModel):
         ]
         if len(all_evidence_ids) != len(set(all_evidence_ids)):
             raise ValueError("competitor evidence IDs must be unique across candidates")
+        source_references = {
+            *crawl_urls,
+            *all_evidence_ids,
+            *(
+                evidence.evidence_id
+                for candidate in self.candidates
+                for page in candidate.pages
+                for evidence in page.trust_evidence
+            ),
+            *(
+                evidence.entity_id
+                for candidate in self.candidates
+                for page in candidate.pages
+                for evidence in page.semantic_entities
+            ),
+            *(
+                evidence.source_reference
+                for candidate in self.candidates
+                for page in candidate.pages
+                for evidence in [*page.semantic_entities, *page.snippet_evidence]
+            ),
+        }
+        if self.keyword_evidence is not None:
+            source_references.update(
+                {
+                    self.keyword_evidence.audit_id,
+                    *(item.entity_id for item in self.keyword_evidence.semantic_entities),
+                    *(item.cluster_id for item in self.keyword_evidence.keyword_clusters),
+                }
+            )
+        if self.advanced_content_evidence is not None:
+            source_references.add(self.advanced_content_evidence.audit_id)
+        if self.onpage_evidence is not None:
+            source_references.add(self.onpage_evidence.audit_id)
+        if self.link_evidence is not None:
+            source_references.add(self.link_evidence.audit_id)
+        if any(
+            item.source_reference not in source_references
+            for item in self.opportunity_effort_evidence
+        ):
+            raise ValueError("opportunity effort evidence references an unknown source")
+        effort_topics = [_normalize_annotation(item.topic) for item in self.opportunity_effort_evidence]
+        if len(effort_topics) != len(set(effort_topics)):
+            raise ValueError("opportunity effort evidence topics must be unique")
         total_pages = sum(len(candidate.pages) for candidate in self.candidates)
         if total_pages > 50:
             raise ValueError("competitor evidence exceeds 50 pages")
@@ -682,6 +747,10 @@ class CompetitorOpportunity(StrictModel):
     evidence_sufficiency: Literal["high", "medium", "low", "insufficient"]
     priority: Literal["high", "medium", "low", "not_prioritized"]
     priority_rationale: str
+    priority_evidence_refs: list[Annotated[str, Field(min_length=1, max_length=200)]] = Field(
+        default_factory=list,
+        max_length=10,
+    )
     confidence: Literal["high", "medium", "low", "insufficient"]
     competitor_evidence_refs: list[str] = Field(min_length=1, max_length=10)
     guava_evidence_refs: list[str] = Field(max_length=20)
@@ -691,6 +760,54 @@ class CompetitorOpportunity(StrictModel):
     limitations: list[str] = Field(default_factory=list, max_length=10)
 
 
+class CompetitorSemanticAdvisory(StrictModel):
+    candidate_id: str = Field(min_length=1, max_length=80)
+    competitor_page_url: AnyHttpUrl
+    finding_type: Literal[
+        "service_positioning",
+        "semantic_relationship",
+        "search_intent",
+        "technical_difference",
+        "differentiation_candidate",
+        "research_candidate",
+    ]
+    summary: str = Field(min_length=1, max_length=400)
+    recommendation: str = Field(min_length=1, max_length=500)
+    evidence_refs: list[Annotated[str, Field(min_length=1, max_length=200)]] = Field(
+        min_length=1,
+        max_length=10,
+    )
+    confidence: float = Field(ge=0, le=1)
+    limitations: list[Annotated[str, Field(min_length=1, max_length=300)]] = Field(
+        min_length=1,
+        max_length=5,
+    )
+    human_review_required: Literal[True] = True
+
+
+class CompetitorSemanticOutput(StrictModel):
+    findings: list[CompetitorSemanticAdvisory] = Field(max_length=100)
+    limitations: list[Annotated[str, Field(min_length=1, max_length=300)]] = Field(
+        min_length=1,
+        max_length=10,
+    )
+
+
+class CompetitorSemanticFinding(CompetitorSemanticAdvisory):
+    finding_id: str = Field(pattern=r"^M7-[a-f0-9]{16}$")
+
+
+class SemanticModelMetadata(StrictModel):
+    task_category: Literal["content_evaluation", "complex_strategy"]
+    tier: Literal["balanced", "advanced"]
+    model_id: str = Field(min_length=1, max_length=120)
+    effort: Literal["low", "medium", "high", "max"]
+    estimated_cost_usd: float = Field(ge=0)
+    reconciled_cost_usd: float | None = Field(default=None, ge=0)
+    latency_ms: float | None = Field(default=None, ge=0)
+    retry_count: int = Field(default=0, ge=0)
+
+
 class CompetitorAuditResponse(StrictModel):
     audited_at: datetime
     qualifications: list[CompetitorQualification] = Field(max_length=10)
@@ -698,6 +815,23 @@ class CompetitorAuditResponse(StrictModel):
     gaps: list[CompetitorGap] = Field(max_length=3000)
     opportunities: list[CompetitorOpportunity] = Field(max_length=3000)
     limitations: list[str] = Field(min_length=1, max_length=20)
+    semantic_analysis_status: SemanticAnalysisStatus = "not_requested"
+    semantic_model: SemanticModelMetadata | None = None
+    semantic_findings: list[CompetitorSemanticFinding] = Field(
+        default_factory=list,
+        max_length=100,
+    )
+
+    @model_validator(mode="after")
+    def validate_semantic_response(self) -> "CompetitorAuditResponse":
+        finding_ids = [item.finding_id for item in self.semantic_findings]
+        if len(finding_ids) != len(set(finding_ids)):
+            raise ValueError("semantic finding IDs must be unique")
+        if self.semantic_analysis_status == "completed" and self.semantic_model is None:
+            raise ValueError("completed semantic analysis requires model metadata")
+        if self.semantic_analysis_status != "completed" and self.semantic_findings:
+            raise ValueError("semantic findings require completed semantic analysis")
+        return self
 
 
 def _normalized_host(url: str) -> str:
