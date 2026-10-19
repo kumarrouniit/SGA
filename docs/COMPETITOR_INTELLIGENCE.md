@@ -136,12 +136,22 @@ in all four generated reports. Imported evidence does not authorize or trigger
 another crawl or model request. Missing or incomparable dimensions are
 reported as `not_assessed`.
 Claude audit reservations and the audit concurrency slot are process-local.
-Multi-worker deployments need a durable shared budget/concurrency coordinator
-before configured limits can be treated as deployment-wide.
+The API holds a POSIX `flock` coordination lock for its lifespan and refuses
+startup when `WEB_CONCURRENCY` or `SGA_WORKER_COUNT` specifies more than one
+worker, or when another worker already holds the configured lock. This
+protects one service process on a host; budget and concurrency state are not
+durable or shared across hosts. Multi-process, multi-host, and filesystems
+without reliable `flock` semantics remain unsupported until a durable shared
+budget/concurrency coordinator is deployed. The lock file parent directory
+must exist and be writable by the service user.
 
-`write_reports(audit, output_dir)` writes the four deterministic
-JSON/Markdown deliverables. Markdown values are escaped; the API itself does
-not write reports. The synthetic benchmark runs offline and includes supplied
+Set `SGA_REPORT_OUTPUT_ROOT` to an existing, protected directory before
+writing reports. Call
+`write_reports(audit, output_dir, approved_root=settings.report_output_root)`
+to write the four deterministic JSON/Markdown deliverables; writes are
+confined beneath the explicitly configured root, and the filenames remain
+fixed. Markdown values are escaped; the API itself does not write reports.
+The synthetic benchmark runs offline and includes supplied
 M5 entity/relationship evidence, M6 snippet-format evidence, and competitor
 annotations so it exercises the M7.3 paths:
 

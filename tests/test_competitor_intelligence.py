@@ -2029,7 +2029,7 @@ def test_reports_are_consistent_and_escape_untrusted_markdown(tmp_path: Path) ->
     candidate["name"] = "<script>alert(1)</script> | [x]"
     request = _request(candidate=candidate)
     audit = CompetitorIntelligenceEngine().analyze(request)
-    paths = write_reports(audit, tmp_path)
+    paths = write_reports(audit, tmp_path, approved_root=tmp_path)
     assert set(paths) == {
         AUDIT_JSON,
         COMPARISON_REPORT,
@@ -2046,6 +2046,100 @@ def test_reports_are_consistent_and_escape_untrusted_markdown(tmp_path: Path) ->
     assert "readability_cues" in paths[AUDIT_JSON].read_text()
     assert "<script>" not in comparison
     assert "&lt;script&gt;" in comparison
+
+
+def test_report_writer_requires_configured_root_and_allows_nested_destinations(
+    tmp_path: Path,
+) -> None:
+    audit = CompetitorIntelligenceEngine().analyze(_request())
+    with pytest.raises(ValueError, match="explicitly configured"):
+        write_reports(audit, tmp_path / "reports")
+
+    nested = write_reports(
+        audit,
+        tmp_path / "reports",
+        approved_root=tmp_path,
+    )
+    absolute = write_reports(
+        audit,
+        tmp_path / "absolute",
+        approved_root=tmp_path,
+    )
+
+    assert all(path.is_file() for path in nested.values())
+    assert all(path.is_file() for path in absolute.values())
+
+
+@pytest.mark.parametrize(
+    "destination_suffix",
+    [
+        "../escape",
+        "../../outside",
+    ],
+)
+def test_report_writer_rejects_parent_traversal(
+    tmp_path: Path,
+    destination_suffix: str,
+) -> None:
+    audit = CompetitorIntelligenceEngine().analyze(_request())
+
+    with pytest.raises(ValueError, match="parent traversal"):
+        write_reports(
+            audit,
+            tmp_path / destination_suffix,
+            approved_root=tmp_path,
+        )
+
+
+def test_report_writer_rejects_unauthorized_absolute_destination(
+    tmp_path: Path,
+) -> None:
+    audit = CompetitorIntelligenceEngine().analyze(_request())
+    outside = tmp_path.parent / f"{tmp_path.name}-outside"
+
+    with pytest.raises(ValueError, match="within the configured report root"):
+        write_reports(audit, outside, approved_root=tmp_path)
+
+    assert not outside.exists()
+
+
+def test_report_writer_rejects_symlink_escape_and_internal_symlink(
+    tmp_path: Path,
+) -> None:
+    audit = CompetitorIntelligenceEngine().analyze(_request())
+    outside = tmp_path.parent / f"{tmp_path.name}-outside"
+    outside.mkdir()
+    (tmp_path / "escape").symlink_to(outside, target_is_directory=True)
+    (tmp_path / "alias").symlink_to(tmp_path, target_is_directory=True)
+
+    with pytest.raises(OSError):
+        write_reports(
+            audit,
+            tmp_path / "escape" / "reports",
+            approved_root=tmp_path,
+        )
+    with pytest.raises(OSError):
+        write_reports(
+            audit,
+            tmp_path / "alias" / "reports",
+            approved_root=tmp_path,
+        )
+
+    assert list(outside.iterdir()) == []
+
+
+def test_report_writer_surfaces_file_creation_failure_and_cleans_temporary_file(
+    tmp_path: Path,
+) -> None:
+    audit = CompetitorIntelligenceEngine().analyze(_request())
+    destination = tmp_path / "reports"
+    destination.mkdir()
+    (destination / AUDIT_JSON).mkdir()
+
+    with pytest.raises(OSError):
+        write_reports(audit, destination, approved_root=tmp_path)
+
+    assert list(destination.iterdir()) == [destination / AUDIT_JSON]
 
 
 def test_semantic_report_outputs_are_stable_and_preserve_input(tmp_path: Path) -> None:
@@ -2066,8 +2160,8 @@ def test_semantic_report_outputs_are_stable_and_preserve_input(tmp_path: Path) -
     request = _request(crawl=crawl, keyword_evidence=keyword, candidate=candidate)
     before = request.model_dump(mode="json")
     audit = CompetitorIntelligenceEngine().analyze(request)
-    first = write_reports(audit, tmp_path / "first")
-    second = write_reports(audit, tmp_path / "second")
+    first = write_reports(audit, tmp_path / "first", approved_root=tmp_path)
+    second = write_reports(audit, tmp_path / "second", approved_root=tmp_path)
     assert request.model_dump(mode="json") == before
     assert {
         name: path.read_text(encoding="utf-8") for name, path in first.items()

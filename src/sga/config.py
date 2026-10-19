@@ -1,5 +1,6 @@
 from functools import lru_cache
 from math import isfinite
+from pathlib import Path
 from typing import Literal
 
 from pydantic import AliasChoices, Field, SecretStr, field_validator
@@ -23,6 +24,9 @@ class Settings(BaseSettings):
         validation_alias=AliasChoices("ANTHROPIC_API_KEY", "SGA_ANTHROPIC_API_KEY"),
         repr=False,
     )
+    report_output_root: Path | None = None
+    worker_count: Literal[1] = 1
+    coordination_lock_file: Path = Path("/tmp/sga-agentic-seo.lock")
     claude_fast_model: str = Field(default="claude-haiku-5-5", min_length=1, max_length=120)
     claude_balanced_model: str = Field(default="claude-sonnet-5-5", min_length=1, max_length=120)
     claude_advanced_model: str = Field(default="claude-opus-5-5", min_length=1, max_length=120)

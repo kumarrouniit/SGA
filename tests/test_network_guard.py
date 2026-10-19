@@ -1,3 +1,4 @@
+import os
 import socket
 from dataclasses import dataclass
 from pathlib import Path
@@ -165,15 +166,22 @@ def test_live_permission_is_revoked_after_test_scope() -> None:
 @pytest.mark.asyncio
 async def test_dotenv_api_key_cannot_enable_anthropic_network_access(
     monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
 ) -> None:
+    dotenv_file = tmp_path / ".env"
+    dotenv_file.write_text(
+        "ANTHROPIC_API_KEY=synthetic-network-guard-test-key\n",
+        encoding="utf-8",
+    )
+    for environment_name in list(os.environ):
+        if environment_name.startswith("SGA_") or environment_name == "ANTHROPIC_API_KEY":
+            monkeypatch.delenv(environment_name, raising=False)
     monkeypatch.setattr(
         Settings,
         "model_config",
-        {**Settings.model_config, "env_file": ".env"},
+        {**Settings.model_config, "env_file": dotenv_file},
     )
     settings = Settings()
-    if settings.anthropic_api_key is None:
-        pytest.skip("No Anthropic key is configured in the repository .env file")
     assert settings.anthropic_api_key is not None
 
     budget_coordinator = BudgetCoordinator(

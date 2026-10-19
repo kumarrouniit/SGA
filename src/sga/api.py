@@ -1,5 +1,7 @@
 import ipaddress
 import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from threading import BoundedSemaphore
 
 from fastapi import APIRouter, FastAPI, HTTPException, Request, status
@@ -43,6 +45,7 @@ from sga.llm.budget import BudgetCoordinator
 from sga.observability import configure_logging
 from sga.onpage_audit.engine import OnPageContentEngine
 from sga.onpage_audit.schemas import OnPageAuditRequest, OnPageAuditResponse
+from sga.process_coordination import single_worker_operation
 from sga.schemas import (
     ClaudeStatus,
     SeoAnalysisRequest,
@@ -587,6 +590,11 @@ def create_app(
     )
     main_agent = MainAgent(seo_agent, configured_settings)
 
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        with single_worker_operation(configured_settings):
+            yield
+
     app = FastAPI(
         title="Guava Trees Agentic SEO System",
         version="0.1.0",
@@ -595,6 +603,7 @@ def create_app(
             "local-only crawler restricted to authorized Guava Trees hosts. "
             "This service never modifies websites."
         ),
+        lifespan=lifespan,
     )
     app.state.settings = configured_settings
     app.state.claude_client = client

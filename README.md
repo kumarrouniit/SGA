@@ -33,6 +33,9 @@ Supported settings use the `SGA_` prefix:
 | Setting | Default | Description |
 | --- | --- | --- |
 | `ANTHROPIC_API_KEY` or `SGA_ANTHROPIC_API_KEY` | unset | Enables paid Claude inference; not needed for startup or offline audits |
+| `SGA_REPORT_OUTPUT_ROOT` | unset | Approved root for local competitor reports; create the directory before writing reports |
+| `SGA_WORKER_COUNT` | `1` | Must remain `1` while budget reservations are process-local |
+| `SGA_COORDINATION_LOCK_FILE` | `/tmp/sga-agentic-seo.lock` | POSIX lock held for the API lifespan to reject a competing service worker |
 | `SGA_CLAUDE_FAST_MODEL` | `claude-haiku-5-5` | Fast tier for simple classification and keyword intent |
 | `SGA_CLAUDE_BALANCED_MODEL` | `claude-sonnet-5-5` | Balanced tier for content evaluation |
 | `SGA_CLAUDE_ADVANCED_MODEL` | `claude-opus-5-5` | Advanced tier for complex strategy |
@@ -65,13 +68,24 @@ secret manager, never in URLs or logs. A Claude API call occurs only for
 endpoints/tasks that explicitly need model analysis and only when a key is
 configured.
 
+Budget reservations and inference concurrency are process-local. The API
+holds the configured POSIX coordination lock for its lifespan and rejects a
+second worker using the same lock file; `WEB_CONCURRENCY` must also be unset or
+`1`. Run one service process only. Multi-process, multi-host, and deployments
+whose storage does not provide reliable `flock` semantics require a durable
+shared coordinator and are not supported. The lock file's parent directory
+must already exist. `SGA_REPORT_OUTPUT_ROOT` is required when writing local
+competitor reports; create and protect that directory before use. Report
+destinations are confined to this root and the four report filenames are
+fixed.
+
 ## Start the API
 
 From the repository root:
 
 ```sh
 uv run uvicorn sga.main:app --host 127.0.0.1 --port 8000 \
-  --no-proxy-headers
+  --workers 1 --no-proxy-headers
 ```
 
 The API documentation is available at `http://127.0.0.1:8000/docs`.
