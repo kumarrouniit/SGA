@@ -12,6 +12,7 @@ from sga.config import Settings
 from sga.errors import (
     ClaudeBudgetExceededError,
     ClaudeConfigurationError,
+    ClaudeRateLimitError,
     ClaudeSchemaError,
     ClaudeTimeoutError,
     ClaudeUnavailableError,
@@ -427,6 +428,41 @@ async def test_adapter_retries_only_within_configured_bound(
         one_attempt_max + completion.telemetry.estimated_cost_usd
     )
     budget.close()
+
+
+@pytest.mark.asyncio
+async def test_adapter_stops_after_rate_limit_retry_exhaustion(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class TransientRateLimitError(Exception):
+        pass
+
+    monkeypatch.setattr(
+        "sga.llm.anthropic_client.anthropic.RateLimitError",
+        TransientRateLimitError,
+    )
+    client = FakeClient(TransientRateLimitError())
+    adapter = AnthropicClaudeClient(
+        Settings(anthropic_api_key=SecretStr("test-only"), claude_max_retries=1),
+        client=client,
+    )
+
+    async def no_delay(
+        retry_index: int,
+        error: object = None,
+    ) -> None:
+        _ = retry_index, error
+
+    monkeypatch.setattr(adapter, "_backoff", no_delay)
+    with pytest.raises(ClaudeRateLimitError):
+        await adapter.complete_json(
+            system="system",
+            user="input",
+            response_schema=JsonResult,
+            decision=_decision(),
+        )
+
+    assert client.endpoint.calls == 2
 
 
 @pytest.mark.asyncio

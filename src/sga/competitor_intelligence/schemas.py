@@ -772,7 +772,12 @@ class CompetitorSemanticAdvisory(StrictModel):
         "research_candidate",
     ]
     summary: str = Field(min_length=1, max_length=400)
-    recommendation: str = Field(min_length=1, max_length=500)
+    recommendation: Literal[
+        "Have an editor compare the cited evidence.",
+        "Have an editor verify the cited evidence.",
+        "Ask a subject-matter expert to review the cited evidence.",
+        "Research this question before taking action.",
+    ]
     evidence_refs: list[Annotated[str, Field(min_length=1, max_length=200)]] = Field(
         min_length=1,
         max_length=10,

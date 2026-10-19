@@ -1,6 +1,7 @@
 import hashlib
 import re
 import unicodedata
+from functools import lru_cache
 
 from sga.advanced_content.engine import TextQualitySignals, measure_text_quality
 from sga.advanced_content.schemas import (
@@ -1726,6 +1727,17 @@ def _normalize_intent(value: str) -> str:
 
 
 def _normalize(value: str) -> str:
+    if len(value) <= 512:
+        return _normalize_cached(value)
+    return _normalize_uncached(value)
+
+
+@lru_cache(maxsize=4096)
+def _normalize_cached(value: str) -> str:
+    return _normalize_uncached(value)
+
+
+def _normalize_uncached(value: str) -> str:
     ascii_folded = unicodedata.normalize("NFKD", value.casefold())
     return " ".join(WORD_PATTERN.findall(ascii_folded))
 

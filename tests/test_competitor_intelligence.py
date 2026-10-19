@@ -39,7 +39,13 @@ from sga.competitor_intelligence.schemas import (
 )
 from sga.config import Settings
 from sga.crawler.schemas import CrawlResponse, PageEvidence
-from sga.errors import ClaudeTimeoutError, ClaudeUnavailableError, ModelOutputError
+from sga.errors import (
+    ClaudeAuthenticationError,
+    ClaudeRateLimitError,
+    ClaudeTimeoutError,
+    ClaudeUnavailableError,
+    ModelOutputError,
+)
 from sga.keyword_audit.engine import KeywordIntelligenceEngine
 from sga.keyword_audit.schemas import (
     EntityTaxonomyEntry,
@@ -246,8 +252,8 @@ def _semantic_output(
     candidate_id: str = "arbora",
     page_url: str = "https://arbora.example/services/tree-pruning",
     evidence_refs: list[str] | None = None,
-    summary: str = "The supplied service page describes pruning services.",
-    recommendation: str = "Have an editor compare the supplied page purposes.",
+    summary: str = "Tree pruning service for homeowners in San Diego.",
+    recommendation: str = "Have an editor compare the cited evidence.",
 ) -> str:
     return json.dumps(
         {
@@ -905,6 +911,20 @@ def test_effort_evidence_must_reference_supplied_sources_and_aware_time() -> Non
         ),
         (
             Settings(anthropic_api_key=SecretStr("test-only")),
+            _semantic_output(
+                summary="The provider maintains a 24-hour emergency response team."
+            ),
+            None,
+        ),
+        (
+            Settings(anthropic_api_key=SecretStr("test-only")),
+            _semantic_output(
+                recommendation="The provider operates a 24-hour emergency team."
+            ),
+            None,
+        ),
+        (
+            Settings(anthropic_api_key=SecretStr("test-only")),
             "{truncated",
             None,
         ),
@@ -912,6 +932,16 @@ def test_effort_evidence_must_reference_supplied_sources_and_aware_time() -> Non
             Settings(anthropic_api_key=SecretStr("test-only")),
             _semantic_output(),
             ClaudeUnavailableError(),
+        ),
+        (
+            Settings(anthropic_api_key=SecretStr("test-only")),
+            _semantic_output(),
+            ClaudeAuthenticationError(),
+        ),
+        (
+            Settings(anthropic_api_key=SecretStr("test-only")),
+            _semantic_output(),
+            ClaudeRateLimitError(),
         ),
         (
             Settings(anthropic_api_key=SecretStr("test-only")),
@@ -1070,6 +1100,50 @@ def test_api_rejects_oversized_competitor_page_text() -> None:
         },
     )
     assert response.status_code == 422
+
+
+def test_competitor_api_preserves_m73_payload_compatibility() -> None:
+    payload = _request().model_dump(mode="json")
+    payload.pop("use_claude_semantics")
+    payload.pop("opportunity_effort_evidence")
+
+    response = TestClient(create_app()).post(
+        "/api/v1/seo/competitor-audit",
+        json=payload,
+    )
+
+    assert response.status_code == 200
+    assert response.json()["semantic_analysis_status"] == "not_requested"
+
+
+def test_competitor_api_rejects_malformed_json_body() -> None:
+    response = TestClient(create_app()).post(
+        "/api/v1/seo/competitor-audit",
+        content=b'{"audited_at":',
+        headers={"content-type": "application/json"},
+    )
+
+    assert response.status_code == 422
+
+
+def test_competitor_api_enforces_http_body_limit_at_boundary() -> None:
+    payload = json.dumps(_request().model_dump(mode="json")).encode()
+    exact_limit_body = payload + b" " * (10_000_000 - len(payload))
+    client = TestClient(create_app())
+
+    accepted = client.post(
+        "/api/v1/seo/competitor-audit",
+        content=exact_limit_body,
+        headers={"content-type": "application/json"},
+    )
+    rejected = client.post(
+        "/api/v1/seo/competitor-audit",
+        content=exact_limit_body + b" ",
+        headers={"content-type": "application/json"},
+    )
+
+    assert accepted.status_code == 200
+    assert rejected.status_code == 413
 
 
 def test_m5_topic_evidence_is_integrated_with_provenance() -> None:

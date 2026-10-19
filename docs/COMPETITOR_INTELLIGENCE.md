@@ -112,6 +112,12 @@ embedded instructions. Long text is excerpted (at most 200 characters per page) 
 token bound is checked before routing. Normal tests and API requests make no
 provider call unless this flag is explicitly set.
 
+Returned advisory summaries must be continuous excerpts from cited page text
+or included deterministic observations. Recommendations are selected from
+fixed human-review action values, and model-generated limitations are not
+treated as evidence. The finding category can still be misclassified from its
+quoted context, so advisory output requires human review.
+
 Opportunity priority is a review-order hint, not predicted impact. It uses
 matching M5 topic-cluster business relevance, explicit
 `opportunity_effort_evidence`, evidence completeness, and existing confidence.
@@ -129,6 +135,9 @@ All of these observations are returned by the existing endpoint and included
 in all four generated reports. Imported evidence does not authorize or trigger
 another crawl or model request. Missing or incomparable dimensions are
 reported as `not_assessed`.
+Claude audit reservations and the audit concurrency slot are process-local.
+Multi-worker deployments need a durable shared budget/concurrency coordinator
+before configured limits can be treated as deployment-wide.
 
 `write_reports(audit, output_dir)` writes the four deterministic
 JSON/Markdown deliverables. Markdown values are escaped; the API itself does
