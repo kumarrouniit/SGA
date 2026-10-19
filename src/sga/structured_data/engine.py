@@ -1,13 +1,16 @@
 import hashlib
 import json
 import logging
+import unicodedata
 from datetime import UTC, date, datetime
 from typing import Any, Literal
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urljoin, urlsplit, urlunsplit
 
+from sga.advanced_content.schemas import AdvancedContentAuditResponse
 from sga.crawler.errors import UrlRejected
 from sga.crawler.schemas import CrawlResponse, PageEvidence
 from sga.crawler.urls import canonicalize_url
+from sga.onpage_audit.schemas import OnPageAuditResponse
 from sga.structured_data.extractor import (
     ParsedEntity,
     extract_structured_entities,
@@ -20,11 +23,15 @@ from sga.structured_data.google_policy import (
     policy_is_stale,
 )
 from sga.structured_data.schemas import (
+    ClaimType,
     StructuredDataAuditResponse,
+    StructuredDataClaimAssessment,
+    StructuredDataClaimObservation,
     StructuredDataEntity,
     StructuredDataEvidenceSufficiency,
     StructuredDataFinding,
     StructuredDataUnavailableCheck,
+    validate_related_audit_scope,
 )
 from sga.structured_data.vocabulary import (
     DEPRECATED_TERMS,
@@ -44,6 +51,8 @@ from sga.structured_data.vocabulary import (
 logger = logging.getLogger(__name__)
 SUPPORTED_VOCABULARY_VERSION = VOCABULARY_VERSION
 MAX_FINDINGS = 5000
+MAX_CLAIM_ASSESSMENTS = 5000
+CLAIM_RULE_VERSION = "m8.2-visible-evidence.1"
 _EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
 GOOGLE_POLICY_MAX_AGE_DAYS = 180
 VOCABULARY_MAX_AGE_DAYS = 365
@@ -55,7 +64,19 @@ class StructuredDataEngine:
     def __init__(self, *, current_date: date | None = None) -> None:
         self._current_date = current_date
 
-    def analyze(self, crawl: CrawlResponse) -> StructuredDataAuditResponse:
+    def analyze(
+        self,
+        crawl: CrawlResponse,
+        *,
+        onpage_evidence: OnPageAuditResponse | None = None,
+        advanced_content_evidence: AdvancedContentAuditResponse | None = None,
+    ) -> StructuredDataAuditResponse:
+        if onpage_evidence is not None or advanced_content_evidence is not None:
+            validate_related_audit_scope(
+                crawl,
+                onpage_evidence,
+                advanced_content_evidence,
+            )
         try:
             requested_url = canonicalize_url(crawl.requested_url)
             matched_primary_scope = False
@@ -114,6 +135,15 @@ class StructuredDataEngine:
             today=policy_date,
             max_age_days=VOCABULARY_MAX_AGE_DAYS,
         )
+        claim_assessments: list[StructuredDataClaimAssessment] = []
+        claim_assessment_limit_reached = False
+        conflicting_identifiers = _conflicting_identifier_declarations(parsed)
+        declared_entities = {
+            identifier: item
+            for item in parsed
+            if (identifier := _normalized_identifier(item.identifier, item.page_url))
+            is not None
+        }
         for item, normalized in zip(parsed, entities, strict=True):
             _validate_entity(
                 item,
@@ -149,14 +179,40 @@ class StructuredDataEngine:
                 entity_id=normalized.entity_id,
                 policy_stale=policy_stale,
             )
-            _validate_content_claims(
-                item,
-                findings,
-                item.observed_at,
-                entity_id=normalized.entity_id,
-                page=pages_by_url.get(item.page_url),
+            claim_assessment_limit_reached = (
+                _validate_content_claims(
+                    item,
+                    findings,
+                    item.observed_at,
+                    entity_id=normalized.entity_id,
+                    page=pages_by_url.get(item.page_url),
+                    claim_assessments=claim_assessments,
+                    conflicting_identifiers=conflicting_identifiers,
+                    declared_entities=declared_entities,
+                    onpage_evidence=onpage_evidence,
+                    advanced_content_evidence=advanced_content_evidence,
+                )
+                or claim_assessment_limit_reached
             )
         _validate_identifiers(parsed, findings)
+        if claim_assessment_limit_reached:
+            _add_finding(
+                findings,
+                rule_id="STRUCTURED_DATA_CLAIM_ASSESSMENT_LIMIT",
+                category="not_assessed",
+                status="unavailable",
+                affected_url=requested_url,
+                title="Claim assessment response limit reached",
+                observed=f"Property-level assessments are capped at {MAX_CLAIM_ASSESSMENTS}; some supplied claims are not represented.",
+                evidence_refs=["page.structured_data_markup"],
+                recommendation="Reduce markup scope and rerun the audit; do not infer the status of omitted claims.",
+                timestamp=timestamp,
+                rule_version=CLAIM_RULE_VERSION,
+                severity="info",
+                confidence=1.0,
+                rationale="The bounded response limit prevents an oversized claim-assessment response.",
+                acceptance_test="Confirm every required claim appears in claim_assessments before relying on the audit.",
+            )
         for page_url, reason in unavailable_sources:
             _add_finding(
                 findings,
@@ -253,6 +309,17 @@ class StructuredDataEngine:
                         {
                             "url": str(page.final_url),
                             "timestamp": page.fetched_at.isoformat(),
+                            "content_fingerprint": page.content_fingerprint,
+                            "metadata": {
+                                "title": page.page_title,
+                                "titles": page.title_declarations,
+                                "canonical_url": (
+                                    str(page.canonical_url)
+                                    if page.canonical_url
+                                    else None
+                                ),
+                                "canonical_declarations": page.canonical_declarations,
+                            },
                             "markup": [
                                 block.source_ref
                                 for block in page.structured_data_markup
@@ -297,6 +364,7 @@ class StructuredDataEngine:
                 ),
             ),
             entities=entities,
+            claim_assessments=claim_assessments,
             findings=ordered_findings,
             unavailable_checks=unavailable_checks,
             summary=(
@@ -305,6 +373,26 @@ class StructuredDataEngine:
                 f"{len(ordered_findings)} finding(s)."
             ),
         )
+
+
+def _page_link_urls(page: PageEvidence) -> set[str]:
+    return {
+        identity
+        for link in [*page.internal_links, *page.outbound_links]
+        if (identity := _normalized_http_identity(str(link.url))) is not None
+    } | {
+        identity
+        for identity in (
+            _normalized_http_identity(str(page.final_url)),
+            _normalized_http_identity(str(page.requested_url))
+            if page.requested_url is not None
+            else None,
+            _normalized_http_identity(str(page.canonical_url))
+            if page.canonical_url is not None
+            else None,
+        )
+        if identity is not None
+    }
 
 
 def _normalize_entity(item: ParsedEntity) -> StructuredDataEntity:
@@ -1008,28 +1096,18 @@ def _validate_content_claims(
     *,
     entity_id: str,
     page: PageEvidence | None,
-) -> None:
+    claim_assessments: list[StructuredDataClaimAssessment],
+    conflicting_identifiers: dict[str, list[ParsedEntity]],
+    declared_entities: dict[str, ParsedEntity],
+    onpage_evidence: OnPageAuditResponse | None,
+    advanced_content_evidence: AdvancedContentAuditResponse | None,
+) -> bool:
     canonical_types = {
         name
         for raw_type in item.types
         if (name := schema_term_name(raw_type)) is not None and name in TYPE_REGISTRY
     }
-    review_types = {
-        "Organization",
-        "LocalBusiness",
-        "Service",
-        "Article",
-        "BreadcrumbList",
-        "FAQPage",
-        "HowTo",
-    }
-    if not any(
-        is_subtype(type_name, expected)
-        for type_name in canonical_types
-        for expected in review_types
-    ):
-        return
-    claim_properties = {
+    properties_by_type = {
         "Organization": {
             "name",
             "url",
@@ -1069,42 +1147,174 @@ def _validate_content_claims(
             "dateModified",
             "image",
             "publisher",
+            "mainEntityOfPage",
+        },
+        "WebPage": {
+            "name",
+            "headline",
+            "description",
+            "url",
+            "mainEntity",
+            "about",
+            "isPartOf",
         },
         "BreadcrumbList": {"itemListElement"},
+        "ListItem": {"name", "position", "item"},
         "FAQPage": {"mainEntity"},
-        "HowTo": {"step", "tool", "supply", "totalTime"},
+        "Question": {"name", "text", "acceptedAnswer"},
+        "Answer": {"text"},
+        "HowTo": {"name", "description", "step", "tool", "supply", "totalTime"},
+        "HowToStep": {"name", "text", "position", "url"},
+        "AggregateRating": {
+            "ratingValue",
+            "reviewCount",
+            "ratingCount",
+            "bestRating",
+            "worstRating",
+        },
+        "Rating": {"ratingValue", "bestRating", "worstRating"},
+        "Review": {"reviewBody", "reviewRating", "author", "datePublished"},
+        "PostalAddress": {
+            "streetAddress",
+            "addressLocality",
+            "addressRegion",
+            "postalCode",
+            "addressCountry",
+        },
+        "ContactPoint": {"telephone", "email", "contactType"},
+        "ImageObject": {"url", "contentUrl", "caption", "name"},
+        "Country": {"name"},
     }
-    claims = sorted(
+    expected_properties = {
         property_name
         for type_name in canonical_types
-        for expected, properties in claim_properties.items()
+        for expected, properties in properties_by_type.items()
         if is_subtype(type_name, expected)
         for property_name in properties
-        if _property_values(item.properties, property_name)
-    )
-    if not claims:
-        return
-    _add_finding(
-        findings,
-        rule_id="STRUCTURED_CONTENT_CLAIMS_REQUIRE_VISIBLE_CONTENT_REVIEW",
-        category="content_verification_required",
-        status="unavailable",
-        affected_url=item.page_url,
-        entity_id=entity_id,
-        source_location=item.path,
-        title="Structured-data claims require visible-content verification",
-        observed=f"Markup declares {', '.join(claims)[:500]}; this audit cannot establish whether those claims match visible page content.",
-        evidence_refs=[item.source_ref],
-        recommendation="Have a human compare each claim with the supplied page and authoritative business or editorial evidence before implementation.",
-        timestamp=timestamp,
-        rule_version=VOCABULARY_VERSION,
-        rule_reference_url="https://schema.org/",
-        severity="info",
-        confidence=1.0,
-        rationale="M8.1 validates vocabulary and structural rules but does not establish truth or consistency with rendered page content.",
-        acceptance_test="Verify each material property against visible page content and appropriate source evidence; otherwise leave it unverified.",
-    )
-    if "Article" in canonical_types:
+    }
+    entity_assessments: list[StructuredDataClaimAssessment] = []
+    for index, raw_type in enumerate(item.types):
+        if schema_term_name(raw_type) in {"Organization", "LocalBusiness", "Service"}:
+            entity_assessments.append(
+                _build_claim_assessment(
+                    item,
+                    entity_id,
+                    page,
+                    property_path=f"{item.path}/@type/{index}",
+                    property_name="@type",
+                    claim_type="other",
+                    value=raw_type,
+                    timestamp=timestamp,
+                    onpage_evidence=onpage_evidence,
+                    advanced_content_evidence=advanced_content_evidence,
+                    declared_entities=declared_entities,
+                )
+            )
+    if item.identifier is not None:
+        normalized_identifier = _normalized_identifier(item.identifier, item.page_url)
+        assessment = _build_claim_assessment(
+            item,
+            entity_id,
+            page,
+            property_path=f"{item.path}/@id",
+            property_name="@id",
+            claim_type="identity",
+            value=item.identifier,
+            timestamp=timestamp,
+            conflicting_declarations=(
+                conflicting_identifiers.get(normalized_identifier or "", [])
+            ),
+            onpage_evidence=onpage_evidence,
+            advanced_content_evidence=advanced_content_evidence,
+            declared_entities=declared_entities,
+        )
+        entity_assessments.append(assessment)
+
+    if expected_properties:
+        for raw_property, raw_value in item.properties.items():
+            property_name = schema_term_name(raw_property)
+            if property_name not in expected_properties:
+                continue
+            values = raw_value if isinstance(raw_value, list) else [raw_value]
+            for index, value in enumerate(values):
+                path = f"{item.path}/{raw_property}"
+                if isinstance(raw_value, list):
+                    path = f"{path}/{index}"
+                assessment = _build_claim_assessment(
+                    item,
+                    entity_id,
+                    page,
+                    property_path=path,
+                    property_name=property_name,
+                    claim_type=_claim_type(property_name, canonical_types),
+                    value=value,
+                    timestamp=timestamp,
+                    onpage_evidence=onpage_evidence,
+                    advanced_content_evidence=advanced_content_evidence,
+                    declared_entities=declared_entities,
+                )
+                entity_assessments.append(assessment)
+    remaining = max(0, MAX_CLAIM_ASSESSMENTS - len(claim_assessments))
+    truncated_assessments = len(entity_assessments) > remaining
+    claim_assessments.extend(entity_assessments[:remaining])
+    entity_assessments = entity_assessments[:remaining]
+
+    needs_review = [
+        claim for claim in entity_assessments if claim.status != "supported"
+    ]
+    for claim in entity_assessments:
+        if claim.status == "conflicting_evidence":
+            _add_finding(
+                findings,
+                rule_id="STRUCTURED_DATA_VISIBLE_CLAIM_CONFLICT",
+                category="content_inconsistency",
+                status="advisory",
+                affected_url=claim.source_page_url,
+                entity_id=claim.entity_id,
+                source_location=claim.property_path,
+                title="Structured-data claim has conflicting observations",
+                observed=f"Claim {claim.property_path} has contradictory supplied observations; inspect its claim assessment.",
+                evidence_refs=claim.evidence_refs,
+                recommendation=claim.recommendation,
+                timestamp=claim.timestamp,
+                rule_version=claim.rule_version,
+                severity="warning",
+                confidence=0.9,
+                rationale="The cited page metadata or structured declarations explicitly disagree; no automatic correction is made.",
+                acceptance_test=claim.acceptance_test,
+            )
+    if needs_review:
+        _add_finding(
+            findings,
+            rule_id="STRUCTURED_CONTENT_CLAIMS_REQUIRE_VISIBLE_CONTENT_REVIEW",
+            category="content_verification_required",
+            status="advisory",
+            affected_url=item.page_url,
+            entity_id=entity_id,
+            source_location=item.path,
+            title="Structured-data claims need content or source review",
+            observed=(
+                f"{len(needs_review)} of {len(entity_assessments)} assessed claim(s) "
+                "are unverified or have conflicting supplied observations; see the "
+                "property-level claim assessments."
+            ),
+            evidence_refs=list(
+                dict.fromkeys(
+                    reference
+                    for claim in needs_review
+                    for reference in claim.evidence_refs
+                )
+            )[:20],
+            recommendation="Have a human compare each listed claim with visible content and authoritative evidence; unavailable evidence is not a reason to delete markup.",
+            timestamp=timestamp,
+            rule_version=CLAIM_RULE_VERSION,
+            rule_reference_url="https://schema.org/",
+            severity="info",
+            confidence=1.0,
+            rationale="M2 evidence is bounded and caller-supplied; matching observations establish consistency with that evidence, not independent factual truth.",
+            acceptance_test="Review each claim's status, source references, sufficiency and limitations; resolve conflicts or retain an explicit unverified state.",
+        )
+    if any(is_subtype(type_name, "Article") for type_name in canonical_types):
         published = _date_value(_first_property_value(item.properties, "datePublished"))
         modified = _date_value(_first_property_value(item.properties, "dateModified"))
         if published is not None and modified is not None and modified < published:
@@ -1155,6 +1365,755 @@ def _validate_content_claims(
                 rationale="A title difference is a review signal, not an automatically confirmed content error.",
                 acceptance_test="Compare the structured headline with the visible page title and article heading; record any accepted variation.",
             )
+    return truncated_assessments
+
+
+def _claim_type(property_name: str, entity_types: set[str]) -> ClaimType:
+    if property_name in {"@id", "identifier"}:
+        return "identity"
+    if property_name in {"url", "mainEntityOfPage"}:
+        if property_name == "url" and any(
+            is_subtype(type_name, "ImageObject") for type_name in entity_types
+        ):
+            return "image"
+        return "url"
+    if property_name in {"logo", "image"}:
+        return "image"
+    if property_name == "sameAs":
+        return "social_profile"
+    if property_name in {"address", "geo"}:
+        return "address"
+    if property_name in {"telephone", "email", "contactPoint"}:
+        return "contact"
+    if property_name in {"datePublished", "dateModified"}:
+        return "date"
+    if property_name == "item":
+        return "url"
+    if property_name in {"itemListElement", "position"}:
+        return "navigation"
+    if property_name == "name":
+        if any(is_subtype(type_name, "Question") for type_name in entity_types):
+            return "question"
+        if any(is_subtype(type_name, "ListItem") for type_name in entity_types):
+            return "navigation"
+        return "text"
+    if property_name == "acceptedAnswer":
+        return "answer"
+    if property_name in {"step", "tool", "supply", "totalTime"}:
+        return "instruction"
+    if property_name == "text":
+        if any(is_subtype(type_name, "HowToStep") for type_name in entity_types):
+            return "instruction"
+        if any(is_subtype(type_name, "Question") for type_name in entity_types):
+            return "question"
+        return "answer"
+    if property_name in {
+        "ratingValue",
+        "reviewCount",
+        "ratingCount",
+        "bestRating",
+        "worstRating",
+        "reviewRating",
+    }:
+        return "rating"
+    if property_name in {"reviewBody"}:
+        return "review"
+    if property_name in {"author", "publisher", "provider", "about", "isPartOf"}:
+        return "relationship"
+    if property_name in {"description", "headline", "serviceType"}:
+        return "text"
+    return "other"
+
+
+def _build_claim_assessment(
+    item: ParsedEntity,
+    entity_id: str,
+    page: PageEvidence | None,
+    *,
+    property_path: str,
+    property_name: str,
+    claim_type: ClaimType,
+    value: Any,
+    timestamp: datetime,
+    conflicting_declarations: list[ParsedEntity] | None = None,
+    onpage_evidence: OnPageAuditResponse | None = None,
+    advanced_content_evidence: AdvancedContentAuditResponse | None = None,
+    declared_entities: dict[str, ParsedEntity] | None = None,
+) -> StructuredDataClaimAssessment:
+    evidence_refs = [item.source_ref]
+    supporting: list[StructuredDataClaimObservation] = []
+    contradictory: list[StructuredDataClaimObservation] = []
+    status: Literal[
+        "supported",
+        "conflicting_evidence",
+        "review_required",
+        "not_assessed",
+    ] = "not_assessed"
+    sufficiency: Literal["sufficient", "partial", "unavailable"] = "unavailable"
+    reason = "No relevant source observation was supplied."
+    if page is not None:
+        evidence_refs.extend(
+            _claim_evidence_refs(
+                page,
+                claim_type=claim_type,
+                property_name=property_name,
+            )
+        )
+        if isinstance(value, dict):
+            reference = value.get("@id")
+            if isinstance(reference, str) and property_name in {
+                "mainEntityOfPage",
+                "isPartOf",
+                "about",
+                "publisher",
+                "provider",
+                "author",
+                "item",
+            }:
+                normalized_reference = _normalized_http_identity(reference)
+                normalized_entity_reference = _normalized_identifier(
+                    reference,
+                    item.page_url,
+                )
+                target_entity = (declared_entities or {}).get(
+                    normalized_entity_reference or ""
+                )
+                if property_name == "mainEntityOfPage" and _matches_page_identity(
+                    reference, page
+                ):
+                    supporting.append(
+                        _claim_observation(
+                            "page_identity",
+                            "page.final_url",
+                            str(page.final_url),
+                            page.fetched_at,
+                        )
+                    )
+                    status = "supported"
+                    sufficiency = "sufficient"
+                    reason = "The declared page relationship matches the supplied page identity."
+                elif target_entity is not None:
+                    supporting.append(
+                        _claim_observation(
+                            "local_structured_entity_declaration",
+                            target_entity.source_ref,
+                            json.dumps(
+                                {
+                                    "types": target_entity.types,
+                                    "identifier": target_entity.identifier,
+                                },
+                                ensure_ascii=True,
+                                sort_keys=True,
+                            ),
+                            target_entity.observed_at,
+                        )
+                    )
+                    status = "review_required"
+                    sufficiency = "partial"
+                    reason = "The reference resolves to a declaration in supplied markup, but the business or editorial relationship still requires human verification."
+                elif property_name == "item" and (
+                    _matches_page_identity(reference, page)
+                    or normalized_reference in _page_link_urls(page)
+                ):
+                    supporting.append(
+                        _claim_observation(
+                            "page_navigation_link",
+                            "page.internal_links",
+                            reference,
+                            page.fetched_at,
+                        )
+                    )
+                    status = "review_required"
+                    sufficiency = "partial"
+                    reason = "The destination is present in the supplied page identity or links, but the audit cannot bind it to a rendered breadcrumb."
+                else:
+                    status = "not_assessed"
+                    sufficiency = "partial"
+                    reason = "The entity reference is preserved as a relationship and is not flattened or fetched."
+            else:
+                status = "not_assessed"
+                sufficiency = "partial"
+                reason = "The structured value is a nested entity or compound claim; this check does not flatten it into unsupported text."
+        elif isinstance(value, list):
+            status = "not_assessed"
+            sufficiency = "partial"
+            reason = "The structured list is preserved as a compound value; nested claims are assessed only when separately normalized as entities."
+        elif property_name in {
+            "ratingValue",
+            "reviewCount",
+            "ratingCount",
+            "bestRating",
+            "worstRating",
+            "reviewRating",
+            "reviewBody",
+        }:
+            status = "review_required"
+            sufficiency = "partial" if page.main_content_available else "unavailable"
+            reason = "Ratings and review claims require reliable supporting evidence beyond a matching page string."
+        elif property_name == "@type":
+            status = (
+                "review_required"
+                if page.main_content_available or page.page_title or page.headings
+                else "not_assessed"
+            )
+            sufficiency = "partial" if status == "review_required" else "unavailable"
+            reason = "M2 page text does not independently establish the declared business or service type or location."
+        else:
+            if claim_type == "navigation":
+                observations = _matching_page_observations(
+                    page,
+                    claim_type=claim_type,
+                    property_name=property_name,
+                    value=value,
+                )
+                supporting.extend(observations)
+                if observations or page.link_evidence_available:
+                    status = "review_required"
+                    sufficiency = "partial"
+                    reason = "Navigation evidence is available but cannot establish that this item is a visible breadcrumb or occupies the declared position."
+                else:
+                    status = "not_assessed"
+                    sufficiency = "unavailable"
+                    reason = "M2 navigation-link evidence is unavailable, so breadcrumb visibility and order were not assessed."
+                observations = []
+            else:
+                observations = _matching_page_observations(
+                    page,
+                    claim_type=claim_type,
+                    property_name=property_name,
+                    value=value,
+                )
+                supporting.extend(observations)
+                date_conflict = _article_date_conflict(item, property_name)
+                conflict_observations = _metadata_conflicts(
+                    page,
+                    property_name=property_name,
+                    value=value,
+                )
+                if property_name == "item" and observations:
+                    status = "review_required"
+                    sufficiency = "partial"
+                    reason = "The destination appears in page navigation evidence, but the supplied data cannot establish that this link is the breadcrumb's rendered destination."
+                elif date_conflict is not None:
+                    contradictory.append(
+                        _claim_observation(
+                            "structured_date_relationship",
+                            item.source_ref,
+                            date_conflict,
+                            item.observed_at,
+                        )
+                    )
+                    status = "conflicting_evidence"
+                    sufficiency = "partial"
+                    reason = "The declared publication and modification dates contradict each other."
+                elif conflict_observations:
+                    contradictory.extend(conflict_observations)
+                    status = (
+                        "conflicting_evidence"
+                        if not observations
+                        else "review_required"
+                    )
+                    sufficiency = "partial"
+                    reason = "Explicit page metadata declarations disagree; the claim cannot be resolved automatically."
+                elif observations:
+                    status = "supported"
+                    sufficiency = "sufficient"
+                    reason = "The claim has a direct matching observation in the supplied M2 page evidence; this is consistency, not independent factual verification."
+                elif _has_relevant_page_evidence(
+                    page,
+                    claim_type=claim_type,
+                    property_name=property_name,
+                ):
+                    status = "review_required"
+                    sufficiency = "partial"
+                    reason = "Relevant bounded page evidence exists, but the claim was not directly observed; absence from an excerpt is not proof of contradiction."
+                else:
+                    status = "not_assessed"
+                    sufficiency = "unavailable"
+                    reason = "The supplied page evidence does not contain a usable source for this claim."
+    else:
+        reason = "The structured-data source page is not present in the supplied page evidence."
+
+    if conflicting_declarations:
+        contradictory.extend(
+            _claim_observation(
+                "conflicting_entity_declaration",
+                declaration.source_ref,
+                json.dumps(
+                    {
+                        "types": declaration.types,
+                        "properties": declaration.properties,
+                    },
+                    ensure_ascii=True,
+                    sort_keys=True,
+                ),
+                declaration.observed_at,
+            )
+            for declaration in conflicting_declarations
+        )
+        status = "conflicting_evidence"
+        sufficiency = "partial"
+        reason = "Multiple declarations for this entity identifier disagree in type or properties."
+
+    evidence_refs.extend(
+        observation.source_ref for observation in [*supporting, *contradictory]
+    )
+    related_module_refs = _matching_related_module_refs(
+        item.page_url,
+        value,
+        claim_type=claim_type,
+        onpage_evidence=onpage_evidence,
+        advanced_content_evidence=advanced_content_evidence,
+    )
+    material = "\0".join(
+        (
+            entity_id,
+            item.page_url,
+            property_path,
+            json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":")),
+            ",".join(evidence_refs),
+            status,
+            CLAIM_RULE_VERSION,
+        )
+    )
+    if not supporting and item.source_ref:
+        evidence_refs.insert(0, item.source_ref)
+    limitations = [
+        "Caller-supplied bounded M2 observations are not independent verification.",
+        reason[:500],
+    ]
+    if page is not None and page.structured_data_markup_truncated:
+        limitations.append(
+            "The page's bounded structured-markup capture was truncated."
+        )
+    if page is not None and len(page.main_text) >= 20_000:
+        limitations.append(
+            "The extracted visible-text field reached its 20,000-character bound."
+        )
+    if related_module_refs:
+        limitations.append(
+            "M4A/M6 references are caller-supplied derived analysis and do not independently verify this claim."
+        )
+    if claim_type in {"rating", "review"} and any(
+        reference.startswith("M6:trust:") for reference in related_module_refs
+    ):
+        limitations.append(
+            "M6 trust-evidence identifiers are related review references, not rating or review verification."
+        )
+    return StructuredDataClaimAssessment(
+        claim_id=_stable_identifier("SDCLAIM", material),
+        rule_id="STRUCTURED_DATA_VISIBLE_CLAIM_CHECK",
+        rule_version=CLAIM_RULE_VERSION,
+        source_page_url=item.page_url,
+        entity_id=entity_id,
+        property_path=property_path[:500],
+        claim_type=claim_type,  # validated by the strict output schema
+        claim_value=value,
+        status=status,
+        evidence_sufficiency=sufficiency,
+        evidence_refs=list(dict.fromkeys(evidence_refs))[:20],
+        related_module_refs=related_module_refs,
+        supporting_observations=supporting[:20],
+        contradictory_observations=contradictory[:20],
+        limitations=limitations[:10],
+        recommendation=(
+            "Have a human compare this claim with visible content and suitable authoritative evidence; do not remove it solely because evidence is missing."
+        ),
+        acceptance_test=(
+            "Confirm the cited source and timestamp, resolve any explicit conflict, and record human approval or leave the claim unverified."
+        ),
+        timestamp=timestamp,
+    )
+
+
+def _claim_evidence_refs(
+    page: PageEvidence,
+    *,
+    claim_type: ClaimType,
+    property_name: str,
+) -> list[str]:
+    refs: list[str] = []
+    if claim_type == "navigation":
+        if page.link_evidence_available:
+            if page.internal_links:
+                refs.append("page.internal_links")
+            if page.outbound_links:
+                refs.append("page.outbound_links")
+    elif claim_type in {"url", "image", "social_profile"}:
+        if claim_type == "image":
+            if page.images:
+                refs.append("page.images")
+        elif claim_type == "social_profile":
+            if page.link_evidence_available and page.outbound_links:
+                refs.append("page.outbound_links")
+        elif property_name in {"mainEntityOfPage", "item", "url"}:
+            refs.append("page.final_url")
+            if page.requested_url is not None:
+                refs.append("page.requested_url")
+            if page.canonical_url is not None:
+                refs.append("page.canonical_url")
+            if page.link_evidence_available:
+                if page.internal_links:
+                    refs.append("page.internal_links")
+                if page.outbound_links:
+                    refs.append("page.outbound_links")
+        if (
+            property_name == "url"
+            and page.metadata_declarations_available
+            and page.canonical_declarations
+        ):
+            refs.append("page.canonical_declarations")
+    else:
+        if page.main_content_available and page.main_text:
+            refs.append("page.main_text")
+        if property_name in {"name", "headline"}:
+            if page.page_title:
+                refs.append("page.page_title")
+            if page.metadata_declarations_available and page.title_declarations:
+                refs.append("page.title_declarations")
+        if page.headings:
+            refs.append("page.headings")
+        if page.meta_description:
+            refs.append("page.meta_description")
+        if page.content_blocks_available and page.content_blocks:
+            refs.append("page.content_blocks")
+        if page.link_evidence_available:
+            if page.internal_links:
+                refs.append("page.internal_links")
+            if page.outbound_links:
+                refs.append("page.outbound_links")
+    return refs
+
+
+def _claim_observation(
+    source: str,
+    source_ref: str,
+    value: str,
+    observed_at: datetime,
+) -> StructuredDataClaimObservation:
+    return StructuredDataClaimObservation(
+        source=source,
+        source_ref=source_ref,
+        observed_value=value[:1000],
+        observed_at=observed_at,
+    )
+
+
+def _matching_page_observations(
+    page: PageEvidence,
+    *,
+    claim_type: str,
+    property_name: str,
+    value: Any,
+) -> list[StructuredDataClaimObservation]:
+    if not isinstance(value, (str, int, float)) or isinstance(value, bool):
+        return []
+    claim = str(value)
+    if not claim.strip():
+        return []
+    if claim_type == "navigation":
+        if property_name != "name" or not page.link_evidence_available:
+            return []
+        expected_text = _normalize_claim_text(claim)
+        return [
+            _claim_observation(
+                f"page.internal_links[{index}].anchor_text",
+                "page.internal_links",
+                link.anchor_text,
+                page.fetched_at,
+            )
+            for index, link in enumerate(page.internal_links)
+            if expected_text in _normalize_claim_text(link.anchor_text)
+        ] + [
+            _claim_observation(
+                f"page.outbound_links[{index}].anchor_text",
+                "page.outbound_links",
+                link.anchor_text,
+                page.fetched_at,
+            )
+            for index, link in enumerate(page.outbound_links)
+            if expected_text in _normalize_claim_text(link.anchor_text)
+        ]
+    candidates: list[tuple[str, str]] = []
+    if claim_type in {"url", "image", "social_profile"}:
+        if property_name in {"mainEntityOfPage", "item"}:
+            for label, url in (
+                ("page.final_url", str(page.final_url)),
+                ("page.requested_url", str(page.requested_url or "")),
+                ("page.canonical_url", str(page.canonical_url or "")),
+            ):
+                if url:
+                    candidates.append((label, url))
+            if property_name == "item":
+                candidates.extend(
+                    ("page.internal_links", str(link.url))
+                    for link in page.internal_links
+                )
+                candidates.extend(
+                    ("page.outbound_links", str(link.url))
+                    for link in page.outbound_links
+                )
+        elif claim_type == "image":
+            candidates.extend(("page.images", str(image.url)) for image in page.images)
+        elif claim_type == "social_profile":
+            candidates.extend(
+                ("page.outbound_links", str(link.url)) for link in page.outbound_links
+            )
+        else:
+            if page.canonical_url is not None:
+                candidates.append(("page.canonical_url", str(page.canonical_url)))
+            if property_name == "url" and page.metadata_declarations_available:
+                candidates.extend(
+                    ("page.canonical_declarations", declaration)
+                    for declaration in page.canonical_declarations
+                )
+            candidates.extend(
+                ("page.internal_links", str(link.url)) for link in page.internal_links
+            )
+            candidates.extend(
+                ("page.outbound_links", str(link.url)) for link in page.outbound_links
+            )
+        normalize = _normalized_http_identity
+        expected = normalize(claim)
+        return [
+            _claim_observation(source, source, observed, page.fetched_at)
+            for source, observed in candidates
+            if expected is not None and normalize(observed) == expected
+        ]
+
+    if claim_type == "identity":
+        return []
+    candidates.extend(
+        [
+            ("page.page_title", page.page_title or ""),
+            ("page.meta_description", page.meta_description or ""),
+            ("page.main_text", page.main_text),
+        ]
+    )
+    if property_name in {"headline", "name"} and page.metadata_declarations_available:
+        candidates.extend(
+            ("page.title_declarations", declaration)
+            for declaration in page.title_declarations
+        )
+    candidates.extend(
+        (f"page.headings[{index}]", heading)
+        for index, heading in enumerate(page.headings)
+    )
+    candidates.extend(
+        (f"page.content_blocks[{index}].excerpt", block.excerpt)
+        for index, block in enumerate(page.content_blocks)
+    )
+    candidates.extend(
+        (f"page.internal_links[{index}].anchor_text", link.anchor_text)
+        for index, link in enumerate(page.internal_links)
+    )
+    candidates.extend(
+        (f"page.outbound_links[{index}].anchor_text", link.anchor_text)
+        for index, link in enumerate(page.outbound_links)
+    )
+    expected_text = _normalize_claim_text(claim, digits_only=claim_type == "contact")
+    if not expected_text:
+        return []
+    matches: list[StructuredDataClaimObservation] = []
+    seen: set[tuple[str, str]] = set()
+    for source, observed in candidates:
+        normalized = _normalize_claim_text(
+            observed,
+            digits_only=claim_type == "contact",
+        )
+        if expected_text not in normalized:
+            continue
+        key = (source, observed)
+        if key not in seen:
+            seen.add(key)
+            observed_excerpt = _matching_excerpt(
+                observed,
+                claim,
+                digits_only=claim_type == "contact",
+            )
+            matches.append(
+                _claim_observation(
+                    source,
+                    source,
+                    observed_excerpt,
+                    page.fetched_at,
+                )
+            )
+        if len(matches) >= 20:
+            break
+    return matches
+
+
+def _matching_excerpt(
+    observed: str,
+    claim: str,
+    *,
+    digits_only: bool,
+) -> str:
+    if digits_only:
+        return claim
+    position = observed.casefold().find(claim.casefold())
+    if position < 0:
+        return observed[:1000]
+    start = max(0, position - 200)
+    end = min(len(observed), position + len(claim) + 200)
+    excerpt = observed[start:end]
+    return f"...{excerpt}" if start else excerpt
+
+
+def _matching_related_module_refs(
+    page_url: str,
+    value: Any,
+    *,
+    claim_type: ClaimType,
+    onpage_evidence: OnPageAuditResponse | None,
+    advanced_content_evidence: AdvancedContentAuditResponse | None,
+) -> list[str]:
+    refs: list[str] = []
+    expected = (
+        _normalize_claim_text(str(value))
+        if isinstance(value, (str, int, float)) and not isinstance(value, bool)
+        else ""
+    )
+    if onpage_evidence is not None:
+        for finding in onpage_evidence.findings:
+            if _normalized_http_identity(
+                finding.affected_url
+            ) != _normalized_http_identity(page_url):
+                continue
+            for evidence in finding.evidence:
+                if expected and expected in _normalize_claim_text(evidence.observed):
+                    refs.append(f"M4A:{finding.finding_id}:{evidence.source}")
+    if advanced_content_evidence is not None:
+        for finding in advanced_content_evidence.findings:
+            if _normalized_http_identity(
+                finding.affected_url
+            ) != _normalized_http_identity(page_url):
+                continue
+            for evidence in finding.evidence:
+                if expected and expected in _normalize_claim_text(evidence.observed):
+                    refs.append(f"M6:{finding.finding_id}:{evidence.reference}")
+        if claim_type in {"rating", "review"}:
+            for assessment in advanced_content_evidence.trust_assessments:
+                if _normalized_http_identity(
+                    assessment.url
+                ) == _normalized_http_identity(page_url):
+                    refs.extend(f"M6:trust:{item}" for item in assessment.evidence_ids)
+    return list(dict.fromkeys(refs))[:20]
+
+
+def _metadata_conflicts(
+    page: PageEvidence,
+    *,
+    property_name: str,
+    value: Any,
+) -> list[StructuredDataClaimObservation]:
+    if not page.metadata_declarations_available or not isinstance(value, str):
+        return []
+    if property_name in {"headline", "name"}:
+        declarations = page.title_declarations
+        source = "page.title_declarations"
+    elif property_name == "url":
+        declarations = page.canonical_declarations
+        source = "page.canonical_declarations"
+    else:
+        return []
+    distinct = {_normalize_claim_text(entry) for entry in declarations if entry.strip()}
+    if len(distinct) < 2:
+        return []
+    expected = _normalize_claim_text(value)
+    return [
+        _claim_observation(
+            "conflicting_metadata_declaration",
+            f"{source}[{index}]",
+            declaration,
+            page.fetched_at,
+        )
+        for index, declaration in enumerate(declarations)
+        if declaration.strip() and _normalize_claim_text(declaration) != expected
+    ][:20]
+
+
+def _article_date_conflict(item: ParsedEntity, property_name: str) -> str | None:
+    if property_name not in {"datePublished", "dateModified"}:
+        return None
+    published = _date_value(_first_property_value(item.properties, "datePublished"))
+    modified = _date_value(_first_property_value(item.properties, "dateModified"))
+    if published is None or modified is None or modified >= published:
+        return None
+    return (
+        f"dateModified={modified.isoformat()} precedes "
+        f"datePublished={published.isoformat()}"
+    )
+
+
+def _has_relevant_page_evidence(
+    page: PageEvidence,
+    *,
+    claim_type: str,
+    property_name: str,
+) -> bool:
+    if claim_type == "navigation":
+        return page.link_evidence_available
+    if property_name == "item" and not page.link_evidence_available:
+        return False
+    if claim_type in {"url", "image", "social_profile"}:
+        return bool(
+            claim_type == "url"
+            or page.canonical_url is not None
+            or (property_name != "item" and page.internal_links)
+            or (property_name != "item" and page.outbound_links)
+            or (claim_type == "image" and page.images)
+        )
+    if claim_type == "identity":
+        return False
+    return bool(
+        page.main_content_available
+        or page.page_title
+        or page.headings
+        or page.meta_description
+        or page.content_blocks
+    )
+
+
+def _normalize_claim_text(value: str, *, digits_only: bool = False) -> str:
+    normalized = " ".join(unicodedata.normalize("NFKC", value).casefold().split())
+    if digits_only:
+        return "".join(character for character in normalized if character.isalnum())
+    return normalized
+
+
+def _normalized_http_identity(value: str) -> str | None:
+    if not _valid_http_url(value):
+        return None
+    try:
+        parsed = urlsplit(value)
+        host = (parsed.hostname or "").lower()
+        port = parsed.port
+    except ValueError:
+        return None
+    if (parsed.scheme.lower(), port) in {("http", 80), ("https", 443)}:
+        port = None
+    netloc = host if port is None else f"{host}:{port}"
+    return urlunsplit(
+        (
+            parsed.scheme.lower(),
+            netloc,
+            parsed.path or "/",
+            parsed.query,
+            "",
+        )
+    )
+
+
+def _matches_page_identity(reference: str, page: PageEvidence) -> bool:
+    normalized = _normalized_http_identity(reference)
+    page_identities = {
+        _normalized_http_identity(str(value))
+        for value in (page.final_url, page.requested_url, page.canonical_url)
+        if value is not None
+    }
+    return normalized is not None and normalized in page_identities
 
 
 def _date_value(value: Any) -> datetime | None:
@@ -1185,6 +2144,30 @@ def _valid_http_url(value: str) -> bool:
         and parsed.password is None
         and (port is None or 1 <= port <= 65535)
     )
+
+
+def _conflicting_identifier_declarations(
+    entities: list[ParsedEntity],
+) -> dict[str, list[ParsedEntity]]:
+    declarations: dict[str, list[ParsedEntity]] = {}
+    for item in entities:
+        identifier = _normalized_identifier(item.identifier, item.page_url)
+        if identifier is not None:
+            declarations.setdefault(identifier, []).append(item)
+    return {
+        identifier: group
+        for identifier, group in declarations.items()
+        if len(
+            {
+                (
+                    tuple(item.types),
+                    json.dumps(item.properties, sort_keys=True, ensure_ascii=True),
+                )
+                for item in group
+            }
+        )
+        > 1
+    }
 
 
 def _validate_identifiers(
@@ -1232,7 +2215,15 @@ def _validate_identifiers(
     for item in entities:
         for reference in _entity_references(item.properties):
             normalized = _normalized_identifier(reference, item.page_url)
-            if normalized not in identifiers:
+            if normalized is None or normalized in identifiers:
+                continue
+            target_base = _normalized_http_identity(normalized)
+            source_base = _normalized_http_identity(item.page_url)
+            try:
+                has_fragment = bool(urlsplit(normalized).fragment)
+            except ValueError:
+                has_fragment = False
+            if target_base == source_base and has_fragment:
                 _add_finding(
                     findings,
                     rule_id="ENTITY_REFERENCE_UNRESOLVED",
@@ -1240,9 +2231,9 @@ def _validate_identifiers(
                     status="advisory",
                     affected_url=item.page_url,
                     title="Structured-data entity reference is unresolved",
-                    observed=f"Reference {reference[:500]} has no declaration in the supplied page set.",
+                    observed=f"Same-page fragment reference {reference[:500]} has no declaration in the supplied page evidence.",
                     evidence_refs=[item.source_ref],
-                    recommendation="Confirm the referenced entity is intentionally external or provide its validated declaration.",
+                    recommendation="Confirm the same-page fragment target exists in the supplied markup; external or cross-page entity references are not required to resolve in this audit.",
                     timestamp=item.observed_at,
                 )
 

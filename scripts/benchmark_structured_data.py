@@ -90,6 +90,22 @@ def _fixture(name: str) -> CrawlResponse:
                 json.dumps({"@context": schema_context, "@graph": graph}),
             )
         ]
+    elif name == "conflicting_identifiers":
+        fragments = [
+            _block(
+                "json_ld",
+                0,
+                json.dumps(
+                    {
+                        "@context": schema_context,
+                        "@graph": [
+                            {"@id": "#entity", "@type": "Person", "name": "First"},
+                            {"@id": "#entity", "@type": "Person", "name": "Second"},
+                        ],
+                    }
+                ),
+            )
+        ]
     elif name in {
         "organization",
         "local_business",
@@ -103,6 +119,9 @@ def _fixture(name: str) -> CrawlResponse:
         "how_to",
         "invalid_vocabulary",
         "unsupported_vocabulary",
+        "conflicting_metadata",
+        "incomplete_content",
+        "large_visible_content",
     }:
         fixtures: dict[str, dict[str, object]] = {
             "organization": {
@@ -205,6 +224,19 @@ def _fixture(name: str) -> CrawlResponse:
                 "@type": "https://example.invalid/vocab/SyntheticType",
                 "https://example.invalid/vocab/customProperty": "synthetic",
             },
+            "conflicting_metadata": {
+                "@type": "Article",
+                "headline": "Synthetic structured headline",
+                "datePublished": "2026-01-01",
+            },
+            "incomplete_content": {
+                "@type": "Organization",
+                "name": "Synthetic Organization",
+            },
+            "large_visible_content": {
+                "@type": "Organization",
+                "name": "Synthetic organization absent from visible text",
+            },
         }
         fragments = [
             _block(
@@ -271,6 +303,8 @@ def _fixture(name: str) -> CrawlResponse:
             or sum(len(item.markup.encode()) for item in fragments) > 100_000
         ):
             raise ValueError("Maximum-boundary benchmark fixture exceeds M8.0 limits")
+    elif name == "incomplete_extraction":
+        fragments = []
     else:
         raise ValueError(f"Unknown benchmark fixture: {name}")
 
@@ -278,19 +312,43 @@ def _fixture(name: str) -> CrawlResponse:
         final_url=URL_ADAPTER.validate_python(URL),
         requested_url=URL_ADAPTER.validate_python(URL),
         http_status=200,
-        page_title="Structured Data Benchmark",
-        headings=["Structured Data Benchmark"],
+        page_title=(
+            None if name == "incomplete_content" else "Structured Data Benchmark"
+        ),
+        title_declarations=(
+            ["First synthetic title", "Second synthetic title"]
+            if name == "conflicting_metadata"
+            else []
+        ),
+        metadata_declarations_available=name == "conflicting_metadata",
+        headings=(
+            [] if name == "incomplete_content" else ["Structured Data Benchmark"]
+        ),
         meta_robots=[],
         internal_links=[],
         outbound_links=[],
         images=[],
-        main_text="Synthetic offline benchmark evidence.",
-        word_count=4,
-        main_content_available=True,
+        main_text=(
+            ""
+            if name == "incomplete_content"
+            else "x" * 20_000
+            if name == "large_visible_content"
+            else "Synthetic offline benchmark evidence."
+        ),
+        word_count=len(
+            (
+                ""
+                if name == "incomplete_content"
+                else "x" * 20_000
+                if name == "large_visible_content"
+                else "Synthetic offline benchmark evidence."
+            ).split()
+        ),
+        main_content_available=name != "incomplete_content",
         fetched_at=CAPTURE_TIME,
         content_fingerprint=hashlib.sha256(name.encode()).hexdigest(),
         structured_data_markup=fragments,
-        structured_data_extraction_available=True,
+        structured_data_extraction_available=name != "incomplete_extraction",
     )
     return CrawlResponse(
         requested_url=URL,
@@ -321,6 +379,7 @@ def main() -> None:
         "single_json_ld",
         "multiple_json_ld_blocks",
         "nested_graph",
+        "conflicting_identifiers",
         "organization",
         "local_business",
         "service",
@@ -333,6 +392,10 @@ def main() -> None:
         "how_to",
         "invalid_vocabulary",
         "unsupported_vocabulary",
+        "conflicting_metadata",
+        "incomplete_content",
+        "incomplete_extraction",
+        "large_visible_content",
         "mixed_formats",
         "rdfa",
         "malformed",
@@ -371,6 +434,7 @@ def main() -> None:
                 "pages": result.pages_audited,
                 "entities": len(result.entities),
                 "input_bytes": input_bytes,
+                "visible_text_bytes": len(page.main_text.encode("utf-8")),
                 "iterations": arguments.iterations,
                 "median_ms": round(statistics.median(samples), 3),
                 "p95_ms": round(_percentile_95(samples), 3),

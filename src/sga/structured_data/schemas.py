@@ -3,19 +3,145 @@ from typing import Literal
 
 from pydantic import Field, JsonValue, model_validator
 
+from sga.advanced_content.schemas import AdvancedContentAuditResponse
+from sga.crawler.errors import UrlRejected
 from sga.crawler.schemas import CrawlRequest, CrawlResponse
+from sga.crawler.urls import canonicalize_url
+from sga.onpage_audit.schemas import OnPageAuditResponse
 from sga.schemas import StrictModel
+
+ClaimType = Literal[
+    "identity",
+    "url",
+    "text",
+    "contact",
+    "address",
+    "date",
+    "image",
+    "social_profile",
+    "navigation",
+    "question",
+    "answer",
+    "instruction",
+    "rating",
+    "review",
+    "relationship",
+    "other",
+]
 
 
 class StructuredDataAuditRequest(StrictModel):
     crawl_evidence: CrawlResponse | None = None
     crawl_request: CrawlRequest | None = None
+    onpage_evidence: OnPageAuditResponse | None = None
+    advanced_content_evidence: AdvancedContentAuditResponse | None = None
 
     @model_validator(mode="after")
     def require_one_source(self) -> "StructuredDataAuditRequest":
         if (self.crawl_evidence is None) == (self.crawl_request is None):
             raise ValueError("provide exactly one of crawl_evidence or crawl_request")
+        if (
+            self.onpage_evidence is not None
+            or self.advanced_content_evidence is not None
+        ):
+            if self.crawl_evidence is None:
+                raise ValueError(
+                    "M4A/M6 evidence requires the exact saved crawl_evidence input"
+                )
+            validate_related_audit_scope(
+                self.crawl_evidence,
+                self.onpage_evidence,
+                self.advanced_content_evidence,
+            )
         return self
+
+
+def validate_related_audit_scope(
+    crawl: CrawlResponse,
+    onpage: OnPageAuditResponse | None,
+    advanced: AdvancedContentAuditResponse | None,
+) -> None:
+    try:
+        requested = canonicalize_url(crawl.requested_url)
+        page_urls = {canonicalize_url(str(page.final_url)) for page in crawl.pages}
+        latest_source = max(
+            (page.fetched_at for page in crawl.pages),
+            default=crawl.completed_at,
+        )
+        if latest_source is not None and (
+            latest_source.tzinfo is None or latest_source.utcoffset() is None
+        ):
+            raise ValueError("crawl evidence timestamps must be timezone-aware")
+
+        def validate_urls(audit_requested_url: str, urls: list[str]) -> None:
+            if canonicalize_url(audit_requested_url) != requested:
+                raise ValueError(
+                    "related audit requested_url does not match crawl scope"
+                )
+            if any(canonicalize_url(url) not in page_urls for url in urls):
+                raise ValueError("related audit contains a URL outside crawl evidence")
+
+        if onpage is not None:
+            validate_urls(
+                onpage.requested_url,
+                [
+                    *(str(item.url) for item in onpage.page_statistics),
+                    *(item.affected_url for item in onpage.findings),
+                    *(item.url for item in onpage.keyword_assessments),
+                    *(item.url for item in onpage.intent_assessments),
+                ],
+            )
+            if (
+                onpage.audited_at.tzinfo is None
+                or onpage.audited_at.utcoffset() is None
+                or latest_source is not None
+                and onpage.audited_at < latest_source
+            ):
+                raise ValueError(
+                    "M4A audit timestamp predates or lacks crawl provenance"
+                )
+            page_times = {
+                canonicalize_url(str(page.final_url)): page.fetched_at
+                for page in crawl.pages
+            }
+            for finding in onpage.findings:
+                finding_time = finding.timestamp
+                page_time = page_times[canonicalize_url(finding.affected_url)]
+                if (
+                    finding_time.tzinfo is None
+                    or finding_time.utcoffset() is None
+                    or finding_time < page_time
+                    or finding_time > onpage.audited_at
+                ):
+                    raise ValueError(
+                        "M4A finding timestamp is outside crawl provenance"
+                    )
+
+        if advanced is not None:
+            validate_urls(
+                advanced.requested_url,
+                [
+                    *(item.url for item in advanced.profiles),
+                    *(item.affected_url for item in advanced.findings),
+                    *(item.affected_url for item in advanced.interview_briefs),
+                    *(item.url for item in advanced.engagement_observations),
+                    *(item.url for item in advanced.snippet_assessments),
+                    *(item.url for item in advanced.trust_assessments),
+                    *(item.url for item in advanced.integrated_evidence),
+                    *(item.affected_url for item in advanced.semantic_advisories),
+                ],
+            )
+            if (
+                advanced.audited_at.tzinfo is None
+                or advanced.audited_at.utcoffset() is None
+                or latest_source is not None
+                and advanced.audited_at < latest_source
+            ):
+                raise ValueError(
+                    "M6 audit timestamp predates or lacks crawl provenance"
+                )
+    except (UrlRejected, ValueError) as exc:
+        raise ValueError(f"related audit evidence is invalid: {exc}") from exc
 
 
 class StructuredDataEntity(StrictModel):
@@ -53,6 +179,42 @@ class StructuredDataEvidenceSufficiency(StrictModel):
     pages_with_truncated_markup: int = Field(ge=0, le=10)
     pages_without_markup_source: int = Field(ge=0, le=10)
     explanation: str = Field(min_length=1, max_length=1000)
+
+
+class StructuredDataClaimObservation(StrictModel):
+    source: str = Field(min_length=1, max_length=80)
+    source_ref: str = Field(min_length=1, max_length=200)
+    observed_value: str = Field(max_length=1000)
+    observed_at: datetime
+
+
+class StructuredDataClaimAssessment(StrictModel):
+    claim_id: str = Field(pattern=r"^SDCLAIM-[a-f0-9]{16}$")
+    rule_id: str = Field(pattern=r"^[A-Z][A-Z0-9_]{2,79}$")
+    rule_version: str = Field(min_length=1, max_length=80)
+    source_page_url: str = Field(min_length=1, max_length=2048)
+    entity_id: str = Field(pattern=r"^ENTITY-[a-f0-9]{16}$")
+    property_path: str = Field(min_length=1, max_length=500)
+    claim_type: ClaimType
+    claim_value: JsonValue
+    status: Literal[
+        "supported",
+        "conflicting_evidence",
+        "review_required",
+        "not_assessed",
+    ]
+    evidence_sufficiency: Literal["sufficient", "partial", "unavailable"]
+    evidence_refs: list[str] = Field(min_length=1, max_length=20)
+    related_module_refs: list[str] = Field(default_factory=list, max_length=20)
+    supporting_observations: list[StructuredDataClaimObservation] = Field(max_length=20)
+    contradictory_observations: list[StructuredDataClaimObservation] = Field(
+        max_length=20
+    )
+    limitations: list[str] = Field(max_length=10)
+    human_review_required: Literal[True] = True
+    recommendation: str = Field(min_length=1, max_length=1000)
+    acceptance_test: str = Field(min_length=1, max_length=500)
+    timestamp: datetime
 
 
 class StructuredDataFinding(StrictModel):
@@ -110,6 +272,10 @@ class StructuredDataAuditResponse(StrictModel):
     pages_audited: int = Field(ge=0, le=10)
     evidence_sufficiency: StructuredDataEvidenceSufficiency
     entities: list[StructuredDataEntity] = Field(max_length=1000)
+    claim_assessments: list[StructuredDataClaimAssessment] = Field(
+        default_factory=list,
+        max_length=5000,
+    )
     findings: list[StructuredDataFinding] = Field(max_length=5000)
     unavailable_checks: list[StructuredDataUnavailableCheck] = Field(max_length=100)
     summary: str = Field(min_length=1, max_length=2000)

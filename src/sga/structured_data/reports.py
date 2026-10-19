@@ -87,6 +87,28 @@ def render_structured_data_report(audit: StructuredDataAuditResponse) -> str:
                 "",
             ]
         )
+    lines.extend(["## Visible-content claim assessments", ""])
+    if not audit.claim_assessments:
+        lines.append("No supported content claims were available for assessment.")
+    for claim in audit.claim_assessments:
+        lines.extend(
+            [
+                f"### `{_inline(claim.claim_id)}` — `{_inline(claim.property_path)}`",
+                "",
+                f"- Entity / page: `{_inline(claim.entity_id)}` / `{_inline(claim.source_page_url)}`",
+                f"- Status / evidence sufficiency: {claim.status} / {claim.evidence_sufficiency}",
+                f"- Claim type / value: {claim.claim_type} / `{_inline(json.dumps(claim.claim_value, ensure_ascii=True, sort_keys=True))}`",
+                f"- Rule: `{_inline(claim.rule_id)}` (`{_inline(claim.rule_version)}`)",
+                f"- Evidence references: {_inline(', '.join(claim.evidence_refs))}",
+                f"- Related M4A/M6 references: {_inline(', '.join(claim.related_module_refs) or 'none; no derived audit supplied')}",
+                f"- Supporting observations: {_inline('; '.join(f'{entry.source_ref}={entry.observed_value}' for entry in claim.supporting_observations) or 'none')}",
+                f"- Contradictory observations: {_inline('; '.join(f'{entry.source_ref}={entry.observed_value}' for entry in claim.contradictory_observations) or 'none')}",
+                f"- Limitations: {_inline('; '.join(claim.limitations) or 'none')}",
+                f"- Human review: required — {_inline(claim.recommendation)}",
+                f"- Acceptance test: {_inline(claim.acceptance_test)}",
+                "",
+            ]
+        )
     lines.extend(["## Unavailable checks", ""])
     if not audit.unavailable_checks:
         lines.append("No additional unavailable checks were recorded.")
@@ -134,6 +156,13 @@ def render_implementation_plan(audit: StructuredDataAuditResponse) -> str:
     for item in audit.findings:
         if item.status == "unavailable":
             lines.append(f"- `{_inline(item.finding_id)}`: {_inline(item.observed)}")
+    for claim in audit.claim_assessments:
+        if claim.status != "supported":
+            lines.append(
+                f"- `{_inline(claim.claim_id)}` ({claim.status}) on "
+                f"`{_inline(claim.source_page_url)}`: "
+                f"{_inline(claim.recommendation)}"
+            )
     for item in audit.unavailable_checks:
         lines.append(
             f"- `{_inline(item.check_id)}` for `{_inline(item.affected_url)}`: "

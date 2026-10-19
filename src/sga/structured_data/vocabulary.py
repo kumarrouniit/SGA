@@ -11,7 +11,7 @@ from datetime import date
 
 SCHEMA_ORG_NAMESPACES = ("https://schema.org/", "http://schema.org/")
 SCHEMA_ORG_RELEASE_VERSION = "V30.1"
-VOCABULARY_VERSION = "schema.org-v30.1-supported-subset.1"
+VOCABULARY_VERSION = "schema.org-v30.1-supported-subset.2"
 VOCABULARY_REVIEWED_AT = date(2026, 10, 19)
 SCHEMA_ORG_RELEASES_URL = "https://schema.org/docs/releases.html"
 SCHEMA_ORG_CURRENT_DATA_URL = (
@@ -83,6 +83,7 @@ TYPE_REGISTRY: dict[str, TypeDefinition] = {
     "HowToTool": TypeDefinition(("HowToItem",)),
     "Review": TypeDefinition(("CreativeWork",)),
     "Rating": TypeDefinition(("Intangible",)),
+    "AggregateRating": TypeDefinition(("Rating",)),
     "Country": TypeDefinition(("AdministrativeArea",)),
     "PropertyValue": TypeDefinition(("StructuredValue",)),
     "GeoCoordinates": TypeDefinition(("StructuredValue",)),
@@ -114,6 +115,7 @@ PROPERTY_REGISTRY: dict[str, PropertyDefinition] = {
     "logo": _property(("Organization", "Place"), "URL", "Text", "ImageObject"),
     "email": _property(("Person", "Organization", "ContactPoint"), "Text"),
     "telephone": _property(("Person", "Organization", "ContactPoint", "Place"), "Text"),
+    "contactType": _property(("ContactPoint",), "Text"),
     "address": _property(("Person", "Organization", "Place"), "Text", "PostalAddress"),
     "contactPoint": _property(("Person", "Organization"), "ContactPoint"),
     "taxID": _property(("Person", "Organization"), "Text"),
@@ -148,7 +150,17 @@ PROPERTY_REGISTRY: dict[str, PropertyDefinition] = {
     "position": _property(("ListItem",), "Integer", "Text"),
     "item": _property(("ListItem",), "URL", "Thing"),
     "itemReviewed": _property(("Review", "Rating"), "Thing"),
+    "aggregateRating": _property(
+        ("Organization", "Product", "Service", "CreativeWork"),
+        "AggregateRating",
+    ),
+    "review": _property(("CreativeWork", "Organization", "Product"), "Review"),
     "reviewRating": _property(("Review",), "Rating"),
+    "reviewBody": _property(("Review",), "Text"),
+    "reviewCount": _property(("AggregateRating",), "Integer"),
+    "ratingCount": _property(("AggregateRating",), "Integer"),
+    "contentUrl": _property(("ImageObject",), "URL"),
+    "caption": _property(("ImageObject",), "Text"),
     "ratingValue": _property(("Rating",), "Number", "Text"),
     "bestRating": _property(("Rating",), "Number", "Text"),
     "worstRating": _property(("Rating",), "Number", "Text"),

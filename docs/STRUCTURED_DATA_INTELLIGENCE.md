@@ -1,4 +1,4 @@
-# Structured Data Intelligence (M8.1)
+# Structured Data Intelligence (M8.2)
 
 ## Scope and safety
 
@@ -35,7 +35,7 @@ The normalized model retains page timestamp and source-block references.
 
 ## M8.1 Schema.org validation
 
-The offline vocabulary subset is versioned as `schema.org-v30.1-supported-subset.1`,
+The offline vocabulary subset is versioned as `schema.org-v30.1-supported-subset.2`,
 reviewed on 2026-10-19 against official Schema.org V30.1 (released 2026-09-16)
 and the [Schema.org release
 information](https://schema.org/docs/releases.html), the [current JSON-LD
@@ -44,6 +44,9 @@ and referenced term definitions. The registry describes selected type
 inheritance, property domains, and expected ranges for Organization,
 LocalBusiness, Service, WebPage, WebSite, Article, BlogPosting, BreadcrumbList,
 FAQPage, HowTo, their nested entities, and supporting properties.
+The supported subset also includes `AggregateRating` and selected Review and
+rating properties used by the claim-verification checks. These terms allow
+shape validation; they do not establish rating or review authenticity.
 
 Recognized ranges include text, HTTP(S) URLs, ISO dates/date-times, numeric
 values, and bounded nested entity types. Domain mismatches and property shape
@@ -97,6 +100,45 @@ remain subject to human comparison with visible content and source evidence.
 M8.1 does not infer Google policy from model output or fetch a policy at
 runtime.
 
+## M8.2 visible-content claim assessments
+
+Each in-scope declared claim is represented in the additive
+`claim_assessments` response field. An assessment records a stable claim ID,
+entity ID, source page, structured property path and value, M8.2 rule version,
+source references, M2 observation timestamps, evidence sufficiency,
+limitations, a human-review action, and an acceptance test. The statuses are
+`supported`, `conflicting_evidence`, `review_required`, and `not_assessed`.
+
+`supported` means only that a supplied structured-data value has a direct match
+in bounded M2 page evidence such as the extracted title, heading, visible text,
+link, image, or canonical URL. It is not independent verification of the
+underlying business or editorial fact. If a value is absent from bounded text,
+the result is review-required or not-assessed, never a contradiction by
+default. Conflicts are reported for explicit contradictory page metadata,
+publication/modification dates, or same-identifier entity declarations. Nested entity values and external references remain
+structured and are not flattened or fetched. Cross-page references are not
+required to resolve in this audit; only unresolved same-page fragment
+references retain the existing diagnostic.
+
+The audit reuses the M2 source fields also consumed by M4A/M6 (title, headings,
+text, content blocks, metadata, links, images and timestamps). Optional saved
+M4A and M6 audit responses may be supplied alongside the exact saved crawl
+evidence. Their page URLs and audit timestamps are checked against that crawl;
+matching source references are attached only as related review pointers and
+never upgrade a claim's M2 status. These derived audit payloads are caller
+supplied and are not independently authenticated. Ratings and
+reviews remain `review_required` even if a matching string appears, because
+the available page text alone is not reliable corroboration. Article
+publication/modification dates are compared only with explicit page text and
+never inferred from the crawl timestamp. Breadcrumb structural validation
+remains distinct from navigation-visibility verification.
+
+The result JSON includes all claim assessments. Markdown report and
+implementation-plan output include status, evidence references and
+limitations, escaped using the existing safe renderer. Claim values missing
+evidence are not recommended for deletion. Existing request fields and deterministic behavior are unchanged; the claim
+assessments and optional derived-evidence inputs are additive.
+
 Entity IDs and finding IDs are stable hashes of observed scope and evidence.
 Same-identifier conflicting declarations and unresolved local references are
 reported for review; cycles are permitted. There is no remote dereferencing.
@@ -123,12 +165,16 @@ validated audit output; they do not write schema markup or alter a website.
 
 ```sh
 uv run --locked --no-sync pytest -q tests/test_structured_data.py
+uv run --locked --no-sync pytest -q
+uv run --locked --no-sync ruff check .
 uv run --locked --no-sync python scripts/benchmark_structured_data.py --iterations 100
 ```
 
 The synthetic benchmark reports Python and OS information, page/entity/input
-counts, median and p95 latency, and peak traced allocations for Organization,
-LocalBusiness, Service, WebPage, WebSite, Article, BlogPosting, BreadcrumbList,
-FAQPage, HowTo, a large entity graph, unsupported and malformed vocabulary,
-mixed formats, and the maximum markup-size boundary. It is offline and does
-not represent live crawl or provider performance.
+counts (including markup and visible-text bytes), median and p95 latency, and
+peak traced allocations for Organization, LocalBusiness, Service, WebPage,
+WebSite, Article, BlogPosting, BreadcrumbList, FAQPage, HowTo, large and
+conflicting entity graphs, conflicting metadata, unavailable content and
+markup extraction, maximum visible-text and markup-size boundaries, unsupported
+and malformed vocabulary, and mixed formats. It is offline and does not
+represent live crawl or provider performance.

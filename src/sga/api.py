@@ -291,7 +291,12 @@ async def structured_data_seo_audit(
                 ) from None
         engine: StructuredDataEngine = request.app.state.structured_data_engine
         try:
-            return await run_in_threadpool(engine.analyze, crawl_evidence)
+            return await run_in_threadpool(
+                engine.analyze,
+                crawl_evidence,
+                onpage_evidence=payload.onpage_evidence,
+                advanced_content_evidence=payload.advanced_content_evidence,
+            )
         except ValueError as exc:
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
@@ -519,7 +524,9 @@ async def external_backlink_seo_audit(
             detail="An external-backlink audit is already running",
         )
     try:
-        engine: BacklinkIntelligenceEngine = request.app.state.backlink_intelligence_engine
+        engine: BacklinkIntelligenceEngine = (
+            request.app.state.backlink_intelligence_engine
+        )
         return await run_in_threadpool(engine.analyze, payload)
     except ValueError as exc:
         raise HTTPException(
@@ -578,7 +585,9 @@ async def keyword_seo_audit(
                     status_code=status.HTTP_502_BAD_GATEWAY,
                     detail="Authorized host DNS validation failed",
                 ) from None
-        engine: KeywordIntelligenceEngine = request.app.state.keyword_intelligence_engine
+        engine: KeywordIntelligenceEngine = (
+            request.app.state.keyword_intelligence_engine
+        )
         return await run_in_threadpool(engine.analyze, crawl_evidence, payload)
     except InferenceBusyError as exc:
         raise HTTPException(
@@ -586,7 +595,9 @@ async def keyword_seo_audit(
             detail="Analysis is busy; retry shortly",
         ) from exc
     except ClaudeTimeoutError as exc:
-        raise HTTPException(status_code=504, detail="Claude intent advisory timed out") from exc
+        raise HTTPException(
+            status_code=504, detail="Claude intent advisory timed out"
+        ) from exc
     except ClaudeAuthenticationError as exc:
         raise HTTPException(
             status_code=503,

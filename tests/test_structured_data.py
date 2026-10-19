@@ -9,15 +9,29 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import AnyHttpUrl, TypeAdapter, ValidationError
 
+from sga.advanced_content.engine import ContentIntelligenceEngine
+from sga.advanced_content.schemas import (
+    AdvancedContentAuditRequest,
+    TrustAssessment,
+)
 from sga.api import create_app
 from sga.config import Settings
 from sga.crawler.schemas import (
+    CrawlRequest,
     CrawlResponse,
+    ImageEvidence,
+    LinkEvidence,
     PageEvidence,
     StructuredMarkupEvidence,
     StructuredMarkupFormat,
 )
 from sga.crawler.service import FetchedPage, WebsiteCrawler
+from sga.onpage_audit.engine import OnPageContentEngine
+from sga.onpage_audit.schemas import (
+    OnPageAuditRequest,
+    OnPageEvidence,
+    OnPageFinding,
+)
 from sga.structured_data.engine import StructuredDataEngine
 from sga.structured_data.google_policy import (
     GOOGLE_POLICY_REVIEWED_AT,
@@ -32,7 +46,9 @@ from sga.structured_data.reports import (
     write_reports,
 )
 from sga.structured_data.schemas import (
+    StructuredDataAuditRequest,
     StructuredDataAuditResponse,
+    StructuredDataClaimAssessment,
     StructuredDataFinding,
 )
 from sga.structured_data.vocabulary import (
@@ -71,26 +87,44 @@ def _page(
     extraction_available: bool = True,
     truncated: bool = False,
     url: str = PAGE_URL,
+    text: str = "Tree services in San Diego.",
+    page_title: str | None = "Tree Care Services",
+    headings: list[str] | None = None,
+    main_content_available: bool = True,
+    metadata_declarations_available: bool = False,
+    title_declarations: list[str] | None = None,
+    canonical_url: str | None = None,
+    canonical_declarations: list[str] | None = None,
+    internal_links: list[LinkEvidence] | None = None,
+    outbound_links: list[LinkEvidence] | None = None,
+    images: list[ImageEvidence] | None = None,
 ) -> PageEvidence:
-    text = "Tree services in San Diego."
     return PageEvidence(
         final_url=URL_ADAPTER.validate_python(url),
         requested_url=URL_ADAPTER.validate_python(url),
         http_status=200,
-        page_title="Tree Care Services",
-        headings=["Tree Care Services"],
+        page_title=page_title,
+        title_declarations=title_declarations or [],
+        metadata_declarations_available=metadata_declarations_available,
+        headings=headings if headings is not None else ["Tree Care Services"],
         meta_robots=[],
-        internal_links=[],
-        outbound_links=[],
-        images=[],
+        internal_links=internal_links or [],
+        outbound_links=outbound_links or [],
+        images=images or [],
         main_text=text,
         word_count=len(text.split()),
-        main_content_available=True,
+        main_content_available=main_content_available,
         fetched_at=OBSERVED_AT,
         content_fingerprint=hashlib.sha256(text.encode()).hexdigest(),
+        canonical_url=URL_ADAPTER.validate_python(canonical_url)
+        if canonical_url
+        else None,
+        canonical_declarations=canonical_declarations or [],
         structured_data_markup=list(blocks),
         structured_data_extraction_available=extraction_available,
         structured_data_markup_truncated=truncated,
+        link_evidence_available=bool(internal_links or outbound_links),
+        link_evidence_complete=bool(internal_links or outbound_links),
     )
 
 
@@ -499,6 +533,12 @@ def test_conflicting_ids_and_missing_references_are_reported_but_cycles_are_vali
 
     assert _findings(audit, "ENTITY_IDENTIFIER_CONFLICT")
     assert _findings(audit, "ENTITY_REFERENCE_UNRESOLVED")
+    identity_claims = [
+        claim for claim in audit.claim_assessments if claim.claim_value == "#same"
+    ]
+    assert len(identity_claims) == 2
+    assert all(claim.status == "conflicting_evidence" for claim in identity_claims)
+    assert _findings(audit, "STRUCTURED_DATA_VISIBLE_CLAIM_CONFLICT")
 
 
 def test_missing_and_truncated_source_evidence_are_not_assumed_absent() -> None:
@@ -552,6 +592,13 @@ def test_api_saved_evidence_is_offline_and_rejects_wrong_scope_or_sources(
         assert response.status_code == 200
         body = response.json()
         assert body["entities"][0]["source_refs"] == [block.source_ref]
+        assert body["claim_assessments"]
+        assert all(
+            claim["entity_id"] in {entity["entity_id"] for entity in body["entities"]}
+            and claim["source_page_url"] == PAGE_URL
+            and claim["evidence_refs"]
+            for claim in body["claim_assessments"]
+        )
         assert all(
             finding["rule_version"]
             and finding["rationale"]
@@ -668,7 +715,7 @@ def test_approved_reports_are_stable_consistent_and_escape_untrusted_markdown(
         json.dumps(
             {
                 "@context": "https://schema.org",
-                "@type": "Person",
+                "@type": "Organization",
                 "name": injected_name,
             }
         ),
@@ -688,6 +735,9 @@ def test_approved_reports_are_stable_consistent_and_escape_untrusted_markdown(
     assert first[AUDIT_JSON].read_text() == second[AUDIT_JSON].read_text()
     assert audit.entities[0].source_refs[0] in first[STRUCTURED_DATA_REPORT].read_text()
     report_text = first[STRUCTURED_DATA_REPORT].read_text()
+    assert "Visible-content claim assessments" in report_text
+    assert audit.claim_assessments
+    assert all(claim.claim_id in report_text for claim in audit.claim_assessments)
     assert "<script>" not in report_text
     assert "&lt;script&gt;" in report_text
     assert "&#124;" in report_text
@@ -740,10 +790,18 @@ def test_m81_registries_are_versioned_and_model_inheritance() -> None:
         "GOOGLE_FAQ",
         "GOOGLE_HOWTO",
     }
-    assert {"Article", "BlogPosting", "BreadcrumbList", "FAQPage", "HowTo"} <= set(
-        TYPE_REGISTRY
-    )
+    assert {
+        "Article",
+        "BlogPosting",
+        "BreadcrumbList",
+        "FAQPage",
+        "HowTo",
+        "AggregateRating",
+    } <= set(TYPE_REGISTRY)
     assert {"name", "datePublished", "address", "itemListElement"} <= set(
+        PROPERTY_REGISTRY
+    )
+    assert {"reviewCount", "ratingCount", "reviewBody", "contentUrl"} <= set(
         PROPERTY_REGISTRY
     )
     assert is_subtype("BlogPosting", "Article")
@@ -983,6 +1041,8 @@ def test_article_dates_author_ranges_and_recommended_property_classifications() 
     assert _findings(article, "ARTICLE_DATE_ORDER_REVIEW")
     assert _findings(article, "GOOGLE_ARTICLE_IMAGE_RECOMMENDED")
     assert not _findings(article, "GOOGLE_ARTICLE_HEADLINE_RECOMMENDED")
+    assert _claim_for(article, "datePublished")[0].status == "conflicting_evidence"
+    assert _claim_for(article, "dateModified")[0].status == "conflicting_evidence"
 
 
 def test_breadcrumb_rules_validate_items_positions_and_last_item_exception() -> None:
@@ -1003,6 +1063,10 @@ def test_breadcrumb_rules_validate_items_positions_and_last_item_exception() -> 
     assert not _findings(valid, "GOOGLE_BREADCRUMB_MINIMUM_ITEMS")
     assert not _findings(valid, "GOOGLE_BREADCRUMB_LIST_ITEM_INVALID")
     assert not _findings(valid, "GOOGLE_BREADCRUMB_ITEMLISTELEMENT_REQUIRED")
+    assert all(
+        claim.status == "not_assessed"
+        for claim in _claim_for(valid, "name", entity_type="ListItem")
+    )
 
     invalid = _audit_jsonld(
         {
@@ -1020,6 +1084,579 @@ def test_breadcrumb_rules_validate_items_positions_and_last_item_exception() -> 
     )
     assert _findings(invalid, "GOOGLE_BREADCRUMB_LIST_ITEM_INVALID")
     assert _findings(invalid, "ENTITY_REFERENCE_UNRESOLVED")
+
+
+def test_breadcrumb_navigation_evidence_is_not_mistaken_for_rendered_breadcrumb() -> (
+    None
+):
+    markup = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": "https://guavatrees.com/",
+            },
+            {"@type": "ListItem", "position": 2, "name": "Tree Care"},
+        ],
+    }
+    block = _block("json_ld", json.dumps(markup))
+    links = [
+        LinkEvidence(
+            url=URL_ADAPTER.validate_python("https://guavatrees.com/"),
+            anchor_text="Home",
+            destination="internal",
+            rel=[],
+        ),
+        LinkEvidence(
+            url=URL_ADAPTER.validate_python(
+                "https://guavatrees.com/services/tree-care"
+            ),
+            anchor_text="Tree Care",
+            destination="internal",
+            rel=[],
+        ),
+    ]
+    page = _page(
+        block,
+        text="Home Tree Care",
+        internal_links=links,
+    )
+    audit = StructuredDataEngine().analyze(_crawl(page))
+    labels = _claim_for(audit, "name", entity_type="ListItem")
+    destination = _claim_for(audit, "item", entity_type="ListItem")
+
+    assert len(labels) == 2
+    assert all(claim.status == "review_required" for claim in labels)
+    assert all(claim.supporting_observations for claim in labels)
+    assert destination[0].status == "review_required"
+
+
+def _claim_for(
+    audit: StructuredDataAuditResponse,
+    property_name: str,
+    *,
+    entity_type: str | None = None,
+) -> list[StructuredDataClaimAssessment]:
+    entity_ids = {
+        entity.entity_id
+        for entity in audit.entities
+        if (
+            entity_type is None
+            and property_name in entity.properties
+            or entity_type is not None
+            and entity_type in entity.types
+        )
+    }
+    return [
+        claim
+        for claim in audit.claim_assessments
+        if claim.entity_id in entity_ids
+        and claim.property_path.rstrip("/").rsplit("/", 1)[-1].split("[")[0]
+        == property_name
+    ]
+
+
+def test_visible_claim_assessments_record_positive_and_unverified_observations() -> (
+    None
+):
+    block = _block(
+        "json_ld",
+        json.dumps(
+            {
+                "@context": "https://schema.org",
+                "@type": "Organization",
+                "name": "Guava Trees",
+                "url": PAGE_URL,
+                "telephone": "+1-555-0100",
+                "description": "Expert arborists serving the greater San Diego region.",
+            }
+        ),
+    )
+    page = _page(
+        block,
+        text="Guava Trees provides tree pruning in San Diego. Call +1 (555) 0100.",
+        canonical_url=PAGE_URL,
+    )
+    audit = StructuredDataEngine(current_date=GOOGLE_POLICY_REVIEWED_AT).analyze(
+        _crawl(page)
+    )
+
+    name = _claim_for(audit, "name")[0]
+    url = _claim_for(audit, "url")[0]
+    telephone = _claim_for(audit, "telephone")[0]
+    description = _claim_for(audit, "description")[0]
+    assert (name.status, name.evidence_sufficiency) == ("supported", "sufficient")
+    assert (url.status, url.evidence_sufficiency) == ("supported", "sufficient")
+    assert (telephone.status, telephone.evidence_sufficiency) == (
+        "supported",
+        "sufficient",
+    )
+    assert description.status == "review_required"
+    assert "not proof of contradiction" in description.limitations[1]
+    assert "page.main_text" in telephone.evidence_refs
+    assert telephone.supporting_observations[0].observed_at == OBSERVED_AT
+    assert telephone.human_review_required
+
+
+def test_missing_content_is_not_assessed_and_truncated_excerpt_is_partial() -> None:
+    block = _block(
+        "json_ld",
+        '{"@context":"https://schema.org","@type":"Organization","name":"Hidden Claim"}',
+    )
+    missing = _page(
+        block,
+        text="",
+        page_title=None,
+        headings=[],
+        main_content_available=False,
+    )
+    missing_claim = _claim_for(StructuredDataEngine().analyze(_crawl(missing)), "name")[
+        0
+    ]
+    assert missing_claim.status == "not_assessed"
+    assert missing_claim.evidence_sufficiency == "unavailable"
+
+    boundary_text = "x" * 20_000
+    partial = _page(block, text=boundary_text)
+    partial_claim = _claim_for(StructuredDataEngine().analyze(_crawl(partial)), "name")[
+        0
+    ]
+    assert partial_claim.status == "review_required"
+    assert partial_claim.evidence_sufficiency == "partial"
+
+
+def test_conflicting_declared_titles_are_not_conflated_with_missing_evidence() -> None:
+    block = _block(
+        "json_ld",
+        '{"@context":"https://schema.org","@type":"Article","headline":"Markup headline"}',
+    )
+    page = _page(
+        block,
+        text="Article text without a headline.",
+        metadata_declarations_available=True,
+        title_declarations=["First title", "Second title"],
+    )
+    audit = StructuredDataEngine().analyze(_crawl(page))
+    claim = _claim_for(audit, "headline")[0]
+
+    assert claim.status == "conflicting_evidence"
+    assert claim.contradictory_observations
+    assert _findings(audit, "STRUCTURED_DATA_VISIBLE_CLAIM_CONFLICT")
+    assert {item.source_ref for item in claim.contradictory_observations} == {
+        "page.title_declarations[0]",
+        "page.title_declarations[1]",
+    }
+    assert _findings(audit, "STRUCTURED_CONTENT_CLAIMS_REQUIRE_VISIBLE_CONTENT_REVIEW")
+
+
+def test_article_dates_use_page_content_not_crawl_timestamp() -> None:
+    block = _block(
+        "json_ld",
+        json.dumps(
+            {
+                "@context": "https://schema.org",
+                "@type": "Article",
+                "headline": "Tree Care Services",
+                "datePublished": "2026-01-01",
+                "dateModified": "2026-02-01",
+                "mainEntityOfPage": PAGE_URL,
+            }
+        ),
+    )
+    page = _page(
+        block,
+        text="Tree Care Services was published 2026-01-01.",
+    )
+    audit = StructuredDataEngine().analyze(_crawl(page))
+    published = _claim_for(audit, "datePublished")[0]
+    modified = _claim_for(audit, "dateModified")[0]
+    headline = _claim_for(audit, "headline")[0]
+    page_identity = _claim_for(audit, "mainEntityOfPage")[0]
+
+    assert published.status == "supported"
+    assert modified.status == "review_required"
+    assert headline.status == "supported"
+    assert page_identity.status == "supported"
+    assert all(
+        observation.source_ref != "page.fetched_at"
+        for claim in (published, modified)
+        for observation in claim.supporting_observations
+    )
+
+
+def test_cross_page_entity_references_are_not_assumed_unresolved() -> None:
+    block = _block(
+        "json_ld",
+        json.dumps(
+            {
+                "@context": "https://schema.org",
+                "@type": "Article",
+                "author": {"@id": "https://authors.example/ada"},
+                "mainEntityOfPage": "https://guavatrees.com/services/tree-care?view=full",
+            }
+        ),
+    )
+    audit = StructuredDataEngine().analyze(_crawl(_page(block)))
+
+    assert not _findings(audit, "ENTITY_REFERENCE_UNRESOLVED")
+    author_ref = _claim_for(audit, "author")
+    assert author_ref[0].status == "not_assessed"
+    assert author_ref[0].claim_value == {"@id": "https://authors.example/ada"}
+    page_ref = _claim_for(audit, "mainEntityOfPage")
+    assert page_ref[0].status == "review_required"
+
+
+def test_m4a_and_m6_are_scope_checked_review_references_not_independent_proof(
+    tmp_path: Path,
+) -> None:
+    block = _block(
+        "json_ld",
+        json.dumps(
+            {
+                "@context": "https://schema.org",
+                "@graph": [
+                    {"@type": "Article", "headline": "Distinct structured headline"},
+                    {
+                        "@type": "AggregateRating",
+                        "ratingValue": 5,
+                        "reviewCount": 12,
+                    },
+                ],
+            }
+        ),
+    )
+    crawl = _crawl(_page(block, text="Page text does not include the claims."))
+    onpage_options = OnPageAuditRequest(crawl_evidence=crawl)
+    onpage = OnPageContentEngine().analyze(crawl, onpage_options)
+    related_finding = OnPageFinding(
+        finding_id="ONPAGE-0000000000000000",
+        rule_id="ONPAGE_M8_TEST",
+        affected_url=PAGE_URL,
+        status="advisory",
+        priority="info",
+        priority_justification="Synthetic related M4A observation for contract testing.",
+        title="Synthetic related M4A evidence",
+        evidence=[
+            OnPageEvidence(
+                source="page.main_text",
+                observed="M4A observed Distinct structured headline.",
+            )
+        ],
+        recommendation="Review only.",
+        confidence=0.5,
+        rationale="Synthetic contract fixture.",
+        limitations=[],
+        suggested_acceptance_test="Confirm against M2.",
+        timestamp=OBSERVED_AT,
+    )
+    onpage = onpage.model_copy(update={"findings": [*onpage.findings, related_finding]})
+    content_options = AdvancedContentAuditRequest(
+        crawl_evidence=crawl,
+        onpage_evidence=onpage,
+    )
+    advanced = ContentIntelligenceEngine().analyze(crawl, content_options)
+    advanced = advanced.model_copy(
+        update={
+            "trust_assessments": [
+                TrustAssessment(
+                    url=PAGE_URL,
+                    observed_categories=["company_transparency"],
+                    categories_not_assessed=[],
+                    evidence_ids=["human-review-source"],
+                )
+            ]
+        }
+    )
+    validated_request = StructuredDataAuditRequest(
+        crawl_evidence=crawl,
+        onpage_evidence=onpage,
+        advanced_content_evidence=advanced,
+    )
+    audit = StructuredDataEngine().analyze(
+        crawl,
+        onpage_evidence=validated_request.onpage_evidence,
+        advanced_content_evidence=validated_request.advanced_content_evidence,
+    )
+    headline = _claim_for(audit, "headline")[0]
+    rating = _claim_for(audit, "ratingValue")[0]
+
+    assert headline.status == "review_required"
+    assert any(
+        item.startswith("M4A:ONPAGE-0000000000000000:")
+        for item in headline.related_module_refs
+    )
+    assert rating.status == "review_required"
+    assert "M6:trust:human-review-source" in rating.related_module_refs
+    assert any("do not independently verify" in item for item in rating.limitations)
+
+    wrong_scope = onpage.model_copy(
+        update={"requested_url": "https://guavatrees.com/other"}
+    )
+    with pytest.raises(ValidationError, match="related audit requested_url"):
+        StructuredDataAuditRequest(
+            crawl_evidence=crawl,
+            onpage_evidence=wrong_scope,
+        )
+    old_timestamp = advanced.model_copy(
+        update={"audited_at": OBSERVED_AT.replace(year=2025)}
+    )
+    with pytest.raises(ValidationError, match="M6 audit timestamp"):
+        StructuredDataAuditRequest(
+            crawl_evidence=crawl,
+            advanced_content_evidence=old_timestamp,
+        )
+    with pytest.raises(ValidationError, match="exact saved crawl_evidence"):
+        StructuredDataAuditRequest(
+            crawl_request=CrawlRequest(url=PAGE_URL),
+            onpage_evidence=onpage,
+        )
+
+    app = create_app(Settings(coordination_lock_file=tmp_path / "worker.lock"))
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/v1/seo/structured-data-audit",
+            json={
+                "crawl_evidence": crawl.model_dump(mode="json"),
+                "onpage_evidence": onpage.model_dump(mode="json"),
+                "advanced_content_evidence": advanced.model_dump(mode="json"),
+            },
+        )
+    assert response.status_code == 200
+    assert any(
+        reference.startswith("M4A:ONPAGE-0000000000000000:")
+        for claim in response.json()["claim_assessments"]
+        for reference in claim["related_module_refs"]
+    )
+
+
+def test_address_contact_logo_and_social_claims_use_matching_m2_sources() -> None:
+    logo_url = "https://guavatrees.com/assets/logo.png"
+    profile_url = "https://social.example/guavatrees"
+    markup = {
+        "@context": "https://schema.org",
+        "@type": "LocalBusiness",
+        "name": "Guava Trees",
+        "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "1 Grove Street",
+            "addressLocality": "San Diego",
+        },
+        "telephone": "+1-555-0100",
+        "logo": {"@type": "ImageObject", "url": logo_url},
+        "sameAs": profile_url,
+    }
+    outbound = LinkEvidence(
+        url=URL_ADAPTER.validate_python(profile_url),
+        anchor_text="Guava Trees social profile",
+        destination="outbound",
+        rel=[],
+    )
+    image = ImageEvidence(url=URL_ADAPTER.validate_python(logo_url), alt="Guava Trees")
+    page = _page(
+        _block("json_ld", json.dumps(markup)),
+        text="Guava Trees, 1 Grove Street, San Diego. Call +1-555-0100.",
+        outbound_links=[outbound],
+        images=[image],
+    )
+    audit = StructuredDataEngine().analyze(_crawl(page))
+
+    for name in ("streetAddress", "addressLocality", "telephone", "url", "sameAs"):
+        assessments = _claim_for(
+            audit,
+            name,
+            entity_type="ImageObject" if name == "url" else None,
+        )
+        assert assessments[0].status == "supported"
+    business_type = next(
+        claim for claim in audit.claim_assessments if "/@type/" in claim.property_path
+    )
+    assert business_type.claim_value == "LocalBusiness"
+    assert business_type.status == "review_required"
+    logo = [claim for claim in audit.claim_assessments if claim.claim_value == logo_url]
+    assert logo and logo[0].status == "supported"
+
+
+def test_unmatched_logo_does_not_match_an_unrelated_page_link() -> None:
+    logo_url = "https://guavatrees.com/assets/claimed-logo.png"
+    unrelated_link = LinkEvidence(
+        url=URL_ADAPTER.validate_python("https://guavatrees.com/contact"),
+        anchor_text="Contact",
+        destination="internal",
+        rel=[],
+    )
+    block = _block(
+        "json_ld",
+        json.dumps(
+            {
+                "@context": "https://schema.org",
+                "@type": "Organization",
+                "logo": {"@type": "ImageObject", "url": logo_url},
+            }
+        ),
+    )
+    audit = StructuredDataEngine().analyze(
+        _crawl(_page(block, internal_links=[unrelated_link]))
+    )
+    logo = [claim for claim in audit.claim_assessments if claim.claim_value == logo_url]
+
+    assert logo[0].status == "review_required"
+
+
+def test_service_claims_require_exact_evidence_and_do_not_infer_provider_identity() -> (
+    None
+):
+    block = _block(
+        "json_ld",
+        json.dumps(
+            {
+                "@context": "https://schema.org",
+                "@type": "Service",
+                "name": "Tree pruning",
+                "description": "Complete arborist care for homes and businesses.",
+                "provider": {
+                    "@type": "Organization",
+                    "name": "Different Arborist",
+                },
+            }
+        ),
+    )
+    page = _page(
+        block,
+        text="Guava Trees provides Tree pruning services throughout San Diego.",
+    )
+    audit = StructuredDataEngine().analyze(_crawl(page))
+
+    assert _claim_for(audit, "name", entity_type="Service")[0].status == "supported"
+    assert (
+        _claim_for(audit, "description", entity_type="Service")[0].status
+        == "review_required"
+    )
+    provider_name = [
+        claim
+        for claim in audit.claim_assessments
+        if claim.claim_value == "Different Arborist"
+    ]
+    provider_relation = _claim_for(audit, "provider")
+    assert provider_name[0].status == "review_required"
+    assert provider_relation[0].status == "not_assessed"
+
+    incomplete = _page(
+        block,
+        text="",
+        page_title=None,
+        headings=[],
+        main_content_available=False,
+    )
+    incomplete_audit = StructuredDataEngine().analyze(_crawl(incomplete))
+    assert (
+        _claim_for(incomplete_audit, "name", entity_type="Service")[0].status
+        == "not_assessed"
+    )
+
+
+def test_faq_howto_ratings_and_reviews_keep_evidence_limits_explicit() -> None:
+    block = _block(
+        "json_ld",
+        json.dumps(
+            {
+                "@context": "https://schema.org",
+                "@graph": [
+                    {
+                        "@type": "FAQPage",
+                        "mainEntity": [
+                            {
+                                "@type": "Question",
+                                "name": "When should trees be pruned?",
+                                "acceptedAnswer": {
+                                    "@type": "Answer",
+                                    "text": "Prune trees during their dormant season.",
+                                },
+                            }
+                        ],
+                    },
+                    {
+                        "@type": "HowTo",
+                        "step": [
+                            {
+                                "@type": "HowToStep",
+                                "name": "Inspect",
+                                "text": "Inspect the tree for dead branches.",
+                            }
+                        ],
+                    },
+                    {
+                        "@type": "AggregateRating",
+                        "ratingValue": 5,
+                        "reviewCount": 12,
+                    },
+                ],
+            }
+        ),
+    )
+    page = _page(
+        block,
+        text=(
+            "When should trees be pruned? Prune trees during their dormant season. "
+            "Inspect the tree for dead branches."
+        ),
+    )
+    audit = StructuredDataEngine().analyze(_crawl(page))
+
+    question = _claim_for(audit, "name", entity_type="Question")[0]
+    answer = _claim_for(audit, "text", entity_type="Answer")[0]
+    howto_step = _claim_for(audit, "text", entity_type="HowToStep")[0]
+    rating = _claim_for(audit, "ratingValue", entity_type="AggregateRating")[0]
+    assert question.status == "supported"
+    assert answer.status == "supported"
+    assert howto_step.status == "supported"
+    assert rating.status == "review_required"
+    assert "reliable supporting evidence" in rating.limitations[1]
+
+
+def test_faq_answer_absence_and_visible_rating_strings_do_not_create_proof() -> None:
+    block = _block(
+        "json_ld",
+        json.dumps(
+            {
+                "@context": "https://schema.org",
+                "@graph": [
+                    {
+                        "@type": "Question",
+                        "name": "Do you prune trees?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "We prune trees every Saturday.",
+                        },
+                    },
+                    {
+                        "@type": "AggregateRating",
+                        "ratingValue": 5,
+                        "reviewCount": 12,
+                    },
+                ],
+            }
+        ),
+    )
+    page = _page(
+        block,
+        text=(
+            "Do you prune trees? A customer quote says five stars; "
+            "ratingValue 5 and 12 reviews."
+        ),
+    )
+    audit = StructuredDataEngine().analyze(_crawl(page))
+    answer = _claim_for(audit, "text", entity_type="Answer")[0]
+    rating = _claim_for(audit, "ratingValue", entity_type="AggregateRating")[0]
+    count = _claim_for(audit, "reviewCount", entity_type="AggregateRating")[0]
+
+    assert answer.status == "review_required"
+    assert rating.status == "review_required"
+    assert count.status == "review_required"
+    assert rating.supporting_observations == []
+    assert count.supporting_observations == []
 
 
 def test_service_webpage_and_website_are_not_presented_as_google_rich_results() -> None:
