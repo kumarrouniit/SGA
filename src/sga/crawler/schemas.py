@@ -1,3 +1,4 @@
+import hashlib
 from datetime import datetime
 from typing import Annotated, Literal
 
@@ -27,6 +28,7 @@ CrawlFailureCode = Literal[
     "http_error",
     "parse_error",
 ]
+StructuredMarkupFormat = Literal["json_ld", "microdata", "rdfa"]
 HeadingTag = Literal["h1", "h2", "h3", "h4", "h5", "h6"]
 MainContentSource = Literal[
     "main", "article", "role_main", "body", "legacy_or_unknown"
@@ -72,6 +74,26 @@ class ContentBlockEvidence(StrictModel):
     fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     excerpt: str = Field(max_length=180)
     word_count: int = Field(ge=0, le=10_000)
+
+
+class StructuredMarkupEvidence(StrictModel):
+    format: StructuredMarkupFormat
+    block_index: int = Field(ge=0, le=39)
+    source_page_url: AnyHttpUrl = Field(max_length=2048)
+    source_ref: str = Field(pattern=r"^markup-[a-f0-9]{16}$")
+    markup: str = Field(max_length=20_000)
+
+    @model_validator(mode="after")
+    def source_ref_matches_markup(self) -> "StructuredMarkupEvidence":
+        digest = hashlib.sha256(
+            (
+                f"{self.format}\0{self.block_index}\0{self.source_page_url}"
+                f"\0{self.markup}"
+            ).encode()
+        ).hexdigest()[:16]
+        if self.source_ref != f"markup-{digest}":
+            raise ValueError("source_ref must identify the supplied markup")
+        return self
 
 
 class RedirectEvidence(StrictModel):
@@ -122,6 +144,12 @@ class PageEvidence(StrictModel):
     main_content_source: MainContentSource = "legacy_or_unknown"
     content_blocks: list[ContentBlockEvidence] = Field(default_factory=list, max_length=30)
     content_blocks_available: bool = False
+    structured_data_markup: list[StructuredMarkupEvidence] = Field(
+        default_factory=list,
+        max_length=40,
+    )
+    structured_data_extraction_available: bool = False
+    structured_data_markup_truncated: bool = False
     link_evidence_available: bool = False
     link_evidence_complete: bool = False
     fetched_at: datetime
@@ -140,6 +168,24 @@ class PageEvidence(StrictModel):
             raise ValueError(
                 "link_evidence_complete requires link_evidence_available"
             )
+        return self
+
+    @model_validator(mode="after")
+    def validate_structured_data_evidence(self) -> "PageEvidence":
+        if self.structured_data_markup and not self.structured_data_extraction_available:
+            raise ValueError(
+                "structured markup requires available structured-data extraction"
+            )
+        if any(
+            item.source_page_url != self.final_url
+            for item in self.structured_data_markup
+        ):
+            raise ValueError("structured markup source page must match final_url")
+        total_bytes = sum(
+            len(item.markup.encode("utf-8")) for item in self.structured_data_markup
+        )
+        if total_bytes > 100_000:
+            raise ValueError("structured markup evidence exceeds the 100 KB page limit")
         return self
 
 

@@ -1,0 +1,676 @@
+import hashlib
+import json
+import socket
+from datetime import UTC, datetime
+from pathlib import Path
+
+import httpx
+import pytest
+from fastapi.testclient import TestClient
+from pydantic import AnyHttpUrl, TypeAdapter, ValidationError
+
+from sga.api import create_app
+from sga.config import Settings
+from sga.crawler.schemas import (
+    CrawlResponse,
+    PageEvidence,
+    StructuredMarkupEvidence,
+    StructuredMarkupFormat,
+)
+from sga.crawler.service import FetchedPage, WebsiteCrawler
+from sga.structured_data.engine import StructuredDataEngine
+from sga.structured_data.reports import (
+    AUDIT_JSON,
+    IMPLEMENTATION_PLAN,
+    STRUCTURED_DATA_REPORT,
+    render_structured_data_report,
+    write_reports,
+)
+from sga.structured_data.schemas import (
+    StructuredDataAuditResponse,
+    StructuredDataFinding,
+)
+
+URL_ADAPTER = TypeAdapter(AnyHttpUrl)
+OBSERVED_AT = datetime(2026, 10, 19, 8, 0, tzinfo=UTC)
+PAGE_URL = "https://guavatrees.com/services/tree-care"
+
+
+def _block(
+    format_name: StructuredMarkupFormat,
+    markup: str,
+    *,
+    block_index: int = 0,
+    source_page_url: str = PAGE_URL,
+) -> StructuredMarkupEvidence:
+    digest = hashlib.sha256(
+        f"{format_name}\0{block_index}\0{source_page_url}\0{markup}".encode()
+    ).hexdigest()[:16]
+    return StructuredMarkupEvidence(
+        format=format_name,
+        block_index=block_index,
+        source_page_url=URL_ADAPTER.validate_python(source_page_url),
+        source_ref=f"markup-{digest}",
+        markup=markup,
+    )
+
+
+def _page(
+    *blocks: StructuredMarkupEvidence,
+    extraction_available: bool = True,
+    truncated: bool = False,
+    url: str = PAGE_URL,
+) -> PageEvidence:
+    text = "Tree services in San Diego."
+    return PageEvidence(
+        final_url=URL_ADAPTER.validate_python(url),
+        requested_url=URL_ADAPTER.validate_python(url),
+        http_status=200,
+        page_title="Tree Care Services",
+        headings=["Tree Care Services"],
+        meta_robots=[],
+        internal_links=[],
+        outbound_links=[],
+        images=[],
+        main_text=text,
+        word_count=len(text.split()),
+        main_content_available=True,
+        fetched_at=OBSERVED_AT,
+        content_fingerprint=hashlib.sha256(text.encode()).hexdigest(),
+        structured_data_markup=list(blocks),
+        structured_data_extraction_available=extraction_available,
+        structured_data_markup_truncated=truncated,
+    )
+
+
+def _crawl(page: PageEvidence) -> CrawlResponse:
+    return CrawlResponse(
+        requested_url=str(page.final_url),
+        pages=[page],
+        failures=[],
+        request_count=1,
+        elapsed_ms=1,
+        completed_at=OBSERVED_AT,
+    )
+
+
+def _findings(
+    audit: StructuredDataAuditResponse,
+    rule_id: str,
+) -> list[StructuredDataFinding]:
+    return [finding for finding in audit.findings if finding.rule_id == rule_id]
+
+
+def test_crawler_preserves_bounded_markup_fragments_without_html_document(
+    tmp_path: Path,
+) -> None:
+    html = """
+    <html><head>
+      <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Ada"}</script>
+      <script type="application/ld+json"></script>
+    </head><body>
+      <div itemscope itemtype="https://schema.org/Organization"><span itemprop="name">GT</span></div>
+      <div vocab="https://schema.org/" typeof="Person"><span property="name">Ada</span></div>
+      <p>ordinary page text</p>
+    </body></html>
+    """
+    crawler = WebsiteCrawler(Settings(coordination_lock_file=tmp_path / "lock"))
+    fetched = FetchedPage(
+        requested_url=PAGE_URL,
+        url=PAGE_URL,
+        status=200,
+        headers=httpx.Headers({"content-type": "text/html"}),
+        body=html.encode(),
+        redirects=[],
+    )
+
+    page, _ = crawler._extract(fetched)
+
+    assert page.structured_data_extraction_available
+    assert [block.format for block in page.structured_data_markup] == [
+        "json_ld",
+        "json_ld",
+        "microdata",
+        "rdfa",
+    ]
+    assert page.structured_data_markup[1].markup == ""
+    assert all(len(block.markup) <= 20_000 for block in page.structured_data_markup)
+    assert all("<html" not in block.markup for block in page.structured_data_markup)
+
+
+def test_crawler_marks_block_count_and_fragment_size_truncation(
+    tmp_path: Path,
+) -> None:
+    scripts = "".join(
+        f'<script type="application/ld+json">{{"@type":"Person","name":"{index}"}}</script>'
+        for index in range(41)
+    )
+    oversized_script = (
+        '<script type="application/ld+json">'
+        + "x" * 20_001
+        + "</script>"
+    )
+    crawler = WebsiteCrawler(Settings(coordination_lock_file=tmp_path / "lock"))
+
+    blocks_page, _ = crawler._extract(
+        FetchedPage(
+            requested_url=PAGE_URL,
+            url=PAGE_URL,
+            status=200,
+            headers=httpx.Headers({"content-type": "text/html"}),
+            body=scripts.encode(),
+            redirects=[],
+        )
+    )
+    size_page, _ = crawler._extract(
+        FetchedPage(
+            requested_url=PAGE_URL,
+            url=PAGE_URL,
+            status=200,
+            headers=httpx.Headers({"content-type": "text/html"}),
+            body=oversized_script.encode(),
+            redirects=[],
+        )
+    )
+
+    assert len(blocks_page.structured_data_markup) == 40
+    assert blocks_page.structured_data_markup_truncated
+    assert size_page.structured_data_markup == []
+    assert size_page.structured_data_markup_truncated
+
+
+def test_jsonld_graph_multiple_types_nested_entities_and_cyclic_references() -> None:
+    block = _block(
+        "json_ld",
+        json.dumps(
+            {
+                "@context": "https://schema.org",
+                "@graph": [
+                    {
+                        "@id": "#person-a",
+                        "@type": ["Person", "Thing"],
+                        "name": "A",
+                        "knows": {"@id": "#person-b"},
+                        "worksFor": {
+                            "@type": "Organization",
+                            "name": "Trees",
+                        },
+                    },
+                    {
+                        "@id": "#person-b",
+                        "@type": "Person",
+                        "name": "B",
+                        "knows": {"@id": "#person-a"},
+                    },
+                ],
+            }
+        ),
+    )
+
+    audit = StructuredDataEngine().analyze(_crawl(_page(block)))
+
+    assert len(audit.entities) == 3
+    assert audit.entities[0].types == ["Person", "Thing"]
+    assert audit.entities[0].source_refs == [block.source_ref]
+    assert not _findings(audit, "ENTITY_REFERENCE_UNRESOLVED")
+    assert not _findings(audit, "ENTITY_IDENTIFIER_CONFLICT")
+
+
+def test_jsonld_malformed_block_does_not_discard_valid_block() -> None:
+    invalid = _block("json_ld", '{"@context":"https://schema.org",')
+    valid = _block(
+        "json_ld",
+        '{"@context":"https://schema.org","@type":"Person","name":"Ada"}',
+        block_index=1,
+    )
+
+    audit = StructuredDataEngine().analyze(_crawl(_page(invalid, valid)))
+
+    assert len(audit.entities) == 1
+    parse_findings = _findings(audit, "JSONLD_PARSE_ERROR")
+    assert len(parse_findings) == 1
+    assert parse_findings[0].evidence_refs == [invalid.source_ref]
+
+
+@pytest.mark.parametrize(
+    ("markup", "rule_id"),
+    [
+        ("", "JSONLD_EMPTY_BLOCK"),
+        ('"not an entity"', "JSONLD_TOP_LEVEL_SHAPE"),
+        ('{"@context":"https://remote.invalid/context","@type":"Person"}', "JSONLD_CONTEXT_UNAVAILABLE"),
+    ],
+)
+def test_jsonld_empty_shape_and_unresolved_context_are_explicit(
+    markup: str,
+    rule_id: str,
+) -> None:
+    audit = StructuredDataEngine().analyze(_crawl(_page(_block("json_ld", markup))))
+
+    assert _findings(audit, rule_id)
+
+
+def test_jsonld_malformed_type_shape_is_reported() -> None:
+    block = _block(
+        "json_ld",
+        '{"@context":"https://schema.org","@type":3,"name":"Ada"}',
+    )
+
+    audit = StructuredDataEngine().analyze(_crawl(_page(block)))
+
+    assert _findings(audit, "JSONLD_INVALID_TYPE_SHAPE")
+    assert audit.entities == []
+
+
+def test_jsonld_duplicate_keys_and_remote_context_never_trigger_network(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def reject_connection(*args: object, **kwargs: object) -> None:
+        raise AssertionError("offline structured-data analysis attempted a network call")
+
+    monkeypatch.setattr(socket, "create_connection", reject_connection)
+    duplicate = _block(
+        "json_ld",
+        '{"@context":"https://schema.org","@type":"Person","name":"A","name":"B"}',
+    )
+    remote_context = _block(
+        "json_ld",
+        '{"@context":"https://remote.invalid/context","@type":"Person","name":42}',
+        block_index=1,
+    )
+
+    audit = StructuredDataEngine().analyze(_crawl(_page(duplicate, remote_context)))
+
+    assert _findings(audit, "JSONLD_PARSE_ERROR")
+    assert _findings(audit, "JSONLD_CONTEXT_UNAVAILABLE")
+    assert not _findings(audit, "PROPERTY_VALUE_SHAPE_MISMATCH")
+
+
+def test_jsonld_entity_and_property_depth_limits_abstain() -> None:
+    deep_value: object = "leaf"
+    for _ in range(15):
+        deep_value = {"nested": deep_value}
+    block = _block(
+        "json_ld",
+        json.dumps(
+            {
+                "@context": "https://schema.org",
+                "@type": "Person",
+                "deepProperty": deep_value,
+            }
+        ),
+    )
+
+    audit = StructuredDataEngine().analyze(_crawl(_page(block)))
+
+    assert _findings(audit, "STRUCTURED_DATA_DEPTH_LIMIT")
+    assert "deepProperty" not in audit.entities[0].properties
+
+
+def test_jsonld_property_and_audit_entity_limits_are_reported() -> None:
+    many_properties = {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        **{f"property{index}": index for index in range(101)},
+    }
+    property_block = _block("json_ld", json.dumps(many_properties))
+    property_audit = StructuredDataEngine().analyze(_crawl(_page(property_block)))
+    assert _findings(property_audit, "STRUCTURED_DATA_PROPERTY_LIMIT")
+
+    blocks = []
+    for block_index in range(40):
+        values = [
+            {"@context": "https://schema.org", "@type": "Person", "name": str(index)}
+            for index in range(30)
+        ]
+        blocks.append(_block("json_ld", json.dumps(values), block_index=block_index))
+    limited = StructuredDataEngine().analyze(_crawl(_page(*blocks)))
+    assert len(limited.entities) == 1000
+    assert _findings(limited, "STRUCTURED_MARKUP_UNAVAILABLE")
+
+
+def test_microdata_nested_scopes_properties_and_attribute_values() -> None:
+    markup = (
+        '<div itemscope itemtype="https://schema.org/Person" itemid="#ada">'
+        '<meta itemprop="name" content="Ada">'
+        '<time itemprop="birthDate" datetime="1815-12-10">Dec 10</time>'
+        '<div itemprop="worksFor" itemscope itemtype="https://schema.org/Organization">'
+        '<span itemprop="name">Analytical Engine</span>'
+        "</div></div>"
+    )
+    block = _block("microdata", markup)
+
+    audit = StructuredDataEngine().analyze(_crawl(_page(block)))
+
+    assert len(audit.entities) == 2
+    person = next(item for item in audit.entities if item.types == ["https://schema.org/Person"])
+    assert person.identifier == "https://guavatrees.com/services/tree-care#ada"
+    assert person.properties["name"] == "Ada"
+    assert person.properties["birthDate"] == "1815-12-10"
+    assert person.source_refs == [block.source_ref]
+    works_for = person.properties["worksFor"]
+    assert isinstance(works_for, dict)
+    assert works_for["@type"] == ["https://schema.org/Organization"]
+
+
+def test_microdata_duplicate_properties_are_preserved_and_missing_type_is_flagged() -> None:
+    block = _block(
+        "microdata",
+        '<div itemscope><span itemprop="name">A</span>'
+        '<span itemprop="name">B</span></div>',
+    )
+
+    audit = StructuredDataEngine().analyze(_crawl(_page(block)))
+
+    assert _findings(audit, "MICRODATA_TYPE_MISSING")
+    assert audit.entities == []
+
+
+def test_microdata_malicious_attribute_is_data_not_executable() -> None:
+    block = _block(
+        "microdata",
+        '<div itemscope itemtype="https://schema.org/Person">'
+        '<img itemprop="image" src="javascript:alert(1)" onerror="alert(2)">'
+        "</div>",
+    )
+
+    audit = StructuredDataEngine().analyze(_crawl(_page(block)))
+
+    assert audit.entities[0].properties["image"] == "javascript:alert(1)"
+    assert not any("alert" in finding.observed for finding in audit.findings)
+
+
+def test_rdfa_supported_prefix_vocabulary_nested_resource_and_unsupported_construct() -> None:
+    block = _block(
+        "rdfa",
+        '<div prefix="schema: https://schema.org/" typeof="schema:Person" about="#ada">'
+        '<span property="schema:name">Ada</span>'
+        '<a property="schema:worksFor" typeof="schema:Organization" resource="#org">'
+        '<span property="schema:name">Trees</span></a>'
+        '<span rel="schema:knows" resource="#external"></span>'
+        "</div>",
+    )
+
+    audit = StructuredDataEngine().analyze(_crawl(_page(block)))
+
+    assert len(audit.entities) == 2
+    person = next(item for item in audit.entities if "Person" in item.types[0])
+    assert person.properties["https://schema.org/name"] == "Ada"
+    assert _findings(audit, "RDFA_UNSUPPORTED_CONSTRUCT")
+    assert audit.entities[1].identifier == "https://guavatrees.com/services/tree-care#org"
+
+
+def test_rdfa_unknown_prefix_is_unavailable_not_silently_expanded() -> None:
+    block = _block(
+        "rdfa",
+        '<div typeof="unknown:Person"><span property="unknown:name">A</span></div>',
+    )
+    audit = StructuredDataEngine().analyze(_crawl(_page(block)))
+
+    assert _findings(audit, "RDFA_TYPE_UNAVAILABLE")
+    assert audit.entities == []
+
+
+def test_schema_vocabulary_subset_warns_on_shape_but_not_optional_absence() -> None:
+    wrong = _block(
+        "json_ld",
+        '{"@context":"https://schema.org","@type":"Person","name":42}',
+    )
+    audit = StructuredDataEngine().analyze(_crawl(_page(wrong)))
+    assert _findings(audit, "PROPERTY_VALUE_SHAPE_MISMATCH")
+
+    optional = _block(
+        "json_ld",
+        '{"@context":"https://schema.org","@type":"Person","name":"Ada"}',
+    )
+    valid_audit = StructuredDataEngine().analyze(_crawl(_page(optional)))
+    assert not _findings(valid_audit, "PROPERTY_VALUE_SHAPE_MISMATCH")
+
+
+def test_unknown_schema_type_is_not_misreported_as_invalid() -> None:
+    block = _block(
+        "json_ld",
+        '{"@context":"https://schema.org","@type":"FutureType","name":"A"}',
+    )
+
+    audit = StructuredDataEngine().analyze(_crawl(_page(block)))
+
+    type_findings = _findings(audit, "SCHEMA_TYPE_MAPPING_UNAVAILABLE")
+    assert type_findings
+    assert type_findings[0].status == "unavailable"
+    assert type_findings[0].category == "unavailable"
+
+
+def test_invalid_required_url_shape_and_webpage_identity_mismatch() -> None:
+    block = _block(
+        "json_ld",
+        '{"@context":"https://schema.org","@type":"WebPage","url":"javascript:bad"}',
+    )
+    audit = StructuredDataEngine().analyze(_crawl(_page(block)))
+    assert _findings(audit, "PROPERTY_VALUE_SHAPE_MISMATCH")
+
+    mismatch = _block(
+        "json_ld",
+        '{"@context":"https://schema.org","@type":"WebPage","url":"https://guavatrees.com/other"}',
+    )
+    audit = StructuredDataEngine().analyze(_crawl(_page(mismatch)))
+    assert _findings(audit, "WEBPAGE_URL_SCOPE_MISMATCH")
+
+
+def test_conflicting_ids_and_missing_references_are_reported_but_cycles_are_valid() -> None:
+    block = _block(
+        "json_ld",
+        json.dumps(
+            {
+                "@context": "https://schema.org",
+                "@graph": [
+                    {"@id": "#same", "@type": "Person", "name": "A"},
+                    {"@id": "#same", "@type": "Person", "name": "B"},
+                    {"@type": "Person", "knows": {"@id": "#missing"}},
+                ],
+            }
+        ),
+    )
+
+    audit = StructuredDataEngine().analyze(_crawl(_page(block)))
+
+    assert _findings(audit, "ENTITY_IDENTIFIER_CONFLICT")
+    assert _findings(audit, "ENTITY_REFERENCE_UNRESOLVED")
+
+
+def test_missing_and_truncated_source_evidence_are_not_assumed_absent() -> None:
+    old_evidence = _page(extraction_available=False)
+    audit = StructuredDataEngine().analyze(_crawl(old_evidence))
+    assert _findings(audit, "STRUCTURED_MARKUP_UNAVAILABLE")
+    assert audit.unavailable_checks
+
+    truncated = _page(
+        _block("json_ld", '{"@context":"https://schema.org","@type":"Person"}'),
+        truncated=True,
+    )
+    truncated_audit = StructuredDataEngine().analyze(_crawl(truncated))
+    assert _findings(truncated_audit, "STRUCTURED_MARKUP_UNAVAILABLE")
+
+
+def test_markup_evidence_limits_and_provenance_are_validated() -> None:
+    with pytest.raises(ValidationError):
+        _block("json_ld", "x" * 20_001)
+    with pytest.raises(ValidationError):
+        StructuredMarkupEvidence(
+            format="json_ld",
+            block_index=0,
+            source_page_url=URL_ADAPTER.validate_python(PAGE_URL),
+            source_ref="markup-0000000000000000",
+            markup='{"@type":"Person"}',
+        )
+
+
+def test_page_evidence_enforces_aggregate_markup_byte_limit() -> None:
+    blocks = tuple(
+        _block("json_ld", "x" * 20_000, block_index=index)
+        for index in range(6)
+    )
+    with pytest.raises(ValidationError, match="100 KB"):
+        _page(*blocks)
+
+
+def test_api_saved_evidence_is_offline_and_rejects_wrong_scope_or_sources(
+    tmp_path: Path,
+) -> None:
+    block = _block(
+        "json_ld",
+        '{"@context":"https://schema.org","@type":"Service","name":"Tree care"}',
+    )
+    app = create_app(Settings(coordination_lock_file=tmp_path / "worker.lock"))
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/v1/seo/structured-data-audit",
+            json={"crawl_evidence": _crawl(_page(block)).model_dump(mode="json")},
+        )
+        assert response.status_code == 200
+        body = response.json()
+        assert body["entities"][0]["source_refs"] == [block.source_ref]
+        assert any(
+            finding["category"] == "google_feature"
+            and finding["status"] == "unavailable"
+            for finding in body["findings"]
+        )
+
+        malformed = client.post(
+            "/api/v1/seo/structured-data-audit",
+            content=b"{invalid",
+            headers={"content-type": "application/json"},
+        )
+        assert malformed.status_code == 422
+
+        both_sources = client.post(
+            "/api/v1/seo/structured-data-audit",
+            json={
+                "crawl_evidence": _crawl(_page(block)).model_dump(mode="json"),
+                "crawl_request": {"url": PAGE_URL},
+            },
+        )
+        assert both_sources.status_code == 422
+
+        foreign_block = _block(
+            "json_ld",
+            block.markup,
+            source_page_url="https://example.org/",
+        )
+        wrong_scope_page = _page(foreign_block, url="https://example.org/")
+        wrong_scope = client.post(
+            "/api/v1/seo/structured-data-audit",
+            json={"crawl_evidence": _crawl(wrong_scope_page).model_dump(mode="json")},
+        )
+        assert wrong_scope.status_code == 422
+
+
+def test_api_disabled_crawl_path_and_concurrency_are_enforced(
+    tmp_path: Path,
+) -> None:
+    app = create_app(Settings(coordination_lock_file=tmp_path / "worker.lock"))
+    with TestClient(app) as client:
+        disabled = client.post(
+            "/api/v1/seo/structured-data-audit",
+            json={"crawl_request": {"url": PAGE_URL}},
+        )
+        assert disabled.status_code == 404
+
+        assert app.state.structured_data_audit_slot.acquire(blocking=False)
+        try:
+            busy = client.post(
+                "/api/v1/seo/structured-data-audit",
+                json={"crawl_evidence": _crawl(_page()).model_dump(mode="json")},
+            )
+        finally:
+            app.state.structured_data_audit_slot.release()
+        assert busy.status_code == 503
+
+
+def test_api_crawl_request_keeps_loopback_and_url_allowlist_guards(
+    tmp_path: Path,
+) -> None:
+    app = create_app(
+        Settings(
+            crawler_enabled=True,
+            coordination_lock_file=tmp_path / "worker.lock",
+        )
+    )
+    with TestClient(app, client=("203.0.113.9", 1234)) as remote_client:
+        unauthorized = remote_client.post(
+            "/api/v1/seo/structured-data-audit",
+            json={"crawl_request": {"url": PAGE_URL}},
+        )
+    assert unauthorized.status_code == 403
+
+    with TestClient(app, client=("127.0.0.1", 1234)) as local_client:
+        invalid_url = local_client.post(
+            "/api/v1/seo/structured-data-audit",
+            json={"crawl_request": {"url": "https://unapproved.example/"}},
+        )
+    assert invalid_url.status_code == 422
+
+
+def test_api_oversized_request_is_rejected_before_analysis(tmp_path: Path) -> None:
+    app = create_app(Settings(coordination_lock_file=tmp_path / "worker.lock"))
+    body = b'{"oversized":"' + b"x" * 10_000_001 + b'"}'
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/v1/seo/structured-data-audit",
+            content=body,
+            headers={"content-type": "application/json"},
+        )
+    assert response.status_code == 413
+
+
+def test_approved_reports_are_stable_consistent_and_escape_untrusted_markdown(
+    tmp_path: Path,
+) -> None:
+    injected_name = '<script>alert(1)</script> | [bad]'
+    block = _block(
+        "json_ld",
+        json.dumps(
+            {
+                "@context": "https://schema.org",
+                "@type": "Person",
+                "name": injected_name,
+            }
+        ),
+    )
+    crawl = _crawl(_page(block))
+    original = crawl.model_dump(mode="json")
+    audit = StructuredDataEngine().analyze(crawl)
+    first = write_reports(audit, Path("m8/first"), approved_root=tmp_path)
+    second = write_reports(audit, Path("m8/second"), approved_root=tmp_path)
+
+    assert set(first) == {AUDIT_JSON, STRUCTURED_DATA_REPORT, IMPLEMENTATION_PLAN}
+    assert all(path.is_file() for path in first.values())
+    assert first[STRUCTURED_DATA_REPORT].read_text() == render_structured_data_report(audit)
+    assert crawl.model_dump(mode="json") == original
+    assert first[AUDIT_JSON].read_text() == second[AUDIT_JSON].read_text()
+    assert audit.entities[0].source_refs[0] in first[STRUCTURED_DATA_REPORT].read_text()
+    report_text = first[STRUCTURED_DATA_REPORT].read_text()
+    assert "<script>" not in report_text
+    assert "&lt;script&gt;" in report_text
+    assert "&#124;" in report_text
+
+
+def test_approved_reports_reject_traversal_symlinks_and_cleanup_on_failure(
+    tmp_path: Path,
+) -> None:
+    audit = StructuredDataEngine().analyze(_crawl(_page()))
+    with pytest.raises(ValueError, match="parent traversal"):
+        write_reports(audit, Path("../escape"), approved_root=tmp_path)
+
+    outside = tmp_path.parent / f"{tmp_path.name}-outside"
+    outside.mkdir()
+    (tmp_path / "link").symlink_to(outside, target_is_directory=True)
+    with pytest.raises(OSError):
+        write_reports(audit, Path("link/reports"), approved_root=tmp_path)
+    assert list(outside.iterdir()) == []
+
+    destination = tmp_path / "failure"
+    destination.mkdir()
+    (destination / AUDIT_JSON).mkdir()
+    with pytest.raises(OSError):
+        write_reports(audit, Path("failure"), approved_root=tmp_path)
+    assert list(destination.iterdir()) == [destination / AUDIT_JSON]

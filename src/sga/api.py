@@ -52,6 +52,11 @@ from sga.schemas import (
     SeoAnalysisResponse,
     SystemStatus,
 )
+from sga.structured_data.engine import StructuredDataEngine
+from sga.structured_data.schemas import (
+    StructuredDataAuditRequest,
+    StructuredDataAuditResponse,
+)
 from sga.technical_audit.engine import TechnicalAuditEngine
 from sga.technical_audit.schemas import (
     TechnicalAuditRequest,
@@ -232,6 +237,66 @@ async def technical_seo_audit(
                 ) from None
         engine: TechnicalAuditEngine = request.app.state.technical_audit_engine
         return await run_in_threadpool(engine.analyze, crawl_evidence)
+    finally:
+        audit_slot.release()
+
+
+@router.post(
+    "/api/v1/seo/structured-data-audit",
+    response_model=StructuredDataAuditResponse,
+    tags=["structured data"],
+    summary="Validate structured data from supplied saved crawl evidence",
+)
+async def structured_data_seo_audit(
+    payload: StructuredDataAuditRequest,
+    request: Request,
+) -> StructuredDataAuditResponse:
+    audit_slot: BoundedSemaphore = request.app.state.structured_data_audit_slot
+    if not audit_slot.acquire(blocking=False):
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="A structured-data audit is already running",
+        )
+    try:
+        if payload.crawl_evidence is not None:
+            crawl_evidence = payload.crawl_evidence
+        else:
+            settings: Settings = request.app.state.settings
+            if not settings.crawler_enabled:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail="Website crawling is disabled",
+                )
+            _require_local_crawler_caller(request)
+            crawl_request = payload.crawl_request
+            if crawl_request is None:
+                raise HTTPException(
+                    status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                    detail="A crawl request is required",
+                )
+            try:
+                canonicalize_url(crawl_request.url)
+            except UrlRejected as exc:
+                raise HTTPException(
+                    status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                    detail=str(exc),
+                ) from exc
+            crawler: WebsiteCrawler = request.app.state.website_crawler
+            try:
+                crawl_evidence = await crawler.crawl(crawl_request)
+            except DnsRejected:
+                raise HTTPException(
+                    status_code=status.HTTP_502_BAD_GATEWAY,
+                    detail="Authorized host DNS validation failed",
+                ) from None
+        engine: StructuredDataEngine = request.app.state.structured_data_engine
+        try:
+            return await run_in_threadpool(engine.analyze, crawl_evidence)
+        except ValueError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail=str(exc),
+            ) from exc
     finally:
         audit_slot.release()
 
@@ -611,6 +676,8 @@ def create_app(
     app.state.website_crawler = WebsiteCrawler(configured_settings)
     app.state.technical_audit_engine = TechnicalAuditEngine()
     app.state.technical_audit_slot = BoundedSemaphore(value=1)
+    app.state.structured_data_engine = StructuredDataEngine()
+    app.state.structured_data_audit_slot = BoundedSemaphore(value=1)
     app.state.onpage_content_engine = OnPageContentEngine()
     app.state.onpage_audit_slot = BoundedSemaphore(value=1)
     app.state.advanced_content_audit_slot = BoundedSemaphore(value=1)
@@ -619,6 +686,12 @@ def create_app(
     app.state.link_intelligence_engine = LinkIntelligenceEngine()
     app.state.link_audit_slot = BoundedSemaphore(value=1)
     app.add_middleware(LinkAuditBodyLimitMiddleware, max_bytes=10_000_000)
+    app.add_middleware(
+        LinkAuditBodyLimitMiddleware,
+        max_bytes=10_000_000,
+        path="/api/v1/seo/structured-data-audit",
+        label="Structured-data-audit",
+    )
     app.state.backlink_intelligence_engine = BacklinkIntelligenceEngine(
         frozenset(configured_settings.backlink_approved_destination_hosts)
     )

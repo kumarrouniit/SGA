@@ -9,6 +9,7 @@ from copy import deepcopy
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from threading import Lock
+from typing import Any
 from urllib.parse import urljoin, urlsplit
 from urllib.robotparser import RobotFileParser
 
@@ -30,6 +31,8 @@ from sga.crawler.schemas import (
     LinkEvidence,
     PageEvidence,
     RedirectEvidence,
+    StructuredMarkupEvidence,
+    StructuredMarkupFormat,
 )
 from sga.crawler.transport import PinnedHttpxTransport
 from sga.crawler.urls import (
@@ -392,6 +395,9 @@ class WebsiteCrawler:
 
     def _extract(self, fetched: FetchedPage) -> tuple[PageEvidence, list[str]]:
         parser = LexborHTMLParser(fetched.body.decode("utf-8", errors="replace"))
+        structured_data_markup, structured_data_markup_truncated = (
+            _extract_structured_markup(parser, fetched.url)
+        )
         for node in parser.css(
             "script, style, noscript, template, svg, iframe, canvas"
         ):
@@ -476,15 +482,7 @@ class WebsiteCrawler:
                 rel=_tokens(node.attributes.get("rel") or ""),
                 target=(node.attributes.get("target") or "")[:50] or None,
                 raw_destination=href[:2048],
-                image_alt_text=_compact_text(
-                    " ".join(
-                        image.attributes.get("alt", "")
-                        for image in node.css("img")
-                        if image.attributes.get("alt") is not None
-                    ),
-                    1000,
-                )
-                or None,
+                image_alt_text=_image_alt_text(node) or None,
                 aria_label=_compact_text(node.attributes.get("aria-label") or "", 1000)
                 or None,
                 title_text=_compact_text(node.attributes.get("title") or "", 1000)
@@ -579,6 +577,9 @@ class WebsiteCrawler:
             main_content_source=main_content_source,
             content_blocks=content_blocks,
             content_blocks_available=main_node is not None,
+            structured_data_markup=structured_data_markup,
+            structured_data_extraction_available=True,
+            structured_data_markup_truncated=structured_data_markup_truncated,
             link_evidence_available=True,
             link_evidence_complete=len(link_nodes) <= MAX_LINKS,
             fetched_at=datetime.now(UTC),
@@ -671,6 +672,81 @@ def _failure(
         message=message[:300],
         http_status=http_status,
     )
+
+
+def _extract_structured_markup(
+    parser: LexborHTMLParser,
+    source_page_url: str,
+) -> tuple[list[StructuredMarkupEvidence], bool]:
+    result: list[StructuredMarkupEvidence] = []
+    total_bytes = 0
+    truncated = False
+
+    def append_candidate(format_name: StructuredMarkupFormat, markup: str) -> None:
+        nonlocal total_bytes, truncated
+        encoded = markup.encode("utf-8")
+        if (
+            len(result) >= 40
+            or len(markup) > 20_000
+            or total_bytes + len(encoded) > 100_000
+        ):
+            truncated = True
+            return
+        block_index = len(result)
+        digest = hashlib.sha256(
+            (
+                f"{format_name}\0{block_index}\0{source_page_url}\0{markup}"
+            ).encode()
+        ).hexdigest()[:16]
+        result.append(
+            StructuredMarkupEvidence(
+                format=format_name,
+                block_index=block_index,
+                source_page_url=HTTP_URL_ADAPTER.validate_python(source_page_url),
+                source_ref=f"markup-{digest}",
+                markup=markup,
+            )
+        )
+        total_bytes += len(encoded)
+
+    for node in parser.css("script[type]"):
+        content_type = (node.attributes.get("type") or "").split(";", 1)[0]
+        if content_type.strip().casefold() == "application/ld+json":
+            if len(result) >= 40:
+                truncated = True
+            else:
+                append_candidate("json_ld", node.text())
+
+    selectors: tuple[tuple[StructuredMarkupFormat, str, str], ...] = (
+        ("microdata", "[itemscope]", "itemscope"),
+        ("rdfa", "[typeof]", "typeof"),
+    )
+    for format_name, selector, marker in selectors:
+        for node in parser.css(selector):
+            parent = node.parent
+            nested = False
+            while parent is not None:
+                if marker in parent.attributes:
+                    nested = True
+                    break
+                parent = parent.parent
+            if not nested:
+                if len(result) >= 40:
+                    truncated = True
+                    continue
+                fragment = node.html
+                if fragment is not None:
+                    append_candidate(format_name, fragment)
+    return result, truncated
+
+
+def _image_alt_text(node: Any) -> str:
+    values: list[str] = []
+    for image in node.css("img"):
+        alt = image.attributes.get("alt")
+        if alt is not None:
+            values.append(alt)
+    return _compact_text(" ".join(values), 1000)
 
 
 def _compact_text(value: str | None, max_chars: int = 1000) -> str:
