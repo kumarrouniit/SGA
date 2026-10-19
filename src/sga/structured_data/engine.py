@@ -822,7 +822,7 @@ def _validate_google_policy(
             for key in item.properties
             if (name := schema_term_name(key)) is not None
             if any(
-                _has_usable_property_value(name, value)
+                _google_policy_property_is_usable(policy, name, value)
                 for value in _property_values(item.properties, name)
             )
         }
@@ -1077,16 +1077,48 @@ def _has_usable_property_value(key: str, value: Any) -> bool:
         if key == "itemListElement":
             return bool(value)
         return any(
-            isinstance(value.get(name), str) and value[name].strip()
-            for name in (
+            isinstance(entry, str)
+            and entry.strip()
+            and schema_term_name(name)
+            in {
                 "streetAddress",
                 "addressLocality",
                 "addressRegion",
                 "postalCode",
                 "addressCountry",
-            )
+            }
+            for name, entry in value.items()
         )
     return True
+
+
+def _google_policy_property_is_usable(
+    policy: GoogleFeaturePolicy,
+    property_name: str,
+    value: Any,
+) -> bool:
+    if policy.policy_id == "GOOGLE_LOCAL_BUSINESS" and property_name == "address":
+        values = value if isinstance(value, list) else [value]
+        for address in values:
+            if not isinstance(address, dict):
+                continue
+            raw_types = address.get("@type")
+            address_types = (
+                [raw_types]
+                if isinstance(raw_types, str)
+                else raw_types
+                if isinstance(raw_types, list)
+                else []
+            )
+            if any(
+                isinstance(raw_type, str)
+                and (type_name := schema_term_name(raw_type)) is not None
+                and is_subtype(type_name, "PostalAddress")
+                for raw_type in address_types
+            ) and _has_usable_property_value("address", address):
+                return True
+        return False
+    return _has_usable_property_value(property_name, value)
 
 
 def _validate_content_claims(

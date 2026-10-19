@@ -1,4 +1,4 @@
-# Structured Data Intelligence (M8.2)
+# Structured Data Intelligence (M8.3)
 
 ## Scope and safety
 
@@ -6,8 +6,8 @@
 evidence by default. Its optional crawl-request form is available only when
 `SGA_CRAWLER_ENABLED=true`, with the existing loopback-caller, HTTPS M2 host
 allowlist, DNS pinning, robots, redirect, timeout, response-size and concurrency
-controls. No model, external context, or Schema.org resource is fetched. The
-audit is deterministic and read-only; recommendations are for human review.
+controls. Deterministic validation makes no model calls. The audit is
+read-only; recommendations are for human review.
 
 M2 does not retain entire HTML documents. The crawler now retains bounded
 structured-markup fragments only: at most 40 fragments and 100 KB per page,
@@ -36,8 +36,8 @@ The normalized model retains page timestamp and source-block references.
 ## M8.1 Schema.org validation
 
 The offline vocabulary subset is versioned as `schema.org-v30.1-supported-subset.2`,
-reviewed on 2026-10-19 against official Schema.org V30.1 (released 2026-09-16)
-and the [Schema.org release
+reviewed on 2026-10-19 against the official versioned [Schema.org V30.1
+vocabulary](https://schema.org/version/30.1/), the [Schema.org release
 information](https://schema.org/docs/releases.html), the [current JSON-LD
 vocabulary snapshot](https://schema.org/version/latest/schemaorg-current-https.jsonld),
 and referenced term definitions. The registry describes selected type
@@ -79,7 +79,9 @@ date is explicitly refreshed.
 
 - Organization has no Google-required properties; applicable properties are
   recommendations only.
-- LocalBusiness requires `name` and `address` for its documented feature.
+- LocalBusiness requires `name` and a usable `PostalAddress`-typed `address`
+  for its documented feature. A plain address string does not satisfy that
+  Google-specific shape requirement.
   No particular LocalBusiness subtype is inferred for Guava Trees.
 - Article/BlogPosting has no required properties in the current guide; `headline`,
   `image`, dates, `author`, and `publisher` are recommended.
@@ -139,6 +141,42 @@ limitations, escaped using the existing safe renderer. Claim values missing
 evidence are not recommended for deletion. Existing request fields and deterministic behavior are unchanged; the claim
 assessments and optional derived-evidence inputs are additive.
 
+## M8.3 optional semantic review
+
+The existing endpoint accepts the additive `use_claude_semantics` boolean.
+It defaults to `false`; legacy M8.0–M8.2 requests therefore remain
+deterministic and make zero provider calls. When explicitly enabled, the
+existing Main Agent delegates to the structured-data agent, which runs the
+deterministic engine first and preserves those findings if credentials,
+capabilities, budget, provider availability, or output validation prevents
+semantic completion.
+
+Single-page claim review routes through the approved Balanced model at medium
+effort. Multi-page or multi-entity reviews route through Advanced at high
+effort. The existing registry, structured-output validator, shared
+process-local budget coordinator, single inference slot, retry/timeout
+controls, and one-worker deployment restriction are reused. There is no
+model-selection request. Multi-process durable budget coordination is not
+implemented; deployment must remain single-worker/single-host for these
+in-process limits.
+
+Semantic advisories are separate from deterministic findings. The strict
+output schema restricts recommendations and limitation statements; each
+summary must be a continuous excerpt from cited bounded evidence. Evidence
+references must be included in the prompt and resolve to the advisory's page;
+optional entity IDs must resolve to that page as well. Cross-page references,
+unsupported summaries, unsupported Google eligibility claims, and malformed
+outputs fail closed to deterministic results. Caller-supplied excerpts remain
+unverified and are not independent facts. Truncated excerpts and incomplete
+source extraction are explicitly represented in the prompt. Every accepted
+advisory requires human review and cannot override the local Schema.org or
+Google policy registries.
+
+The JSON audit and Markdown report include semantic status and, when available,
+model tier, approved model ID, effort, token usage, estimated/reconciled cost,
+latency and retry count. The implementation plan lists semantic review steps
+but never generates or publishes markup.
+
 Entity IDs and finding IDs are stable hashes of observed scope and evidence.
 Same-identifier conflicting declarations and unresolved local references are
 reported for review; cycles are permitted. There is no remote dereferencing.
@@ -165,6 +203,7 @@ validated audit output; they do not write schema markup or alter a website.
 
 ```sh
 uv run --locked --no-sync pytest -q tests/test_structured_data.py
+uv run --locked --no-sync pytest -q tests/test_structured_data_agent.py
 uv run --locked --no-sync pytest -q
 uv run --locked --no-sync ruff check .
 uv run --locked --no-sync python scripts/benchmark_structured_data.py --iterations 100

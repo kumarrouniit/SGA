@@ -951,6 +951,18 @@ def test_localbusiness_required_address_and_name_are_feature_specific() -> None:
     assert _findings(empty_required, "GOOGLE_LOCAL_BUSINESS_NAME_REQUIRED")
     assert _findings(empty_required, "GOOGLE_LOCAL_BUSINESS_ADDRESS_REQUIRED")
 
+    wrong_address_shape = _audit_jsonld(
+        {
+            "@type": "LocalBusiness",
+            "name": "Example Tree Service",
+            "address": "10 Example Road, Example City",
+        }
+    )
+    assert _findings(
+        wrong_address_shape,
+        "GOOGLE_LOCAL_BUSINESS_ADDRESS_REQUIRED",
+    )
+
     complete = _audit_jsonld(
         {
             "@type": "HomeAndConstructionBusiness",
@@ -983,7 +995,9 @@ def test_google_rules_resolve_rdfa_full_uri_property_names() -> None:
         "rdfa",
         '<div vocab="https://schema.org/" typeof="LocalBusiness">'
         '<span property="name">Example Tree Service</span>'
-        '<span property="address">1 Example Road</span>'
+        '<div property="address" typeof="PostalAddress">'
+        '<span property="streetAddress">1 Example Road</span>'
+        "</div>"
         "</div>",
     )
     audit = StructuredDataEngine(current_date=GOOGLE_POLICY_REVIEWED_AT).analyze(

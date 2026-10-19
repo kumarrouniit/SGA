@@ -386,7 +386,7 @@ uv run --locked --no-sync pytest -q tests/test_competitor_intelligence.py
 uv run --locked --no-sync python scripts/benchmark_competitor_intelligence.py --sessions 3 --iterations 100
 ```
 
-### Structured data intelligence (M8.2)
+### Structured data intelligence (M8.3)
 
 `POST /api/v1/seo/structured-data-audit` analyzes saved M2 evidence offline by
 default. It extracts only bounded JSON-LD, Microdata and supported RDFa
@@ -401,17 +401,24 @@ eligibility or display guarantee. A crawl request remains subject to the
 existing opt-in crawler security controls. Recommendations require human
 review. Optional saved M4A/M6 audit responses must match the supplied crawl's
 scope and timestamps; their references are advisory and do not independently
-verify claims.
+verify claims. M8.3 adds explicit `use_claude_semantics: true` opt-in through
+the Main Agent and existing approved Claude router; the default remains
+deterministic with zero model calls. Semantic output is separately reported,
+page/entity-scoped to cited evidence, advisory-only, and fails back to
+deterministic findings when unavailable or invalid. It requires the existing
+single-worker deployment restriction because budgets are process-local.
 
 The audit can be reported locally beneath the configured
 `SGA_REPORT_OUTPUT_ROOT` with `sga.structured_data.reports.write_reports`.
 Reports are confined to the approved root and use fixed filenames. See
 [STRUCTURED_DATA_INTELLIGENCE.md](docs/STRUCTURED_DATA_INTELLIGENCE.md) for
-supported syntax, claim-assessment semantics, versioned vocabulary and Google
-policy sources, limits, and interpretation boundaries.
+supported syntax, claim-assessment semantics, optional semantic routing,
+versioned vocabulary and Google policy sources, limits, and interpretation
+boundaries.
 
 ```sh
 uv run --locked --no-sync pytest -q tests/test_structured_data.py
+uv run --locked --no-sync pytest -q tests/test_structured_data_agent.py
 uv run --locked --no-sync python scripts/benchmark_structured_data.py --iterations 100
 ```
 
