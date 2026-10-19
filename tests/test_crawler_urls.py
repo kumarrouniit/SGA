@@ -2,15 +2,21 @@ import asyncio
 import socket
 from urllib.parse import urlsplit
 
+import httpcore
 import pytest
 
 from sga.crawler.errors import DnsRejected, UrlRejected
+from sga.crawler.transport import PinnedNetworkBackend
 from sga.crawler.urls import (
     canonicalize_url,
     parse_authorized_url,
     resolve_public_addresses,
     system_resolve,
 )
+
+
+def test_pinned_backend_implements_httpcore_public_network_interface() -> None:
+    assert isinstance(PinnedNetworkBackend(), httpcore.AsyncNetworkBackend)
 
 
 def test_url_policy_preserves_canonical_allowed_host_behavior() -> None:

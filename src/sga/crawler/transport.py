@@ -2,7 +2,6 @@ import ipaddress
 import threading
 from collections.abc import Iterable
 from itertools import cycle
-from typing import Any
 
 import httpcore
 import httpx
@@ -11,11 +10,11 @@ from httpcore._backends.anyio import AnyIOBackend
 from sga.crawler.errors import DnsRejected
 
 
-class PinnedNetworkBackend:
+class PinnedNetworkBackend(httpcore.AsyncNetworkBackend):
     """Connect to DNS-validated IPs while retaining the original TLS hostname."""
 
     def __init__(self) -> None:
-        self._backend = AnyIOBackend()
+        self._backend: httpcore.AsyncNetworkBackend = AnyIOBackend()
         self._pins: dict[str, tuple[str, ...]] = {}
         self._lock = threading.Lock()
 
@@ -37,8 +36,8 @@ class PinnedNetworkBackend:
         port: int,
         timeout: float | None = None,
         local_address: str | None = None,
-        socket_options: Iterable[tuple[int, int, int | bytes]] | None = None,
-    ) -> Any:
+        socket_options: Iterable[httpcore.SOCKET_OPTION] | None = None,
+    ) -> httpcore.AsyncNetworkStream:
         with self._lock:
             addresses = self._pins.get(host)
         if not addresses:
@@ -56,8 +55,8 @@ class PinnedNetworkBackend:
         self,
         path: str,
         timeout: float | None = None,
-        socket_options: Iterable[tuple[int, int, int | bytes]] | None = None,
-    ) -> Any:
+        socket_options: Iterable[httpcore.SOCKET_OPTION] | None = None,
+    ) -> httpcore.AsyncNetworkStream:
         raise httpcore.ConnectError("Unix socket connections are not permitted")
 
     async def sleep(self, seconds: float) -> None:
