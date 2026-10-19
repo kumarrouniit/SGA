@@ -1,4 +1,4 @@
-# Structured Data Intelligence (M8.0)
+# Structured Data Intelligence (M8.1)
 
 ## Scope and safety
 
@@ -31,14 +31,71 @@ Truncated capture is reported rather than treated as complete evidence.
   `rel`, `rev`, `inlist`, `datatype`, undeclared prefixes and other unsupported
   semantics are marked unavailable. This is not a complete RDFa processor.
 
-The normalized model retains page timestamp and source-block references. The
-M8.0 versioned vocabulary subset covers selected properties for Article,
-BreadcrumbList, LocalBusiness, Offer, Organization, Person, PostalAddress,
-Product, Service, WebPage and WebSite. It checks only known value shapes,
-does not require optional properties, and treats unmapped vocabulary as
-unavailable rather than invalid. It does not implement Google rich-result
-eligibility, comprehensive Schema.org validation, search-feature policy, or
-content truth verification.
+The normalized model retains page timestamp and source-block references.
+
+## M8.1 Schema.org validation
+
+The offline vocabulary subset is versioned as `schema.org-v30.1-supported-subset.1`,
+reviewed on 2026-10-19 against official Schema.org V30.1 (released 2026-09-16)
+and the [Schema.org release
+information](https://schema.org/docs/releases.html), the [current JSON-LD
+vocabulary snapshot](https://schema.org/version/latest/schemaorg-current-https.jsonld),
+and referenced term definitions. The registry describes selected type
+inheritance, property domains, and expected ranges for Organization,
+LocalBusiness, Service, WebPage, WebSite, Article, BlogPosting, BreadcrumbList,
+FAQPage, HowTo, their nested entities, and supporting properties.
+
+Recognized ranges include text, HTTP(S) URLs, ISO dates/date-times, numeric
+values, and bounded nested entity types. Domain mismatches and property shape
+problems are review findings, not proof that Schema.org markup is invalid:
+Schema.org is not treated as a closed-world validation language. Unknown
+Schema.org terms are advisory and extension vocabularies are marked
+unvalidated; neither is rejected because it is absent from this subset.
+Unresolved/remote contexts are not downloaded or expanded.
+
+The registry records the verified supersession of `employees` by `employee`
+as an advisory finding, with a reference to the official
+[employees term page](https://schema.org/employees). No other term is marked
+deprecated unless an official term definition in the bundled subset explicitly
+identifies a replacement. Type/property data is intentionally partial and the
+review date is not an upstream promise that the snapshot is current forever.
+
+## M8.1 Google Search policy
+
+Google rules are isolated from Schema.org range validation in a separate
+registry, versioned `google-search-central-snapshot-2026-10-19.1`. The sources
+are the official [Search feature
+gallery](https://developers.google.com/search/docs/appearance/structured-data/search-gallery),
+[Organization](https://developers.google.com/search/docs/appearance/structured-data/organization),
+[Local business](https://developers.google.com/search/docs/appearance/structured-data/local-business),
+[Article](https://developers.google.com/search/docs/appearance/structured-data/article),
+and [Breadcrumb](https://developers.google.com/search/docs/appearance/structured-data/breadcrumb)
+documentation. The policy window is 180 days; when it expires, Google policy
+checks become unavailable until the documentation is reviewed and the bundled
+date is explicitly refreshed.
+
+- Organization has no Google-required properties; applicable properties are
+  recommendations only.
+- LocalBusiness requires `name` and `address` for its documented feature.
+  No particular LocalBusiness subtype is inferred for Guava Trees.
+- Article/BlogPosting has no required properties in the current guide; `headline`,
+  `image`, dates, `author`, and `publisher` are recommended.
+- Breadcrumb requires an `itemListElement` list with at least two ordered
+  `ListItem` entries. Positions and labels are checked; `item` can be omitted
+  for the final entry.
+- The FAQPage and HowTo feature pages currently redirect. Historical Google
+  guidance described restricted/desktop-only display, but the analyzer marks
+  current availability `NOT_ASSESSED` and requires a policy review rather than
+  claiming eligibility.
+- No Google rich-result feature is asserted for Schema.org `Service`,
+  `WebPage`, or `WebSite`. Their general Schema.org markup may still be useful.
+
+Missing recommended properties are informational, never fatal. The checks do
+not guarantee display, ranking, feature eligibility, or truthfulness. All
+business identity, address, contact, service, editorial, and navigation claims
+remain subject to human comparison with visible content and source evidence.
+M8.1 does not infer Google policy from model output or fetch a policy at
+runtime.
 
 Entity IDs and finding IDs are stable hashes of observed scope and evidence.
 Same-identifier conflicting declarations and unresolved local references are
@@ -70,7 +127,8 @@ uv run --locked --no-sync python scripts/benchmark_structured_data.py --iteratio
 ```
 
 The synthetic benchmark reports Python and OS information, page/entity/input
-counts, median and p95 latency, and peak traced allocations separately for
-single JSON-LD, multiple blocks, graph, mixed Microdata/JSON-LD, RDFa,
-malformed input and the maximum markup-size boundary. It is offline and does
+counts, median and p95 latency, and peak traced allocations for Organization,
+LocalBusiness, Service, WebPage, WebSite, Article, BlogPosting, BreadcrumbList,
+FAQPage, HowTo, a large entity graph, unsupported and malformed vocabulary,
+mixed formats, and the maximum markup-size boundary. It is offline and does
 not represent live crawl or provider performance.

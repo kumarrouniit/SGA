@@ -40,7 +40,9 @@ class StructuredDataEntity(StrictModel):
             not refs or any(reference not in self.source_refs for reference in refs)
             for refs in self.property_evidence_refs.values()
         ):
-            raise ValueError("Property evidence must reference the entity source blocks")
+            raise ValueError(
+                "Property evidence must reference the entity source blocks"
+            )
         return self
 
 
@@ -56,19 +58,40 @@ class StructuredDataEvidenceSufficiency(StrictModel):
 class StructuredDataFinding(StrictModel):
     finding_id: str = Field(pattern=r"^SD-[a-f0-9]{16}$")
     rule_id: str = Field(pattern=r"^[A-Z][A-Z0-9_]{2,79}$")
+    rule_version: str = Field(default="m8.1-local-1", min_length=1, max_length=80)
+    rule_reference_url: str | None = Field(default=None, max_length=2048)
     category: Literal[
         "syntax_error",
         "vocabulary_warning",
+        "vocabulary_error",
         "google_feature",
+        "google_required_property_missing",
+        "google_recommended_property_missing",
+        "google_feature_not_supported",
         "content_inconsistency",
+        "content_verification_required",
+        "not_assessed",
         "unavailable",
     ]
     status: Literal["confirmed", "advisory", "unavailable"]
     affected_url: str = Field(min_length=1, max_length=2048)
+    entity_id: str | None = Field(
+        default=None,
+        pattern=r"^ENTITY-[a-f0-9]{16}$",
+    )
+    source_location: str | None = Field(default=None, max_length=500)
     title: str = Field(min_length=1, max_length=160)
     observed: str = Field(min_length=1, max_length=2000)
+    rationale: str = Field(default="", max_length=1000)
     evidence_refs: list[str] = Field(min_length=1, max_length=20)
     recommendation: str = Field(min_length=1, max_length=1000)
+    severity: Literal["error", "warning", "info"] = "info"
+    confidence: float = Field(default=0.8, ge=0.0, le=1.0)
+    acceptance_test: str = Field(
+        default="Review the cited evidence and rule definition before acting.",
+        min_length=1,
+        max_length=500,
+    )
     human_review_required: bool = True
     timestamp: datetime
     limitations: list[str] = Field(max_length=10)

@@ -90,6 +90,132 @@ def _fixture(name: str) -> CrawlResponse:
                 json.dumps({"@context": schema_context, "@graph": graph}),
             )
         ]
+    elif name in {
+        "organization",
+        "local_business",
+        "service",
+        "web_page",
+        "web_site",
+        "article",
+        "blog_posting",
+        "breadcrumb_list",
+        "faq_page",
+        "how_to",
+        "invalid_vocabulary",
+        "unsupported_vocabulary",
+    }:
+        fixtures: dict[str, dict[str, object]] = {
+            "organization": {
+                "@type": "Organization",
+                "name": "Synthetic Organization",
+                "url": URL,
+                "logo": f"{URL}/logo.png",
+                "sameAs": [f"{URL}/profile"],
+                "address": {
+                    "@type": "PostalAddress",
+                    "streetAddress": "1 Synthetic Road",
+                    "addressLocality": "Sample City",
+                },
+            },
+            "local_business": {
+                "@type": "HomeAndConstructionBusiness",
+                "name": "Synthetic Tree Service",
+                "address": {
+                    "@type": "PostalAddress",
+                    "streetAddress": "1 Synthetic Road",
+                    "addressLocality": "Sample City",
+                    "addressRegion": "CA",
+                    "postalCode": "90000",
+                    "addressCountry": "US",
+                },
+                "telephone": "+1-555-0100",
+                "url": URL,
+            },
+            "service": {
+                "@type": "Service",
+                "name": "Synthetic Tree Care",
+                "serviceType": "Tree care",
+                "provider": {
+                    "@type": "Organization",
+                    "name": "Synthetic Organization",
+                },
+            },
+            "web_page": {
+                "@type": "WebPage",
+                "name": "Synthetic Page",
+                "url": URL,
+            },
+            "web_site": {"@type": "WebSite", "name": "Synthetic Site", "url": URL},
+            "article": {
+                "@type": "Article",
+                "headline": "Synthetic Article",
+                "datePublished": "2026-01-01",
+                "author": {"@type": "Person", "name": "Synthetic Author"},
+            },
+            "blog_posting": {
+                "@type": "BlogPosting",
+                "headline": "Synthetic Blog Post",
+                "datePublished": "2026-01-01",
+                "dateModified": "2026-01-02",
+                "author": {"@type": "Organization", "name": "Synthetic Publisher"},
+            },
+            "breadcrumb_list": {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {
+                        "@type": "ListItem",
+                        "position": 1,
+                        "name": "Home",
+                        "item": URL,
+                    },
+                    {"@type": "ListItem", "position": 2, "name": "Services"},
+                ],
+            },
+            "faq_page": {
+                "@type": "FAQPage",
+                "mainEntity": [
+                    {
+                        "@type": "Question",
+                        "name": "Sample question?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Sample synthetic answer.",
+                        },
+                    }
+                ],
+            },
+            "how_to": {
+                "@type": "HowTo",
+                "name": "Synthetic procedure",
+                "step": [
+                    {
+                        "@type": "HowToStep",
+                        "name": "Inspect",
+                        "text": "Inspect synthetic input.",
+                    }
+                ],
+                "totalTime": "PT10M",
+            },
+            "invalid_vocabulary": {
+                "@type": "Organization",
+                "name": 42,
+                "address": "javascript:invalid",
+            },
+            "unsupported_vocabulary": {
+                "@type": "https://example.invalid/vocab/SyntheticType",
+                "https://example.invalid/vocab/customProperty": "synthetic",
+            },
+        }
+        fragments = [
+            _block(
+                "json_ld",
+                0,
+                json.dumps(
+                    {"@context": schema_context, **fixtures[name]},
+                    separators=(",", ":"),
+                ),
+            )
+        ]
     elif name == "mixed_formats":
         fragments = [
             _block(
@@ -140,9 +266,10 @@ def _fixture(name: str) -> CrawlResponse:
                 separators=(",", ":"),
             )
             fragments.append(_block("json_ld", index, markup))
-        if any(len(item.markup.encode()) > 20_000 for item in fragments) or sum(
-            len(item.markup.encode()) for item in fragments
-        ) > 100_000:
+        if (
+            any(len(item.markup.encode()) > 20_000 for item in fragments)
+            or sum(len(item.markup.encode()) for item in fragments) > 100_000
+        ):
             raise ValueError("Maximum-boundary benchmark fixture exceeds M8.0 limits")
     else:
         raise ValueError(f"Unknown benchmark fixture: {name}")
@@ -182,7 +309,9 @@ def _percentile_95(samples: list[float]) -> float:
 
 
 def main() -> None:
-    parser = ArgumentParser(description="Offline deterministic structured-data benchmark")
+    parser = ArgumentParser(
+        description="Offline deterministic structured-data benchmark"
+    )
     parser.add_argument("--iterations", type=int, default=100)
     arguments = parser.parse_args()
     if arguments.iterations < 1 or arguments.iterations > 10_000:
@@ -192,6 +321,18 @@ def main() -> None:
         "single_json_ld",
         "multiple_json_ld_blocks",
         "nested_graph",
+        "organization",
+        "local_business",
+        "service",
+        "web_page",
+        "web_site",
+        "article",
+        "blog_posting",
+        "breadcrumb_list",
+        "faq_page",
+        "how_to",
+        "invalid_vocabulary",
+        "unsupported_vocabulary",
         "mixed_formats",
         "rdfa",
         "malformed",
@@ -210,8 +351,7 @@ def main() -> None:
         crawl = _fixture(name)
         page = crawl.pages[0]
         input_bytes = sum(
-            len(block.markup.encode("utf-8"))
-            for block in page.structured_data_markup
+            len(block.markup.encode("utf-8")) for block in page.structured_data_markup
         )
         samples: list[float] = []
         tracemalloc.start()

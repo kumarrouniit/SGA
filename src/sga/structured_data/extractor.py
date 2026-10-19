@@ -249,13 +249,10 @@ def _parse_json_ld(
                         "Use an explicitly supported Schema.org context or validate custom terms separately.",
                     )
                 )
-            elif len(
-                [
-                    key
-                    for key in value
-                    if not key.startswith("@")
-                ]
-            ) > MAX_PROPERTIES_PER_ENTITY:
+            elif (
+                len([key for key in value if not key.startswith("@")])
+                > MAX_PROPERTIES_PER_ENTITY
+            ):
                 issues.append(
                     _issue(
                         page,
@@ -270,9 +267,7 @@ def _parse_json_ld(
                 )
             elif len(entities) + emitted < MAX_ENTITIES_PER_AUDIT:
                 properties = {
-                    key: item
-                    for key, item in value.items()
-                    if not key.startswith("@")
+                    key: item for key, item in value.items() if not key.startswith("@")
                 }
                 bounded_properties: dict[str, Any] = {}
                 depth_exceeded = False
@@ -328,7 +323,10 @@ def _has_schema_context(context: Any, types: list[str]) -> bool:
         for value in context_values
     ):
         return True
-    if any(value.startswith(("http://schema.org/", "https://schema.org/")) for value in types):
+    if any(
+        value.startswith(("http://schema.org/", "https://schema.org/"))
+        for value in types
+    ):
         return True
     if isinstance(context, list) and any(
         isinstance(value, dict) and _context_mapping_has_schema(value)
@@ -440,8 +438,7 @@ def _parse_microdata(
             )
         )
     if any(
-        node.attributes.get("itemref") is not None
-        for node in [root, *root.css("*")]
+        node.attributes.get("itemref") is not None for node in [root, *root.css("*")]
     ):
         issues.append(
             _issue(
@@ -561,7 +558,11 @@ def _parse_rdfa(
         return
 
     unsupported = False
-    if any(node.attributes.get(name) is not None for node in [root, *root.css("*")] for name in ("rel", "rev", "inlist", "datatype")):
+    if any(
+        node.attributes.get(name) is not None
+        for node in [root, *root.css("*")]
+        for name in ("rel", "rev", "inlist", "datatype")
+    ):
         unsupported = True
     if _contains_depth_limit(item):
         issues.append(
@@ -706,7 +707,10 @@ def _nearest_typeof(node: Any) -> Any:
 
 def _append_property(item: dict[str, Any], name: str, value: Any) -> None:
     if name not in item:
-        if len([key for key in item if not key.startswith("@")]) >= MAX_PROPERTIES_PER_ENTITY:
+        if (
+            len([key for key in item if not key.startswith("@")])
+            >= MAX_PROPERTIES_PER_ENTITY
+        ):
             item["@property_limit"] = True
             return
         item[name] = value
@@ -749,11 +753,7 @@ def _append_item_tree(
     for key, value in item.items():
         if key.startswith("@"):
             continue
-        nested_values = (
-            enumerate(value)
-            if isinstance(value, list)
-            else [(0, value)]
-        )
+        nested_values = enumerate(value) if isinstance(value, list) else [(0, value)]
         for index, nested in nested_values:
             if isinstance(nested, dict) and "@type" in nested:
                 _append_item_tree(

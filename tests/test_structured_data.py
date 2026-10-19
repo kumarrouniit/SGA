@@ -1,7 +1,7 @@
 import hashlib
 import json
 import socket
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 import httpx
@@ -19,6 +19,11 @@ from sga.crawler.schemas import (
 )
 from sga.crawler.service import FetchedPage, WebsiteCrawler
 from sga.structured_data.engine import StructuredDataEngine
+from sga.structured_data.google_policy import (
+    GOOGLE_POLICY_REVIEWED_AT,
+    POLICY_REGISTRY,
+    policy_is_stale,
+)
 from sga.structured_data.reports import (
     AUDIT_JSON,
     IMPLEMENTATION_PLAN,
@@ -29,6 +34,12 @@ from sga.structured_data.reports import (
 from sga.structured_data.schemas import (
     StructuredDataAuditResponse,
     StructuredDataFinding,
+)
+from sga.structured_data.vocabulary import (
+    PROPERTY_REGISTRY,
+    TYPE_REGISTRY,
+    VOCABULARY_REVIEWED_AT,
+    is_subtype,
 )
 
 URL_ADAPTER = TypeAdapter(AnyHttpUrl)
@@ -146,9 +157,7 @@ def test_crawler_marks_block_count_and_fragment_size_truncation(
         for index in range(41)
     )
     oversized_script = (
-        '<script type="application/ld+json">'
-        + "x" * 20_001
-        + "</script>"
+        '<script type="application/ld+json">' + "x" * 20_001 + "</script>"
     )
     crawler = WebsiteCrawler(Settings(coordination_lock_file=tmp_path / "lock"))
 
@@ -237,7 +246,10 @@ def test_jsonld_malformed_block_does_not_discard_valid_block() -> None:
     [
         ("", "JSONLD_EMPTY_BLOCK"),
         ('"not an entity"', "JSONLD_TOP_LEVEL_SHAPE"),
-        ('{"@context":"https://remote.invalid/context","@type":"Person"}', "JSONLD_CONTEXT_UNAVAILABLE"),
+        (
+            '{"@context":"https://remote.invalid/context","@type":"Person"}',
+            "JSONLD_CONTEXT_UNAVAILABLE",
+        ),
     ],
 )
 def test_jsonld_empty_shape_and_unresolved_context_are_explicit(
@@ -265,7 +277,9 @@ def test_jsonld_duplicate_keys_and_remote_context_never_trigger_network(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     def reject_connection(*args: object, **kwargs: object) -> None:
-        raise AssertionError("offline structured-data analysis attempted a network call")
+        raise AssertionError(
+            "offline structured-data analysis attempted a network call"
+        )
 
     monkeypatch.setattr(socket, "create_connection", reject_connection)
     duplicate = _block(
@@ -342,7 +356,9 @@ def test_microdata_nested_scopes_properties_and_attribute_values() -> None:
     audit = StructuredDataEngine().analyze(_crawl(_page(block)))
 
     assert len(audit.entities) == 2
-    person = next(item for item in audit.entities if item.types == ["https://schema.org/Person"])
+    person = next(
+        item for item in audit.entities if item.types == ["https://schema.org/Person"]
+    )
     assert person.identifier == "https://guavatrees.com/services/tree-care#ada"
     assert person.properties["name"] == "Ada"
     assert person.properties["birthDate"] == "1815-12-10"
@@ -352,7 +368,9 @@ def test_microdata_nested_scopes_properties_and_attribute_values() -> None:
     assert works_for["@type"] == ["https://schema.org/Organization"]
 
 
-def test_microdata_duplicate_properties_are_preserved_and_missing_type_is_flagged() -> None:
+def test_microdata_duplicate_properties_are_preserved_and_missing_type_is_flagged() -> (
+    None
+):
     block = _block(
         "microdata",
         '<div itemscope><span itemprop="name">A</span>'
@@ -379,7 +397,9 @@ def test_microdata_malicious_attribute_is_data_not_executable() -> None:
     assert not any("alert" in finding.observed for finding in audit.findings)
 
 
-def test_rdfa_supported_prefix_vocabulary_nested_resource_and_unsupported_construct() -> None:
+def test_rdfa_supported_prefix_vocabulary_nested_resource_and_unsupported_construct() -> (
+    None
+):
     block = _block(
         "rdfa",
         '<div prefix="schema: https://schema.org/" typeof="schema:Person" about="#ada">'
@@ -396,7 +416,9 @@ def test_rdfa_supported_prefix_vocabulary_nested_resource_and_unsupported_constr
     person = next(item for item in audit.entities if "Person" in item.types[0])
     assert person.properties["https://schema.org/name"] == "Ada"
     assert _findings(audit, "RDFA_UNSUPPORTED_CONSTRUCT")
-    assert audit.entities[1].identifier == "https://guavatrees.com/services/tree-care#org"
+    assert (
+        audit.entities[1].identifier == "https://guavatrees.com/services/tree-care#org"
+    )
 
 
 def test_rdfa_unknown_prefix_is_unavailable_not_silently_expanded() -> None:
@@ -436,8 +458,8 @@ def test_unknown_schema_type_is_not_misreported_as_invalid() -> None:
 
     type_findings = _findings(audit, "SCHEMA_TYPE_MAPPING_UNAVAILABLE")
     assert type_findings
-    assert type_findings[0].status == "unavailable"
-    assert type_findings[0].category == "unavailable"
+    assert type_findings[0].status == "advisory"
+    assert type_findings[0].category == "vocabulary_warning"
 
 
 def test_invalid_required_url_shape_and_webpage_identity_mismatch() -> None:
@@ -456,7 +478,9 @@ def test_invalid_required_url_shape_and_webpage_identity_mismatch() -> None:
     assert _findings(audit, "WEBPAGE_URL_SCOPE_MISMATCH")
 
 
-def test_conflicting_ids_and_missing_references_are_reported_but_cycles_are_valid() -> None:
+def test_conflicting_ids_and_missing_references_are_reported_but_cycles_are_valid() -> (
+    None
+):
     block = _block(
         "json_ld",
         json.dumps(
@@ -506,8 +530,7 @@ def test_markup_evidence_limits_and_provenance_are_validated() -> None:
 
 def test_page_evidence_enforces_aggregate_markup_byte_limit() -> None:
     blocks = tuple(
-        _block("json_ld", "x" * 20_000, block_index=index)
-        for index in range(6)
+        _block("json_ld", "x" * 20_000, block_index=index) for index in range(6)
     )
     with pytest.raises(ValidationError, match="100 KB"):
         _page(*blocks)
@@ -529,11 +552,25 @@ def test_api_saved_evidence_is_offline_and_rejects_wrong_scope_or_sources(
         assert response.status_code == 200
         body = response.json()
         assert body["entities"][0]["source_refs"] == [block.source_ref]
-        assert any(
-            finding["category"] == "google_feature"
-            and finding["status"] == "unavailable"
+        assert all(
+            finding["rule_version"]
+            and finding["rationale"]
+            and finding["acceptance_test"]
+            and 0 <= finding["confidence"] <= 1
             for finding in body["findings"]
         )
+        if policy_is_stale(GOOGLE_POLICY_REVIEWED_AT, today=datetime.now(UTC).date()):
+            assert any(
+                finding["rule_id"] == "GOOGLE_POLICY_REVIEW_REQUIRED"
+                for finding in body["findings"]
+            )
+        else:
+            assert any(
+                finding["category"] == "google_feature_not_supported"
+                and finding["status"] == "advisory"
+                and finding["rule_reference_url"]
+                for finding in body["findings"]
+            )
 
         malformed = client.post(
             "/api/v1/seo/structured-data-audit",
@@ -625,7 +662,7 @@ def test_api_oversized_request_is_rejected_before_analysis(tmp_path: Path) -> No
 def test_approved_reports_are_stable_consistent_and_escape_untrusted_markdown(
     tmp_path: Path,
 ) -> None:
-    injected_name = '<script>alert(1)</script> | [bad]'
+    injected_name = "<script>alert(1)</script> | [bad]"
     block = _block(
         "json_ld",
         json.dumps(
@@ -644,7 +681,9 @@ def test_approved_reports_are_stable_consistent_and_escape_untrusted_markdown(
 
     assert set(first) == {AUDIT_JSON, STRUCTURED_DATA_REPORT, IMPLEMENTATION_PLAN}
     assert all(path.is_file() for path in first.values())
-    assert first[STRUCTURED_DATA_REPORT].read_text() == render_structured_data_report(audit)
+    assert first[STRUCTURED_DATA_REPORT].read_text() == render_structured_data_report(
+        audit
+    )
     assert crawl.model_dump(mode="json") == original
     assert first[AUDIT_JSON].read_text() == second[AUDIT_JSON].read_text()
     assert audit.entities[0].source_refs[0] in first[STRUCTURED_DATA_REPORT].read_text()
@@ -674,3 +713,406 @@ def test_approved_reports_reject_traversal_symlinks_and_cleanup_on_failure(
     with pytest.raises(OSError):
         write_reports(audit, Path("failure"), approved_root=tmp_path)
     assert list(destination.iterdir()) == [destination / AUDIT_JSON]
+
+
+def _audit_jsonld(
+    entity: dict[str, object],
+    *,
+    current_date: date | None = None,
+) -> StructuredDataAuditResponse:
+    block = _block(
+        "json_ld",
+        json.dumps({"@context": "https://schema.org", **entity}),
+    )
+    return StructuredDataEngine(
+        current_date=current_date or GOOGLE_POLICY_REVIEWED_AT
+    ).analyze(_crawl(_page(block)))
+
+
+def test_m81_registries_are_versioned_and_model_inheritance() -> None:
+    assert VOCABULARY_REVIEWED_AT == date(2026, 10, 19)
+    assert GOOGLE_POLICY_REVIEWED_AT == date(2026, 10, 19)
+    assert {policy.policy_id for policy in POLICY_REGISTRY} >= {
+        "GOOGLE_ORGANIZATION",
+        "GOOGLE_LOCAL_BUSINESS",
+        "GOOGLE_ARTICLE",
+        "GOOGLE_BREADCRUMB",
+        "GOOGLE_FAQ",
+        "GOOGLE_HOWTO",
+    }
+    assert {"Article", "BlogPosting", "BreadcrumbList", "FAQPage", "HowTo"} <= set(
+        TYPE_REGISTRY
+    )
+    assert {"name", "datePublished", "address", "itemListElement"} <= set(
+        PROPERTY_REGISTRY
+    )
+    assert is_subtype("BlogPosting", "Article")
+    assert is_subtype("LocalBusiness", "Organization")
+    assert is_subtype("BreadcrumbList", "ItemList")
+    assert is_subtype("FAQPage", "WebPage")
+
+
+def test_extension_type_and_property_are_not_rejected_as_invalid() -> None:
+    audit = _audit_jsonld(
+        {
+            "@type": "https://example.org/vocab/TreeCareService",
+            "https://example.org/vocab/certification": {
+                "@type": "https://example.org/vocab/Certification",
+                "name": "Example certification",
+            },
+        }
+    )
+
+    assert audit.entities
+    assert not _findings(audit, "SCHEMA_TYPE_MAPPING_UNAVAILABLE")
+    assert not _findings(audit, "PROPERTY_VALUE_SHAPE_MISMATCH")
+    extension = _findings(audit, "SCHEMA_EXTENSION_VOCABULARY_NOT_ASSESSED")
+    assert extension and extension[0].status == "unavailable"
+    extension_property = _audit_jsonld(
+        {
+            "@type": "Organization",
+            "name": "Example",
+            "https://example.org/vocab/certification": "synthetic-certification",
+        }
+    )
+    assert _findings(
+        extension_property,
+        "SCHEMA_EXTENSION_PROPERTY_NOT_ASSESSED",
+    )
+
+
+def test_deprecated_schema_term_is_advisory_with_verified_replacement() -> None:
+    audit = _audit_jsonld(
+        {
+            "@type": "Organization",
+            "name": "Example",
+            "employees": [{"@type": "Person", "name": "Example Person"}],
+        }
+    )
+    deprecated = _findings(audit, "SCHEMA_TERM_DEPRECATED")
+
+    assert len(deprecated) == 1
+    assert deprecated[0].status == "advisory"
+    assert deprecated[0].rule_reference_url == "https://schema.org/employees"
+    assert "employee" in deprecated[0].observed
+    assert not _findings(audit, "PROPERTY_VALUE_SHAPE_MISMATCH")
+
+
+def test_conflicting_organization_identity_is_evidence_linked() -> None:
+    block = _block(
+        "json_ld",
+        json.dumps(
+            {
+                "@context": "https://schema.org",
+                "@graph": [
+                    {"@id": "#organization", "@type": "Organization", "name": "Name A"},
+                    {"@id": "#organization", "@type": "Organization", "name": "Name B"},
+                ],
+            }
+        ),
+    )
+    audit = StructuredDataEngine(current_date=GOOGLE_POLICY_REVIEWED_AT).analyze(
+        _crawl(_page(block))
+    )
+    conflicts = _findings(audit, "ENTITY_IDENTIFIER_CONFLICT")
+
+    assert conflicts
+    assert conflicts[0].evidence_refs == [block.source_ref]
+    assert conflicts[0].entity_id is None
+
+
+def test_property_domain_inheritance_is_advisory_not_a_hard_error() -> None:
+    audit = _audit_jsonld(
+        {
+            "@type": "Service",
+            "name": "Tree service",
+            "telephone": "+1-555-0100",
+        }
+    )
+    findings = _findings(audit, "SCHEMA_PROPERTY_DOMAIN_REVIEW")
+
+    assert findings
+    assert findings[0].category == "vocabulary_warning"
+    assert findings[0].status == "advisory"
+    assert findings[0].rule_reference_url == "https://schema.org/telephone"
+
+
+def test_organization_google_policy_has_no_required_fields_and_advises_only() -> None:
+    audit = _audit_jsonld(
+        {
+            "@type": "Organization",
+            "name": "Example Arborists",
+            "url": "https://example.org/",
+            "logo": "https://example.org/logo.png",
+            "description": "Example service organization",
+            "sameAs": ["https://example.org/profile"],
+            "contactPoint": {
+                "@type": "ContactPoint",
+                "contactType": "support",
+                "email": "help@example.org",
+                "telephone": "+1-555-0100",
+            },
+            "address": {
+                "@type": "PostalAddress",
+                "streetAddress": "10 Example Road",
+                "addressLocality": "Example City",
+                "addressRegion": "CA",
+                "postalCode": "90000",
+                "addressCountry": "US",
+            },
+            "telephone": "+1-555-0100",
+            "email": "help@example.org",
+            "iso6523Code": "0199:example",
+            "taxID": "example-tax-id",
+            "vatID": "example-vat-id",
+        }
+    )
+
+    assert not _findings(audit, "GOOGLE_ORGANIZATION_NAME_REQUIRED")
+    assert not any(
+        finding.category == "google_required_property_missing"
+        for finding in audit.findings
+    )
+    assert not _findings(audit, "PROPERTY_VALUE_SHAPE_MISMATCH")
+    assert _findings(audit, "STRUCTURED_CONTENT_CLAIMS_REQUIRE_VISIBLE_CONTENT_REVIEW")
+
+
+def test_localbusiness_required_address_and_name_are_feature_specific() -> None:
+    incomplete = _audit_jsonld({"@type": "LocalBusiness"})
+    missing = _findings(incomplete, "GOOGLE_LOCAL_BUSINESS_NAME_REQUIRED")
+    missing += _findings(incomplete, "GOOGLE_LOCAL_BUSINESS_ADDRESS_REQUIRED")
+    assert len(missing) == 2
+    assert all(item.category == "google_required_property_missing" for item in missing)
+    empty_required = _audit_jsonld(
+        {
+            "@type": "LocalBusiness",
+            "name": "",
+            "address": {"@type": "PostalAddress"},
+        }
+    )
+    assert _findings(empty_required, "GOOGLE_LOCAL_BUSINESS_NAME_REQUIRED")
+    assert _findings(empty_required, "GOOGLE_LOCAL_BUSINESS_ADDRESS_REQUIRED")
+
+    complete = _audit_jsonld(
+        {
+            "@type": "HomeAndConstructionBusiness",
+            "name": "Example Tree Service",
+            "url": "https://example.org/",
+            "telephone": "+1-555-0100",
+            "image": "https://example.org/tree-service.jpg",
+            "address": {
+                "@type": "PostalAddress",
+                "streetAddress": "10 Example Road",
+                "addressLocality": "Example City",
+                "addressRegion": "CA",
+                "postalCode": "90000",
+                "addressCountry": "US",
+            },
+        }
+    )
+    assert not _findings(complete, "GOOGLE_LOCAL_BUSINESS_NAME_REQUIRED")
+    assert not _findings(complete, "GOOGLE_LOCAL_BUSINESS_ADDRESS_REQUIRED")
+    assert not _findings(complete, "GOOGLE_LOCAL_BUSINESS_NOT_IN_SEARCH_GALLERY")
+    assert all(
+        item.rule_reference_url
+        for item in complete.findings
+        if item.rule_version.startswith("google-")
+    )
+
+
+def test_google_rules_resolve_rdfa_full_uri_property_names() -> None:
+    block = _block(
+        "rdfa",
+        '<div vocab="https://schema.org/" typeof="LocalBusiness">'
+        '<span property="name">Example Tree Service</span>'
+        '<span property="address">1 Example Road</span>'
+        "</div>",
+    )
+    audit = StructuredDataEngine(current_date=GOOGLE_POLICY_REVIEWED_AT).analyze(
+        _crawl(_page(block))
+    )
+
+    assert not _findings(audit, "GOOGLE_LOCAL_BUSINESS_NAME_REQUIRED")
+    assert not _findings(audit, "GOOGLE_LOCAL_BUSINESS_ADDRESS_REQUIRED")
+    assert _findings(audit, "STRUCTURED_CONTENT_CLAIMS_REQUIRE_VISIBLE_CONTENT_REVIEW")
+
+
+def test_article_dates_author_ranges_and_recommended_property_classifications() -> None:
+    invalid = _audit_jsonld(
+        {
+            "@type": "BlogPosting",
+            "headline": "Tree care",
+            "datePublished": "2026-99-99",
+            "author": {"@type": "Product", "name": "Not an author"},
+        }
+    )
+    assert _findings(invalid, "PROPERTY_VALUE_SHAPE_MISMATCH")
+    assert _findings(invalid, "GOOGLE_ARTICLE_IMAGE_RECOMMENDED")
+    assert not any(
+        item.category == "google_required_property_missing"
+        for item in invalid.findings
+        if item.rule_version.startswith("google-")
+    )
+
+    complete = _audit_jsonld(
+        {
+            "@type": "Article",
+            "headline": "Tree Care Services",
+            "image": "https://guavatrees.com/article.jpg",
+            "datePublished": "2026-01-01",
+            "dateModified": "2026-01-02",
+            "author": {"@type": "Person", "name": "A. Author"},
+            "publisher": {"@type": "Organization", "name": "Example Publisher"},
+        }
+    )
+    assert not any(
+        item.category == "google_recommended_property_missing"
+        and item.rule_id.startswith("GOOGLE_ARTICLE_")
+        for item in complete.findings
+    )
+
+    article = _audit_jsonld(
+        {
+            "@type": "Article",
+            "headline": "Tree Care Services",
+            "datePublished": "2026-01-02",
+            "dateModified": "2026-01-01",
+            "author": {"@type": "Person", "name": "A. Author"},
+        }
+    )
+    assert _findings(article, "ARTICLE_DATE_ORDER_REVIEW")
+    assert _findings(article, "GOOGLE_ARTICLE_IMAGE_RECOMMENDED")
+    assert not _findings(article, "GOOGLE_ARTICLE_HEADLINE_RECOMMENDED")
+
+
+def test_breadcrumb_rules_validate_items_positions_and_last_item_exception() -> None:
+    valid = _audit_jsonld(
+        {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": 1,
+                    "name": "Home",
+                    "item": "https://example.org/",
+                },
+                {"@type": "ListItem", "position": 2, "name": "Tree Care"},
+            ],
+        }
+    )
+    assert not _findings(valid, "GOOGLE_BREADCRUMB_MINIMUM_ITEMS")
+    assert not _findings(valid, "GOOGLE_BREADCRUMB_LIST_ITEM_INVALID")
+    assert not _findings(valid, "GOOGLE_BREADCRUMB_ITEMLISTELEMENT_REQUIRED")
+
+    invalid = _audit_jsonld(
+        {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 2},
+                {
+                    "@type": "Product",
+                    "position": 2,
+                    "name": "Not a ListItem",
+                    "item": {"@id": "#unresolved-breadcrumb-target"},
+                },
+            ],
+        }
+    )
+    assert _findings(invalid, "GOOGLE_BREADCRUMB_LIST_ITEM_INVALID")
+    assert _findings(invalid, "ENTITY_REFERENCE_UNRESOLVED")
+
+
+def test_service_webpage_and_website_are_not_presented_as_google_rich_results() -> None:
+    service = _audit_jsonld(
+        {
+            "@type": "Service",
+            "name": "Tree care",
+            "provider": {"@type": "Product", "name": "Bad provider"},
+        }
+    )
+    not_supported = _findings(service, "GOOGLE_SERVICE_FEATURE_NOT_IN_SEARCH_GALLERY")
+    assert not_supported
+    assert not_supported[0].category == "google_feature_not_supported"
+    assert _findings(service, "PROPERTY_VALUE_SHAPE_MISMATCH")
+
+    site = _audit_jsonld({"@type": "WebSite", "name": "Example"})
+    assert _findings(site, "GOOGLE_WEBPAGE_FEATURE_NOT_IN_SEARCH_GALLERY")
+
+
+def test_faq_and_howto_schema_validity_is_separate_from_google_availability() -> None:
+    faq = _audit_jsonld(
+        {
+            "@type": "FAQPage",
+            "mainEntity": [
+                {
+                    "@type": "Question",
+                    "name": "How is a tree assessed?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "A qualified arborist reviews the tree.",
+                    },
+                }
+            ],
+        }
+    )
+    howto = _audit_jsonld(
+        {
+            "@type": "HowTo",
+            "name": "Inspect a tree",
+            "step": [
+                {
+                    "@type": "HowToStep",
+                    "name": "Look for damage",
+                    "text": "Observe the trunk and limbs.",
+                }
+            ],
+            "totalTime": "PT10M",
+        }
+    )
+    for audit, expected_rule in (
+        (faq, "GOOGLE_FAQ_AVAILABILITY_UNVERIFIED"),
+        (howto, "GOOGLE_HOWTO_AVAILABILITY_UNVERIFIED"),
+    ):
+        policy_finding = _findings(audit, expected_rule)
+        assert policy_finding
+        assert policy_finding[0].status == "unavailable"
+        assert policy_finding[0].category == "not_assessed"
+        assert not _findings(audit, "PROPERTY_VALUE_SHAPE_MISMATCH")
+
+
+def test_outdated_google_policy_snapshot_fails_closed_and_is_testable() -> None:
+    assert policy_is_stale(
+        GOOGLE_POLICY_REVIEWED_AT,
+        today=date(2027, 5, 1),
+    )
+    assert not policy_is_stale(
+        GOOGLE_POLICY_REVIEWED_AT,
+        today=GOOGLE_POLICY_REVIEWED_AT,
+    )
+    stale = _audit_jsonld(
+        {"@type": "Article", "headline": "Tree care"},
+        current_date=date(2027, 5, 1),
+    )
+    assert _findings(stale, "GOOGLE_POLICY_REVIEW_REQUIRED")
+    assert not _findings(stale, "GOOGLE_ARTICLE_HEADLINE_RECOMMENDED")
+
+
+def test_m81_findings_and_reports_carry_version_provenance_and_acceptance(
+    tmp_path: Path,
+) -> None:
+    audit = _audit_jsonld({"@type": "LocalBusiness"})
+    finding = _findings(audit, "GOOGLE_LOCAL_BUSINESS_NAME_REQUIRED")[0]
+    assert finding.entity_id == audit.entities[0].entity_id
+    assert finding.source_location
+    assert finding.rule_version
+    assert finding.rule_reference_url
+    assert finding.rationale
+    assert finding.acceptance_test
+    assert 0 <= finding.confidence <= 1
+    assert finding.human_review_required
+
+    reports = write_reports(audit, Path("m81"), approved_root=tmp_path)
+    rendered = reports[STRUCTURED_DATA_REPORT].read_text()
+    assert finding.rule_version in rendered
+    assert finding.rule_reference_url in rendered
+    assert finding.acceptance_test in rendered

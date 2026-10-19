@@ -386,20 +386,23 @@ uv run --locked --no-sync pytest -q tests/test_competitor_intelligence.py
 uv run --locked --no-sync python scripts/benchmark_competitor_intelligence.py --sessions 3 --iterations 100
 ```
 
-### Structured data intelligence (M8.0)
+### Structured data intelligence (M8.1)
 
-`POST /api/v1/seo/structured-data-audit` analyzes saved M2 evidence offline
-by default. It extracts only bounded JSON-LD, Microdata and supported RDFa
-fragments; it does not retain full HTML, resolve contexts, fetch URLs, call
-Claude, or make Google rich-result eligibility claims. A crawl request remains
-subject to the existing opt-in crawler security controls. Recommendations
-require human review.
+`POST /api/v1/seo/structured-data-audit` analyzes saved M2 evidence offline by
+default. It extracts only bounded JSON-LD, Microdata and supported RDFa
+fragments; it does not retain full HTML, fetch URLs or contexts, execute markup,
+or call Claude. M8.1 adds a versioned Schema.org subset plus a separate dated
+Google Search feature-policy registry. Google results are policy checks, not
+an eligibility or display guarantee; unknown extensions remain unvalidated
+rather than rejected. A crawl request remains subject to the existing opt-in
+crawler security controls. Recommendations require human review.
 
 The audit can be reported locally beneath the configured
 `SGA_REPORT_OUTPUT_ROOT` with `sga.structured_data.reports.write_reports`.
 Reports are confined to the approved root and use fixed filenames. See
 [STRUCTURED_DATA_INTELLIGENCE.md](docs/STRUCTURED_DATA_INTELLIGENCE.md) for
-supported syntax, limits, vocabulary scope, and interpretation boundaries.
+supported syntax, versioned vocabulary and Google policy sources, limits, and
+interpretation boundaries.
 
 ```sh
 uv run --locked --no-sync pytest -q tests/test_structured_data.py

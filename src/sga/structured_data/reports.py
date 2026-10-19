@@ -4,7 +4,16 @@ from pathlib import Path
 
 from sga.reporting import write_files_under_approved_root
 from sga.structured_data.engine import SUPPORTED_VOCABULARY_VERSION
+from sga.structured_data.google_policy import (
+    GOOGLE_POLICY_REVIEWED_AT,
+    GOOGLE_POLICY_VERSION,
+)
 from sga.structured_data.schemas import StructuredDataAuditResponse
+from sga.structured_data.vocabulary import (
+    SCHEMA_ORG_CURRENT_DATA_URL,
+    SCHEMA_ORG_RELEASE_VERSION,
+    VOCABULARY_REVIEWED_AT,
+)
 
 AUDIT_JSON = "structured_data_audit.json"
 STRUCTURED_DATA_REPORT = "STRUCTURED_DATA_REPORT.md"
@@ -12,12 +21,15 @@ IMPLEMENTATION_PLAN = "STRUCTURED_DATA_IMPLEMENTATION_PLAN.md"
 
 
 def render_audit_json(audit: StructuredDataAuditResponse) -> str:
-    return json.dumps(
-        audit.model_dump(mode="json"),
-        ensure_ascii=True,
-        indent=2,
-        sort_keys=True,
-    ) + "\n"
+    return (
+        json.dumps(
+            audit.model_dump(mode="json"),
+            ensure_ascii=True,
+            indent=2,
+            sort_keys=True,
+        )
+        + "\n"
+    )
 
 
 def render_structured_data_report(audit: StructuredDataAuditResponse) -> str:
@@ -29,10 +41,15 @@ def render_structured_data_report(audit: StructuredDataAuditResponse) -> str:
         f"- Evidence timestamp: `{_inline(audit.audited_at.isoformat())}`",
         f"- Pages: {audit.pages_audited}",
         f"- Normalized entity declarations: {len(audit.entities)}",
-        f"- Local vocabulary subset: `{_inline(SUPPORTED_VOCABULARY_VERSION)}`",
+        f"- Schema.org snapshot: `{_inline(SUPPORTED_VOCABULARY_VERSION)}` (reviewed {VOCABULARY_REVIEWED_AT.isoformat()})",
+        f"- Upstream Schema.org release: `{_inline(SCHEMA_ORG_RELEASE_VERSION)}`",
+        f"- Vocabulary source: {_inline(SCHEMA_ORG_CURRENT_DATA_URL)}",
+        f"- Google policy reviewed: {GOOGLE_POLICY_REVIEWED_AT.isoformat()}",
+        f"- Google Search policy snapshot: `{_inline(GOOGLE_POLICY_VERSION)}`",
         "",
         "> This offline report analyzes only validated, caller-supplied M2 evidence.",
-        "> It does not fetch contexts, make Google eligibility claims, or change a site.",
+        "> Google policy checks are a dated local snapshot, not an eligibility or display guarantee.",
+        "> No context or vocabulary is fetched, and no site is changed.",
         "> All recommendations require human review.",
         "",
         "## Entities",
@@ -56,10 +73,16 @@ def render_structured_data_report(audit: StructuredDataAuditResponse) -> str:
                 f"### {_inline(item.title)} — `{_inline(item.finding_id)}`",
                 "",
                 f"- Category: {item.category}; status: {item.status}",
+                f"- Severity / confidence: {item.severity} / {item.confidence:.2f}",
+                f"- Rule: `{_inline(item.rule_id)}` (`{_inline(item.rule_version)}`)",
+                f"- Rule reference: {_inline(item.rule_reference_url or 'not available')}",
+                f"- Entity / source location: `{_inline(item.entity_id or 'page-level')}` / `{_inline(item.source_location or 'page-level')}`",
                 f"- Affected page: `{_inline(item.affected_url)}`",
                 f"- Observation: {_inline(item.observed)}",
+                f"- Rationale: {_inline(item.rationale)}",
                 f"- Evidence references: {_inline(', '.join(item.evidence_refs))}",
                 f"- Review recommendation: {_inline(item.recommendation)}",
+                f"- Acceptance test: {_inline(item.acceptance_test)}",
                 "- Human review required: yes",
                 "",
             ]
@@ -89,10 +112,7 @@ def render_implementation_plan(audit: StructuredDataAuditResponse) -> str:
         "## Human-reviewed items",
         "",
     ]
-    review_items = [
-        item for item in audit.findings
-        if item.status != "unavailable"
-    ]
+    review_items = [item for item in audit.findings if item.status != "unavailable"]
     if not review_items:
         lines.append("No actionable evidence-backed review items were identified.")
     for item in review_items:
@@ -101,6 +121,9 @@ def render_implementation_plan(audit: StructuredDataAuditResponse) -> str:
                 f"### `{_inline(item.finding_id)}` — {_inline(item.title)}",
                 "",
                 f"- Review step: {_inline(item.recommendation)}",
+                f"- Rule: `{_inline(item.rule_id)}` (`{_inline(item.rule_version)}`)",
+                f"- Rule reference: {_inline(item.rule_reference_url or 'not available')}",
+                f"- Acceptance test: {_inline(item.acceptance_test)}",
                 f"- Source: `{_inline(item.affected_url)}`",
                 f"- Evidence: {_inline(', '.join(item.evidence_refs))}",
                 "- Authorization: human approval required; no changes are made by this system.",
@@ -110,9 +133,7 @@ def render_implementation_plan(audit: StructuredDataAuditResponse) -> str:
     lines.extend(["## Unavailable or out-of-scope assessments", ""])
     for item in audit.findings:
         if item.status == "unavailable":
-            lines.append(
-                f"- `{_inline(item.finding_id)}`: {_inline(item.observed)}"
-            )
+            lines.append(f"- `{_inline(item.finding_id)}`: {_inline(item.observed)}")
     for item in audit.unavailable_checks:
         lines.append(
             f"- `{_inline(item.check_id)}` for `{_inline(item.affected_url)}`: "
