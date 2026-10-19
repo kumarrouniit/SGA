@@ -41,11 +41,14 @@ def parse_authorized_url(url: str) -> SplitResult:
 
 def canonicalize_url(url: str) -> str:
     parsed = parse_authorized_url(url)
+    hostname = parsed.hostname
+    if hostname is None:
+        raise UrlRejected("URL host is not authorized")
     path = parsed.path or "/"
     return urlunsplit(
         (
             "https",
-            parsed.hostname.lower(),
+            hostname.lower(),
             path,
             parsed.query,
             "",
@@ -65,7 +68,13 @@ async def system_resolve(hostname: str) -> list[str]:
         )
     except OSError as exc:
         raise DnsRejected("Authorized host DNS resolution failed") from exc
-    return list(dict.fromkeys(record[4][0] for record in records))
+    addresses: list[str] = []
+    for record in records:
+        address = record[4][0]
+        if not isinstance(address, str):
+            raise DnsRejected("DNS returned an invalid address")
+        addresses.append(address)
+    return list(dict.fromkeys(addresses))
 
 
 async def resolve_public_addresses(

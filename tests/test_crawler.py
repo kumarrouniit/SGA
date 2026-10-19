@@ -73,7 +73,6 @@ def test_url_policy_accepts_only_canonical_authorized_https_hosts() -> None:
         with pytest.raises(UrlRejected):
             parse_authorized_url(url)
 
-
 @pytest.mark.parametrize(
     "address",
     [
