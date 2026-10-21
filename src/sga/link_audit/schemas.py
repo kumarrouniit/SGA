@@ -167,9 +167,9 @@ class LinkGraphSummary(StrictModel):
 
 
 class LinkEvidenceReference(StrictModel):
-    observation_ids: list[
-        Annotated[str, Field(pattern=r"^LINK-[a-f0-9]{16}$")]
-    ] = Field(max_length=200)
+    observation_ids: list[Annotated[str, Field(pattern=r"^LINK-[a-f0-9]{16}$")]] = (
+        Field(max_length=200)
+    )
     page_statistics_urls: list[str] = Field(max_length=10)
     related_m3_finding_ids: list[
         Annotated[str, Field(pattern=r"^SEO-[a-f0-9]{16}$")]
@@ -178,7 +178,9 @@ class LinkEvidenceReference(StrictModel):
     @model_validator(mode="after")
     def require_evidence_reference(self) -> "LinkEvidenceReference":
         if not self.observation_ids and not self.page_statistics_urls:
-            raise ValueError("at least one link or page-graph evidence reference is required")
+            raise ValueError(
+                "at least one link or page-graph evidence reference is required"
+            )
         return self
 
 

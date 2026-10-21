@@ -131,9 +131,7 @@ class _NetworkPolicy:
             return original(host, port, *args, **kwargs)
         normalized = _normalized_host(host)
         if not (
-            self.allow_anthropic
-            and normalized == "api.anthropic.com"
-            and port == 443
+            self.allow_anthropic and normalized == "api.anthropic.com" and port == 443
         ):
             raise ExternalNetworkAccessBlocked(
                 f"External DNS lookup blocked by the test network guard: {host!r}"
@@ -148,7 +146,9 @@ class _NetworkPolicy:
         return results
 
     def permits_connection(self, sock: socket.socket, address: object) -> bool:
-        if _is_loopback(address[0] if isinstance(address, tuple) and address else address):
+        if _is_loopback(
+            address[0] if isinstance(address, tuple) and address else address
+        ):
             return True
         if not self.allow_anthropic or sock.type & 0xF != socket.SOCK_STREAM:
             return False

@@ -65,9 +65,7 @@ class _MockSemanticClient:
             text=json.dumps(
                 {
                     "findings": [],
-                    "limitations": [
-                        "Mocked advisory call; no provider was contacted."
-                    ],
+                    "limitations": ["Mocked advisory call; no provider was contacted."],
                 }
             ),
             telemetry=ClaudeTelemetry(
@@ -343,9 +341,7 @@ def main() -> None:
             budget_coordinator=coordinator,
         )
         main_agent = MainAgent(seo_agent, settings)
-        semantic_request = request.model_copy(
-            update={"use_claude_semantics": True}
-        )
+        semantic_request = request.model_copy(update={"use_claude_semantics": True})
         semantic_sessions: list[dict[str, float | int]] = []
         for _ in range(args.sessions):
             durations_ms: list[float] = []
@@ -360,9 +356,7 @@ def main() -> None:
                         semantic_request,
                         engine,
                     )
-                    session_durations_ms.append(
-                        (perf_counter() - started) * 1000
-                    )
+                    session_durations_ms.append((perf_counter() - started) * 1000)
 
             asyncio.run(run_session(durations_ms))
             _, peak_bytes = tracemalloc.get_traced_memory()

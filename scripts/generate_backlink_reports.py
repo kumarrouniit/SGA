@@ -45,7 +45,9 @@ def main() -> None:
         arguments.output_dir,
         import_timestamp=arguments.import_timestamp,
     )
-    print(f"Audit {audit.audit_id}; analyzed {audit.summary.total_observed_records} records")
+    print(
+        f"Audit {audit.audit_id}; analyzed {audit.summary.total_observed_records} records"
+    )
     for path in outputs.values():
         print(path)
 

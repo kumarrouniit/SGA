@@ -54,7 +54,9 @@ def render_report(audit: AdvancedContentAuditResponse) -> str:
         )
         lines.append("")
     if not audit.findings:
-        lines.extend(["No content findings were established from supplied evidence.", ""])
+        lines.extend(
+            ["No content findings were established from supplied evidence.", ""]
+        )
     for finding in audit.findings:
         lines.extend(
             [
@@ -75,9 +77,7 @@ def render_report(audit: AdvancedContentAuditResponse) -> str:
             f"`{_inline(item.observed)}`"
             for item in finding.evidence
         )
-        lines.extend(
-            [f"- Human review: {finding.review_status}"]
-        )
+        lines.extend([f"- Human review: {finding.review_status}"])
         for label, values in (
             ("Missing information", finding.missing_information),
             ("Limitations", finding.limitations),
@@ -178,7 +178,10 @@ def render_implementation_plan(audit: AdvancedContentAuditResponse) -> str:
         )
         lines.extend(f"  - {_inline(value)}" for value in finding.acceptance_tests)
         lines.extend(
-            [f"- Limitations: {', '.join(_inline(value) for value in finding.limitations) or 'None recorded'}", ""]
+            [
+                f"- Limitations: {', '.join(_inline(value) for value in finding.limitations) or 'None recorded'}",
+                "",
+            ]
         )
     return "\n".join(lines) + "\n"
 
@@ -208,7 +211,9 @@ def render_interview_brief(audit: AdvancedContentAuditResponse) -> str:
             )
             lines.append("")
         if not brief.questions and not brief.requested_proof_points:
-            lines.extend(["No specific evidence gaps were identified from supplied context.", ""])
+            lines.extend(
+                ["No specific evidence gaps were identified from supplied context.", ""]
+            )
             continue
         lines.extend(["### Draft questions", ""])
         lines.extend(
@@ -218,7 +223,9 @@ def render_interview_brief(audit: AdvancedContentAuditResponse) -> str:
         lines.extend(["", "### Proof points to verify", ""])
         lines.extend(f"- {_inline(value)}" for value in brief.requested_proof_points)
         lines.extend(["", "### Source material to request", ""])
-        lines.extend(f"- {_inline(value)}" for value in brief.source_material_to_request)
+        lines.extend(
+            f"- {_inline(value)}" for value in brief.source_material_to_request
+        )
         lines.append("")
     return "\n".join(lines) + "\n"
 

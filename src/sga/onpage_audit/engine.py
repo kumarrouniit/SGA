@@ -28,32 +28,90 @@ WORD_PATTERN = re.compile(r"\b[\w]+(?:['’][\w]+)*\b", re.UNICODE)
 SENTENCE_PATTERN = re.compile(r"[.!?]+(?:[\s\"')\]]+|$)")
 TOPIC_STOPWORDS = frozenset(
     {
-        "about", "after", "also", "and", "are", "best", "for", "from", "get",
-        "how", "into", "more", "our", "services", "that", "the", "their", "this",
-        "with", "your",
+        "about",
+        "after",
+        "also",
+        "and",
+        "are",
+        "best",
+        "for",
+        "from",
+        "get",
+        "how",
+        "into",
+        "more",
+        "our",
+        "services",
+        "that",
+        "the",
+        "their",
+        "this",
+        "with",
+        "your",
     }
 )
 INTENT_INDICATORS: dict[SearchIntent, tuple[str, ...]] = {
     "informational": (
-        "how to", "what is", "guide", "tips", "learn", "why", "explained",
+        "how to",
+        "what is",
+        "guide",
+        "tips",
+        "learn",
+        "why",
+        "explained",
     ),
     "navigational": (
-        "contact", "about us", "locations", "login", "hours", "directions",
+        "contact",
+        "about us",
+        "locations",
+        "login",
+        "hours",
+        "directions",
     ),
     "commercial": (
-        "best", "compare", "comparison", "review", "reviews", "top rated", "versus",
+        "best",
+        "compare",
+        "comparison",
+        "review",
+        "reviews",
+        "top rated",
+        "versus",
     ),
     "transactional": (
-        "buy", "order", "book", "schedule", "pricing", "quote", "purchase",
-        "sign up", "add to cart",
+        "buy",
+        "order",
+        "book",
+        "schedule",
+        "pricing",
+        "quote",
+        "purchase",
+        "sign up",
+        "add to cart",
     ),
 }
 CTA_INDICATORS = (
-    "contact us", "contact", "call now", "call", "book now", "book",
-    "schedule now", "schedule", "request a quote", "request service",
-    "request an appointment", "get an estimate", "get estimate", "get a quote",
-    "get started", "buy now", "buy", "shop now", "shop", "add to cart",
-    "sign up", "subscribe",
+    "contact us",
+    "contact",
+    "call now",
+    "call",
+    "book now",
+    "book",
+    "schedule now",
+    "schedule",
+    "request a quote",
+    "request service",
+    "request an appointment",
+    "get an estimate",
+    "get estimate",
+    "get a quote",
+    "get started",
+    "buy now",
+    "buy",
+    "shop now",
+    "shop",
+    "add to cart",
+    "sign up",
+    "subscribe",
 )
 WEAK_CTA_INDICATORS = ("learn more", "read more", "click here", "here")
 FindingStatus = Literal["verified", "advisory", "unverified"]
@@ -81,9 +139,7 @@ class OnPageContentEngine:
         intent_assessments: list[IntentAssessment] = []
 
         for page in pages:
-            page_statistics.append(
-                _page_statistics(page)
-            )
+            page_statistics.append(_page_statistics(page))
             self._analyze_page(page, options, findings, unavailable, timestamp)
             intent_assessments.append(
                 _intent_assessment(page, options.target_intent, findings, timestamp)
@@ -190,7 +246,9 @@ class OnPageContentEngine:
                 recommendation="Collect a successful authorized page extraction that records the main-content region.",
                 confidence=1.0,
                 rationale="An empty text field without extraction provenance cannot establish that the page itself is empty.",
-                limitations=["No page quality or content absence is inferred from missing extraction evidence."],
+                limitations=[
+                    "No page quality or content absence is inferred from missing extraction evidence."
+                ],
                 acceptance="Verify the crawler records a content region and its extracted text for this URL.",
                 discriminator="main-content-evidence",
                 timestamp=timestamp,
@@ -217,7 +275,9 @@ class OnPageContentEngine:
                 recommendation="Review the intended page content and extraction result; add or restore visible text only if appropriate for the page goal.",
                 confidence=0.98,
                 rationale="The finding is limited to the visible text extracted from the recorded content region.",
-                limitations=["Image-only, script-rendered, or otherwise non-text content may not be represented."],
+                limitations=[
+                    "Image-only, script-rendered, or otherwise non-text content may not be represented."
+                ],
                 acceptance="Confirm the intended visible content appears in the authorized rendered page and is represented by extraction.",
                 discriminator="main-content-empty",
                 timestamp=timestamp,
@@ -244,7 +304,9 @@ class OnPageContentEngine:
                     recommendation="Review whether this page should have a concise, accurate title in its document metadata.",
                     confidence=0.98,
                     rationale="This describes observed metadata only and does not predict search ranking.",
-                    limitations=["No ranking outcome or search-result presentation is inferred."],
+                    limitations=[
+                        "No ranking outcome or search-result presentation is inferred."
+                    ],
                     acceptance="Verify the intended document title is present and accurately describes the page.",
                     discriminator="title-missing",
                     timestamp=timestamp,
@@ -275,7 +337,9 @@ class OnPageContentEngine:
                     recommendation="Review the intended page structure and add a descriptive primary heading if appropriate.",
                     confidence=0.98,
                     rationale="This is a structural observation, not a claim of ranking impact.",
-                    limitations=["A missing H1 alone does not establish a ranking problem."],
+                    limitations=[
+                        "A missing H1 alone does not establish a ranking problem."
+                    ],
                     acceptance="Verify the intended primary heading is visible and represented as an H1.",
                     discriminator="h1-missing",
                     timestamp=timestamp,
@@ -305,9 +369,14 @@ class OnPageContentEngine:
                         recommendation="Manually verify that the title and primary heading describe the same page topic.",
                         confidence=0.62,
                         rationale="A deterministic token comparison found no overlap after generic terms were excluded.",
-                        limitations=["Token overlap is a coarse heuristic; synonyms, brand terms, and language differences can cause false positives."],
+                        limitations=[
+                            "Token overlap is a coarse heuristic; synonyms, brand terms, and language differences can cause false positives."
+                        ],
                         acceptance="A reviewer confirms the title and H1 accurately describe the same intended page.",
-                        discriminator="title-h1:" + _normalize(title) + ":" + _normalize(h1s[0]),
+                        discriminator="title-h1:"
+                        + _normalize(title)
+                        + ":"
+                        + _normalize(h1s[0]),
                         timestamp=timestamp,
                     )
         else:
@@ -319,7 +388,9 @@ class OnPageContentEngine:
 
         _analyze_topic_alignment(page, findings, unavailable, timestamp)
 
-        heading_texts = [item.text.strip() for item in page.heading_elements if item.text.strip()]
+        heading_texts = [
+            item.text.strip() for item in page.heading_elements if item.text.strip()
+        ]
         supporting_headings = [
             item.text.strip()
             for item in page.heading_elements
@@ -330,7 +401,10 @@ class OnPageContentEngine:
             page.heading_structure_available
             and word_count >= options.minimum_word_count
             and len(body_topics) >= 3
-            and not any(_topic_tokens(item).intersection(body_topics) for item in supporting_headings)
+            and not any(
+                _topic_tokens(item).intersection(body_topics)
+                for item in supporting_headings
+            )
         ):
             _add_finding(
                 findings,
@@ -341,15 +415,24 @@ class OnPageContentEngine:
                 justification="No extracted H2-H6 heading shares non-generic topic terms with the visible main-text sample.",
                 title="Supporting heading relevance review candidate",
                 evidence=[
-                    ("page.supporting_headings", json.dumps(supporting_headings[:20], ensure_ascii=True)),
-                    ("page.main_text_topic_sample", " ".join(sorted(body_topics))[:300]),
+                    (
+                        "page.supporting_headings",
+                        json.dumps(supporting_headings[:20], ensure_ascii=True),
+                    ),
+                    (
+                        "page.main_text_topic_sample",
+                        " ".join(sorted(body_topics))[:300],
+                    ),
                 ],
                 recommendation="Review whether descriptive subheadings would help readers scan the page's actual content.",
                 confidence=0.55,
                 rationale="Heading relevance is estimated using normalized token overlap and is not a ranking assessment.",
-                limitations=["A page can be clear without subheadings; synonyms, short headings, and specialized terminology may not share tokens."],
+                limitations=[
+                    "A page can be clear without subheadings; synonyms, short headings, and specialized terminology may not share tokens."
+                ],
                 acceptance="A human reader confirms the existing subheadings or an appropriately revised structure clearly organizes the page.",
-                discriminator="supporting-headings:" + _normalize("|".join(supporting_headings)),
+                discriminator="supporting-headings:"
+                + _normalize("|".join(supporting_headings)),
                 timestamp=timestamp,
             )
         repeated_headings = _repeated_values(heading_texts)
@@ -369,7 +452,9 @@ class OnPageContentEngine:
                 recommendation="Review whether repeated headings are intentional section labels or redundant content.",
                 confidence=0.96,
                 rationale="Heading text was normalized for Unicode compatibility and case-insensitive duplicate detection.",
-                limitations=["Repeated headings can be appropriate for repeated components or distinct sections."],
+                limitations=[
+                    "Repeated headings can be appropriate for repeated components or distinct sections."
+                ],
                 acceptance="Confirm repeated headings are intentional or revise them to distinguish their sections.",
                 discriminator="heading:" + normalized,
                 timestamp=timestamp,
@@ -391,16 +476,16 @@ class OnPageContentEngine:
                 recommendation="Review whether the page's current content is sufficient for its purpose; do not expand it solely to meet a word-count target.",
                 confidence=0.98,
                 rationale="This is a configurable review threshold, not a search-engine quality or ranking threshold.",
-                limitations=["Short content may fully satisfy a narrow page purpose; word count alone does not establish low quality."],
+                limitations=[
+                    "Short content may fully satisfy a narrow page purpose; word count alone does not establish low quality."
+                ],
                 acceptance="A human reviewer confirms the content serves the stated page purpose without padding.",
                 discriminator=f"thin:{word_count}:{options.minimum_word_count}",
                 timestamp=timestamp,
             )
 
         sentences = _sentences(text)
-        average_sentence_words = (
-            word_count / len(sentences) if sentences else 0.0
-        )
+        average_sentence_words = word_count / len(sentences) if sentences else 0.0
         if (
             sentences
             and average_sentence_words > options.maximum_average_sentence_words
@@ -415,12 +500,17 @@ class OnPageContentEngine:
                 title="Long sentence readability review candidate",
                 evidence=[
                     ("page.average_sentence_words", f"{average_sentence_words:.1f}"),
-                    ("analysis.maximum_average_sentence_words", f"{options.maximum_average_sentence_words:.1f}"),
+                    (
+                        "analysis.maximum_average_sentence_words",
+                        f"{options.maximum_average_sentence_words:.1f}",
+                    ),
                 ],
                 recommendation="Review sentence clarity and consider splitting sentences where doing so improves comprehension.",
                 confidence=0.75,
                 rationale="Sentence length is used as a configurable readability heuristic only.",
-                limitations=["Punctuation-based sentence segmentation is approximate and language-dependent; readability does not establish SEO performance."],
+                limitations=[
+                    "Punctuation-based sentence segmentation is approximate and language-dependent; readability does not establish SEO performance."
+                ],
                 acceptance="A human reader confirms that the page is clear for its intended audience.",
                 discriminator=f"sentences:{len(sentences)}:{round(average_sentence_words, 2)}",
                 timestamp=timestamp,
@@ -474,13 +564,18 @@ class OnPageContentEngine:
                     title=title,
                     evidence=[
                         ("analysis.page_goal", options.page_goal),
-                        ("page.cta_text_scope", "main visible text and internal link anchors"),
+                        (
+                            "page.cta_text_scope",
+                            "main visible text and internal link anchors",
+                        ),
                         ("page.cta_observation", observed),
                     ],
                     recommendation="Review whether a clear, accessible next step is appropriate for this stated page goal; replace generic wording only if a more specific action serves users.",
                     confidence=0.72,
                     rationale="CTA relevance is evaluated only because the request explicitly supplied a lead or purchase goal.",
-                    limitations=["The extractor may not capture icon-only controls, image text, or all interactive labels; absence is not proof no CTA exists."],
+                    limitations=[
+                        "The extractor may not capture icon-only controls, image text, or all interactive labels; absence is not proof no CTA exists."
+                    ],
                     acceptance="Verify the page presents an accessible next step consistent with its approved goal, or document why one is unnecessary.",
                     discriminator="cta:" + options.page_goal + ":" + observed,
                     timestamp=timestamp,
@@ -502,11 +597,7 @@ class OnPageContentEngine:
             (
                 "h1",
                 next(
-                    (
-                        item.text
-                        for item in page.heading_elements
-                        if item.tag == "h1"
-                    ),
+                    (item.text for item in page.heading_elements if item.tag == "h1"),
                     "",
                 ),
                 page.heading_structure_available,
@@ -546,7 +637,9 @@ class OnPageContentEngine:
                     recommendation=f"Review whether the supplied target keyword accurately represents the page; include it in the {placement} only if natural and useful.",
                     confidence=0.98,
                     rationale="Matching is case-insensitive and Unicode-normalized with word boundaries; no keyword-performance metric is inferred.",
-                    limitations=["Keyword placement is a review signal and is not a fixed ranking requirement."],
+                    limitations=[
+                        "Keyword placement is a review signal and is not a fixed ranking requirement."
+                    ],
                     acceptance=f"Confirm the page topic and decide whether a natural use of the target keyword in the {placement} improves clarity.",
                     discriminator=f"keyword:{_normalize(keyword)}:{placement}",
                     timestamp=timestamp,
@@ -566,14 +659,19 @@ class OnPageContentEngine:
                 title="Repeated target keyword review candidate",
                 evidence=[
                     ("analysis.target_keyword", keyword),
-                    ("page.keyword_occurrences", str(assessment.normalized_body_occurrences)),
+                    (
+                        "page.keyword_occurrences",
+                        str(assessment.normalized_body_occurrences),
+                    ),
                     ("page.word_count", str(assessment.body_word_count)),
                     ("analysis.repetition_review_ratio", f"{repetition_threshold:.3f}"),
                 ],
                 recommendation="Manually review whether repeated wording is natural and useful; do not remove text based only on a density ratio.",
                 confidence=0.98,
                 rationale="The threshold is explicitly configurable and flags text for human review rather than asserting an SEO penalty.",
-                limitations=["Keyword density is not treated as a ranking threshold; exact phrase counts do not establish manipulation."],
+                limitations=[
+                    "Keyword density is not treated as a ranking threshold; exact phrase counts do not establish manipulation."
+                ],
                 acceptance="A human editor confirms the target phrase is used naturally and accurately.",
                 discriminator=f"repetition:{_normalize(keyword)}:{assessment.normalized_body_occurrences}",
                 timestamp=timestamp,
@@ -587,9 +685,9 @@ class OnPageContentEngine:
         timestamp: datetime,
     ) -> None:
         groups: dict[str, list[tuple[PageEvidence, str]]] = defaultdict(list)
-        blocks_by_fingerprint: dict[
-            str, dict[str, tuple[PageEvidence, str]]
-        ] = defaultdict(dict)
+        blocks_by_fingerprint: dict[str, dict[str, tuple[PageEvidence, str]]] = (
+            defaultdict(dict)
+        )
         for page in pages:
             if not page.content_blocks_available:
                 _unavailable(
@@ -634,12 +732,17 @@ class OnPageContentEngine:
                     evidence=[
                         ("page.content_block_excerpt", excerpt[:180]),
                         ("page.local_occurrences", str(local_count)),
-                        ("page.other_matching_urls", ", ".join(other_urls)[:500] or "same page only"),
+                        (
+                            "page.other_matching_urls",
+                            ", ".join(other_urls)[:500] or "same page only",
+                        ),
                     ],
                     recommendation="Review the repeated paragraph in context; retain it if it serves a necessary repeated component, otherwise consider clarifying or consolidating it.",
                     confidence=0.95,
                     rationale="Duplicate detection uses exact equality after Unicode compatibility normalization, case folding, and whitespace normalization.",
-                    limitations=["Common legal, navigation, footer, or repeated-component text can be intentional; near-duplicate paraphrases are not classified."],
+                    limitations=[
+                        "Common legal, navigation, footer, or repeated-component text can be intentional; near-duplicate paraphrases are not classified."
+                    ],
                     acceptance="A reviewer confirms each repeated block is intentional or removes/revises only genuinely redundant copy.",
                     discriminator="block:" + fingerprint,
                     timestamp=timestamp,
@@ -658,9 +761,7 @@ class OnPageContentEngine:
                 if similarity < 0.9:
                     continue
                 near_duplicate_pairs += 1
-                discriminator = "near-block:" + ":".join(
-                    sorted((first[0], second[0]))
-                )
+                discriminator = "near-block:" + ":".join(sorted((first[0], second[0])))
                 for fingerprint in (first[0], second[0]):
                     for page, excerpt in blocks_by_fingerprint[fingerprint].values():
                         _add_finding(
@@ -679,7 +780,9 @@ class OnPageContentEngine:
                             recommendation="Review the paragraphs in full context; consolidate only if they repeat the same information unnecessarily.",
                             confidence=0.72,
                             rationale="The candidate uses deterministic token-set overlap on bounded excerpts.",
-                            limitations=["The short excerpt can hide differences later in a paragraph; repeated terminology or boilerplate may be intentional."],
+                            limitations=[
+                                "The short excerpt can hide differences later in a paragraph; repeated terminology or boilerplate may be intentional."
+                            ],
                             acceptance="A reviewer compares the full source paragraphs and confirms whether they provide distinct value.",
                             discriminator=discriminator,
                             timestamp=timestamp,
@@ -795,7 +898,11 @@ def _intent_assessment(
     strongest = max(counts, key=counts.__getitem__)
     competitor_score = counts[strongest]
     target_score = counts[target]
-    if strongest != target and competitor_score >= 2 and competitor_score >= target_score + 2:
+    if (
+        strongest != target
+        and competitor_score >= 2
+        and competitor_score >= target_score + 2
+    ):
         status = "review_candidate"
         explanation = (
             f"Observed {strongest} indicators ({competitor_score}) exceed "
@@ -816,7 +923,9 @@ def _intent_assessment(
             recommendation="Review whether the page format and next steps serve the supplied target intent.",
             confidence=0.6,
             rationale="The deterministic comparison counts only configured lexical indicators in supplied title, headings, and main text.",
-            limitations=["This does not identify actual user intent or live Google SERP intent; no SERP evidence was supplied."],
+            limitations=[
+                "This does not identify actual user intent or live Google SERP intent; no SERP evidence was supplied."
+            ],
             acceptance="A reviewer confirms the supplied target intent and whether the page content serves it.",
             discriminator=f"intent:{target}:{strongest}:{json.dumps(counts, sort_keys=True)}",
             timestamp=timestamp,
@@ -856,7 +965,9 @@ def _add_finding(
 ) -> None:
     finding_id = _stable_id(
         "ONPAGE",
-        json.dumps([rule_id, url, discriminator], ensure_ascii=True, separators=(",", ":")),
+        json.dumps(
+            [rule_id, url, discriminator], ensure_ascii=True, separators=(",", ":")
+        ),
     )
     finding = OnPageFinding(
         finding_id=finding_id,
@@ -920,11 +1031,7 @@ def _words(value: str) -> list[str]:
 
 
 def _sentences(value: str) -> list[str]:
-    return [
-        sentence
-        for sentence in SENTENCE_PATTERN.split(value)
-        if _words(sentence)
-    ]
+    return [sentence for sentence in SENTENCE_PATTERN.split(value) if _words(sentence)]
 
 
 def _normalized_occurrences(keyword: str, value: str) -> int:
@@ -971,11 +1078,7 @@ def _repeated_values(values: list[str]) -> dict[str, tuple[str, int]]:
             value,
             (previous[1] if previous else 0) + 1,
         )
-    return {
-        normalized: value
-        for normalized, value in groups.items()
-        if value[1] > 1
-    }
+    return {normalized: value for normalized, value in groups.items() if value[1] > 1}
 
 
 def _analyze_topic_alignment(
@@ -1053,7 +1156,9 @@ def _analyze_topic_alignment(
             recommendation="Manually verify that the page title, description, heading, and visible content accurately represent the same page purpose.",
             confidence=0.55,
             rationale="This is a bounded token-overlap heuristic over supplied text, not a semantic model or ranking test.",
-            limitations=["Synonyms, proper nouns, multilingual text, short content, and legitimate page structure can trigger false positives."],
+            limitations=[
+                "Synonyms, proper nouns, multilingual text, short content, and legitimate page structure can trigger false positives."
+            ],
             acceptance="A reviewer confirms the page label and visible content accurately describe the same intended topic.",
             discriminator=f"topic:{rule_id}:{_normalize(value)}",
             timestamp=timestamp,

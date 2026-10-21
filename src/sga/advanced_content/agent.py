@@ -206,7 +206,9 @@ def _bounded_evidence(
             "headings": page.headings[:20],
             "evidence_references": [text_ref, heading_ref],
         }
-        purpose = next((item for item in request.page_purposes if item.url == url), None)
+        purpose = next(
+            (item for item in request.page_purposes if item.url == url), None
+        )
         if purpose is not None:
             reference = f"page:{index}:purpose"
             references.add(reference)
@@ -265,17 +267,14 @@ def _bounded_evidence(
         pages.append(page_package)
     terms: list[str] = []
     if request.keyword_evidence is not None:
-        terms = [
-            item.keyword
-            for item in request.keyword_evidence.keywords[:20]
-        ]
-        terms.extend(item.main_topic for item in request.keyword_evidence.keyword_clusters[:20])
+        terms = [item.keyword for item in request.keyword_evidence.keywords[:20]]
+        terms.extend(
+            item.main_topic for item in request.keyword_evidence.keyword_clusters[:20]
+        )
         terms.extend(
             entity.label for entity in request.keyword_evidence.semantic_entities[:20]
         )
-        terms.extend(
-            gap.topic for gap in request.keyword_evidence.topic_gaps[:20]
-        )
+        terms.extend(gap.topic for gap in request.keyword_evidence.topic_gaps[:20])
         for entity in request.keyword_evidence.semantic_entities[:20]:
             references.add(f"m5:entity:{entity.entity_id}")
         for relationship in request.keyword_evidence.entity_relationships[:20]:
@@ -351,11 +350,19 @@ def _bounded_evidence(
                 for item in request.keyword_evidence.entity_relationships[:20]
             ],
             "topic_gaps": [
-                {"topic": item.topic, "page_urls": item.page_urls, "intent": item.intended_intent}
+                {
+                    "topic": item.topic,
+                    "page_urls": item.page_urls,
+                    "intent": item.intended_intent,
+                }
                 for item in request.keyword_evidence.topic_gaps[:20]
             ],
             "page_mappings": [
-                {"keyword": item.keyword, "page_url": item.page_url, "intent": item.intent_compatibility}
+                {
+                    "keyword": item.keyword,
+                    "page_url": item.page_url,
+                    "intent": item.intent_compatibility,
+                }
                 for item in request.keyword_evidence.page_mappings[:20]
             ],
         }

@@ -118,9 +118,7 @@ def _validate_source_schema(
 
     if "$ref" in schema:
         allowed_ref_keys = (
-            {"$ref", "$defs", "title", "description"}
-            if schema is root
-            else {"$ref"}
+            {"$ref", "$defs", "title", "description"} if schema is root else {"$ref"}
         )
         if not set(schema).issubset(allowed_ref_keys):
             raise ValueError("Reference schemas cannot contain sibling keywords")
@@ -218,9 +216,7 @@ def _normalize_const_keywords(schema: dict[str, Any]) -> dict[str, Any]:
         elif key == "items":
             normalized[key] = _normalize_const_keywords(value)
         elif key in {"anyOf", "oneOf"}:
-            normalized[key] = [
-                _normalize_const_keywords(variant) for variant in value
-            ]
+            normalized[key] = [_normalize_const_keywords(variant) for variant in value]
         else:
             normalized[key] = value
 

@@ -99,7 +99,8 @@ def test_coordination_lock_does_not_follow_symlinks(tmp_path: Path) -> None:
     lock_path = tmp_path / "service.lock"
     lock_path.symlink_to(target)
 
-    with pytest.raises(OSError), single_worker_operation(
-        Settings(coordination_lock_file=lock_path)
+    with (
+        pytest.raises(OSError),
+        single_worker_operation(Settings(coordination_lock_file=lock_path)),
     ):
         pytest.fail("lock path symlink must be rejected")

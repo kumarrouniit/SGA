@@ -72,7 +72,9 @@ class ModelRouter:
             )
         estimated_cost = spec.maximum_cost(estimated_input, output_tokens)
         if not isfinite(estimated_cost):
-            raise ClaudeBudgetExceededError("Unable to establish a finite Claude cost bound")
+            raise ClaudeBudgetExceededError(
+                "Unable to establish a finite Claude cost bound"
+            )
         request_limits = [
             request.request_cost_limit_usd,
             self.settings.claude_request_cost_limit_usd,
@@ -82,7 +84,9 @@ class ModelRouter:
         if request.remaining_audit_budget_usd is not None:
             request_limits.append(request.remaining_audit_budget_usd)
         if any(not isfinite(limit) or limit <= 0 for limit in request_limits):
-            raise ClaudeBudgetExceededError("Invalid Claude request or audit cost budget")
+            raise ClaudeBudgetExceededError(
+                "Invalid Claude request or audit cost budget"
+            )
         cost_limit = min(
             *request_limits,
         )
@@ -157,6 +161,3 @@ class ModelRouter:
 
 def get_model_spec(settings: Settings, tier: ModelTier) -> ModelSpec:
     return build_registry(settings)[tier]
-
-
-

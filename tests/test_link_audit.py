@@ -6,7 +6,8 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from pydantic import ValidationError
+from pydantic import AnyHttpUrl, TypeAdapter, ValidationError
+from starlette.types import Message, Receive, Scope, Send
 
 from sga.api import create_app
 from sga.config import Settings
@@ -30,6 +31,11 @@ from sga.link_audit.schemas import LinkAuditRequest, PageTopicMapping
 BASE = "https://guavatrees.com"
 STAMP = datetime(2026, 1, 1, tzinfo=UTC)
 ENGINE = LinkIntelligenceEngine()
+HTTP_URL_ADAPTER = TypeAdapter(AnyHttpUrl)
+
+
+def http_url(value: str) -> AnyHttpUrl:
+    return HTTP_URL_ADAPTER.validate_python(value)
 
 
 def link(
@@ -43,7 +49,7 @@ def link(
     title_text: str | None = None,
 ) -> LinkEvidence:
     return LinkEvidence(
-        url=destination,
+        url=http_url(destination),
         anchor_text=anchor,
         destination="internal",
         rel=rel or [],
@@ -66,9 +72,9 @@ def page(
 ) -> PageEvidence:
     url = path if path.startswith("https://") else f"{BASE}{path}"
     return PageEvidence(
-        final_url=url,
+        final_url=http_url(url),
         http_status=status,
-        requested_url=url,
+        requested_url=http_url(url),
         redirects=redirects or [],
         page_title=title or path.strip("/"),
         headings=[],
@@ -199,7 +205,7 @@ def test_anchor_classes_with_and_without_explicit_topic_mapping() -> None:
         data,
         mappings=[
             PageTopicMapping(
-                url=f"{BASE}/tree-pruning",
+                url=http_url(f"{BASE}/tree-pruning"),
                 keywords=["tree pruning"],
             )
         ],
@@ -243,9 +249,9 @@ def test_misleading_anchor_requires_explicit_conflicting_topic_evidence() -> Non
     result = audit(
         data,
         mappings=[
-            PageTopicMapping(url=f"{BASE}/oak-care", keywords=["oak care"]),
+            PageTopicMapping(url=http_url(f"{BASE}/oak-care"), keywords=["oak care"]),
             PageTopicMapping(
-                url=f"{BASE}/tree-removal",
+                url=http_url(f"{BASE}/tree-removal"),
                 keywords=["tree removal"],
             ),
         ],
@@ -337,8 +343,8 @@ def test_link_rel_attributes_are_preserved_without_dofollow_requirement() -> Non
 
 def test_redirect_trace_and_confirmed_404_reuse_m3_finding_ids() -> None:
     redirect = RedirectEvidence(
-        source_url=f"{BASE}/old",
-        destination_url=f"{BASE}/new",
+        source_url=http_url(f"{BASE}/old"),
+        destination_url=http_url(f"{BASE}/new"),
         status_code=301,
     )
     data = crawl(
@@ -638,17 +644,17 @@ def test_malformed_and_oversized_link_evidence_is_bounded() -> None:
 def test_request_body_limit_rejects_before_dispatch() -> None:
     called = False
 
-    async def app(scope: Any, receive: Any, send: Any) -> None:
+    async def app(scope: Scope, receive: Receive, send: Send) -> None:
         nonlocal called
         called = True
 
     middleware = LinkAuditBodyLimitMiddleware(app, max_bytes=10)
-    sent: list[dict[str, Any]] = []
+    sent: list[Message] = []
 
-    async def receive() -> dict[str, Any]:
+    async def receive() -> Message:
         return {"type": "http.request", "body": b"{}", "more_body": False}
 
-    async def send(message: dict[str, Any]) -> None:
+    async def send(message: Message) -> None:
         sent.append(message)
 
     asyncio.run(
@@ -665,6 +671,20 @@ def test_request_body_limit_rejects_before_dispatch() -> None:
     )
     assert not called
     assert sent[0]["status"] == 413
+
+
+def test_url_fixtures_validate_input_and_preserve_host_restrictions() -> None:
+    assert str(http_url(f"{BASE}/valid")) == f"{BASE}/valid"
+    for invalid in ("not a URL", 42, None):
+        with pytest.raises(ValidationError):
+            PageTopicMapping.model_validate({"url": invalid, "keywords": ["tree care"]})
+
+    external = link("https://outside.example/path")
+    result = audit(crawl([page("/source", [external])]))
+    assert result.observations == []
+    assert any(
+        check.check_id == "LINK_DESTINATION_URLS" for check in result.unavailable_checks
+    )
 
 
 def test_reports_escape_untrusted_markdown_and_write_all_outputs(

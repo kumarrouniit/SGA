@@ -31,20 +31,26 @@ def render_keyword_opportunities(audit: KeywordAuditResponse) -> str:
     ]
     for item in audit.keywords:
         origins = ", ".join(item.evidence_kinds)
-        page_urls = ", ".join(f"`{_inline(url)}`" for url in item.page_urls) or "not mapped"
+        page_urls = (
+            ", ".join(f"`{_inline(url)}`" for url in item.page_urls) or "not mapped"
+        )
         lines.append(
             f"| {_inline(item.keyword)} | {_inline(origins)} | {item.intent} | "
             f"{item.intent_evidence_sufficiency} | {page_urls} |"
         )
         for provenance in item.provenance[:5]:
-            page = f" on `{_inline(provenance.page_url)}`" if provenance.page_url else ""
+            page = (
+                f" on `{_inline(provenance.page_url)}`" if provenance.page_url else ""
+            )
             lines.append(
                 f"| ↳ {_inline(provenance.observed_text)} | "
                 f"{_inline(provenance.source_kind)} / {_inline(provenance.source_name)}"
                 f"{page} | | {provenance.evidence_status} | |"
             )
     if not audit.keywords:
-        lines.append("| No supported keyword candidates | — | unknown | insufficient | — |")
+        lines.append(
+            "| No supported keyword candidates | — | unknown | insufficient | — |"
+        )
     lines.extend(
         [
             "",
@@ -52,7 +58,9 @@ def render_keyword_opportunities(audit: KeywordAuditResponse) -> str:
             "",
         ]
     )
-    mapped = [item for item in audit.page_mappings if item.mapping_status == "candidate"]
+    mapped = [
+        item for item in audit.page_mappings if item.mapping_status == "candidate"
+    ]
     if not mapped:
         lines.extend(["No page mapping had sufficient matching evidence.", ""])
     else:
@@ -72,7 +80,9 @@ def render_keyword_opportunities(audit: KeywordAuditResponse) -> str:
             )
     lines.extend(["## Topic gaps and coverage assessments", ""])
     if not audit.topic_gaps:
-        lines.extend(["No explicit target topics were supplied for gap assessment.", ""])
+        lines.extend(
+            ["No explicit target topics were supplied for gap assessment.", ""]
+        )
     for gap in audit.topic_gaps:
         lines.extend(
             [
@@ -140,7 +150,9 @@ def render_keyword_implementation_plan(audit: KeywordAuditResponse) -> str:
         "",
     ]
     if not audit.findings:
-        lines.extend(["No implementation tasks are supported by the current evidence.", ""])
+        lines.extend(
+            ["No implementation tasks are supported by the current evidence.", ""]
+        )
     for index, finding in enumerate(audit.findings, start=1):
         lines.extend(
             [
@@ -178,7 +190,12 @@ def render_topic_cluster_plan(audit: KeywordAuditResponse) -> str:
         "",
     ]
     if not audit.topic_cluster_plans:
-        lines.extend(["No topic cluster plan was supported by the supplied topics and page evidence.", ""])
+        lines.extend(
+            [
+                "No topic cluster plan was supported by the supplied topics and page evidence.",
+                "",
+            ]
+        )
     for plan in audit.topic_cluster_plans:
         lines.extend(
             [
@@ -240,6 +257,8 @@ def write_keyword_reports(
 
 
 def _inline(value: str) -> str:
-    return escape(json.dumps(value, ensure_ascii=True), quote=False).replace(
-        "|", "&#124;"
-    ).replace("`", "&#96;")
+    return (
+        escape(json.dumps(value, ensure_ascii=True), quote=False)
+        .replace("|", "&#124;")
+        .replace("`", "&#96;")
+    )

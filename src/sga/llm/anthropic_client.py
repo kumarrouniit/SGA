@@ -132,10 +132,7 @@ class AnthropicClaudeClient:
             input_token_bound,
             decision.max_output_tokens,
         )
-        if (
-            not isfinite(maximum_cost)
-            or maximum_cost > decision.request_cost_limit_usd
-        ):
+        if not isfinite(maximum_cost) or maximum_cost > decision.request_cost_limit_usd:
             raise ClaudeBudgetExceededError(
                 "Conservative Claude request reservation exceeds the configured budget"
             )
@@ -200,7 +197,10 @@ class AnthropicClaudeClient:
                 self._log_failure(decision, retries, "connection", started)
                 raise ClaudeUnavailableError from exc
             except anthropic.APIStatusError as exc:
-                if exc.status_code in {500, 502, 503, 504, 529} and retries < self.settings.claude_max_retries:
+                if (
+                    exc.status_code in {500, 502, 503, 504, 529}
+                    and retries < self.settings.claude_max_retries
+                ):
                     await self._backoff(retries)
                     retries += 1
                     continue
@@ -369,11 +369,7 @@ class AnthropicClaudeClient:
             value = getattr(raw, name, None)
             if value is None and not required:
                 return 0
-            if (
-                not isinstance(value, int)
-                or isinstance(value, bool)
-                or value < 0
-            ):
+            if not isinstance(value, int) or isinstance(value, bool) or value < 0:
                 raise ModelOutputError(
                     f"Claude response contained invalid {name} usage"
                 )
@@ -476,8 +472,10 @@ class AnthropicClaudeClient:
 
 
 def estimate_input_chars(system: str, user: str, schema: type[BaseModel]) -> int:
-    return len(system) + len(user) + len(
-        json.dumps(schema.model_json_schema(), separators=(",", ":"))
+    return (
+        len(system)
+        + len(user)
+        + len(json.dumps(schema.model_json_schema(), separators=(",", ":")))
     )
 
 
@@ -488,8 +486,7 @@ def estimate_request_input_tokens(
 ) -> int:
     schema_text = json.dumps(schema, separators=(",", ":"), ensure_ascii=True)
     request_bytes = sum(
-        len(value.encode("utf-8"))
-        for value in (system, user, schema_text)
+        len(value.encode("utf-8")) for value in (system, user, schema_text)
     )
     return request_bytes + REQUEST_TOKEN_OVERHEAD
 

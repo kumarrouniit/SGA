@@ -212,7 +212,10 @@ class CompetitorIntelligenceEngine:
                         "OBSERVED_GAP"
                         if request.guava_crawl_evidence.crawl_coverage_complete
                         and {str(page.final_url) for page in selected_pages}
-                        == {str(page.final_url) for page in request.guava_crawl_evidence.pages}
+                        == {
+                            str(page.final_url)
+                            for page in request.guava_crawl_evidence.pages
+                        }
                         and competitor_page.extraction_complete
                         and all(page.main_content_available for page in selected_pages)
                         else "CANDIDATE_GAP"
@@ -399,7 +402,9 @@ class CompetitorIntelligenceEngine:
                     (
                         "candidate"
                         if not competitor_page.extraction_complete
-                        or not all(page.main_content_available for page in selected_pages)
+                        or not all(
+                            page.main_content_available for page in selected_pages
+                        )
                         else "observed"
                         if _contains_phrase(
                             normalized_competitor_text, normalized_service
@@ -414,7 +419,9 @@ class CompetitorIntelligenceEngine:
                     (
                         f"Target service “{service}” appears in a competitor record with incomplete extraction; this is not a confirmed comparison."
                         if not competitor_page.extraction_complete
-                        or not all(page.main_content_available for page in selected_pages)
+                        or not all(
+                            page.main_content_available for page in selected_pages
+                        )
                         else f"Target service “{service}” is evaluated only as an explicit phrase in the supplied page text."
                     ),
                     guava_refs,
@@ -425,7 +432,9 @@ class CompetitorIntelligenceEngine:
                 candidate.candidate_id,
                 competitor_page,
                 "heading_organization",
-                "observed" if competitor_headings and guava_headings else "not_assessed",
+                "observed"
+                if competitor_headings and guava_headings
+                else "not_assessed",
                 (
                     f"Supplied records contain {len(competitor_headings)} competitor headings "
                     f"and {len(guava_headings)} Guava Trees heading elements; this is a "
@@ -445,8 +454,7 @@ class CompetitorIntelligenceEngine:
                 (
                     f"Competitor supplied intent is {competitor_page.intent}; "
                     f"Guava Trees intent evidence is {', '.join(guava_intents)}."
-                    if competitor_page.intent != "unknown"
-                    and guava_intents
+                    if competitor_page.intent != "unknown" and guava_intents
                     else "Intent cannot be compared from the supplied records."
                 ),
                 guava_refs,
@@ -463,10 +471,7 @@ class CompetitorIntelligenceEngine:
                     "Guava Trees M6 page-type inference is "
                     + ", ".join(
                         sorted(
-                            {
-                                profile.inferred_page_type
-                                for profile in purpose_profiles
-                            }
+                            {profile.inferred_page_type for profile in purpose_profiles}
                         )
                     )
                     + ". Inferred page type is not a verified statement of intended purpose."
@@ -485,15 +490,13 @@ class CompetitorIntelligenceEngine:
                 competitor_page,
                 "technical_topics",
                 "observed"
-                if competitor_page.technical_topics
-                and matched_m5_entities
+                if competitor_page.technical_topics and matched_m5_entities
                 else "candidate"
                 if competitor_page.technical_topics
                 else "not_assessed",
                 (
                     "A competitor technical-topic annotation matches an M5 taxonomy entity observed on a selected Guava Trees page."
-                    if competitor_page.technical_topics
-                    and matched_m5_entities
+                    if competitor_page.technical_topics and matched_m5_entities
                     else "Competitor technical-topic annotations were supplied, but comparable M5 taxonomy evidence is missing."
                     if competitor_page.technical_topics
                     else "No competitor technical-topic annotations were supplied."
@@ -646,7 +649,9 @@ class CompetitorIntelligenceEngine:
                     f"{competitor_quality.long_sentence_count} long sentences, and "
                     f"estimated reading-ease {competitor_quality.estimated_reading_ease}; "
                     "Guava Trees M6 profiles have long-sentence counts "
-                    + ", ".join(str(profile.long_sentence_count) for profile in profile_list)
+                    + ", ".join(
+                        str(profile.long_sentence_count) for profile in profile_list
+                    )
                     + ". Methods are descriptive and approximate."
                     if available
                     else "Comparable complete competitor text and available M6 page metrics are required."
@@ -717,7 +722,11 @@ class CompetitorIntelligenceEngine:
                     status,
                     summary,
                     [
-                        *(reference for reference in guava_refs if reference.startswith("M2:")),
+                        *(
+                            reference
+                            for reference in guava_refs
+                            if reference.startswith("M2:")
+                        ),
                         *guava_ids,
                         *guava_refs,
                     ],
@@ -741,7 +750,9 @@ class CompetitorIntelligenceEngine:
             for profile in profile_list
             for topic in profile.missing_required_topics
         }
-        competitor_topics = {_normalize(topic) for topic in competitor_page.technical_topics}
+        competitor_topics = {
+            _normalize(topic) for topic in competitor_page.technical_topics
+        }
         topic_match = bool(
             competitor_topics
             & {_normalize(topic) for topic in m6_topics | m6_missing_topics}
@@ -784,7 +795,10 @@ class CompetitorIntelligenceEngine:
         }
         mappings_by_term: dict[str, list[KeywordPageMapping]] = {}
         for mapping in keyword.page_mappings:
-            if mapping.mapping_status == "candidate" and mapping.page_url in selected_urls:
+            if (
+                mapping.mapping_status == "candidate"
+                and mapping.page_url in selected_urls
+            ):
                 mappings_by_term.setdefault(_normalize(mapping.keyword), []).append(
                     mapping
                 )
@@ -792,9 +806,9 @@ class CompetitorIntelligenceEngine:
         for cluster in keyword.keyword_clusters:
             for term in {cluster.main_topic, *cluster.keywords}:
                 normalized_term = _normalize(term)
-                clusters_by_term.setdefault(normalized_term, {})[
-                    cluster.cluster_id
-                ] = cluster
+                clusters_by_term.setdefault(normalized_term, {})[cluster.cluster_id] = (
+                    cluster
+                )
         observations: list[ComparisonObservation] = []
         gaps: list[CompetitorGap] = []
         opportunities: list[CompetitorOpportunity] = []
@@ -1095,7 +1109,9 @@ class CompetitorIntelligenceEngine:
             else {}
         )
         target_queries = {
-            _normalize(item.query): f"QUERY:{item.source_name}:{item.observed_at.isoformat()}"
+            _normalize(
+                item.query
+            ): f"QUERY:{item.source_name}:{item.observed_at.isoformat()}"
             for item in request.target_query_intents
         }
         snippet_assessments = (
@@ -1167,9 +1183,7 @@ class CompetitorIntelligenceEngine:
                     [
                         *(f"M2:{url}" for url in sorted(page_urls)),
                         *(
-                            [
-                                f"M6:{request.advanced_content_evidence.audit_id}"
-                            ]
+                            [f"M6:{request.advanced_content_evidence.audit_id}"]
                             if request.advanced_content_evidence is not None
                             else []
                         ),
@@ -1247,10 +1261,7 @@ class CompetitorIntelligenceEngine:
             return None
 
         missing_categories = sorted(
-            {
-                relevant_categories[evidence.category]
-                for evidence in candidate_evidence
-            }
+            {relevant_categories[evidence.category] for evidence in candidate_evidence}
         )
         suffix = hashlib.sha256(
             (
@@ -1330,9 +1341,7 @@ class CompetitorIntelligenceEngine:
             priority_rationale="Comparable use-case coverage is not established by the supplied evidence.",
             confidence="insufficient",
             competitor_evidence_refs=[competitor_page.evidence_id],
-            guava_evidence_refs=[
-                f"M2:{page.final_url}" for page in selected_pages
-            ],
+            guava_evidence_refs=[f"M2:{page.final_url}" for page in selected_pages],
             acceptance_test=(
                 "An editor compares equivalent service scopes, confirms any use "
                 "case with Guava Trees first-party evidence, and does not reuse "
@@ -1511,7 +1520,10 @@ class CompetitorIntelligenceEngine:
                     "intent_alignment",
                     status,
                     summary,
-                    [*guava_refs, f"QUERY:{query.source_name}:{query.observed_at.isoformat()}"],
+                    [
+                        *guava_refs,
+                        f"QUERY:{query.source_name}:{query.observed_at.isoformat()}",
+                    ],
                 )
             )
         return rows
@@ -1544,8 +1556,7 @@ class CompetitorIntelligenceEngine:
         request: CompetitorAuditRequest,
     ) -> list[tuple[str, list[str]]]:
         topics: dict[str, tuple[str, list[str]]] = {
-            _normalize(term): (term, [])
-            for term in request.target_services
+            _normalize(term): (term, []) for term in request.target_services
         }
         if request.keyword_evidence is not None:
             for gap in request.keyword_evidence.topic_gaps:
@@ -1655,7 +1666,9 @@ class CompetitorIntelligenceEngine:
             classification = "insufficient_evidence"
             confidence = "insufficient"
             rationale = "One or more service, audience, market, or evidence-reference dimensions are missing."
-            limitations.append("Competitor qualification requires evidence for all three dimensions.")
+            limitations.append(
+                "Competitor qualification requires evidence for all three dimensions."
+            )
         elif profile.conflicting_claims:
             classification = "insufficient_evidence"
             confidence = "insufficient"
@@ -1667,12 +1680,16 @@ class CompetitorIntelligenceEngine:
                     for evidence_id in conflict.evidence_ids
                 }
             )
-            limitations.append("A human reviewer must resolve the cited conflicting profile claims.")
+            limitations.append(
+                "A human reviewer must resolve the cited conflicting profile claims."
+            )
         elif not claims_supported:
             classification = "insufficient_evidence"
             confidence = "insufficient"
             rationale = "One or more supplied service, audience, or market claims were not found in their cited page evidence."
-            limitations.append("Unsubstantiated profile attributes are not used to classify the candidate.")
+            limitations.append(
+                "Unsubstantiated profile attributes are not used to classify the candidate."
+            )
         elif all(dimensions):
             classification = "direct_competitor"
             confidence = "medium"

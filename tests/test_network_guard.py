@@ -96,7 +96,9 @@ def test_authorized_policy_still_blocks_other_dns_hosts(
 ) -> None:
     policy = _NetworkPolicy(allow_anthropic=True)
 
-    with pytest.raises(ExternalNetworkAccessBlocked, match="External DNS lookup blocked"):
+    with pytest.raises(
+        ExternalNetworkAccessBlocked, match="External DNS lookup blocked"
+    ):
         policy.resolve(socket.getaddrinfo, hostname, 443)
 
 
@@ -174,7 +176,10 @@ async def test_dotenv_api_key_cannot_enable_anthropic_network_access(
         encoding="utf-8",
     )
     for environment_name in list(os.environ):
-        if environment_name.startswith("SGA_") or environment_name == "ANTHROPIC_API_KEY":
+        if (
+            environment_name.startswith("SGA_")
+            or environment_name == "ANTHROPIC_API_KEY"
+        ):
             monkeypatch.delenv(environment_name, raising=False)
     monkeypatch.setattr(
         Settings,

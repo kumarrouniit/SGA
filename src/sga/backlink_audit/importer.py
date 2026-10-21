@@ -105,7 +105,9 @@ def _parse_json(text: str) -> list[dict[str, Any]]:
         if set(decoded) != {"observations"}:
             raise ValueError("JSON import must be an array or an observations object")
         decoded = decoded["observations"]
-    if not isinstance(decoded, list) or any(not isinstance(row, dict) for row in decoded):
+    if not isinstance(decoded, list) or any(
+        not isinstance(row, dict) for row in decoded
+    ):
         raise ValueError("JSON import observations must be an array of objects")
     if len(decoded) > MAX_RECORDS:
         raise ValueError(f"backlink import exceeds {MAX_RECORDS} records")

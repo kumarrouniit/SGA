@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from pydantic import ValidationError
+from pydantic import AnyHttpUrl, TypeAdapter, ValidationError
 
 from sga.api import create_app
 from sga.backlink_audit.engine import BacklinkIntelligenceEngine, _registrable_domain
@@ -20,12 +20,14 @@ from sga.backlink_audit.reports import (
     write_backlink_reports,
 )
 from sga.backlink_audit.schemas import (
+    AcquisitionMethod,
     BacklinkAuditRequest,
     BacklinkEvidence,
     BacklinkSnapshot,
     CompetitorBacklinkEvidence,
     ConfirmedRemovalEvidence,
     IndependentVerificationEvidence,
+    VerificationStatus,
 )
 from sga.config import Settings
 from sga.crawler.service import WebsiteCrawler
@@ -37,6 +39,7 @@ IMPORTED = datetime(2026, 10, 14, 10, 0, tzinfo=UTC)
 PREVIOUS = datetime(2026, 10, 13, 15, 0, tzinfo=UTC)
 CURRENT = datetime(2026, 10, 14, 11, 0, tzinfo=UTC)
 ENGINE = BacklinkIntelligenceEngine()
+HTTP_URL_ADAPTER = TypeAdapter(AnyHttpUrl)
 
 
 def backlink(
@@ -48,9 +51,9 @@ def backlink(
     observed: datetime = OBSERVED,
     imported: datetime = IMPORTED,
     provider: str = "provider-a",
-    verification_status: str = "provider_reported",
+    verification_status: VerificationStatus = "provider_reported",
     verification_evidence: IndependentVerificationEvidence | None = None,
-    method: str | None = None,
+    method: AcquisitionMethod | None = None,
     method_evidence: str | None = None,
     placement_key: str | None = None,
     image_link: bool = False,
@@ -60,9 +63,9 @@ def backlink(
     **extra,
 ) -> BacklinkEvidence:
     return BacklinkEvidence(
-        source_page_url=source,
+        source_page_url=HTTP_URL_ADAPTER.validate_python(source),
         source_referring_domain=source_domain,
-        destination_url=destination,
+        destination_url=HTTP_URL_ADAPTER.validate_python(destination),
         anchor_text=anchor,
         image_alt_text=image_alt,
         image_link=image_link,
@@ -95,16 +98,29 @@ def request(
 def test_anchor_reuse_and_rel_attribute_distributions() -> None:
     records = [
         backlink(anchor="Guava Trees", rel=[]),
-        backlink(source="https://blog.publisher.com/a", anchor="tree care", rel=["nofollow"]),
-        backlink(source="https://press.other.org/a", anchor="click here", rel=["sponsored", "ugc"]),
-        backlink(source="https://images.example.net/a", anchor=None, image_link=True, image_alt="tree pruning"),
+        backlink(
+            source="https://blog.publisher.com/a", anchor="tree care", rel=["nofollow"]
+        ),
+        backlink(
+            source="https://press.other.org/a",
+            anchor="click here",
+            rel=["sponsored", "ugc"],
+        ),
+        backlink(
+            source="https://images.example.net/a",
+            anchor=None,
+            image_link=True,
+            image_alt="tree pruning",
+        ),
     ]
     data = request(
         records,
         brand_names=["Guava Trees"],
         target_topic_mappings=[
             PageTopicMapping(
-                url="https://guavatrees.com/tree-care",
+                url=HTTP_URL_ADAPTER.validate_python(
+                    "https://guavatrees.com/tree-care"
+                ),
                 keywords=["tree care"],
             )
         ],
@@ -122,7 +138,10 @@ def test_anchor_reuse_and_rel_attribute_distributions() -> None:
     assert result.summary.attribute_counts["ordinary_followable"] == 2
     assert result.summary.attribute_counts["nofollow"] == 1
     assert result.summary.attribute_counts["combined_attributes"] == 1
-    assert next(item for item in result.observations if item.image_link).backlink_type == "image"
+    assert (
+        next(item for item in result.observations if item.image_link).backlink_type
+        == "image"
+    )
     assert result.observations[1].anchor_classification.relevance == "aligned"
 
 
@@ -132,7 +151,9 @@ def test_naked_empty_and_unmapped_descriptive_anchors_are_conservative() -> None
             [
                 backlink(anchor="https://publisher.example/article"),
                 backlink(source="https://blog.publisher.com/empty", anchor=None),
-                backlink(source="https://press.publisher.com/descriptive", anchor="oak care"),
+                backlink(
+                    source="https://press.publisher.com/descriptive", anchor="oak care"
+                ),
             ]
         )
     )
@@ -152,7 +173,9 @@ def test_naked_empty_and_unmapped_descriptive_anchors_are_conservative() -> None
 def test_exact_partial_classifications_require_mapping() -> None:
     records = [
         backlink(anchor="tree care"),
-        backlink(source="https://blog.publisher.com/2", anchor="professional tree care"),
+        backlink(
+            source="https://blog.publisher.com/2", anchor="professional tree care"
+        ),
     ]
     without_topics = ENGINE.analyze(request(records))
     assert all(
@@ -164,15 +187,16 @@ def test_exact_partial_classifications_require_mapping() -> None:
             records,
             target_topic_mappings=[
                 PageTopicMapping(
-                    url="https://guavatrees.com/tree-care",
+                    url=HTTP_URL_ADAPTER.validate_python(
+                        "https://guavatrees.com/tree-care"
+                    ),
                     keywords=["tree care"],
                 )
             ],
         )
     )
     assert {
-        item.anchor_classification.classification
-        for item in with_topics.observations
+        item.anchor_classification.classification for item in with_topics.observations
     } == {"exact_match", "partial_match"}
 
 
@@ -192,7 +216,8 @@ def test_public_suffix_grouping_handles_subdomains_and_multi_label_suffixes() ->
     )
     assert result.summary.unique_referring_domains == 2
     a_domain = next(
-        item for item in result.summary.referring_domains
+        item
+        for item in result.summary.referring_domains
         if item.referring_domain == "a.co.uk"
     )
     assert a_domain.backlink_records == 2
@@ -204,7 +229,9 @@ def test_only_qualifying_rel_tokens_change_followability_classification() -> Non
             [
                 backlink(rel=["dofollow", "noopener"]),
                 backlink(source="https://a.publisher.net/noopener", rel=["noopener"]),
-                backlink(source="https://b.publisher.net/mixed", rel=["nofollow", "noopener"]),
+                backlink(
+                    source="https://b.publisher.net/mixed", rel=["nofollow", "noopener"]
+                ),
             ]
         )
     )
@@ -272,7 +299,9 @@ def test_acquisition_method_requires_support_and_guest_post_stays_draft() -> Non
         publisher_evidence="Publisher-provided category record.",
     )
     result = ENGINE.analyze(request([evidence]))
-    guest = next(item for item in result.campaign_briefs if item.category == "guest_post")
+    guest = next(
+        item for item in result.campaign_briefs if item.category == "guest_post"
+    )
     assert guest.evidence_status == "evidence_backed"
     assert guest.publisher_leads == ["https://news.publisher.com/story/1"]
     assert guest.outreach_status == "draft_only"
@@ -292,12 +321,17 @@ def test_referring_domain_destination_provenance_and_duplicate_counts() -> None:
     assert result.summary.duplicate_records == 1
     assert result.summary.unique_referring_source_urls == 1
     assert result.summary.unique_referring_domains == 1
-    assert result.observations[0].observation_id == result.observations[1].observation_id
+    assert (
+        result.observations[0].observation_id == result.observations[1].observation_id
+    )
     assert result.observations[0].provider_name == "provider-a"
     assert result.observations[0].import_timestamp == IMPORTED
     assert result.observations[0].is_duplicate
     assert result.observations[0].duplicate_count == 2
-    assert result.summary.destinations[0].destination_url == "https://guavatrees.com/tree-care"
+    assert (
+        result.summary.destinations[0].destination_url
+        == "https://guavatrees.com/tree-care"
+    )
 
 
 def test_rejects_bad_destination_hosts_source_hosts_and_domain_claims() -> None:
@@ -349,7 +383,7 @@ def test_csv_import_handles_rel_and_optional_import_timestamp() -> None:
         "source_page_url,destination_url,anchor_text,rel_attributes,"
         "observation_timestamp,provider_name,data_origin\n"
         "https://news.publisher.com/a,https://guavatrees.com/tree-care,"
-        "tree care,\"nofollow sponsored\",2026-10-13T12:00:00Z,"
+        'tree care,"nofollow sponsored",2026-10-13T12:00:00Z,'
         "provider-a,provider_export\n"
     )
     rows = parse_backlink_import(
@@ -387,7 +421,9 @@ def test_import_caps_bytes_records_and_csv_field_size() -> None:
         parse_backlink_import(row.encode(), "csv")
 
 
-def test_snapshot_change_detection_and_complete_exports_do_not_alone_prove_lost() -> None:
+def test_snapshot_change_detection_and_complete_exports_do_not_alone_prove_lost() -> (
+    None
+):
     previous_record = backlink(
         observed=datetime(2026, 10, 12, 12, tzinfo=UTC),
         imported=PREVIOUS,
@@ -489,10 +525,14 @@ def test_confirmed_lost_requires_separate_direct_removal_evidence() -> None:
         ],
     )
     not_seen = ENGINE.analyze(
-        BacklinkAuditRequest(audited_at=AUDITED, current_snapshot=no_evidence, previous_snapshot=before)
+        BacklinkAuditRequest(
+            audited_at=AUDITED, current_snapshot=no_evidence, previous_snapshot=before
+        )
     )
     confirmed = ENGINE.analyze(
-        BacklinkAuditRequest(audited_at=AUDITED, current_snapshot=with_evidence, previous_snapshot=before)
+        BacklinkAuditRequest(
+            audited_at=AUDITED, current_snapshot=with_evidence, previous_snapshot=before
+        )
     )
     assert not_seen.snapshot_changes[0].state == "not_observed_in_latest_snapshot"
     assert confirmed.snapshot_changes[0].state == "confirmed_lost"
@@ -500,7 +540,10 @@ def test_confirmed_lost_requires_separate_direct_removal_evidence() -> None:
 
 def test_snapshot_reports_new_unchanged_and_destination_changes() -> None:
     baseline = [
-        backlink(placement_key="changed-destination", destination="https://guavatrees.com/old"),
+        backlink(
+            placement_key="changed-destination",
+            destination="https://guavatrees.com/old",
+        ),
         backlink(source="https://news.other.com/unchanged", placement_key="unchanged"),
     ]
     latest = [
@@ -612,7 +655,9 @@ def test_competitor_gaps_require_submitted_records_and_do_not_claim_relevance() 
     assert result.competitor_gaps[0].competitor_source_urls == [
         "https://resource.publisher.com/tree-care"
     ]
-    assert result.competitor_gaps[0].limitation.startswith("A competitor record documents")
+    assert result.competitor_gaps[0].limitation.startswith(
+        "A competitor record documents"
+    )
 
 
 def test_competitor_gap_with_no_relevance_evidence_is_not_claimed_relevant() -> None:
@@ -665,7 +710,10 @@ def test_report_files_are_written_from_validated_evidence_only(tmp_path: Path) -
     assert "generic strategy template" in paths["GUEST_POST_PLAN.md"].read_text()
     direct = ENGINE.analyze(request([backlink()]))
     written = write_backlink_reports(direct, tmp_path / "saved")
-    assert json.loads(written["external_backlink_audit.json"].read_text())["audit_id"] == direct.audit_id
+    assert (
+        json.loads(written["external_backlink_audit.json"].read_text())["audit_id"]
+        == direct.audit_id
+    )
 
 
 def test_api_offline_contract_and_body_limit_preserve_no_network_mode(
@@ -689,11 +737,14 @@ def test_api_offline_contract_and_body_limit_preserve_no_network_mode(
     body = response.json()
     assert body["summary"]["total_observed_records"] == 1
     assert body["observations"][0]["verification_status"] == "provider_reported"
-    assert client.post(
-        "/api/v1/seo/backlink-audit",
-        content=b" " * 10_000_001,
-        headers={"content-type": "application/json"},
-    ).status_code == 413
+    assert (
+        client.post(
+            "/api/v1/seo/backlink-audit",
+            content=b" " * 10_000_001,
+            headers={"content-type": "application/json"},
+        ).status_code
+        == 413
+    )
     deeply_nested = (
         '{"audited_at":"2026-10-14T12:00:00Z","observations":[],"extra":'
         + "[" * 33
@@ -701,11 +752,14 @@ def test_api_offline_contract_and_body_limit_preserve_no_network_mode(
         + "]" * 33
         + "}"
     )
-    assert client.post(
-        "/api/v1/seo/backlink-audit",
-        content=deeply_nested,
-        headers={"content-type": "application/json"},
-    ).status_code == 400
+    assert (
+        client.post(
+            "/api/v1/seo/backlink-audit",
+            content=deeply_nested,
+            headers={"content-type": "application/json"},
+        ).status_code
+        == 400
+    )
     assert client.get("/health").json() == {"status": "ok"}
 
 

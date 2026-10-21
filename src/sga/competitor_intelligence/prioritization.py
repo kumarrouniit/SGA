@@ -14,8 +14,7 @@ def prioritize_opportunities(
     if keyword is None:
         return response
     priorities = [
-        _prioritize(item, response, request, keyword)
-        for item in response.opportunities
+        _prioritize(item, response, request, keyword) for item in response.opportunities
     ]
     return response.model_copy(update={"opportunities": priorities})
 
@@ -77,10 +76,7 @@ def _prioritize(
         for item in request.candidates
         if item.candidate_id == opportunity.candidate_id
     )
-    source_pages = {
-        page.evidence_id: page
-        for page in candidate.pages
-    }
+    source_pages = {page.evidence_id: page for page in candidate.pages}
     evidence_complete = (
         request.guava_crawl_evidence.crawl_coverage_complete
         and {str(page.final_url) for page in request.guava_crawl_evidence.pages}
@@ -88,7 +84,8 @@ def _prioritize(
         and all(
             page.main_content_available
             for page in request.guava_crawl_evidence.pages
-            if str(page.final_url) in {str(url) for url in request.guava_service_page_urls}
+            if str(page.final_url)
+            in {str(url) for url in request.guava_service_page_urls}
         )
         and all(page.extraction_complete for page in candidate.pages)
         and any(

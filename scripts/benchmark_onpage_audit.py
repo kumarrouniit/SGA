@@ -59,7 +59,9 @@ def sample_evidence() -> CrawlResponse:
                 page_title="Tree care services",
                 meta_description="Tree care planning and service information.",
                 title_declarations=["Tree care services"],
-                meta_description_declarations=["Tree care planning and service information."],
+                meta_description_declarations=[
+                    "Tree care planning and service information."
+                ],
                 metadata_declarations_available=True,
                 headings=["Tree care", "Tree care", "Service planning"],
                 heading_elements=[

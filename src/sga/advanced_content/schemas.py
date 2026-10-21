@@ -151,7 +151,9 @@ class AdvancedContentAuditRequest(StrictModel):
     link_evidence: LinkAuditResponse | None = None
     keyword_evidence: KeywordAuditResponse | None = None
     page_purposes: list[PagePurpose] = Field(default_factory=list, max_length=10)
-    viewport_evidence: list[ViewportEvidence] = Field(default_factory=list, max_length=10)
+    viewport_evidence: list[ViewportEvidence] = Field(
+        default_factory=list, max_length=10
+    )
     snippet_evidence: list[SnippetEvidence] = Field(default_factory=list, max_length=10)
     engagement_evidence: list[EngagementEvidence] = Field(
         default_factory=list,
@@ -181,7 +183,9 @@ class AdvancedContentAuditRequest(StrictModel):
             *self.trust_evidence,
         ):
             if item.url not in page_urls:
-                raise ValueError("optional evidence must reference a supplied crawl page")
+                raise ValueError(
+                    "optional evidence must reference a supplied crawl page"
+                )
         crawl_time = self.crawl_evidence.completed_at
         if self.onpage_evidence is not None:
             if self.onpage_evidence.requested_url != self.crawl_evidence.requested_url:
@@ -194,15 +198,22 @@ class AdvancedContentAuditRequest(StrictModel):
             ):
                 raise ValueError("on-page findings must reference supplied crawl pages")
         if self.technical_evidence is not None:
-            if self.technical_evidence.requested_url != self.crawl_evidence.requested_url:
-                raise ValueError("technical context must match the primary crawl request")
+            if (
+                self.technical_evidence.requested_url
+                != self.crawl_evidence.requested_url
+            ):
+                raise ValueError(
+                    "technical context must match the primary crawl request"
+                )
             if crawl_time and self.technical_evidence.audited_at < crawl_time:
                 raise ValueError("technical audit predates the primary crawl")
             if any(
                 finding.affected_url not in page_urls
                 for finding in self.technical_evidence.findings
             ):
-                raise ValueError("technical findings must reference supplied crawl pages")
+                raise ValueError(
+                    "technical findings must reference supplied crawl pages"
+                )
         if self.link_evidence is not None:
             if self.link_evidence.requested_url != self.crawl_evidence.requested_url:
                 raise ValueError("link context must match the primary crawl request")
@@ -214,14 +225,17 @@ class AdvancedContentAuditRequest(StrictModel):
             for observation in self.link_evidence.observations:
                 source_page = page_by_url.get(observation.source_url)
                 if source_page is None:
-                    raise ValueError("link observations must originate on supplied crawl pages")
+                    raise ValueError(
+                        "link observations must originate on supplied crawl pages"
+                    )
                 if observation.provenance.page_fetched_at != source_page.fetched_at:
-                    raise ValueError("link observation timestamp does not match the primary crawl")
-                if (
-                    crawl_time
-                    and observation.provenance.crawl_timestamp != crawl_time
-                ):
-                    raise ValueError("link observation crawl timestamp does not match the primary crawl")
+                    raise ValueError(
+                        "link observation timestamp does not match the primary crawl"
+                    )
+                if crawl_time and observation.provenance.crawl_timestamp != crawl_time:
+                    raise ValueError(
+                        "link observation crawl timestamp does not match the primary crawl"
+                    )
         if self.keyword_evidence is not None:
             if self.keyword_evidence.requested_url != self.crawl_evidence.requested_url:
                 raise ValueError("keyword context must match the primary crawl request")
@@ -232,7 +246,9 @@ class AdvancedContentAuditRequest(StrictModel):
                 for item in self.keyword_evidence.page_mappings
                 for url in (item.page_url,)
             ):
-                raise ValueError("keyword page mappings must reference supplied crawl pages")
+                raise ValueError(
+                    "keyword page mappings must reference supplied crawl pages"
+                )
             keyword_urls = [
                 *(
                     url

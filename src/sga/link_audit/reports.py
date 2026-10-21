@@ -111,8 +111,7 @@ def render_report(audit: LinkAuditResponse) -> str:
         )
         refs = finding.evidence_references
         lines.extend(
-            f"  - Link observation `{_inline(item)}`"
-            for item in refs.observation_ids
+            f"  - Link observation `{_inline(item)}`" for item in refs.observation_ids
         )
         lines.extend(
             f"  - Existing M3 finding `{_inline(item)}`"
@@ -251,6 +250,8 @@ def generate_reports_from_evidence(
 
 
 def _inline(value: str) -> str:
-    return escape(json.dumps(value, ensure_ascii=True), quote=False).replace(
-        "|", "&#124;"
-    ).replace("`", "&#96;")
+    return (
+        escape(json.dumps(value, ensure_ascii=True), quote=False)
+        .replace("|", "&#124;")
+        .replace("`", "&#96;")
+    )

@@ -52,9 +52,17 @@ CAMPAIGN_TEMPLATES: tuple[tuple[OpportunityCategory, str, AcquisitionMethod], ..
     ("original_technical_research", "Original technical research", "original_research"),
     ("first_party_case_study", "First-party case study", "case_study"),
     ("verified_partnership", "Verified partnership research", "partnership"),
-    ("legitimate_business_directory", "Legitimate business-directory research", "directory"),
+    (
+        "legitimate_business_directory",
+        "Legitimate business-directory research",
+        "directory",
+    ),
     ("unlinked_brand_mention", "Unlinked brand-mention research", "brand_mention"),
-    ("podcast_or_expert_contribution", "Podcast or expert contribution", "podcast_or_expert"),
+    (
+        "podcast_or_expert_contribution",
+        "Podcast or expert contribution",
+        "podcast_or_expert",
+    ),
 )
 CAMPAIGN_CONTENT = {
     "guest_post": "Prepare a genuinely useful, publication-specific draft only after an editor and current publisher guidelines are independently reviewed.",
@@ -94,10 +102,13 @@ class BacklinkIntelligenceEngine:
         self.approved_destination_hosts = frozenset(
             host.casefold() for host in approved_destination_hosts
         )
-        if not self.approved_destination_hosts or not self.approved_destination_hosts.issubset(
-            ALLOWED_HOSTS
+        if (
+            not self.approved_destination_hosts
+            or not self.approved_destination_hosts.issubset(ALLOWED_HOSTS)
         ):
-            raise ValueError("approved backlink destination hosts must use the M2 allowlist")
+            raise ValueError(
+                "approved backlink destination hosts must use the M2 allowlist"
+            )
 
     def analyze(self, request: BacklinkAuditRequest) -> BacklinkAuditResponse:
         records = list(request.observations or [])
@@ -110,8 +121,13 @@ class BacklinkIntelligenceEngine:
             self._validate_removals(request.current_snapshot)
         for mapping in request.target_topic_mappings:
             host = (mapping.url.host or "").casefold()
-            if mapping.url.scheme != "https" or host not in self.approved_destination_hosts:
-                raise ValueError("topic mapping URL is not an approved HTTPS Guava Trees host")
+            if (
+                mapping.url.scheme != "https"
+                or host not in self.approved_destination_hosts
+            ):
+                raise ValueError(
+                    "topic mapping URL is not an approved HTTPS Guava Trees host"
+                )
             if mapping.url.port not in (None, 443):
                 raise ValueError("topic mapping URL must use the default HTTPS port")
         self._validate_records(records, request.competitor_observations)
@@ -120,7 +136,9 @@ class BacklinkIntelligenceEngine:
             self._analyze_record(item, topic_lookup, request.brand_names)
             for item in records
         ]
-        signature_counts = Counter(_record_signature(item) for item in audited_observations)
+        signature_counts = Counter(
+            _record_signature(item) for item in audited_observations
+        )
         audited_observations = [
             item.model_copy(
                 update={
@@ -160,7 +178,9 @@ class BacklinkIntelligenceEngine:
         campaigns = _campaigns(audited_observations, request.target_topic_mappings)
         material = {
             "records": [item.model_dump(mode="json") for item in audited_observations],
-            "competitors": [item.model_dump(mode="json") for item in competitor_records],
+            "competitors": [
+                item.model_dump(mode="json") for item in competitor_records
+            ],
             "changes": [item.model_dump(mode="json") for item in changes],
         }
         audit_id = _stable_id("BACKLINK-AUDIT", _json(material))
@@ -208,10 +228,14 @@ class BacklinkIntelligenceEngine:
                 or parts.hostname not in self.approved_destination_hosts
                 or parts.port not in (None, 443)
             ):
-                raise ValueError("destination URL is not an approved HTTPS Guava Trees host")
+                raise ValueError(
+                    "destination URL is not an approved HTTPS Guava Trees host"
+                )
             source_host = (record.source_page_url.host or "").casefold()
             if _is_approved_site_host(source_host, self.approved_destination_hosts):
-                raise ValueError("backlink source URL must be external to approved destinations")
+                raise ValueError(
+                    "backlink source URL must be external to approved destinations"
+                )
             if record.source_referring_domain:
                 reported_domain = record.source_referring_domain.casefold().rstrip(".")
                 if reported_domain not in {
@@ -224,9 +248,13 @@ class BacklinkIntelligenceEngine:
         for record in competitors:
             competitor_host = (record.destination_url.host or "").casefold()
             if _is_approved_site_host(competitor_host, self.approved_destination_hosts):
-                raise ValueError("competitor evidence must identify a non-Guava Trees destination")
+                raise ValueError(
+                    "competitor evidence must identify a non-Guava Trees destination"
+                )
             if not competitor_host:
-                raise ValueError("competitor evidence requires a public destination hostname")
+                raise ValueError(
+                    "competitor evidence requires a public destination hostname"
+                )
             if _is_approved_site_host(
                 (record.source_page_url.host or "").casefold(),
                 self.approved_destination_hosts,
@@ -305,9 +333,7 @@ def _audited_record(
     registrable = _registrable_domain(host)
     normalized_rel = _normalize_rel(record.rel_attributes)
     label = record.anchor_text or record.image_alt_text or ""
-    destination_facts = {
-        destination: _destination_facts(destination, {}, topics)
-    }
+    destination_facts = {destination: _destination_facts(destination, {}, topics)}
     anchor = _classify_anchor(
         label,
         record.anchor_text or "",
@@ -633,7 +659,9 @@ def _compare_snapshots(previous, current):
                 ) in confirmed
                 state = (
                     "confirmed_lost"
-                    if is_confirmed and previous.export_complete and current.export_complete
+                    if is_confirmed
+                    and previous.export_complete
+                    and current.export_complete
                     else "not_observed_in_latest_snapshot"
                 )
                 output.append(
@@ -666,13 +694,19 @@ def _compare_snapshots(previous, current):
                     "Multiple placements share a source/provider key; matching is ambiguous without a stable placement key.",
                 )
             )
-    return sorted(output, key=lambda item: (item.source_page_url, item.state, item.change_id))
+    return sorted(
+        output, key=lambda item: (item.source_page_url, item.state, item.change_id)
+    )
 
 
-def _group_comparison(records: list[BacklinkEvidence]) -> dict[tuple[str, str, str], list[BacklinkEvidence]]:
+def _group_comparison(
+    records: list[BacklinkEvidence],
+) -> dict[tuple[str, str, str], list[BacklinkEvidence]]:
     groups: dict[tuple[str, str, str], list[BacklinkEvidence]] = defaultdict(list)
     for record in records:
-        source = _normalize_url(str(record.source_page_url)) or str(record.source_page_url)
+        source = _normalize_url(str(record.source_page_url)) or str(
+            record.source_page_url
+        )
         key = record.placement_key or ""
         groups[(source, record.provider_name, key)].append(record)
     for items in groups.values():
@@ -789,15 +823,23 @@ def _findings(observations):
     groups: dict[str, list[BacklinkObservation]] = defaultdict(list)
     if any(item.verification_status == "provider_reported" for item in observations):
         groups["BACKLINK_PROVIDER_REPORTED_ONLY"] = [
-            item for item in observations if item.verification_status == "provider_reported"
+            item
+            for item in observations
+            if item.verification_status == "provider_reported"
         ]
-    if any(item.anchor_classification.classification == "empty" for item in observations):
+    if any(
+        item.anchor_classification.classification == "empty" for item in observations
+    ):
         groups["BACKLINK_MISSING_ANCHOR"] = [
-            item for item in observations if item.anchor_classification.classification == "empty"
+            item
+            for item in observations
+            if item.anchor_classification.classification == "empty"
         ]
     if any(item.acquisition_method in (None, "unknown") for item in observations):
         groups["BACKLINK_ACQUISITION_METHOD_UNKNOWN"] = [
-            item for item in observations if item.acquisition_method in (None, "unknown")
+            item
+            for item in observations
+            if item.acquisition_method in (None, "unknown")
         ]
     titles = {
         "BACKLINK_PROVIDER_REPORTED_ONLY": "Provider-reported links are not independently verified",
@@ -855,9 +897,7 @@ def _campaigns(observations, mappings: list[PageTopicMapping]) -> list[CampaignB
         ]
         if category == "broken_link_replacement":
             evidence_records = []
-        mapped_destinations = {
-            _normalize_url(str(mapping.url)) for mapping in mappings
-        }
+        mapped_destinations = {_normalize_url(str(mapping.url)) for mapping in mappings}
         destination = next(
             (url for url in destinations if url in mapped_destinations),
             destinations[0] if destinations else None,
@@ -879,7 +919,9 @@ def _campaigns(observations, mappings: list[PageTopicMapping]) -> list[CampaignB
                 category=category,
                 title=title,
                 evidence_status=(
-                    "evidence_backed" if evidence_records else "generic_strategy_template"
+                    "evidence_backed"
+                    if evidence_records
+                    else "generic_strategy_template"
                 ),
                 source_evidence_ids=evidence_ids,
                 publisher_leads=publishers,
@@ -920,13 +962,9 @@ def _registrable_domain(host: str) -> str:
 
 
 def _is_approved_site_host(host: str, approved_hosts: frozenset[str]) -> bool:
-    approved_domains = {
-        allowed.removeprefix("www.")
-        for allowed in approved_hosts
-    }
+    approved_domains = {allowed.removeprefix("www.") for allowed in approved_hosts}
     return any(
-        host == domain or host.endswith(f".{domain}")
-        for domain in approved_domains
+        host == domain or host.endswith(f".{domain}") for domain in approved_domains
     )
 
 

@@ -12,6 +12,7 @@ from pydantic import BaseModel, SecretStr
 
 from sga.api import create_app
 from sga.config import Settings
+from sga.llm.budget import AuditBudget
 from sga.llm.schemas import (
     ClaudeCompletion,
     ClaudeTelemetry,
@@ -31,8 +32,9 @@ class MockClaudeClient:
         user: str,
         response_schema: type[BaseModel],
         decision: RoutingDecision,
+        budget: AuditBudget | None = None,
     ) -> ClaudeCompletion:
-        _ = system, user, response_schema
+        _ = system, user, response_schema, budget
         payload = {
             "summary": "Only supplied evidence was reviewed.",
             "findings": [

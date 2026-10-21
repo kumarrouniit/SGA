@@ -108,9 +108,7 @@ class AuditBudget:
     @property
     def remaining_usd(self) -> float:
         with self.coordinator._lock:
-            local_remaining = (
-                self.limit_usd - self._spent_usd - self._reserved_usd
-            )
+            local_remaining = self.limit_usd - self._spent_usd - self._reserved_usd
             shared_remaining = (
                 self.coordinator.limit_usd
                 - self.coordinator._spent_usd

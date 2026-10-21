@@ -80,19 +80,26 @@ class KeywordEvidence(StrictModel):
 
     @model_validator(mode="after")
     def validate_evidence_kind(self) -> "KeywordEvidence":
-        if self.evidence_kind == "analyst_supplied" and self.evidence_status != "unverified":
+        if (
+            self.evidence_kind == "analyst_supplied"
+            and self.evidence_status != "unverified"
+        ):
             raise ValueError("analyst-supplied keywords cannot be marked verified")
         return self
 
 
 class TargetTopic(StrictModel):
     topic: str = Field(min_length=1, max_length=MAX_TOPIC_TEXT)
-    related_topics: list[Annotated[str, Field(min_length=1, max_length=MAX_TOPIC_TEXT)]] = Field(
+    related_topics: list[
+        Annotated[str, Field(min_length=1, max_length=MAX_TOPIC_TEXT)]
+    ] = Field(
         default_factory=list,
         max_length=20,
     )
     intended_intent: SearchIntent | None = None
-    business_relevance: Literal["high", "medium", "low", "not_assessed"] = "not_assessed"
+    business_relevance: Literal["high", "medium", "low", "not_assessed"] = (
+        "not_assessed"
+    )
     rationale: str | None = Field(default=None, max_length=500)
 
 
@@ -126,7 +133,9 @@ class SearchQueryPageEvidence(StrictModel):
     @classmethod
     def reject_credentials(cls, value: AnyHttpUrl) -> AnyHttpUrl:
         if value.username is not None or value.password is not None:
-            raise ValueError("search-console evidence URLs must not contain credentials")
+            raise ValueError(
+                "search-console evidence URLs must not contain credentials"
+            )
         return value
 
 
@@ -143,15 +152,23 @@ class KeywordAuditRequest(StrictModel):
     audited_at: datetime
     crawl_evidence: CrawlResponse | None = None
     crawl_request: CrawlRequest | None = None
-    keyword_evidence: list[KeywordEvidence] = Field(default_factory=list, max_length=MAX_KEYWORDS)
+    keyword_evidence: list[KeywordEvidence] = Field(
+        default_factory=list, max_length=MAX_KEYWORDS
+    )
     target_topics: list[TargetTopic] = Field(default_factory=list, max_length=100)
-    page_topic_mappings: list[PageTopicMapping] = Field(default_factory=list, max_length=MAX_PAGES)
-    page_purposes: list[PagePurposeEvidence] = Field(default_factory=list, max_length=MAX_PAGES)
+    page_topic_mappings: list[PageTopicMapping] = Field(
+        default_factory=list, max_length=MAX_PAGES
+    )
+    page_purposes: list[PagePurposeEvidence] = Field(
+        default_factory=list, max_length=MAX_PAGES
+    )
     search_query_page_evidence: list[SearchQueryPageEvidence] = Field(
         default_factory=list,
         max_length=MAX_KEYWORDS,
     )
-    entity_taxonomy: list[EntityTaxonomyEntry] = Field(default_factory=list, max_length=100)
+    entity_taxonomy: list[EntityTaxonomyEntry] = Field(
+        default_factory=list, max_length=100
+    )
     brand_names: list[Annotated[str, Field(min_length=1, max_length=100)]] = Field(
         default_factory=list,
         max_length=20,
@@ -200,12 +217,7 @@ class KeywordAuditRequest(StrictModel):
             for url in _crawl_urls(self.crawl_evidence):
                 _require_approved_url(url)
         approved_pages = (
-            {
-                _canonical_url(str(page.final_url))
-                for page in pages
-            }
-            if pages
-            else set()
+            {_canonical_url(str(page.final_url)) for page in pages} if pages else set()
         )
         for mapping in self.page_topic_mappings:
             _require_approved_url(str(mapping.url))
@@ -219,7 +231,9 @@ class KeywordAuditRequest(StrictModel):
             for url in record.page_urls:
                 _require_approved_url(str(url))
                 if pages and _canonical_url(str(url)) not in approved_pages:
-                    raise ValueError("keyword evidence URLs must reference crawled pages")
+                    raise ValueError(
+                        "keyword evidence URLs must reference crawled pages"
+                    )
         for record in self.search_query_page_evidence:
             _require_approved_url(str(record.page_url))
             if pages and _canonical_url(str(record.page_url)) not in approved_pages:
@@ -410,7 +424,9 @@ class KeywordAuditResponse(StrictModel):
     keyword_clusters: list[KeywordCluster] = Field(max_length=MAX_KEYWORDS)
     page_mappings: list[KeywordPageMapping] = Field(max_length=MAX_KEYWORDS * MAX_PAGES)
     semantic_entities: list[SemanticEntity] = Field(max_length=500)
-    model_inferred_entity_candidates: list[ModelInferredEntityCandidate] = Field(max_length=100)
+    model_inferred_entity_candidates: list[ModelInferredEntityCandidate] = Field(
+        max_length=100
+    )
     entity_relationships: list[EntityRelationship] = Field(max_length=2000)
     topic_gaps: list[TopicGap] = Field(max_length=500)
     topic_cluster_plans: list[TopicClusterPlan] = Field(max_length=100)

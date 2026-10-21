@@ -7,6 +7,8 @@ import time
 import tracemalloc
 from datetime import UTC, datetime
 
+from pydantic import AnyHttpUrl, TypeAdapter
+
 from sga.crawler.schemas import CrawlResponse, LinkEvidence, PageEvidence
 from sga.link_audit.engine import LinkIntelligenceEngine
 from sga.link_audit.schemas import LinkAuditRequest
@@ -16,6 +18,7 @@ PAGE_COUNT = 10
 LINKS_PER_PAGE = 200
 BASE_URL = "https://guavatrees.com"
 TIMESTAMP = datetime(2026, 1, 1, tzinfo=UTC)
+HTTP_URL_ADAPTER = TypeAdapter(AnyHttpUrl)
 
 
 def benchmark_crawl() -> CrawlResponse:
@@ -23,7 +26,9 @@ def benchmark_crawl() -> CrawlResponse:
     for source_index in range(PAGE_COUNT):
         links = [
             LinkEvidence(
-                url=f"{BASE_URL}/page-{(source_index + link_index + 1) % PAGE_COUNT}",
+                url=HTTP_URL_ADAPTER.validate_python(
+                    f"{BASE_URL}/page-{(source_index + link_index + 1) % PAGE_COUNT}"
+                ),
                 anchor_text=f"Tree care page {(source_index + link_index + 1) % PAGE_COUNT}",
                 destination="internal",
                 rel=[],
@@ -33,7 +38,9 @@ def benchmark_crawl() -> CrawlResponse:
         ]
         pages.append(
             PageEvidence(
-                final_url=f"{BASE_URL}/page-{source_index}",
+                final_url=HTTP_URL_ADAPTER.validate_python(
+                    f"{BASE_URL}/page-{source_index}"
+                ),
                 http_status=200,
                 page_title=f"Tree care page {source_index}",
                 headings=[f"Tree care heading {source_index}"],
@@ -83,10 +90,7 @@ def main() -> None:
     print(f"Python: {sys.version.split()[0]}")
     print(f"Platform: {platform.platform()}")
     print(f"Processor: {platform.processor() or 'not reported'}")
-    print(
-        f"Input: {PAGE_COUNT} pages, "
-        f"{PAGE_COUNT * LINKS_PER_PAGE} internal links"
-    )
+    print(f"Input: {PAGE_COUNT} pages, {PAGE_COUNT * LINKS_PER_PAGE} internal links")
     print(f"Iterations: {ITERATIONS}")
     print(f"Median: {statistics.median(durations) * 1000:.2f} ms")
     print(f"P95: {p95 * 1000:.2f} ms")

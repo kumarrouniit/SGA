@@ -12,12 +12,15 @@ OPPORTUNITY_PLAN = "COMPETITOR_OPPORTUNITY_PLAN.md"
 
 
 def render_audit_json(audit: CompetitorAuditResponse) -> str:
-    return json.dumps(
-        audit.model_dump(mode="json"),
-        ensure_ascii=True,
-        indent=2,
-        sort_keys=True,
-    ) + "\n"
+    return (
+        json.dumps(
+            audit.model_dump(mode="json"),
+            ensure_ascii=True,
+            indent=2,
+            sort_keys=True,
+        )
+        + "\n"
+    )
 
 
 def render_comparison_report(audit: CompetitorAuditResponse) -> str:

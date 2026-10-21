@@ -344,7 +344,9 @@ def test_incomplete_redirect_trace_is_unverified() -> None:
                     redirects=[
                         RedirectEvidence(
                             source_url=any_http_url("https://guavatrees.com/old"),
-                            destination_url=any_http_url("https://guavatrees.com/middle"),
+                            destination_url=any_http_url(
+                                "https://guavatrees.com/middle"
+                            ),
                             status_code=301,
                         )
                     ],
@@ -464,9 +466,7 @@ def test_api_requires_exactly_one_source() -> None:
 
 
 def test_api_rejects_malformed_crawl_evidence_with_422() -> None:
-    response = TestClient(
-        create_app(Settings())
-    ).post(
+    response = TestClient(create_app(Settings())).post(
         "/api/v1/seo/technical-audit",
         json={
             "crawl_evidence": {

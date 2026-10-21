@@ -137,7 +137,9 @@ def test_configured_system_status_does_not_make_paid_request() -> None:
 
 
 @pytest.mark.parametrize("http_status", [404, 500, 503])
-def test_verified_http_status_analysis_uses_deterministic_python(http_status: int) -> None:
+def test_verified_http_status_analysis_uses_deterministic_python(
+    http_status: int,
+) -> None:
     client = FakeClaudeClient()
     response = TestClient(create_app(Settings(), client)).post(
         "/api/v1/seo/analyze",
@@ -179,7 +181,9 @@ def test_validation_failure_escalates_once_and_tracks_actual_spend() -> None:
             decision: RoutingDecision,
             budget: AuditBudget | None = None,
         ) -> ClaudeCompletion:
-            self.result = {"invalid": "first response"} if not self.calls else valid_analysis()
+            self.result = (
+                {"invalid": "first response"} if not self.calls else valid_analysis()
+            )
             self.reported_cost_usd = 0.0001
             return await super().complete_json(
                 system=system,
@@ -263,7 +267,10 @@ def test_unconfigured_inference_fails_without_fabricated_analysis() -> None:
         },
     )
     assert response.status_code == 503
-    assert response.json()["detail"] == "ANTHROPIC_API_KEY is required for Claude inference"
+    assert (
+        response.json()["detail"]
+        == "ANTHROPIC_API_KEY is required for Claude inference"
+    )
 
 
 @pytest.mark.parametrize(

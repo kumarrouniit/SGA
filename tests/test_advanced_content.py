@@ -258,7 +258,9 @@ def test_page_purpose_viewport_and_subject_evidence_are_gated_and_attributed() -
     assert "M6_HERO_EXPECTATION_REVIEW" in rules
     assert "M6_UNAPPROVED_EXPERT_EVIDENCE" in rules
     assert all(
-        evidence.provenance for finding in result.findings for evidence in finding.evidence
+        evidence.provenance
+        for finding in result.findings
+        for evidence in finding.evidence
     )
 
 
@@ -281,9 +283,15 @@ def test_missing_viewport_fields_are_unavailable_not_inferred_from_html_order() 
 
     result = ContentIntelligenceEngine().analyze(crawl, request)
 
-    assert not any(item.rule_id.startswith("M6_FIRST_SCREEN") for item in result.findings)
+    assert not any(
+        item.rule_id.startswith("M6_FIRST_SCREEN") for item in result.findings
+    )
     unavailable = {item.check_id for item in result.unavailable_checks}
-    assert {"M6_PRIMARY_CTA_POSITION", "M6_VISIBLE_HEADING", "M6_HERO_MESSAGE"} <= unavailable
+    assert {
+        "M6_PRIMARY_CTA_POSITION",
+        "M6_VISIBLE_HEADING",
+        "M6_HERO_MESSAGE",
+    } <= unavailable
 
 
 def test_snippet_assessment_requires_rendered_formats_and_query_alignment() -> None:
@@ -313,7 +321,9 @@ def test_snippet_assessment_requires_rendered_formats_and_query_alignment() -> N
 
     assert result.snippet_assessments[0].status == "observed"
     assert result.snippet_assessments[0].heading_query_alignment == "aligned"
-    assert not any(item.rule_id == "M6_SNIPPET_FORMAT_REVIEW" for item in result.findings)
+    assert not any(
+        item.rule_id == "M6_SNIPPET_FORMAT_REVIEW" for item in result.findings
+    )
 
 
 def test_snippet_assessment_abstains_without_structural_evidence() -> None:
@@ -393,7 +403,9 @@ def test_readability_is_measured_as_a_cue_not_a_quality_score() -> None:
     profile = result.profiles[0]
     assert profile.estimated_reading_ease is not None
     assert profile.long_sentence_count == 1
-    readability = next(item for item in result.findings if item.rule_id == "M6_READABILITY_REVIEW")
+    readability = next(
+        item for item in result.findings if item.rule_id == "M6_READABILITY_REVIEW"
+    )
     assert readability.decision == "NEEDS_HUMAN_REVIEW"
     assert "not proof" in readability.rationale
 
@@ -433,9 +445,7 @@ def test_generic_language_cues_are_not_authorship_or_factuality_claims() -> None
     result = ContentIntelligenceEngine().analyze(crawl, make_request(crawl))
 
     generic_finding = next(
-        item
-        for item in result.findings
-        if item.rule_id == "M6_GENERIC_LANGUAGE_REVIEW"
+        item for item in result.findings if item.rule_id == "M6_GENERIC_LANGUAGE_REVIEW"
     )
     assert generic_finding.affected_url == str(generic.final_url)
     assert "do not reliably detect generic authorship" in generic_finding.rationale
@@ -446,7 +456,9 @@ def test_generic_language_cues_are_not_authorship_or_factuality_claims() -> None
     )
 
 
-def test_unsupported_factual_claims_are_flagged_for_verification_not_disproved() -> None:
+def test_unsupported_factual_claims_are_flagged_for_verification_not_disproved() -> (
+    None
+):
     page = make_page(text="Our certified team guarantees unmatched quality.")
     result = ContentIntelligenceEngine().analyze(
         make_crawl(page),
@@ -482,7 +494,9 @@ def test_partial_trust_evidence_does_not_suppress_other_interview_questions() ->
     assert result.trust_assessments[0].observed_categories == ["expertise"]
     assert "author_transparency" in result.trust_assessments[0].categories_not_assessed
     assert any("author" in item.question.casefold() for item in brief.questions)
-    assert any("primary sources" in item.question.casefold() for item in brief.questions)
+    assert any(
+        "primary sources" in item.question.casefold() for item in brief.questions
+    )
     assert all(item.draft_only for item in brief.questions)
 
 
@@ -519,7 +533,9 @@ def test_m3_context_must_match_crawl_page_and_timestamp() -> None:
                 priority="low",
                 priority_justification="Context only.",
                 title="Review title",
-                evidence=[FindingEvidence(source="M2 title", observed="Supplied title.")],
+                evidence=[
+                    FindingEvidence(source="M2 title", observed="Supplied title.")
+                ],
                 recommendation="Review the title.",
                 confidence=0.5,
                 timestamp=FIXED_TIME,
@@ -560,7 +576,9 @@ def test_m3_context_must_match_crawl_page_and_timestamp() -> None:
         )
 
 
-def test_m4b_internal_link_context_is_timestamp_aligned_and_not_backlink_evidence() -> None:
+def test_m4b_internal_link_context_is_timestamp_aligned_and_not_backlink_evidence() -> (
+    None
+):
     page = make_page()
     crawl = make_crawl(page)
     observation = LinkObservation(
@@ -647,7 +665,9 @@ def test_m4b_internal_link_context_is_timestamp_aligned_and_not_backlink_evidenc
     with pytest.raises(ValidationError, match="timestamp"):
         make_request(
             crawl,
-            link_evidence=link_audit.model_copy(update={"observations": [bad_observation]}),
+            link_evidence=link_audit.model_copy(
+                update={"observations": [bad_observation]}
+            ),
         )
 
 
@@ -803,10 +823,14 @@ def test_short_page_without_supplied_scope_abstains_from_completeness() -> None:
     page = make_page(text="Prune trees safely.")
     crawl = make_crawl(page)
 
-    profile = ContentIntelligenceEngine().analyze(
-        crawl,
-        make_request(crawl),
-    ).profiles[0]
+    profile = (
+        ContentIntelligenceEngine()
+        .analyze(
+            crawl,
+            make_request(crawl),
+        )
+        .profiles[0]
+    )
 
     assert profile.topic_coverage_status == "not_assessed"
     assert profile.provisional_decision == "NEEDS_HUMAN_REVIEW"
@@ -831,7 +855,9 @@ def test_missing_required_topic_is_a_review_candidate_not_word_count_rule() -> N
     result = ContentIntelligenceEngine().analyze(crawl, request)
 
     assert result.profiles[0].topic_coverage_status == "candidate_gaps"
-    finding = next(item for item in result.findings if item.rule_id == "M6_SCOPE_COVERAGE_GAP")
+    finding = next(
+        item for item in result.findings if item.rule_id == "M6_SCOPE_COVERAGE_GAP"
+    )
     assert finding.decision == "EXPAND"
     assert "does not establish" in finding.rationale
 
@@ -1072,7 +1098,9 @@ def test_semantic_provider_failures_preserve_deterministic_analysis(
 
     assert result.semantic_analysis_status == "unavailable"
     assert result.profiles
-    assert any(item.check_id == "M6_CLAUDE_SEMANTICS" for item in result.unavailable_checks)
+    assert any(
+        item.check_id == "M6_CLAUDE_SEMANTICS" for item in result.unavailable_checks
+    )
 
 
 def test_semantic_budget_exhaustion_preserves_deterministic_findings() -> None:
@@ -1217,7 +1245,9 @@ def test_semantic_advisory_cannot_reference_unprovided_pages_or_evidence() -> No
 
     assert result.semantic_analysis_status == "unavailable"
     assert not result.semantic_advisories
-    assert any(item.check_id == "M6_CLAUDE_SEMANTICS" for item in result.unavailable_checks)
+    assert any(
+        item.check_id == "M6_CLAUDE_SEMANTICS" for item in result.unavailable_checks
+    )
 
 
 def test_reports_are_grounded_and_write_expected_files(tmp_path: Path) -> None:
@@ -1242,7 +1272,9 @@ def test_reports_are_grounded_and_write_expected_files(tmp_path: Path) -> None:
         IMPLEMENTATION_PLAN,
         INTERVIEW_BRIEF,
     }
-    assert json.loads((tmp_path / AUDIT_JSON).read_text())["audit_id"] == result.audit_id
+    assert (
+        json.loads((tmp_path / AUDIT_JSON).read_text())["audit_id"] == result.audit_id
+    )
 
 
 def test_api_accepts_saved_evidence_without_provider_calls() -> None:
@@ -1327,8 +1359,10 @@ def test_api_rejects_oversized_advanced_content_payload() -> None:
     assert response.status_code == 413
 
 
-def test_reports_escape_untrusted_markdown_and_keep_ids_consistent(tmp_path: Path) -> None:
-    malicious = 'World-class [click](https://evil.invalid) | # heading.'
+def test_reports_escape_untrusted_markdown_and_keep_ids_consistent(
+    tmp_path: Path,
+) -> None:
+    malicious = "World-class [click](https://evil.invalid) | # heading."
     page = make_page(
         text=malicious + " A second sentence with concrete details.",
         blocks=[malicious, malicious],

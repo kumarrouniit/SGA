@@ -5,6 +5,8 @@ import time
 import tracemalloc
 from datetime import UTC, datetime
 
+from pydantic import AnyHttpUrl, TypeAdapter
+
 from sga.crawler.schemas import (
     CrawlResponse,
     HeadingEvidence,
@@ -14,6 +16,7 @@ from sga.crawler.schemas import (
 from sga.technical_audit.engine import TechnicalAuditEngine
 
 FIXED_TIME = datetime(2026, 10, 13, tzinfo=UTC)
+HTTP_URL_ADAPTER = TypeAdapter(AnyHttpUrl)
 
 
 def sample_evidence() -> CrawlResponse:
@@ -22,7 +25,9 @@ def sample_evidence() -> CrawlResponse:
         page_url = f"https://guavatrees.com/page-{page_number}"
         links = [
             LinkEvidence(
-                url=f"https://guavatrees.com/target-{page_number}-{link_number}",
+                url=HTTP_URL_ADAPTER.validate_python(
+                    f"https://guavatrees.com/target-{page_number}-{link_number}"
+                ),
                 anchor_text="Tree services",
                 destination="internal",
                 rel=[],
@@ -31,8 +36,8 @@ def sample_evidence() -> CrawlResponse:
         ]
         pages.append(
             PageEvidence(
-                final_url=page_url,
-                requested_url=page_url,
+                final_url=HTTP_URL_ADAPTER.validate_python(page_url),
+                requested_url=HTTP_URL_ADAPTER.validate_python(page_url),
                 http_status=200,
                 page_title="Local tree care services",
                 meta_description=(
@@ -46,7 +51,7 @@ def sample_evidence() -> CrawlResponse:
                 headings=["Tree services"],
                 heading_elements=[HeadingEvidence(tag="h1", text="Tree services")],
                 heading_structure_available=True,
-                canonical_url=page_url,
+                canonical_url=HTTP_URL_ADAPTER.validate_python(page_url),
                 canonical_declarations=[page_url],
                 meta_robots=["index", "follow"],
                 internal_links=links,

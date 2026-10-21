@@ -12,7 +12,9 @@ from sga.schemas import SeoAnalysis
 
 class NestedItem(BaseModel):
     kind: Literal["observed", "recommended"]
-    tags: list[Literal["primary", "secondary"]] = Field(default_factory=list, max_length=2)
+    tags: list[Literal["primary", "secondary"]] = Field(
+        default_factory=list, max_length=2
+    )
     optional_note: str | None = None
 
 

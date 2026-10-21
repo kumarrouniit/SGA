@@ -172,7 +172,9 @@ def _candidate(
             "audiences": audiences if audiences is not None else ["homeowners"],
             "markets": markets if markets is not None else ["San Diego"],
             "business_type": "service_provider",
-            "evidence_ids": evidence_ids if evidence_ids is not None else ["arbora-service"],
+            "evidence_ids": evidence_ids
+            if evidence_ids is not None
+            else ["arbora-service"],
         },
         "pages": [
             {
@@ -220,8 +222,7 @@ def _request(
                 for item in (opportunity_effort_evidence or [])
             ],
             "target_query_intents": [
-                item.model_dump(mode="json")
-                for item in (target_query_intents or [])
+                item.model_dump(mode="json") for item in (target_query_intents or [])
             ],
             "onpage_evidence": (
                 onpage_evidence.model_dump(mode="json")
@@ -298,7 +299,10 @@ def _two_page_crawl(*, service_text: str, secondary_text: str) -> CrawlResponse:
         }
     )
     data = crawl.model_dump(mode="json")
-    data["pages"] = [crawl.pages[0].model_dump(mode="json"), secondary.model_dump(mode="json")]
+    data["pages"] = [
+        crawl.pages[0].model_dump(mode="json"),
+        secondary.model_dump(mode="json"),
+    ]
     data["site_discovery_urls"] = [
         "https://guavatrees.com/services/tree-care",
         secondary_url,
@@ -400,7 +404,9 @@ def test_comparison_rejects_page_type_that_is_not_comparable_service() -> None:
 
 
 def test_missing_competitor_phrase_is_not_assessed_not_a_negative_gap() -> None:
-    candidate = _candidate(page_text="Tree care information for homeowners in San Diego.")
+    candidate = _candidate(
+        page_text="Tree care information for homeowners in San Diego."
+    )
     request_data = _request(candidate=candidate).model_dump(mode="json")
     request_data["target_services"] = ["tree trimming"]
     result = CompetitorIntelligenceEngine().analyze(
@@ -434,7 +440,9 @@ def test_profile_claims_not_supported_by_cited_page_abstain() -> None:
     candidate = _candidate(page_text="Tree care information only.")
     result = CompetitorIntelligenceEngine().analyze(_request(candidate=candidate))
     assert result.qualifications[0].classification == "insufficient_evidence"
-    assert "not found in their cited page evidence" in result.qualifications[0].rationale
+    assert (
+        "not found in their cited page evidence" in result.qualifications[0].rationale
+    )
 
 
 def test_partial_audience_overlap_is_adjacent_not_direct() -> None:
@@ -583,8 +591,7 @@ def test_api_runs_offline_audit_without_invoking_claude() -> None:
     assert response.json()["qualifications"][0]["classification"] == "direct_competitor"
     assert response.json()["gaps"][0]["status"] == "CANDIDATE_GAP"
     assert any(
-        item["dimension"] == "intent_alignment"
-        and item["status"] == "observed"
+        item["dimension"] == "intent_alignment" and item["status"] == "observed"
         for item in response.json()["comparisons"]
     )
 
@@ -596,7 +603,8 @@ def test_api_returns_semantic_comparison_without_external_calls() -> None:
     )
     keyword = _m5_entities(crawl, "tree pruning", "arborist assessment")
     entity = next(
-        item for item in keyword.semantic_entities
+        item
+        for item in keyword.semantic_entities
         if item.label == "arborist assessment"
     )
     candidate = _candidate()
@@ -618,17 +626,10 @@ def test_api_returns_semantic_comparison_without_external_calls() -> None:
     assert response.status_code == 200
     body = response.json()
     assert any(
-        item["dimension"] == "semantic_topic_alignment"
-        for item in body["comparisons"]
+        item["dimension"] == "semantic_topic_alignment" for item in body["comparisons"]
     )
-    assert any(
-        item["dimension"] == "differentiation"
-        for item in body["comparisons"]
-    )
-    assert any(
-        item["observed_comparison"]
-        for item in body["opportunities"]
-    )
+    assert any(item["dimension"] == "differentiation" for item in body["comparisons"])
+    assert any(item["observed_comparison"] for item in body["opportunities"])
 
 
 def test_claude_semantic_api_uses_balanced_router_and_structured_schema() -> None:
@@ -690,7 +691,9 @@ def test_multiple_competitors_use_advanced_router() -> None:
 
 def test_semantic_default_remains_deterministic_and_makes_no_client_call() -> None:
     client = _MockClaudeClient(_semantic_output())
-    response = TestClient(create_app(Settings(anthropic_api_key=SecretStr("test-only")), client)).post(
+    response = TestClient(
+        create_app(Settings(anthropic_api_key=SecretStr("test-only")), client)
+    ).post(
         "/api/v1/seo/competitor-audit",
         json=_request().model_dump(mode="json"),
     )
@@ -866,12 +869,18 @@ def test_effort_evidence_must_reference_supplied_sources_and_aware_time() -> Non
     [
         (Settings(anthropic_api_key=None), _semantic_output(), None),
         (
-            Settings(anthropic_api_key=SecretStr("test-only"), claude_request_cost_limit_usd=0.00000001),
+            Settings(
+                anthropic_api_key=SecretStr("test-only"),
+                claude_request_cost_limit_usd=0.00000001,
+            ),
             _semantic_output(),
             None,
         ),
         (
-            Settings(anthropic_api_key=SecretStr("test-only"), claude_balanced_model="unapproved-model"),
+            Settings(
+                anthropic_api_key=SecretStr("test-only"),
+                claude_balanced_model="unapproved-model",
+            ),
             _semantic_output(),
             None,
         ),
@@ -1169,9 +1178,12 @@ def test_m5_topic_evidence_is_integrated_with_provenance() -> None:
     request = _request(candidate=candidate_data, keyword_evidence=keyword_result)
     result = CompetitorIntelligenceEngine().analyze(request)
     assert any(gap.topic == "tree pruning consultation" for gap in result.gaps)
-    assert keyword_result.audit_id in next(
-        gap for gap in result.gaps if gap.topic == "tree pruning consultation"
-    ).guava_evidence_refs
+    assert (
+        keyword_result.audit_id
+        in next(
+            gap for gap in result.gaps if gap.topic == "tree pruning consultation"
+        ).guava_evidence_refs
+    )
 
 
 def test_m5_taxonomy_entities_and_relationships_drive_scoped_comparison() -> None:
@@ -1199,7 +1211,8 @@ def test_m5_taxonomy_entities_and_relationships_drive_scoped_comparison() -> Non
     )
     result = CompetitorIntelligenceEngine().analyze(request)
     alignments = [
-        item for item in result.comparisons
+        item
+        for item in result.comparisons
         if item.dimension == "semantic_topic_alignment"
     ]
     assert sorted(item.status for item in alignments) == ["candidate", "observed"]
@@ -1216,7 +1229,8 @@ def test_m5_taxonomy_entities_and_relationships_drive_scoped_comparison() -> Non
     assert gap.status == "CANDIDATE_GAP"
     assert "M5:" in " ".join(gap.guava_evidence_refs)
     opportunity = next(
-        item for item in result.opportunities
+        item
+        for item in result.opportunities
         if "arborist assessment" in item.observed_comparison
     )
     assert opportunity.human_review_required
@@ -1253,7 +1267,8 @@ def test_m5_topic_seen_in_all_selected_pages_does_not_create_false_gap() -> None
         for gap in result.gaps
     )
     alignment = next(
-        item for item in result.comparisons
+        item
+        for item in result.comparisons
         if item.dimension == "semantic_topic_alignment"
     )
     assert alignment.status == "observed"
@@ -1349,7 +1364,9 @@ def test_competitor_entity_annotation_accepts_m5_observed_taxonomy_alias() -> No
     )
 
 
-@pytest.mark.parametrize("annotation_kind,limit", [("semantic_entities", 200), ("snippet_evidence", 200)])
+@pytest.mark.parametrize(
+    "annotation_kind,limit", [("semantic_entities", 200), ("snippet_evidence", 200)]
+)
 def test_competitor_annotation_totals_are_bounded(
     annotation_kind: str,
     limit: int,
@@ -1405,7 +1422,9 @@ def test_m5_entity_and_relationship_provenance_must_match_crawl() -> None:
     request_data["keyword_evidence"]["entity_relationships"][0][
         "evidence_page_urls"
     ] = ["https://guavatrees.com/not-in-crawl"]
-    with pytest.raises(ValidationError, match="provenance must be present on both entities"):
+    with pytest.raises(
+        ValidationError, match="provenance must be present on both entities"
+    ):
         CompetitorAuditRequest.model_validate(request_data)
 
     request_data = _request(
@@ -1437,7 +1456,8 @@ def test_incomplete_competitor_entity_extraction_is_not_assessed() -> None:
         _request(crawl=crawl, keyword_evidence=keyword, candidate=candidate)
     )
     alignment = next(
-        item for item in result.comparisons
+        item
+        for item in result.comparisons
         if item.dimension == "semantic_topic_alignment"
     )
     assert alignment.status == "not_assessed"
@@ -1512,7 +1532,8 @@ def test_snippet_format_compares_m6_and_competitor_content_only(
         )
     )
     observation = next(
-        item for item in result.comparisons
+        item
+        for item in result.comparisons
         if item.dimension == "featured_snippet_opportunity"
     )
     assert observation.status == "observed"
@@ -1532,7 +1553,8 @@ def test_snippet_opportunity_requires_target_query_and_m6_evidence() -> None:
     ]
     result = CompetitorIntelligenceEngine().analyze(_request(candidate=candidate))
     observation = next(
-        item for item in result.comparisons
+        item
+        for item in result.comparisons
         if item.dimension == "featured_snippet_opportunity"
     )
     assert observation.status == "not_assessed"
@@ -1597,7 +1619,9 @@ def test_competitor_format_difference_creates_reviewed_content_opportunity() -> 
     assert any("ownership" in item for item in opportunity.limitations)
 
 
-def test_unverified_competitor_case_study_yields_only_first_party_research_candidate() -> None:
+def test_unverified_competitor_case_study_yields_only_first_party_research_candidate() -> (
+    None
+):
     crawl = _guava_crawl()
     m6 = ContentIntelligenceEngine().analyze(
         crawl,
@@ -1632,7 +1656,9 @@ def test_unverified_competitor_case_study_yields_only_first_party_research_candi
     assert "subject-matter" in opportunity.opportunity
 
 
-def test_supplied_competitor_examples_yield_unassessed_use_case_research_candidate() -> None:
+def test_supplied_competitor_examples_yield_unassessed_use_case_research_candidate() -> (
+    None
+):
     candidate = _candidate()
     _first_candidate_page(candidate)["examples"] = [
         "A caller-supplied example of storm preparation."
@@ -1693,14 +1719,10 @@ def test_m4a_and_m4b_evidence_are_bound_to_crawl_and_referenced() -> None:
     )
     result = CompetitorIntelligenceEngine().analyze(request)
     assert any(
-        item.dimension == "content_extent"
-        and "word-count record" in item.summary
+        item.dimension == "content_extent" and "word-count record" in item.summary
         for item in result.comparisons
     )
-    assert any(
-        item.dimension == "navigation_context"
-        for item in result.comparisons
-    )
+    assert any(item.dimension == "navigation_context" for item in result.comparisons)
 
 
 def test_m4a_result_from_another_primary_crawl_is_rejected() -> None:
@@ -1748,9 +1770,10 @@ def test_m6_quality_comparison_reuses_metrics_and_marks_review_cues() -> None:
     by_dimension = {item.dimension: item for item in result.comparisons}
     assert by_dimension["readability_cues"].status == "candidate"
     assert by_dimension["page_purpose"].status == "candidate"
-    assert "not a verified statement of intended purpose" in by_dimension[
-        "page_purpose"
-    ].summary
+    assert (
+        "not a verified statement of intended purpose"
+        in by_dimension["page_purpose"].summary
+    )
     assert by_dimension["repetition"].status == "requires_independent_review"
     assert by_dimension["generic_language"].status == "requires_independent_review"
     assert by_dimension["unsupported_claims"].status == "requires_independent_review"
@@ -1926,7 +1949,12 @@ def test_target_query_intent_comparison(
         "unknown",
     ],
     competitor_intent: Literal[
-        "informational", "navigational", "commercial", "transactional", "mixed", "unknown"
+        "informational",
+        "navigational",
+        "commercial",
+        "transactional",
+        "mixed",
+        "unknown",
     ],
     expected_status: Literal["observed", "candidate", "not_assessed"],
 ) -> None:
@@ -2163,14 +2191,11 @@ def test_semantic_report_outputs_are_stable_and_preserve_input(tmp_path: Path) -
     first = write_reports(audit, tmp_path / "first", approved_root=tmp_path)
     second = write_reports(audit, tmp_path / "second", approved_root=tmp_path)
     assert request.model_dump(mode="json") == before
-    assert {
-        name: path.read_text(encoding="utf-8") for name, path in first.items()
-    } == {
+    assert {name: path.read_text(encoding="utf-8") for name, path in first.items()} == {
         name: path.read_text(encoding="utf-8") for name, path in second.items()
     }
     semantic_id = next(
-        item.finding_id for item in audit.gaps
-        if item.status == "CANDIDATE_GAP"
+        item.finding_id for item in audit.gaps if item.status == "CANDIDATE_GAP"
     )
     assert semantic_id in first[SEMANTIC_GAP_REPORT].read_text(encoding="utf-8")
     plan = first[OPPORTUNITY_PLAN].read_text(encoding="utf-8")

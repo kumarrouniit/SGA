@@ -59,24 +59,76 @@ logger = logging.getLogger(__name__)
 WORD_PATTERN = re.compile(r"[\w]+(?:['’][\w]+)*", re.UNICODE)
 STOPWORDS = frozenset(
     {
-        "a", "about", "after", "all", "also", "an", "and", "are", "as", "at",
-        "be", "best", "by", "for", "from", "get", "how", "in", "into", "is",
-        "it", "of", "on", "or", "our", "that", "the", "their", "this", "to",
-        "with", "your",
+        "a",
+        "about",
+        "after",
+        "all",
+        "also",
+        "an",
+        "and",
+        "are",
+        "as",
+        "at",
+        "be",
+        "best",
+        "by",
+        "for",
+        "from",
+        "get",
+        "how",
+        "in",
+        "into",
+        "is",
+        "it",
+        "of",
+        "on",
+        "or",
+        "our",
+        "that",
+        "the",
+        "their",
+        "this",
+        "to",
+        "with",
+        "your",
     }
 )
 INTENT_CUES: dict[SearchIntent, tuple[str, ...]] = {
     "informational": (
-        "how to", "what is", "why", "guide", "tips", "learn", "explained",
+        "how to",
+        "what is",
+        "why",
+        "guide",
+        "tips",
+        "learn",
+        "explained",
     ),
     "navigational": (
-        "contact", "about us", "locations", "login", "directions", "hours",
+        "contact",
+        "about us",
+        "locations",
+        "login",
+        "directions",
+        "hours",
     ),
     "commercial_investigation": (
-        "best", "compare", "comparison", "review", "reviews", "top rated", "versus",
+        "best",
+        "compare",
+        "comparison",
+        "review",
+        "reviews",
+        "top rated",
+        "versus",
     ),
     "transactional": (
-        "buy", "book", "schedule", "pricing", "quote", "hire", "order", "near me",
+        "buy",
+        "book",
+        "schedule",
+        "pricing",
+        "quote",
+        "hire",
+        "order",
+        "near me",
     ),
 }
 INTENT_ORDER: tuple[SearchIntent, ...] = (
@@ -137,7 +189,9 @@ class KeywordIntelligenceEngine:
             else None
         )
 
-    def analyze(self, crawl: CrawlResponse, request: KeywordAuditRequest) -> KeywordAuditResponse:
+    def analyze(
+        self, crawl: CrawlResponse, request: KeywordAuditRequest
+    ) -> KeywordAuditResponse:
         started = time.perf_counter()
         pages = _unique_pages(crawl)
         timestamp = _crawl_timestamp(crawl, pages, request.audited_at)
@@ -146,14 +200,18 @@ class KeywordIntelligenceEngine:
         accumulators = _collect_keywords(page_indexes, request, timestamp)
 
         explicit_intents = _explicit_topic_intents(request.target_topics)
-        candidates = _build_candidates(accumulators, explicit_intents, request.brand_names)
+        candidates = _build_candidates(
+            accumulators, explicit_intents, request.brand_names
+        )
         if request.use_model_intent_advisory:
             candidates = self._add_model_advisories(candidates)
 
         link_observations = _verified_internal_links(crawl, request)
         anchor_index = _inbound_anchor_index(link_observations)
         for page_index in page_indexes:
-            page_index.anchors = _normalize_text(" ".join(anchor_index.get(page_index.url, [])))
+            page_index.anchors = _normalize_text(
+                " ".join(anchor_index.get(page_index.url, []))
+            )
 
         mappings = _map_keywords(candidates, page_indexes, request)
         clusters = _cluster_keywords(candidates)
@@ -213,7 +271,9 @@ class KeywordIntelligenceEngine:
                 "No explicit target topics were supplied; topic-gap suggestions are not assessed.",
             )
 
-        unavailable_checks = sorted(unavailable.values(), key=lambda item: item.check_id)
+        unavailable_checks = sorted(
+            unavailable.values(), key=lambda item: item.check_id
+        )
         unavailable_metrics = [
             "monthly_search_volume",
             "cost_per_click",
@@ -292,9 +352,9 @@ class KeywordIntelligenceEngine:
             )
         if self.model_router is None:
             raise ClaudeConfigurationError("Claude model router is not configured")
-        ambiguous = [
-            item for item in candidates if item.intent == "unknown"
-        ][:MAX_MODEL_ADVISORIES]
+        ambiguous = [item for item in candidates if item.intent == "unknown"][
+            :MAX_MODEL_ADVISORIES
+        ]
         if not ambiguous:
             return candidates
         if not self.inference_slot.acquire(blocking=False):
@@ -778,7 +838,9 @@ def _cluster_keywords(
             parents[max(left_root, right_root)] = min(left_root, right_root)
 
     token_sets = [
-        frozenset(token for token in item.normalized_keyword.split() if token not in STOPWORDS)
+        frozenset(
+            token for token in item.normalized_keyword.split() if token not in STOPWORDS
+        )
         for item in candidates
     ]
     for left in range(count):
@@ -876,7 +938,9 @@ def _map_keywords(
     for item in request.page_topic_mappings:
         url = _normalize_url(str(item.url))
         if url:
-            topic_map[url].update(_normalize_phrase(keyword) for keyword in item.keywords)
+            topic_map[url].update(
+                _normalize_phrase(keyword) for keyword in item.keywords
+            )
     query_map: dict[str, set[str]] = defaultdict(set)
     for item in request.search_query_page_evidence:
         query = _normalize_phrase(item.query)
@@ -887,9 +951,7 @@ def _map_keywords(
     result: list[KeywordPageMapping] = []
     for candidate in candidates:
         term = candidate.normalized_keyword
-        page_scores: list[
-            tuple[float, _PageIndex, list[str], IntentCompatibility]
-        ] = []
+        page_scores: list[tuple[float, _PageIndex, list[str], IntentCompatibility]] = []
         for page in pages:
             evidence: list[str] = []
             score = 0.0
@@ -914,7 +976,8 @@ def _map_keywords(
             page_intent = page_intents[page.url]
             compatibility: IntentCompatibility = (
                 "not_assessed"
-                if candidate.intent in {"unknown", "mixed"} or page_intent in {"unknown", "mixed"}
+                if candidate.intent in {"unknown", "mixed"}
+                or page_intent in {"unknown", "mixed"}
                 else "compatible"
                 if candidate.intent == page_intent
                 else "different"
@@ -940,7 +1003,11 @@ def _map_keywords(
                 evidence.append("supplied_keyword_page_association")
                 score = min(1.0, score + 0.1)
             status = "candidate" if score > 0 else "not_assessed"
-            if score > 0 and not primary_assigned and score >= max(0.25, best_score * 0.8):
+            if (
+                score > 0
+                and not primary_assigned
+                and score >= max(0.25, best_score * 0.8)
+            ):
                 role = "primary"
                 primary_assigned = True
             else:
@@ -983,8 +1050,7 @@ def _verified_internal_links(
     )
     result = LinkIntelligenceEngine().analyze(crawl, options)
     return [
-        item for item in result.observations
-        if item.verification_status == "verified"
+        item for item in result.observations if item.verification_status == "verified"
     ]
 
 
@@ -1023,11 +1089,7 @@ def _extract_entities(
                         )
                     )
         if matches:
-            evidence = [
-                item
-                for url in sorted(matches)
-                for item in matches[url]
-            ][:100]
+            evidence = [item for url in sorted(matches) for item in matches[url]][:100]
             found[key] = SemanticEntity(
                 entity_id=_stable_id("ENTITY", key),
                 label=taxonomy.label,
@@ -1093,7 +1155,9 @@ def _topic_gaps(
                     normalized,
                 )
             ]
-            body_covered = any(_contains_phrase(page.body, normalized) for page in matching)
+            body_covered = any(
+                _contains_phrase(page.body, normalized) for page in matching
+            )
             title_heading_covered = any(
                 _contains_phrase(
                     f"{page.title} {page.h1} {page.headings}",
@@ -1103,41 +1167,34 @@ def _topic_gaps(
             )
             if body_covered:
                 status = "not_assessed"
-                justification = (
-                    "The supplied crawl includes this phrase in main content; this evidence does not establish completeness, quality, or search demand."
-                )
+                justification = "The supplied crawl includes this phrase in main content; this evidence does not establish completeness, quality, or search demand."
                 action = "Review the observed page content and purpose; no coverage expansion is indicated by phrase presence alone."
                 sufficiency = "medium"
                 observed = ["main_content_phrase_observed"]
             elif title_heading_covered:
                 status = "observed_insufficient_topic_coverage"
-                justification = (
-                    "The phrase appears in title or heading evidence but not in available main content; this is a coverage observation, not an SEO ranking gap."
-                )
+                justification = "The phrase appears in title or heading evidence but not in available main content; this is a coverage observation, not an SEO ranking gap."
                 action = "Have an editor review whether the page substantively addresses the topic before expanding content."
                 sufficiency = "medium"
-                observed = ["title_or_heading_phrase_observed", "main_content_phrase_not_observed"]
+                observed = [
+                    "title_or_heading_phrase_observed",
+                    "main_content_phrase_not_observed",
+                ]
             elif term != topic.topic and topic.business_relevance != "not_assessed":
                 status = "potential_missing_supporting_page"
-                justification = (
-                    "An explicit related subtopic with stated business relevance was supplied, but the crawl did not observe it in page titles, headings, or available main content."
-                )
+                justification = "An explicit related subtopic with stated business relevance was supplied, but the crawl did not observe it in page titles, headings, or available main content."
                 action = "Research the audience need and existing page purpose; propose a supporting page only after editorial approval."
                 sufficiency = "low"
                 observed = ["explicit_related_topic", "no_crawl_phrase_match"]
             elif term != topic.topic:
                 status = "candidate_related_subtopic"
-                justification = (
-                    "The related subtopic was explicitly supplied but its business relevance is not established in the evidence."
-                )
+                justification = "The related subtopic was explicitly supplied but its business relevance is not established in the evidence."
                 action = "Research relevance and evidence before considering a new page or content addition."
                 sufficiency = "insufficient"
                 observed = ["explicit_related_topic", "business_relevance_not_assessed"]
             else:
                 status = "requires_further_research"
-                justification = (
-                    "No title, heading, or available main-content match was observed for this explicitly supplied target topic."
-                )
+                justification = "No title, heading, or available main-content match was observed for this explicitly supplied target topic."
                 action = "Verify intended audience, page purpose, and first-party business relevance before proposing new content."
                 sufficiency = "low"
                 observed = ["explicit_target_topic", "no_crawl_phrase_match"]
@@ -1207,7 +1264,8 @@ def _cannibalization_candidates(
         common_intents: list[SearchIntent] = [
             item.intent
             for item in candidates
-            if item.normalized_keyword in shared_terms and item.intent not in {"unknown", "mixed"}
+            if item.normalized_keyword in shared_terms
+            and item.intent not in {"unknown", "mixed"}
         ]
         if common_intents and len(set(common_intents)) > 1:
             continue
@@ -1217,8 +1275,7 @@ def _cannibalization_candidates(
         if matching_intent == "unknown":
             continue
         query_overlap = any(
-            {left_url, right_url}.issubset(urls)
-            for urls in gsc_pages.values()
+            {left_url, right_url}.issubset(urls) for urls in gsc_pages.values()
         )
         results.append(
             CannibalizationCandidate(
@@ -1263,10 +1320,11 @@ def _topic_cluster_plans(
     gap_by_term = {_normalize_phrase(item.topic): item for item in gaps}
     candidate_by_id = {item.keyword_id: item for item in candidates}
     observed_links = {
-        (item.source_url, item.normalized_destination)
-        for item in link_observations
+        (item.source_url, item.normalized_destination) for item in link_observations
     }
-    explicit_topics = {_normalize_phrase(item.topic): item for item in request.target_topics}
+    explicit_topics = {
+        _normalize_phrase(item.topic): item for item in request.target_topics
+    }
     mappings_by_keyword: dict[str, list[KeywordPageMapping]] = defaultdict(list)
     for mapping in mappings:
         if mapping.mapping_status == "candidate":
@@ -1338,13 +1396,17 @@ def _topic_cluster_plans(
                 main_topic=topic.topic if topic else cluster.main_topic,
                 potential_pillar_page=pillar,
                 supporting_topics=sorted(
-                    term for term in terms if term != _normalize_phrase(cluster.main_topic)
+                    term
+                    for term in terms
+                    if term != _normalize_phrase(cluster.main_topic)
                 )[:100],
                 relevant_existing_pages=existing_pages[:10],
                 internal_link_opportunities=sorted(link_opportunities)[:20],
                 missing_or_insufficient_topics=missing[:100],
                 business_relevance=explicit_business,
-                intended_intent=topic.intended_intent if topic and topic.intended_intent else cluster.intent,
+                intended_intent=topic.intended_intent
+                if topic and topic.intended_intent
+                else cluster.intent,
                 evidence_references=evidence_refs[:100],
                 limitations=[
                     "A proposed pillar or supporting-page relationship is a planning candidate, not a current Google ranking relationship.",
@@ -1460,13 +1522,17 @@ def _normalize_phrase(value: str) -> str:
 
 
 def _normalize_text(value: str) -> str:
-    return " ".join(WORD_PATTERN.findall(unicodedata.normalize("NFKC", value).casefold()))
+    return " ".join(
+        WORD_PATTERN.findall(unicodedata.normalize("NFKC", value).casefold())
+    )
 
 
 def _meaningful_tokens(value: str) -> list[str]:
     return [
         token
-        for token in WORD_PATTERN.findall(unicodedata.normalize("NFKC", value).casefold())
+        for token in WORD_PATTERN.findall(
+            unicodedata.normalize("NFKC", value).casefold()
+        )
         if token not in STOPWORDS and len(token) > 2
     ]
 

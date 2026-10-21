@@ -30,9 +30,7 @@ CrawlFailureCode = Literal[
 ]
 StructuredMarkupFormat = Literal["json_ld", "microdata", "rdfa"]
 HeadingTag = Literal["h1", "h2", "h3", "h4", "h5", "h6"]
-MainContentSource = Literal[
-    "main", "article", "role_main", "body", "legacy_or_unknown"
-]
+MainContentSource = Literal["main", "article", "role_main", "body", "legacy_or_unknown"]
 
 
 class CrawlRequest(StrictModel):
@@ -49,10 +47,13 @@ class LinkEvidence(StrictModel):
     destination: Literal["internal", "outbound"]
     rel: list[Annotated[str, Field(max_length=50)]] = Field(max_length=20)
     target: str | None = Field(default=None, max_length=50)
-    raw_destination: Annotated[
-        str,
-        StringConstraints(strip_whitespace=False, max_length=2048),
-    ] | None = None
+    raw_destination: (
+        Annotated[
+            str,
+            StringConstraints(strip_whitespace=False, max_length=2048),
+        ]
+        | None
+    ) = None
     image_alt_text: str | None = Field(default=None, max_length=1000)
     aria_label: str | None = Field(default=None, max_length=1000)
     title_text: str | None = Field(default=None, max_length=1000)
@@ -142,7 +143,9 @@ class PageEvidence(StrictModel):
     word_count: int = Field(ge=0)
     main_content_available: bool = False
     main_content_source: MainContentSource = "legacy_or_unknown"
-    content_blocks: list[ContentBlockEvidence] = Field(default_factory=list, max_length=30)
+    content_blocks: list[ContentBlockEvidence] = Field(
+        default_factory=list, max_length=30
+    )
     content_blocks_available: bool = False
     structured_data_markup: list[StructuredMarkupEvidence] = Field(
         default_factory=list,
@@ -165,14 +168,15 @@ class PageEvidence(StrictModel):
     @model_validator(mode="after")
     def complete_link_evidence_requires_available_extraction(self) -> "PageEvidence":
         if self.link_evidence_complete and not self.link_evidence_available:
-            raise ValueError(
-                "link_evidence_complete requires link_evidence_available"
-            )
+            raise ValueError("link_evidence_complete requires link_evidence_available")
         return self
 
     @model_validator(mode="after")
     def validate_structured_data_evidence(self) -> "PageEvidence":
-        if self.structured_data_markup and not self.structured_data_extraction_available:
+        if (
+            self.structured_data_markup
+            and not self.structured_data_extraction_available
+        ):
             raise ValueError(
                 "structured markup requires available structured-data extraction"
             )
@@ -211,13 +215,9 @@ class CrawlResponse(StrictModel):
     @model_validator(mode="after")
     def validate_coverage_evidence(self) -> "CrawlResponse":
         if self.site_discovery_complete and not self.site_discovery_urls:
-            raise ValueError(
-                "site_discovery_complete requires site_discovery_urls"
-            )
+            raise ValueError("site_discovery_complete requires site_discovery_urls")
         if self.crawl_coverage_complete and not self.site_discovery_complete:
-            raise ValueError(
-                "crawl_coverage_complete requires complete site discovery"
-            )
+            raise ValueError("crawl_coverage_complete requires complete site discovery")
         return self
 
     @field_validator("completed_at")

@@ -151,7 +151,9 @@ def render_backlink_strategy(audit: BacklinkAuditResponse) -> str:
                     f"- Acceptance test: {_inline(finding.acceptance_test)}",
                 ]
             )
-            lines.extend(f"- Limitation: {_inline(item)}" for item in finding.limitations)
+            lines.extend(
+                f"- Limitation: {_inline(item)}" for item in finding.limitations
+            )
             lines.append("")
     else:
         lines.append("No findings were produced from the supplied records.")
@@ -179,7 +181,9 @@ def render_backlink_strategy(audit: BacklinkAuditResponse) -> str:
 
 
 def render_guest_post_plan(audit: BacklinkAuditResponse) -> str:
-    campaign = next(item for item in audit.campaign_briefs if item.category == "guest_post")
+    campaign = next(
+        item for item in audit.campaign_briefs if item.category == "guest_post"
+    )
     lines = [
         "# Guest-post research and draft plan",
         "",

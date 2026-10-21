@@ -360,7 +360,9 @@ class WebsiteCrawler:
                         redirects.append(
                             RedirectEvidence(
                                 source_url=HTTP_URL_ADAPTER.validate_python(current),
-                                destination_url=HTTP_URL_ADAPTER.validate_python(target),
+                                destination_url=HTTP_URL_ADAPTER.validate_python(
+                                    target
+                                ),
                                 status_code=response.status_code,
                             )
                         )
@@ -694,9 +696,7 @@ def _extract_structured_markup(
             return
         block_index = len(result)
         digest = hashlib.sha256(
-            (
-                f"{format_name}\0{block_index}\0{source_page_url}\0{markup}"
-            ).encode()
+            (f"{format_name}\0{block_index}\0{source_page_url}\0{markup}").encode()
         ).hexdigest()[:16]
         result.append(
             StructuredMarkupEvidence(

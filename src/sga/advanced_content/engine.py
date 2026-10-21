@@ -271,7 +271,9 @@ class ContentIntelligenceEngine:
             findings.values(),
             key=lambda item: (item.rule_id, item.affected_url, item.finding_id),
         )
-        ordered_unavailable = sorted(unavailable.values(), key=lambda item: item.check_id)
+        ordered_unavailable = sorted(
+            unavailable.values(), key=lambda item: item.check_id
+        )
         return AdvancedContentAuditResponse(
             audit_id=audit_id,
             audited_at=audited_at,
@@ -326,9 +328,11 @@ def _profile(
     h1_count = sum(item.tag == "h1" for item in headings)
     h2_count = sum(item.tag == "h2" for item in headings)
     paragraphs = _paragraphs(page)
-    fingerprints = [
-        item.fingerprint for item in page.content_blocks
-    ] if page.content_blocks_available else []
+    fingerprints = (
+        [item.fingerprint for item in page.content_blocks]
+        if page.content_blocks_available
+        else []
+    )
     repeated = sum(count > 1 for count in Counter(fingerprints).values())
     intent: SearchIntent = _infer_intent(text, " ".join(page.headings))
     page_type = _infer_page_type(page)
@@ -342,9 +346,7 @@ def _profile(
     )
     missing_topics = _missing_topics(text, required_topics)
     reading_ease = (
-        _flesch_reading_ease(words, sentences)
-        if words and sentences
-        else None
+        _flesch_reading_ease(words, sentences) if words and sentences else None
     )
     if target:
         intent_confidence = 0.9
@@ -387,8 +389,7 @@ def _profile(
 
 def _flesch_reading_ease(words: list[str], sentences: list[str]) -> float:
     syllables = sum(
-        frequency * _syllable_count(word)
-        for word, frequency in Counter(words).items()
+        frequency * _syllable_count(word) for word, frequency in Counter(words).items()
     )
     score = (
         206.835
@@ -426,7 +427,11 @@ def _page_topic_terms(
 ) -> list[str]:
     url = str(page.final_url)
     supplied = next(
-        (purpose.required_topics for purpose in options.page_purposes if purpose.url == url),
+        (
+            purpose.required_topics
+            for purpose in options.page_purposes
+            if purpose.url == url
+        ),
         [],
     )
     audit = options.keyword_evidence
@@ -447,9 +452,7 @@ def _page_topic_terms(
         and item.evidence_sufficiency in {"high", "medium"}
     ]
     eligible_entities = [
-        entity.label
-        for entity in audit.semantic_entities
-        if url in entity.page_urls
+        entity.label for entity in audit.semantic_entities if url in entity.page_urls
     ]
     entity_labels = {
         entity.entity_id: [entity.label, *entity.aliases_observed]
@@ -677,7 +680,9 @@ def _analyze_readability(
             "Flesch reading ease is an English-language estimate and is not a quality score.",
         ],
         missing_information=["Intended audience and editorial style requirements."],
-        acceptance_tests=["A human reviewer confirms revised prose remains accurate and easier to understand."],
+        acceptance_tests=[
+            "A human reviewer confirms revised prose remains accurate and easier to understand."
+        ],
     )
 
 
@@ -686,7 +691,9 @@ def _analyze_generic_language(
     findings: dict[str, AdvancedContentFinding],
 ) -> None:
     text = page.main_text.casefold()
-    matches = [phrase for phrase in (*GENERIC_PHRASES, *JARGON_MARKERS) if phrase in text]
+    matches = [
+        phrase for phrase in (*GENERIC_PHRASES, *JARGON_MARKERS) if phrase in text
+    ]
     if not matches:
         return
     _add_finding(
@@ -710,15 +717,21 @@ def _analyze_generic_language(
         limitations=[
             "This is not AI-authorship detection and does not assess factual accuracy."
         ],
-        missing_information=["Approved differentiation and concrete first-party examples, if applicable."],
-        acceptance_tests=["Confirm revised language is specific, factual, and approved by the content owner."],
+        missing_information=[
+            "Approved differentiation and concrete first-party examples, if applicable."
+        ],
+        acceptance_tests=[
+            "Confirm revised language is specific, factual, and approved by the content owner."
+        ],
     )
 
 
 def _paragraphs(page: PageEvidence) -> list[str]:
     if page.content_blocks_available:
         return [block.excerpt for block in page.content_blocks if block.excerpt.strip()]
-    return [part.strip() for part in re.split(r"\n\s*\n", page.main_text) if part.strip()]
+    return [
+        part.strip() for part in re.split(r"\n\s*\n", page.main_text) if part.strip()
+    ]
 
 
 def _analyze_repetition(
@@ -744,17 +757,21 @@ def _analyze_repetition(
         status="observed",
         priority="medium",
         confidence=0.95,
-        evidence=[ContentEvidence(
-            reference="crawl.content_blocks",
-            observed=f"{len(duplicates)} repeated paragraph fingerprint group(s); sample: {sample}",
-            provenance="crawler paragraph fingerprint and bounded excerpt",
-        )],
+        evidence=[
+            ContentEvidence(
+                reference="crawl.content_blocks",
+                observed=f"{len(duplicates)} repeated paragraph fingerprint group(s); sample: {sample}",
+                provenance="crawler paragraph fingerprint and bounded excerpt",
+            )
+        ],
         decision="SHORTEN",
         rationale="Identical extracted paragraph fingerprints indicate repeated main-content passages.",
         recommendation="Review the repeated passages and retain only the version that contributes distinct information.",
         limitations=["Only the crawler's bounded paragraph sample is compared."],
         missing_information=["Editorial intent and whether repetition is deliberate."],
-        acceptance_tests=["Confirm retained passages are distinct and preserve all necessary factual detail."],
+        acceptance_tests=[
+            "Confirm retained passages are distinct and preserve all necessary factual detail."
+        ],
     )
 
 
@@ -774,17 +791,25 @@ def _analyze_structure(
             status="observed",
             priority="low",
             confidence=0.9,
-            evidence=[ContentEvidence(
-                reference="crawl.heading_elements",
-                observed=f"Observed {len(h1s)} H1 heading(s) across {len(page.heading_elements)} headings.",
-                provenance="crawler heading element extraction",
-            )],
+            evidence=[
+                ContentEvidence(
+                    reference="crawl.heading_elements",
+                    observed=f"Observed {len(h1s)} H1 heading(s) across {len(page.heading_elements)} headings.",
+                    provenance="crawler heading element extraction",
+                )
+            ],
             decision="RESTRUCTURE",
             rationale="The extracted heading outline does not contain exactly one H1; review hierarchy and section grouping.",
             recommendation="Review the heading outline for a clear page-level heading and logically nested sections.",
-            limitations=["A heading count alone does not establish whether the content is clear or complete."],
-            missing_information=["Rendered accessibility tree and intended information architecture."],
-            acceptance_tests=["Verify headings describe their sections and form a coherent outline."],
+            limitations=[
+                "A heading count alone does not establish whether the content is clear or complete."
+            ],
+            missing_information=[
+                "Rendered accessibility tree and intended information architecture."
+            ],
+            acceptance_tests=[
+                "Verify headings describe their sections and form a coherent outline."
+            ],
         )
     jumps: list[str] = []
     previous_level = 0
@@ -802,17 +827,23 @@ def _analyze_structure(
             status="observed",
             priority="low",
             confidence=0.85,
-            evidence=[ContentEvidence(
-                reference="crawl.heading_elements",
-                observed="Heading level jumps: " + "; ".join(jumps[:5]),
-                provenance="crawler heading element extraction",
-            )],
+            evidence=[
+                ContentEvidence(
+                    reference="crawl.heading_elements",
+                    observed="Heading level jumps: " + "; ".join(jumps[:5]),
+                    provenance="crawler heading element extraction",
+                )
+            ],
             decision="RESTRUCTURE",
             rationale="The extracted outline skips one or more heading levels; grouping and intended hierarchy require human review.",
             recommendation="Review the outline and use nested heading levels to express section relationships.",
-            limitations=["Heading order alone does not establish a usability or ranking problem."],
+            limitations=[
+                "Heading order alone does not establish a usability or ranking problem."
+            ],
             missing_information=["Rendered outline and authoring intent."],
-            acceptance_tests=["Verify heading order is meaningful to readers and assistive technology."],
+            acceptance_tests=[
+                "Verify heading order is meaningful to readers and assistive technology."
+            ],
         )
 
 
@@ -834,17 +865,23 @@ def _analyze_marketing_claims(
         status="inferred",
         priority="medium",
         confidence=0.75,
-        evidence=[ContentEvidence(
-            reference="crawl.main_text",
-            observed="Matched language: " + ", ".join(detected),
-            provenance=f"visible main-content extraction ({page.main_content_source})",
-        )],
+        evidence=[
+            ContentEvidence(
+                reference="crawl.main_text",
+                observed="Matched language: " + ", ".join(detected),
+                provenance=f"visible main-content extraction ({page.main_content_source})",
+            )
+        ],
         decision="NEEDS_HUMAN_REVIEW",
         rationale="Heuristic language markers identify statements that may require substantiation; they do not prove a claim is false.",
         recommendation="Ask the content owner to verify each claim and add an approved source or qualifying context where appropriate.",
-        limitations=["Phrase matching is a review cue, not a factual verification or AI-authorship detector."],
+        limitations=[
+            "Phrase matching is a review cue, not a factual verification or AI-authorship detector."
+        ],
         missing_information=["Approved supporting documentation and claim owner."],
-        acceptance_tests=["Confirm every retained claim is accurate, current, and supported by approved evidence."],
+        acceptance_tests=[
+            "Confirm every retained claim is accurate, current, and supported by approved evidence."
+        ],
     )
 
 
@@ -857,7 +894,11 @@ def _analyze_topics(
     if not terms:
         return
     if not page.main_content_available:
-        _unavailable(unavailable, "M6_TOPIC_COVERAGE", "Topic coverage requires confirmed main-content extraction.")
+        _unavailable(
+            unavailable,
+            "M6_TOPIC_COVERAGE",
+            "Topic coverage requires confirmed main-content extraction.",
+        )
         return
     text = page.main_text.casefold()
     missing = [term for term in terms if term.casefold() not in text][:10]
@@ -871,17 +912,26 @@ def _analyze_topics(
         status="inferred",
         priority="low",
         confidence=0.55,
-        evidence=[ContentEvidence(
-            reference="keyword_audit.validated_topics",
-            observed="Validated supplied topic terms not found in extracted main text: " + ", ".join(missing),
-            provenance="validated M5 keyword/topic audit plus crawler main text",
-        )],
+        evidence=[
+            ContentEvidence(
+                reference="keyword_audit.validated_topics",
+                observed="Validated supplied topic terms not found in extracted main text: "
+                + ", ".join(missing),
+                provenance="validated M5 keyword/topic audit plus crawler main text",
+            )
+        ],
         decision="EXPAND",
         rationale="A supplied validated topic term is absent from the extracted text; absence does not establish that a page should cover it.",
         recommendation="Review whether any omitted supplied topics support the page purpose; add only material that is accurate and useful.",
-        limitations=["Text matching does not account for synonyms, context, or topic relevance."],
-        missing_information=["Human confirmation of page purpose and subject-matter relevance."],
-        acceptance_tests=["Confirm additions are supported by first-party evidence and fit the page's approved purpose."],
+        limitations=[
+            "Text matching does not account for synonyms, context, or topic relevance."
+        ],
+        missing_information=[
+            "Human confirmation of page purpose and subject-matter relevance."
+        ],
+        acceptance_tests=[
+            "Confirm additions are supported by first-party evidence and fit the page's approved purpose."
+        ],
     )
 
 
@@ -892,7 +942,8 @@ def _analyze_snippet_opportunities(
     unavailable: dict[str, UnavailableContentCheck],
 ) -> None:
     questions = [
-        term for term in terms
+        term
+        for term in terms
         if term.endswith("?")
         or term.casefold().startswith(
             ("how ", "what ", "why ", "when ", "where ", "who ")
@@ -913,7 +964,10 @@ def _analyze_snippet_opportunities(
         )
         return
     sample = questions[:5]
-    if all(question.casefold().rstrip("?") in page.main_text.casefold() for question in sample):
+    if all(
+        question.casefold().rstrip("?") in page.main_text.casefold()
+        for question in sample
+    ):
         return
     _add_finding(
         findings,
@@ -923,17 +977,23 @@ def _analyze_snippet_opportunities(
         status="inferred",
         priority="low",
         confidence=0.5,
-        evidence=[ContentEvidence(
-            reference="keyword_audit.validated_topics",
-            observed="Supplied question-shaped terms: " + "; ".join(sample),
-            provenance="validated M5 keyword evidence and crawler main text",
-        )],
+        evidence=[
+            ContentEvidence(
+                reference="keyword_audit.validated_topics",
+                observed="Supplied question-shaped terms: " + "; ".join(sample),
+                provenance="validated M5 keyword evidence and crawler main text",
+            )
+        ],
         decision="EXPAND",
         rationale="Supplied question-shaped terms are not present verbatim in the extracted page text; relevance and answerability require review.",
         recommendation="If relevant to the approved page purpose, consider a concise evidence-backed answer, definition, steps, or comparison format. No featured snippet or ranking is promised.",
-        limitations=["Exact text matching misses paraphrases and cannot establish search-result display."],
+        limitations=[
+            "Exact text matching misses paraphrases and cannot establish search-result display."
+        ],
         missing_information=["Approved query intent and verified answer evidence."],
-        acceptance_tests=["Confirm any answer is accurate, directly responsive, and supported by approved evidence."],
+        acceptance_tests=[
+            "Confirm any answer is accurate, directly responsive, and supported by approved evidence."
+        ],
     )
 
 
@@ -954,7 +1014,9 @@ def _analyze_snippet_formats(
         return []
     assessments: list[SnippetAssessment] = []
     for item in items:
-        observed_formats = list(dict.fromkeys(format_item.format for format_item in item.formats))
+        observed_formats = list(
+            dict.fromkeys(format_item.format for format_item in item.formats)
+        )
         heading_text = " ".join(
             format_item.heading or "" for format_item in item.formats
         ).casefold()
@@ -968,7 +1030,11 @@ def _analyze_snippet_formats(
                     target_query=query,
                     observed_formats=observed_formats,
                     heading_query_alignment=(
-                        "aligned" if aligned else "not_observed" if has_candidate else "not_assessed"
+                        "aligned"
+                        if aligned
+                        else "not_observed"
+                        if has_candidate
+                        else "not_assessed"
                     ),
                     status=(
                         "observed"
@@ -1009,8 +1075,12 @@ def _analyze_snippet_formats(
                     limitations=[
                         "No featured-snippet placement, search display, or ranking is predicted."
                     ],
-                    missing_information=["Verified answer and independently supported query intent."],
-                    acceptance_tests=["Confirm the format is accurate, useful, and aligned with the approved page purpose."],
+                    missing_information=[
+                        "Verified answer and independently supported query intent."
+                    ],
+                    acceptance_tests=[
+                        "Confirm the format is accurate, useful, and aligned with the approved page purpose."
+                    ],
                 )
     return assessments
 
@@ -1033,17 +1103,23 @@ def _analyze_update_markers(
         status="inferred",
         priority="low",
         confidence=0.6,
-        evidence=[ContentEvidence(
-            reference="crawl.main_text",
-            observed="Explicit date/year markers: " + ", ".join(dated_claims[:8]),
-            provenance=f"visible main-content extraction ({page.main_content_source})",
-        )],
+        evidence=[
+            ContentEvidence(
+                reference="crawl.main_text",
+                observed="Explicit date/year markers: " + ", ".join(dated_claims[:8]),
+                provenance=f"visible main-content extraction ({page.main_content_source})",
+            )
+        ],
         decision="UPDATE",
         rationale="Explicit dates provide a point for review; they do not establish that the information is outdated.",
         recommendation="Ask the statement owner to verify dated information against an approved source before describing it as current.",
-        limitations=["No external source, publication history, or current-state verification was consulted."],
+        limitations=[
+            "No external source, publication history, or current-state verification was consulted."
+        ],
         missing_information=["Claim owner, source, and current verification date."],
-        acceptance_tests=["Verify current statements against an approved source and record the review date."],
+        acceptance_tests=[
+            "Verify current statements against an approved source and record the review date."
+        ],
     )
 
 
@@ -1094,9 +1170,15 @@ def _analyze_cross_page_duplicates(
         decision="CONSOLIDATE",
         rationale="An identical extracted passage appears on multiple supplied pages; this does not establish that pages or URLs should be removed.",
         recommendation="Review whether the repeated material should remain duplicated, be differentiated, or be consolidated within content while preserving page purpose and URL decisions for human review.",
-        limitations=["Only pages with available crawler paragraph fingerprints are compared."],
-        missing_information=["Page purpose, canonical intent, and business rationale for each URL."],
-        acceptance_tests=["Confirm each page has distinct purpose and any shared passage is deliberate and accurate."],
+        limitations=[
+            "Only pages with available crawler paragraph fingerprints are compared."
+        ],
+        missing_information=[
+            "Page purpose, canonical intent, and business rationale for each URL."
+        ],
+        acceptance_tests=[
+            "Confirm each page has distinct purpose and any shared passage is deliberate and accurate."
+        ],
     )
 
 
@@ -1195,8 +1277,12 @@ def _analyze_intent(
                 limitations=[
                     "Exact phrase matching misses paraphrases and does not observe search results, user behavior, or Google returns."
                 ],
-                missing_information=["Rendered first-screen and independent query-expectation evidence."],
-                acceptance_tests=["A human confirms the page promptly addresses the documented visitor expectation."],
+                missing_information=[
+                    "Rendered first-screen and independent query-expectation evidence."
+                ],
+                acceptance_tests=[
+                    "A human confirms the page promptly addresses the documented visitor expectation."
+                ],
             )
     supplied = next(
         (
@@ -1207,7 +1293,11 @@ def _analyze_intent(
         None,
     )
     if supplied is None:
-        _unavailable(unavailable, "M6_APPROVED_INTENT", "No human-supplied target intent was provided; inferred intent is not treated as a target.")
+        _unavailable(
+            unavailable,
+            "M6_APPROVED_INTENT",
+            "No human-supplied target intent was provided; inferred intent is not treated as a target.",
+        )
         return
     inferred = _infer_intent(page.main_text, " ".join(page.headings))
     if inferred in {"unknown", supplied.target_intent}:
@@ -1220,17 +1310,23 @@ def _analyze_intent(
         status="inferred",
         priority="medium",
         confidence=0.5,
-        evidence=[ContentEvidence(
-            reference="page_purposes.target_intent",
-            observed=f"Human-supplied target intent: {supplied.target_intent}; text indicators suggest: {inferred}.",
-            provenance=f"page purpose supplied by {supplied.supplied_by}; heuristic text scan of crawler evidence",
-        )],
+        evidence=[
+            ContentEvidence(
+                reference="page_purposes.target_intent",
+                observed=f"Human-supplied target intent: {supplied.target_intent}; text indicators suggest: {inferred}.",
+                provenance=f"page purpose supplied by {supplied.supplied_by}; heuristic text scan of crawler evidence",
+            )
+        ],
         decision="RESTRUCTURE",
         rationale="Observed text cues differ from the human-supplied target intent and warrant review, not a definitive mismatch claim.",
         recommendation="Review the opening, headings, and information hierarchy against the approved page purpose.",
-        limitations=["Keyword indicators cannot establish actual query intent or search-result behavior."],
+        limitations=[
+            "Keyword indicators cannot establish actual query intent or search-result behavior."
+        ],
         missing_information=["Independent query and search-result evidence."],
-        acceptance_tests=["Have a human reviewer confirm the intended audience and task are clear from supplied content."],
+        acceptance_tests=[
+            "Have a human reviewer confirm the intended audience and task are clear from supplied content."
+        ],
     )
 
 
@@ -1245,7 +1341,11 @@ def _analyze_viewport(
         None,
     )
     if viewport is None:
-        _unavailable(unavailable, "M6_ABOVE_FOLD", "Viewport-specific text is not available for this page.")
+        _unavailable(
+            unavailable,
+            "M6_ABOVE_FOLD",
+            "Viewport-specific text is not available for this page.",
+        )
         return
     page_url = str(page.final_url)
     purpose = next(
@@ -1283,7 +1383,9 @@ def _analyze_viewport(
             recommendation="Review CTA placement against the approved page goal and accessible navigation needs.",
             limitations=["No conversion or performance effect is inferred."],
             missing_information=["Page goal and intended device-specific layout."],
-            acceptance_tests=["Confirm the CTA is findable and its placement serves the approved page goal."],
+            acceptance_tests=[
+                "Confirm the CTA is findable and its placement serves the approved page goal."
+            ],
         )
     if viewport.visible_heading is None:
         _unavailable(
@@ -1312,9 +1414,13 @@ def _analyze_viewport(
             decision="NEEDS_HUMAN_REVIEW",
             rationale="The rendered heading and crawl heading outline differ; responsive or dynamic rendering may explain the difference.",
             recommendation="Review the rendered heading and accessible outline together.",
-            limitations=["No browser rendering or visual comparison is performed by this engine."],
+            limitations=[
+                "No browser rendering or visual comparison is performed by this engine."
+            ],
             missing_information=["Rendered DOM and intended heading hierarchy."],
-            acceptance_tests=["Confirm the visible heading accurately introduces the supplied page content."],
+            acceptance_tests=[
+                "Confirm the visible heading accurately introduces the supplied page content."
+            ],
         )
     if viewport.hero_message is None:
         _unavailable(
@@ -1323,7 +1429,9 @@ def _analyze_viewport(
             "No explicit rendered hero-message transcription was supplied.",
         )
     elif purpose and purpose.landing_expectation:
-        expected_words = set(WORD_PATTERN.findall(purpose.landing_expectation.casefold()))
+        expected_words = set(
+            WORD_PATTERN.findall(purpose.landing_expectation.casefold())
+        )
         hero_words = set(WORD_PATTERN.findall(viewport.hero_message.casefold()))
         if expected_words and not expected_words.issubset(hero_words):
             _add_finding(
@@ -1349,9 +1457,15 @@ def _analyze_viewport(
                 decision="NEEDS_HUMAN_REVIEW",
                 rationale="The explicit hero transcription does not contain the expectation's exact terms; paraphrase may still be appropriate.",
                 recommendation="Have a human compare the rendered hero message with the documented visitor expectation.",
-                limitations=["Token overlap is not a semantic or behavioral assessment."],
-                missing_information=["Approved visitor task and human review of rendered page."],
-                acceptance_tests=["Confirm the hero communicates the approved page purpose without unsupported claims."],
+                limitations=[
+                    "Token overlap is not a semantic or behavioral assessment."
+                ],
+                missing_information=[
+                    "Approved visitor task and human review of rendered page."
+                ],
+                acceptance_tests=[
+                    "Confirm the hero communicates the approved page purpose without unsupported claims."
+                ],
             )
     if not viewport.below_fold_headings:
         _unavailable(
@@ -1373,7 +1487,11 @@ def _analyze_subject_matter(
         if item.url == str(page.final_url)
     ]
     if not items:
-        _unavailable(unavailable, "M6_FIRST_PARTY_EVIDENCE", "No subject-matter evidence was supplied; expertise, experience, or credibility is not assessed.")
+        _unavailable(
+            unavailable,
+            "M6_FIRST_PARTY_EVIDENCE",
+            "No subject-matter evidence was supplied; expertise, experience, or credibility is not assessed.",
+        )
         return
     draft_items = [item for item in items if item.approval_status != "human_approved"]
     if not draft_items:
@@ -1399,7 +1517,9 @@ def _analyze_subject_matter(
         recommendation="Verify the evidence with its owner and obtain explicit approval before incorporating it into public content.",
         limitations=["This finding does not assess the truth of the statement."],
         missing_information=["Owner verification and approval for any public use."],
-        acceptance_tests=["Confirm every public proof point is accurate, attributable, current, and approved."],
+        acceptance_tests=[
+            "Confirm every public proof point is accurate, attributable, current, and approved."
+        ],
     )
 
 
@@ -1457,8 +1577,12 @@ def _analyze_trust(
             limitations=[
                 "This is a qualitative evidence inventory, not a truth, authority, or ranking assessment."
             ],
-            missing_information=["Independent source verification where a claim requires it."],
-            acceptance_tests=["Confirm each proof point is accurate, attributable, current, and approved."],
+            missing_information=[
+                "Independent source verification where a claim requires it."
+            ],
+            acceptance_tests=[
+                "Confirm each proof point is accurate, attributable, current, and approved."
+            ],
         )
     ids = [item.evidence_id for item in scoped_trust]
     ids.extend(item.evidence_id for item in scoped_subject)
@@ -1523,9 +1647,15 @@ def _analyze_internal_link_context(
         decision="NEEDS_HUMAN_REVIEW",
         rationale="M4B flagged link-label evidence that may affect content navigation; destination meaning requires human review.",
         recommendation="Review affected anchor text and accessible labels against the destination page purpose.",
-        limitations=["This check uses M4B internal-link evidence and does not assess external backlinks."],
-        missing_information=["Human confirmation that link labels describe their destinations in context."],
-        acceptance_tests=["Verify each reviewed link is understandable and accurately labeled for assistive technology."],
+        limitations=[
+            "This check uses M4B internal-link evidence and does not assess external backlinks."
+        ],
+        missing_information=[
+            "Human confirmation that link labels describe their destinations in context."
+        ],
+        acceptance_tests=[
+            "Verify each reviewed link is understandable and accurately labeled for assistive technology."
+        ],
     )
 
 
@@ -1543,14 +1673,14 @@ def _interview_brief(
     if not subject_items:
         questions.extend(
             [
-            ExpertQuestion(
-                question="Which technical details, customer outcomes, or process examples can be independently documented for this page?",
-                evidence_gap="No subject-matter evidence was supplied for this page.",
-            ),
-            ExpertQuestion(
-                question="Which approved source material can substantiate the page's key factual or comparative statements?",
-                evidence_gap="Approved claim-supporting source material was not provided.",
-            )
+                ExpertQuestion(
+                    question="Which technical details, customer outcomes, or process examples can be independently documented for this page?",
+                    evidence_gap="No subject-matter evidence was supplied for this page.",
+                ),
+                ExpertQuestion(
+                    question="Which approved source material can substantiate the page's key factual or comparative statements?",
+                    evidence_gap="Approved claim-supporting source material was not provided.",
+                ),
             ]
         )
     if "author_transparency" not in observed_categories:
@@ -1584,16 +1714,32 @@ def _interview_brief(
     return ExpertInterviewBrief(
         affected_url=page_url,
         questions=questions,
-        requested_proof_points=list(dict.fromkeys([
-            "Documented process details, if relevant to the approved page purpose.",
-            "Evidence and owner for each specific factual or comparative claim.",
-            *[f"Evidence for {item.category}: {item.evidence_id}" for item in trust_items if item.approval_status != "human_approved"],
-        ]))[:20],
-        source_material_to_request=list(dict.fromkeys([
-            "Approved technical documentation or first-party records.",
-            "Named claim owner and review/approval date.",
-            *[f"Approval record for {item.evidence_id}" for item in trust_items if item.approval_status != "human_approved"],
-        ]))[:20],
+        requested_proof_points=list(
+            dict.fromkeys(
+                [
+                    "Documented process details, if relevant to the approved page purpose.",
+                    "Evidence and owner for each specific factual or comparative claim.",
+                    *[
+                        f"Evidence for {item.category}: {item.evidence_id}"
+                        for item in trust_items
+                        if item.approval_status != "human_approved"
+                    ],
+                ]
+            )
+        )[:20],
+        source_material_to_request=list(
+            dict.fromkeys(
+                [
+                    "Approved technical documentation or first-party records.",
+                    "Named claim owner and review/approval date.",
+                    *[
+                        f"Approval record for {item.evidence_id}"
+                        for item in trust_items
+                        if item.approval_status != "human_approved"
+                    ],
+                ]
+            )
+        )[:20],
     )
 
 
@@ -1631,9 +1777,7 @@ def _keyword_terms(audit: KeywordAuditResponse | None) -> list[str]:
         terms.append(entity.label)
     return list(
         dict.fromkeys(
-            term.strip()
-            for term in terms
-            if isinstance(term, str) and term.strip()
+            term.strip() for term in terms if isinstance(term, str) and term.strip()
         )
     )[:100]
 

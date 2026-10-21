@@ -97,9 +97,7 @@ def make_page(
         word_count=len(text.split()),
         main_content_available=content_available,
         main_content_source="main" if content_available else "legacy_or_unknown",
-        content_blocks=[
-                _content_block(block) for block in (blocks or [])
-        ],
+        content_blocks=[_content_block(block) for block in (blocks or [])],
         content_blocks_available=blocks_available,
         link_evidence_available=links_available,
         fetched_at=FIXED_TIME,
@@ -239,11 +237,17 @@ def test_keyword_matching_reports_exact_and_unicode_normalized_separately() -> N
     exact_crawl = make_crawl(
         [make_page(title="tree care", text="tree care is useful for local trees.")]
     )
-    exact = OnPageContentEngine().analyze(
-        exact_crawl,
-        make_options(exact_crawl, target_keywords=["tree care"]),
-    ).keyword_assessments[0]
-    assert next(item for item in exact.placements if item.placement == "title").exact_match
+    exact = (
+        OnPageContentEngine()
+        .analyze(
+            exact_crawl,
+            make_options(exact_crawl, target_keywords=["tree care"]),
+        )
+        .keyword_assessments[0]
+    )
+    assert next(
+        item for item in exact.placements if item.placement == "title"
+    ).exact_match
 
 
 def test_keyword_word_boundaries_prevent_substring_false_positive() -> None:
@@ -261,7 +265,8 @@ def test_keyword_word_boundaries_prevent_substring_false_positive() -> None:
         make_options(crawl, target_keywords=["art"]),
     )
     body = next(
-        item for item in audit.keyword_assessments[0].placements
+        item
+        for item in audit.keyword_assessments[0].placements
         if item.placement == "body"
     )
     assert body.normalized_match is False
@@ -295,7 +300,9 @@ def test_target_keyword_absence_findings_are_advisories() -> None:
 
 
 def test_repeated_headings_and_duplicate_paragraph_blocks_are_reported() -> None:
-    repeated = "Tree maintenance includes careful planning and safe work for every property."
+    repeated = (
+        "Tree maintenance includes careful planning and safe work for every property."
+    )
     crawl = make_crawl(
         [
             make_page(
@@ -314,7 +321,8 @@ def test_repeated_headings_and_duplicate_paragraph_blocks_are_reported() -> None
     assert all(
         item.status == "advisory"
         for item in audit.findings
-        if item.rule_id in {
+        if item.rule_id
+        in {
             "ONPAGE_REPETITIVE_HEADING_CANDIDATE",
             "ONPAGE_DUPLICATED_BLOCK_CANDIDATE",
         }
@@ -412,14 +420,14 @@ def test_title_h1_and_visible_content_alignment_are_review_candidates() -> None:
 
 INTENT_CASES: list[tuple[str, SearchIntent, str]] = [
     (
-            "How to care for trees: guide, tips, and why care matters.",
-            "informational",
-            "indicators_consistent",
+        "How to care for trees: guide, tips, and why care matters.",
+        "informational",
+        "indicators_consistent",
     ),
     (
-            "Book now, compare pricing, and request a quote.",
-            "informational",
-            "review_candidate",
+        "Book now, compare pricing, and request a quote.",
+        "informational",
+        "review_candidate",
     ),
 ]
 
@@ -603,9 +611,7 @@ def test_crawler_records_bounded_paragraph_blocks_and_source() -> None:
 
 def test_api_accepts_offline_evidence_and_does_not_call_claude() -> None:
     crawl = make_crawl([make_page()])
-    response = TestClient(
-        create_app(Settings())
-    ).post(
+    response = TestClient(create_app(Settings())).post(
         "/api/v1/seo/onpage-audit",
         json={
             "crawl_evidence": crawl.model_dump(mode="json"),
@@ -618,9 +624,7 @@ def test_api_accepts_offline_evidence_and_does_not_call_claude() -> None:
 
 
 def test_api_rejects_bad_evidence_and_both_evidence_sources() -> None:
-    client = TestClient(
-        create_app(Settings())
-    )
+    client = TestClient(create_app(Settings()))
     malformed = client.post(
         "/api/v1/seo/onpage-audit",
         json={"crawl_evidence": {"pages": [{"main_text": "x" * 20_001}]}},

@@ -93,16 +93,17 @@ class _CountingClient:
 
 
 def _settings(api_key: SecretStr) -> Settings:
-    return Settings(
-        _env_file=None,
-        anthropic_api_key=api_key,
-        claude_fast_model="claude-haiku-5-5",
-        claude_fast_efforts=["low"],
-        claude_fast_request_cost_limit_usd=BUDGET_CEILING_USD,
-        claude_request_cost_limit_usd=BUDGET_CEILING_USD,
-        claude_audit_cost_limit_usd=BUDGET_CEILING_USD,
-        claude_max_output_tokens=MAX_OUTPUT_TOKENS,
-        claude_max_retries=0,
+    return Settings.model_validate(
+        {
+            "anthropic_api_key": api_key,
+            "claude_fast_model": "claude-haiku-5-5",
+            "claude_fast_efforts": ["low"],
+            "claude_fast_request_cost_limit_usd": BUDGET_CEILING_USD,
+            "claude_request_cost_limit_usd": BUDGET_CEILING_USD,
+            "claude_audit_cost_limit_usd": BUDGET_CEILING_USD,
+            "claude_max_output_tokens": MAX_OUTPUT_TOKENS,
+            "claude_max_retries": 0,
+        }
     )
 
 
@@ -237,8 +238,7 @@ async def test_haiku_live_test_path_is_verified_offline() -> None:
 
 
 @pytest.mark.skipif(
-    os.getenv(LIVE_ENVIRONMENT_VARIABLE) != "1"
-    or not os.getenv("ANTHROPIC_API_KEY"),
+    os.getenv(LIVE_ENVIRONMENT_VARIABLE) != "1" or not os.getenv("ANTHROPIC_API_KEY"),
     reason=(
         f"set {LIVE_ENVIRONMENT_VARIABLE}=1 and ANTHROPIC_API_KEY to run "
         "the explicitly authorized, potentially billable Haiku API test"

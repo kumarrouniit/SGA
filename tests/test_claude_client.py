@@ -346,7 +346,9 @@ def test_adapter_constructs_sdk_managed_http_client(
 
 
 @pytest.mark.asyncio
-async def test_adapter_preflight_counts_prompt_schema_and_framing_before_dispatch() -> None:
+async def test_adapter_preflight_counts_prompt_schema_and_framing_before_dispatch() -> (
+    None
+):
     client = FakeClient(_response('{"result":"ok"}'))
     adapter = AnthropicClaudeClient(
         Settings(anthropic_api_key=SecretStr("test-only")),

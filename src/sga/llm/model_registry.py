@@ -108,13 +108,19 @@ class ModelSpec:
             self.maximum_request_cost_usd,
         )
         if any(not isfinite(price) or price < 0 for price in prices):
-            raise ValueError("Model prices and cost limits must be finite and non-negative")
+            raise ValueError(
+                "Model prices and cost limits must be finite and non-negative"
+            )
         if self.context_tokens <= 0 or self.output_tokens <= 0:
             raise ValueError("Model context and output limits must be positive")
         if self.output_tokens > self.context_tokens:
-            raise ValueError("Output token limit cannot exceed the configured context window")
+            raise ValueError(
+                "Output token limit cannot exceed the configured context window"
+            )
         if not self.supported_efforts or not self.thinking_modes:
-            raise ValueError("At least one supported effort and thinking mode is required")
+            raise ValueError(
+                "At least one supported effort and thinking mode is required"
+            )
 
     def estimate_cost(
         self,
@@ -139,7 +145,10 @@ class ModelSpec:
         ):
             raise ValueError("Token counts must be non-negative integers")
         total = (
-            input_tokens + cache_read_tokens + cache_write_5m_tokens + cache_write_1h_tokens
+            input_tokens
+            + cache_read_tokens
+            + cache_write_5m_tokens
+            + cache_write_1h_tokens
             if total_input_tokens is None
             else total_input_tokens
         )
@@ -185,17 +194,20 @@ class ModelSpec:
             raise ValueError("Token counts must be non-negative integers")
         large_prompt = input_tokens > self.large_prompt_threshold_tokens
         prices = (
-            self.large_input_usd_per_million,
-            self.large_cache_write_usd_per_million,
-            self.large_cache_write_1h_usd_per_million,
-        ) if large_prompt else (
-            self.input_usd_per_million,
-            self.cache_write_usd_per_million,
-            self.cache_write_1h_usd_per_million,
+            (
+                self.large_input_usd_per_million,
+                self.large_cache_write_usd_per_million,
+                self.large_cache_write_1h_usd_per_million,
+            )
+            if large_prompt
+            else (
+                self.input_usd_per_million,
+                self.cache_write_usd_per_million,
+                self.cache_write_1h_usd_per_million,
+            )
         )
         return (
-            input_tokens * max(prices)
-            + output_tokens * self.output_usd_per_million
+            input_tokens * max(prices) + output_tokens * self.output_usd_per_million
         ) / 1_000_000
 
 
@@ -277,16 +289,22 @@ def build_registry(settings: Settings) -> dict[ModelTier, ModelSpec]:
                 config.context_tokens > capability.context_tokens
                 or config.output_tokens > capability.output_tokens
             ):
-                raise ValueError(f"Configured limits exceed approved capabilities for {model_id}")
+                raise ValueError(
+                    f"Configured limits exceed approved capabilities for {model_id}"
+                )
             requested_efforts = frozenset(config.efforts)
             if not requested_efforts.issubset(capability.efforts):
                 raise ValueError(f"Configured effort is unsupported for {model_id}")
             thinking_mode = config.thinking_mode
             if thinking_mode not in capability.thinking_modes:
-                raise ValueError(f"Configured thinking mode is unsupported for {model_id}")
+                raise ValueError(
+                    f"Configured thinking mode is unsupported for {model_id}"
+                )
             registered_context = config.context_tokens
             registered_output = config.output_tokens
-            registered_structured = config.structured_outputs and capability.structured_outputs
+            registered_structured = (
+                config.structured_outputs and capability.structured_outputs
+            )
             supported_efforts = requested_efforts
             thinking_modes = frozenset({thinking_mode})
         specs[tier] = ModelSpec(

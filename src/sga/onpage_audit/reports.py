@@ -181,6 +181,8 @@ def write_report_files(
 
 
 def _inline(value: str) -> str:
-    return escape(json.dumps(value, ensure_ascii=True), quote=False).replace(
-        "|", "&#124;"
-    ).replace("`", "&#96;")
+    return (
+        escape(json.dumps(value, ensure_ascii=True), quote=False)
+        .replace("|", "&#124;")
+        .replace("`", "&#96;")
+    )

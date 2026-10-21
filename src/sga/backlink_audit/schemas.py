@@ -157,9 +157,8 @@ class BacklinkEvidence(StrictModel):
                 "verification evidence requires independently_verified status"
             )
         if (
-            (self.acquisition_method or "unknown") != "unknown"
-            and not self.acquisition_method_evidence
-        ):
+            self.acquisition_method or "unknown"
+        ) != "unknown" and not self.acquisition_method_evidence:
             raise ValueError(
                 "a classified acquisition method requires supporting source evidence"
             )
@@ -209,7 +208,9 @@ class BacklinkSnapshot(StrictModel):
     def validate_snapshot_contents(self) -> "BacklinkSnapshot":
         if any(item.provider_name != self.provider_name for item in self.observations):
             raise ValueError("snapshot records must match the snapshot provider")
-        if any(item.observation_timestamp > self.captured_at for item in self.observations):
+        if any(
+            item.observation_timestamp > self.captured_at for item in self.observations
+        ):
             raise ValueError("snapshot records must not postdate snapshot capture")
         if any(
             item.provider_name != self.provider_name
@@ -272,7 +273,9 @@ class BacklinkAuditRequest(StrictModel):
         default_factory=list,
         max_length=MAX_RECORDS,
     )
-    target_topic_mappings: list[PageTopicMapping] = Field(default_factory=list, max_length=10)
+    target_topic_mappings: list[PageTopicMapping] = Field(
+        default_factory=list, max_length=10
+    )
     brand_names: list[Annotated[str, Field(min_length=1, max_length=100)]] = Field(
         default_factory=list,
         max_length=20,
@@ -288,10 +291,17 @@ class BacklinkAuditRequest(StrictModel):
         if self.current_snapshot is not None and self.previous_snapshot is not None:
             previous = self.previous_snapshot
             current = self.current_snapshot
-            if previous.provider_name != current.provider_name or previous.scope != current.scope:
-                raise ValueError("backlink snapshots must have matching provider and scope")
+            if (
+                previous.provider_name != current.provider_name
+                or previous.scope != current.scope
+            ):
+                raise ValueError(
+                    "backlink snapshots must have matching provider and scope"
+                )
             if previous.captured_at >= current.captured_at:
-                raise ValueError("current snapshot must be later than previous snapshot")
+                raise ValueError(
+                    "current snapshot must be later than previous snapshot"
+                )
         observations = self.observations or (
             self.current_snapshot.observations if self.current_snapshot else []
         )
@@ -306,9 +316,15 @@ class BacklinkAuditRequest(StrictModel):
             raise ValueError("verification evidence must not follow audited_at")
         if any(item.import_timestamp > self.audited_at for item in all_evidence):
             raise ValueError("import_timestamp must not follow audited_at")
-        if self.current_snapshot and self.current_snapshot.captured_at > self.audited_at:
+        if (
+            self.current_snapshot
+            and self.current_snapshot.captured_at > self.audited_at
+        ):
             raise ValueError("current snapshot timestamp must not follow audited_at")
-        if self.previous_snapshot and self.previous_snapshot.captured_at > self.audited_at:
+        if (
+            self.previous_snapshot
+            and self.previous_snapshot.captured_at > self.audited_at
+        ):
             raise ValueError("previous snapshot timestamp must not follow audited_at")
         total_records = (
             len(observations)
@@ -328,7 +344,9 @@ class BacklinkAuditRequest(StrictModel):
             if mapping.url.username is not None or mapping.url.password is not None:
                 raise ValueError("topic mapping URLs must not contain credentials")
             if mapping.url.scheme != "https" or mapping.url.host not in allowed_hosts:
-                raise ValueError("topic mappings must use an approved HTTPS Guava Trees URL")
+                raise ValueError(
+                    "topic mappings must use an approved HTTPS Guava Trees URL"
+                )
         return self
 
 

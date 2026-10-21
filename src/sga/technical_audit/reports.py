@@ -168,6 +168,8 @@ def validate_crawl_evidence(raw: str) -> CrawlResponse:
 
 def _inline(value: str) -> str:
     # JSON quoting prevents evidence newlines from creating report instructions.
-    return escape(json.dumps(value, ensure_ascii=True), quote=False).replace(
-        "|", "&#124;"
-    ).replace("`", "&#96;")
+    return (
+        escape(json.dumps(value, ensure_ascii=True), quote=False)
+        .replace("|", "&#124;")
+        .replace("`", "&#96;")
+    )
