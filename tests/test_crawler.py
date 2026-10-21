@@ -1,7 +1,9 @@
 import asyncio
 from collections import Counter
+from collections.abc import Iterable
 from typing import Any
 
+import httpcore
 import httpx
 import pytest
 from fastapi.testclient import TestClient
@@ -29,7 +31,7 @@ def crawler_settings(**values: object) -> Settings:
         "crawler_cache_ttl_seconds": 0,
     }
     defaults.update(values)
-    return Settings(**defaults)
+    return Settings.model_validate(defaults)
 
 
 def response(
@@ -43,7 +45,9 @@ def response(
     response_headers = {"content-type": content_type}
     if headers:
         response_headers.update(headers)
-    return httpx.Response(status_code, headers=response_headers, content=content, request=request)
+    return httpx.Response(
+        status_code, headers=response_headers, content=content, request=request
+    )
 
 
 def mock_transport(handler: Any) -> httpx.MockTransport:
@@ -72,6 +76,7 @@ def test_url_policy_accepts_only_canonical_authorized_https_hosts() -> None:
     ):
         with pytest.raises(UrlRejected):
             parse_authorized_url(url)
+
 
 @pytest.mark.parametrize(
     "address",
@@ -121,38 +126,69 @@ def test_dns_rebinding_second_resolution_never_fetches_private_destination() -> 
     assert result.failures[0].code == "dns_rejected"
 
 
-def test_pinned_backend_connects_to_validated_ip_not_hostname() -> None:
-    class FakeBackend:
+def test_pinned_backend_connects_to_validated_ip_not_hostname(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class FakeBackend(httpcore.AsyncNetworkBackend):
         def __init__(self) -> None:
             self.hosts: list[str] = []
+            self.delegate: httpcore.AsyncNetworkBackend = httpcore.AsyncMockBackend([])
 
-        async def connect_tcp(self, host: str, port: int, **kwargs: object) -> str:
+        async def connect_tcp(
+            self,
+            host: str,
+            port: int,
+            timeout: float | None = None,
+            local_address: str | None = None,
+            socket_options: Iterable[httpcore.SOCKET_OPTION] | None = None,
+        ) -> httpcore.AsyncNetworkStream:
             self.hosts.append(host)
-            return host
+            return await self.delegate.connect_tcp(
+                host,
+                port,
+                timeout=timeout,
+                local_address=local_address,
+                socket_options=socket_options,
+            )
+
+        async def connect_unix_socket(
+            self,
+            path: str,
+            timeout: float | None = None,
+            socket_options: Iterable[httpcore.SOCKET_OPTION] | None = None,
+        ) -> httpcore.AsyncNetworkStream:
+            return await self.delegate.connect_unix_socket(
+                path,
+                timeout=timeout,
+                socket_options=socket_options,
+            )
 
         async def sleep(self, seconds: float) -> None:
-            return None
+            await self.delegate.sleep(seconds)
 
     async def verify_pin() -> None:
         backend = PinnedNetworkBackend()
         fake = FakeBackend()
-        backend._backend = fake
+        monkeypatch.setattr(backend, "_backend", fake)
         backend.set_pins("guavatrees.com", [PUBLIC_IP])
-        assert (
-            await backend.connect_tcp(
-                "guavatrees.com",
-                443,
-                timeout=1,
-                local_address=None,
-                socket_options=None,
-            )
-            == PUBLIC_IP
+        stream = await backend.connect_tcp(
+            "guavatrees.com",
+            443,
+            timeout=1,
+            local_address=None,
+            socket_options=None,
         )
+        await stream.aclose()
         assert fake.hosts == [PUBLIC_IP]
-        with pytest.raises(Exception, match="No validated DNS pin"):
+        with pytest.raises(httpcore.ConnectError, match="No validated DNS pin"):
             await backend.connect_tcp("www.guavatrees.com", 443)
 
     asyncio.run(verify_pin())
+
+
+def test_crawler_settings_fixture_rejects_invalid_configuration() -> None:
+    with pytest.raises(ValueError):
+        crawler_settings(crawler_max_response_bytes=1)
 
 
 def test_pinned_httpx_transport_wires_backend_without_proxy() -> None:
@@ -547,7 +583,10 @@ def test_cache_reuses_successful_crawl_without_network() -> None:
 
     def handler(request: httpx.Request) -> httpx.Response:
         counts[request.url.path] += 1
-        return response(request, content=ROBOTS if request.url.path == "/robots.txt" else b"<main>ok</main>")
+        return response(
+            request,
+            content=ROBOTS if request.url.path == "/robots.txt" else b"<main>ok</main>",
+        )
 
     crawler = WebsiteCrawler(
         settings,
@@ -596,7 +635,9 @@ def test_crawl_api_works_without_calling_claude() -> None:
         requested.append(request.url.path)
         return response(
             request,
-            content=ROBOTS if request.url.path == "/robots.txt" else b"<main>read-only</main>",
+            content=ROBOTS
+            if request.url.path == "/robots.txt"
+            else b"<main>read-only</main>",
         )
 
     app = create_app(crawler_settings())

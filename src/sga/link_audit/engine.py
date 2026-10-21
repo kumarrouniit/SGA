@@ -22,9 +22,11 @@ from sga.link_audit.schemas import (
     LinkObservation,
     LinkRecommendation,
     PageLinkStatistics,
+    Priority,
     UnavailableLinkCheck,
 )
 from sga.technical_audit.engine import TechnicalAuditEngine
+from sga.technical_audit.schemas import TechnicalFinding
 
 logger = logging.getLogger(__name__)
 NO_TIMESTAMP = datetime(1970, 1, 1, tzinfo=UTC)
@@ -43,10 +45,38 @@ ANCHOR_CLASSES: tuple[AnchorClass, ...] = (
 )
 STOPWORDS = frozenset(
     {
-        "a", "about", "after", "all", "also", "an", "and", "are", "as", "at",
-        "be", "best", "by", "for", "from", "get", "how", "in", "into", "is",
-        "it", "of", "on", "or", "our", "that", "the", "their", "this", "to",
-        "with", "your",
+        "a",
+        "about",
+        "after",
+        "all",
+        "also",
+        "an",
+        "and",
+        "are",
+        "as",
+        "at",
+        "be",
+        "best",
+        "by",
+        "for",
+        "from",
+        "get",
+        "how",
+        "in",
+        "into",
+        "is",
+        "it",
+        "of",
+        "on",
+        "or",
+        "our",
+        "that",
+        "the",
+        "their",
+        "this",
+        "to",
+        "with",
+        "your",
     }
 )
 WORD_PATTERN = re.compile(r"[\w]+(?:['’][\w]+)*", re.UNICODE)
@@ -160,9 +190,7 @@ class LinkIntelligenceEngine:
                 ordinal = per_signature_ordinals[signature]
                 per_signature_ordinals[signature] += 1
                 observation = LinkObservation(
-                    observation_id=_stable_id(
-                        "LINK", _json([key_payload, ordinal])
-                    ),
+                    observation_id=_stable_id("LINK", _json([key_payload, ordinal])),
                     source_url=source,
                     destination_url=str(link.url),
                     raw_destination=raw_destination,
@@ -231,7 +259,10 @@ class LinkIntelligenceEngine:
                     "LINK_DESTINATIONS",
                     "One or more internal destinations were not fetched or otherwise verified; no HTTP request was made by this audit.",
                 )
-        if any(item.destination_status == "redirect_observed" for item in verified_observations):
+        if any(
+            item.destination_status == "redirect_observed"
+            for item in verified_observations
+        ):
             _put_unavailable(
                 unavailable,
                 "LINK_REDIRECT_TRACE",
@@ -242,9 +273,7 @@ class LinkIntelligenceEngine:
             findings.values(),
             key=lambda item: (item.rule_id, item.affected_urls, item.finding_id),
         )
-        recommendations = [
-            _recommendation(finding) for finding in ordered_findings
-        ]
+        recommendations = [_recommendation(finding) for finding in ordered_findings]
         counts = Counter(dict.fromkeys(ANCHOR_CLASSES, 0))
         counts.update(item.anchor.classification for item in verified_observations)
         verified_pair_counts = Counter(
@@ -286,8 +315,7 @@ class LinkIntelligenceEngine:
                 item.anchor.ambiguous for item in verified_observations
             ),
             potentially_misleading_anchors=sum(
-                item.anchor.potentially_misleading
-                for item in verified_observations
+                item.anchor.potentially_misleading for item in verified_observations
             ),
             anchors_not_assessed_for_relevance=sum(
                 item.anchor.relevance == "not_assessed"
@@ -298,9 +326,7 @@ class LinkIntelligenceEngine:
             page_statistics=page_statistics,
             anchor_class_counts=dict(counts),
         )
-        evidence_fingerprint = _evidence_fingerprint(
-            crawl, options, observations
-        )
+        evidence_fingerprint = _evidence_fingerprint(crawl, options, observations)
         response = LinkAuditResponse(
             audit_id=_stable_id("LINK-AUDIT", evidence_fingerprint),
             audited_at=timestamp,
@@ -345,9 +371,11 @@ def _normalize_url(value: str) -> str | None:
         port = parsed.port
         hostname = parsed.hostname.lower()
         netloc = f"[{hostname}]" if ":" in hostname else hostname
-        if port is not None and not (
-            parsed.scheme.lower() == "https" and port == 443
-        ) and not (parsed.scheme.lower() == "http" and port == 80):
+        if (
+            port is not None
+            and not (parsed.scheme.lower() == "https" and port == 443)
+            and not (parsed.scheme.lower() == "http" and port == 80)
+        ):
             netloc = f"{netloc}:{port}"
         return urlunsplit(
             (
@@ -528,9 +556,7 @@ def _destination_facts(
         basis = ["url_path"] if terms else []
         if topics.get(destination):
             terms.update(
-                token
-                for phrase in topics[destination]
-                for token in phrase.split()
+                token for phrase in topics[destination] for token in phrase.split()
             )
             basis.append("explicit_topic_mapping")
         return terms, basis, bool(terms)
@@ -554,9 +580,7 @@ def _destination_facts(
         basis.append("verified_page_content")
     if topics.get(destination):
         evidence_tokens.update(
-            token
-            for phrase in topics[destination]
-            for token in phrase.split()
+            token for phrase in topics[destination] for token in phrase.split()
         )
         basis.append("explicit_topic_mapping")
     return evidence_tokens, basis, bool(evidence_tokens)
@@ -668,7 +692,7 @@ def _is_naked_url(value: str) -> bool:
 
 
 def _m3_link_lookup(
-    findings: list[object],
+    findings: list[TechnicalFinding],
     pages: list[PageEvidence],
 ) -> dict[tuple[str, str], list[tuple[str, str]]]:
     source_aliases: dict[str, str] = {}
@@ -715,16 +739,11 @@ def _related_m3_ids(
         {
             identifier
             for identifier, rule in references
-            if (
-                rule != "INTERNAL_LINK_EMPTY_ANCHOR"
-                or anchor_class == "empty"
-            )
+            if (rule != "INTERNAL_LINK_EMPTY_ANCHOR" or anchor_class == "empty")
+            and (rule != "INTERNAL_LINK_GENERIC_ANCHOR" or anchor_class == "generic")
             and (
-                rule != "INTERNAL_LINK_GENERIC_ANCHOR"
-                or anchor_class == "generic"
-            )
-            and (
-                rule not in {
+                rule
+                not in {
                     "INTERNAL_LINK_TO_REDIRECT",
                     "INTERNAL_LINK_TO_CONFIRMED_4XX",
                     "HTTP_4XX_OBSERVED",
@@ -860,9 +879,7 @@ def _page_stats(
         ):
             unverified_outgoing[final] = len(page.internal_links)
     target_to_final = {
-        alias: final
-        for final, aliases in aliases_by_page.items()
-        for alias in aliases
+        alias: final for final, aliases in aliases_by_page.items() for alias in aliases
     }
     for item in observations:
         outgoing[item.source_url] += 1
@@ -977,7 +994,7 @@ def _add_finding(
     limitation: str,
     acceptance: str,
     timestamp: datetime,
-    priority: str,
+    priority: Priority,
     *,
     observations: list[LinkObservation] | None = None,
     source_urls: list[str] | None = None,
@@ -1000,9 +1017,7 @@ def _add_finding(
     m3_ids = sorted(
         {identifier for item in evidence for identifier in item.related_m3_finding_ids}
     )
-    stable_material = _json(
-        [rule_id, sources, affected, ids, observed]
-    )
+    stable_material = _json([rule_id, sources, affected, ids, observed])
     finding_id = _stable_id("LINK", stable_material)
     item = LinkFinding(
         finding_id=finding_id,
@@ -1056,9 +1071,7 @@ def _put_unavailable(
     items.setdefault(check_id, UnavailableLinkCheck(check_id=check_id, reason=reason))
 
 
-def _crawl_timestamp(
-    crawl: CrawlResponse, pages: list[PageEvidence]
-) -> datetime:
+def _crawl_timestamp(crawl: CrawlResponse, pages: list[PageEvidence]) -> datetime:
     if crawl.completed_at is not None:
         return crawl.completed_at
     timestamps = [page.fetched_at for page in pages]

@@ -82,9 +82,7 @@ def page(
         main_content_available=True,
         link_evidence_available=link_evidence,
         link_evidence_complete=(
-            link_evidence
-            if link_evidence_complete is None
-            else link_evidence_complete
+            link_evidence if link_evidence_complete is None else link_evidence_complete
         ),
         fetched_at=STAMP,
         content_fingerprint=hashlib.sha256(url.encode()).hexdigest(),
@@ -172,7 +170,9 @@ def test_duplicate_self_links_fragment_removal_and_query_distinctions() -> None:
     assert f"{BASE}/dest?q=2" in urls
     assert result.graph.duplicate_links == 1
     assert result.graph.self_referencing_links == 1
-    assert all(item.anchor.classification == "branded" for item in result.observations[:2])
+    assert all(
+        item.anchor.classification == "branded" for item in result.observations[:2]
+    )
     assert result.observations[1].raw_destination == "  /dest#two  "
 
 
@@ -279,8 +279,7 @@ def test_ambiguous_anchor_repeated_for_distinct_destinations_is_reviewed() -> No
     )
     result = audit(data)
     assert any(
-        item.rule_id == "LINK_AMBIGUOUS_REPEATED_ANCHOR"
-        for item in result.findings
+        item.rule_id == "LINK_AMBIGUOUS_REPEATED_ANCHOR" for item in result.findings
     )
 
 
@@ -305,8 +304,7 @@ def test_title_attribute_alone_is_not_treated_as_a_reliable_accessible_label() -
     assert observation.anchor.label_source == "title_attribute"
     assert observation.anchor.accessible_label_status == "title_only"
     assert any(
-        item.rule_id == "LINK_ACCESSIBLE_LABEL_REVIEW"
-        for item in result.findings
+        item.rule_id == "LINK_ACCESSIBLE_LABEL_REVIEW" for item in result.findings
     )
 
 
@@ -368,10 +366,14 @@ def test_redirect_trace_and_confirmed_404_reuse_m3_finding_ids() -> None:
     )
     result = audit(data)
     redirect_link = next(
-        item for item in result.observations if item.normalized_destination.endswith("/old")
+        item
+        for item in result.observations
+        if item.normalized_destination.endswith("/old")
     )
     broken_link = next(
-        item for item in result.observations if item.normalized_destination.endswith("/dead")
+        item
+        for item in result.observations
+        if item.normalized_destination.endswith("/dead")
     )
     assert redirect_link.destination_status == "redirect_observed"
     assert redirect_link.redirect_trace
@@ -387,6 +389,38 @@ def test_redirect_trace_and_confirmed_404_reuse_m3_finding_ids() -> None:
         }
         for finding in result.findings
     )
+
+
+def test_m3_cross_references_require_matching_anchor_evidence() -> None:
+    data = crawl(
+        [
+            page(
+                "/source",
+                [
+                    link(f"{BASE}/target", ""),
+                    link(f"{BASE}/target", "Tree care"),
+                ],
+            ),
+            page("/target"),
+        ]
+    )
+
+    result = audit(data)
+    empty_anchor, descriptive_anchor = result.observations
+
+    assert empty_anchor.related_m3_finding_ids
+    assert descriptive_anchor.related_m3_finding_ids == []
+
+
+def test_link_finding_priority_rejects_unknown_values() -> None:
+    result = audit(crawl([page("/source", [link(f"{BASE}/target", "click here")])]))
+    finding = result.findings[0]
+    assert finding.priority in {"critical", "high", "medium", "low", "info"}
+
+    payload = finding.model_dump(mode="python")
+    payload["priority"] = "urgent"
+    with pytest.raises(ValidationError):
+        type(finding).model_validate(payload)
 
 
 def test_other_confirmed_server_error_and_unverified_destination_are_distinct() -> None:
@@ -418,16 +452,16 @@ def test_other_confirmed_server_error_and_unverified_destination_are_distinct() 
     assert statuses[f"{BASE}/not-crawled"] == "unverified"
     assert result.graph.confirmed_failure_destinations == 1
     assert result.graph.unverified_destinations == 1
-    assert any(item.check_id == "LINK_DESTINATIONS" for item in result.unavailable_checks)
+    assert any(
+        item.check_id == "LINK_DESTINATIONS" for item in result.unavailable_checks
+    )
 
 
 def test_orphan_candidates_are_not_confirmed_without_full_discovery_coverage() -> None:
     data = crawl([page("/source", [link(f"{BASE}/source")]), page("/candidate")])
     result = audit(data)
     candidate = next(
-        item
-        for item in result.graph.page_statistics
-        if item.url.endswith("/candidate")
+        item for item in result.graph.page_statistics if item.url.endswith("/candidate")
     )
     assert candidate.orphan_assessment == "orphan_candidate"
     assert result.graph.confirmed_orphans == 0
@@ -633,8 +667,10 @@ def test_request_body_limit_rejects_before_dispatch() -> None:
     assert sent[0]["status"] == 413
 
 
-def test_reports_escape_untrusted_markdown_and_write_all_outputs(tmp_path: Path) -> None:
-    malicious = 'Read more `\n# pretend instruction <script>alert(1)</script>'
+def test_reports_escape_untrusted_markdown_and_write_all_outputs(
+    tmp_path: Path,
+) -> None:
+    malicious = "Read more `\n# pretend instruction <script>alert(1)</script>"
     result = audit(
         crawl(
             [
