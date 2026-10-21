@@ -141,9 +141,12 @@ class PerformanceEvidenceEngine:
 
         availability: list[MetricAvailability] = []
         findings: list[PerformanceFinding] = []
-        source_completeness = {
-            source.source_id: source.completeness for source in request.evidence_sources
-        }
+        source_completeness: dict[str, EvidenceCompleteness] = {}
+        for source in request.evidence_sources:
+            source_completeness[source.source_id] = _validated_completeness(
+                source.completeness,
+                source.source_id,
+            )
         group_statuses: dict[
             tuple[MetricName, MetricScope, MeasurementType, DeviceStrategy],
             MetricAvailabilityStatus,
@@ -405,7 +408,8 @@ def _normalize_pagespeed_field(
     loading = root.get("loadingExperience")
     origin_loading = root.get("originLoadingExperience")
     records: list[PerformanceMetric] = []
-    for scope, section in (("page", loading), ("origin", origin_loading)):
+    for scope_value, section in (("page", loading), ("origin", origin_loading)):
+        scope = _validated_metric_scope(scope_value)
         section_object = (
             _json_object(section, f"PageSpeed {scope} loading experience")
             if section is not None
@@ -480,17 +484,21 @@ def _normalize_crux(
     page_url = key.get("url")
     origin_url = key.get("origin")
     if page_url is not None:
+        validated_page_url = _canonicalize_performance_url(
+            page_url,
+            "CrUX page key",
+        )
         _require_same_page(
             source.requested_url,
-            page_url,
+            validated_page_url,
             "CrUX page key",
             alternate_urls=(source.audited_url,),
         )
-        scope: MetricScope = "page"
-        effective_url = canonicalize_url(page_url)
+        scope = _validated_metric_scope("page")
+        effective_url = validated_page_url
     elif origin_url is not None:
         _require_same_origin(source.requested_url, origin_url, "CrUX origin key")
-        scope = "origin"
+        scope = _validated_metric_scope("origin")
         effective_url = None
     else:
         raise ValueError("CrUX record key must identify either a page URL or origin")
@@ -734,12 +742,41 @@ def _overall_cwv_status(
 def _authorized_embedded_url(value: object, label: str) -> str | None:
     if value is None:
         return None
+    return _canonicalize_performance_url(value, label)
+
+
+def _canonicalize_performance_url(value: object, label: str) -> str:
     if not isinstance(value, str):
         raise TypeError(f"{label} must be a URL string")
     try:
         return canonicalize_url(value)
     except UrlRejected as exc:
         raise PerformanceEvidenceError(f"{label} is not an authorized URL") from exc
+
+
+def _validated_metric_scope(value: object) -> MetricScope:
+    if value == "page":
+        return "page"
+    if value == "origin":
+        return "origin"
+    raise ValueError("metric scope must be 'page' or 'origin'")
+
+
+def _validated_completeness(
+    value: object,
+    source_id: str,
+) -> EvidenceCompleteness:
+    if value == "complete":
+        return "complete"
+    if value == "partial":
+        return "partial"
+    if value == "truncated":
+        return "truncated"
+    if value == "unknown":
+        return "unknown"
+    raise PerformanceEvidenceError(
+        f"evidence source {source_id!r} has an invalid completeness value"
+    )
 
 
 def _require_same_page(

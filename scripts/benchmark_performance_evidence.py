@@ -7,18 +7,22 @@ import time
 import tracemalloc
 from datetime import UTC, datetime
 from math import ceil
-from typing import Any
 
 from sga.performance.engine import PerformanceEvidenceEngine
-from sga.performance.schemas import PerformanceAuditRequest
+from sga.performance.schemas import (
+    DeviceStrategy,
+    EvidenceCompleteness,
+    PerformanceAuditRequest,
+    PerformanceEvidenceSource,
+)
 
 BENCH_URL = "https://guavatrees.com/performance-benchmark"
 
 
 def _lighthouse_result(
     *, partial: bool = False, padding_bytes: int = 0
-) -> dict[str, Any]:
-    audits: dict[str, Any] = {
+) -> dict[str, object]:
+    audits: dict[str, object] = {
         "largest-contentful-paint": {"numericValue": 2400},
         "cumulative-layout-shift": {"numericValue": 0.08},
         "server-response-time": {"numericValue": 320},
@@ -41,23 +45,26 @@ def _source(
     index: int,
     *,
     partial: bool = False,
-    device: str = "mobile",
+    device: DeviceStrategy = "mobile",
     padding_bytes: int = 0,
-) -> dict[str, object]:
-    return {
-        "source_type": "lighthouse_json",
-        "source_id": f"benchmark-{index}",
-        "requested_url": BENCH_URL,
-        "audited_url": BENCH_URL,
-        "device_strategy": device,
-        "captured_at": datetime(2026, 10, 1, tzinfo=UTC).isoformat(),
-        "source_version": "benchmark-fixture-v1",
-        "completeness": "partial" if partial else "complete",
-        "raw_evidence": _lighthouse_result(
-            partial=partial,
-            padding_bytes=padding_bytes,
-        ),
-    }
+) -> PerformanceEvidenceSource:
+    completeness: EvidenceCompleteness = "partial" if partial else "complete"
+    return PerformanceEvidenceSource.model_validate(
+        {
+            "source_type": "lighthouse_json",
+            "source_id": f"benchmark-{index}",
+            "requested_url": BENCH_URL,
+            "audited_url": BENCH_URL,
+            "device_strategy": device,
+            "captured_at": datetime(2026, 10, 1, tzinfo=UTC),
+            "source_version": "benchmark-fixture-v1",
+            "completeness": completeness,
+            "raw_evidence": _lighthouse_result(
+                partial=partial,
+                padding_bytes=padding_bytes,
+            ),
+        }
+    )
 
 
 def _scenarios() -> dict[str, PerformanceAuditRequest]:

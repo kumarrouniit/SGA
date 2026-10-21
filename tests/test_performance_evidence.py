@@ -13,14 +13,23 @@ from pydantic import ValidationError
 
 from sga.api import create_app
 from sga.config import Settings
-from sga.performance.engine import PerformanceEvidenceEngine
+from sga.performance.engine import (
+    PerformanceEvidenceEngine,
+    _canonicalize_performance_url,
+    _validated_completeness,
+    _validated_metric_scope,
+)
 from sga.performance.reports import (
     AUDIT_JSON,
     AUDIT_MARKDOWN,
     render_report,
     write_reports,
 )
-from sga.performance.schemas import PerformanceAuditRequest
+from sga.performance.schemas import (
+    EvidenceCompleteness,
+    PerformanceAuditRequest,
+    PerformanceEvidenceSource,
+)
 
 run_benchmark = runpy.run_path(
     str(
@@ -170,6 +179,103 @@ def test_pagespeed_normalization_keeps_lab_page_field_and_origin_distinct() -> N
     assert lab_lcp.percentile is None
     assert audit.metadata.overall_cwv_status == "good"
     assert all(item.evidence_refs for item in audit.findings if item.status == "good")
+
+
+def test_benchmark_evidence_source_is_constructed_as_validated_model() -> None:
+    evidence = PerformanceEvidenceSource.model_validate(
+        source(lighthouse_result(), source_type="lighthouse_json")
+    )
+    assert evidence.source_type == "lighthouse_json"
+    assert evidence.source_id == "psi-1"
+    assert evidence.completeness == "complete"
+
+
+def test_invalid_benchmark_evidence_records_are_rejected() -> None:
+    for field, value in (
+        ("source_type", "unknown_source"),
+        ("device_strategy", "tablet"),
+        ("completeness", "almost_complete"),
+    ):
+        invalid = source(lighthouse_result(), source_type="lighthouse_json")
+        invalid[field] = value
+        with pytest.raises(ValidationError):
+            PerformanceEvidenceSource.model_validate(invalid)
+
+
+@pytest.mark.parametrize(
+    "completeness",
+    ["complete", "partial", "truncated", "unknown"],
+)
+def test_approved_evidence_completeness_values_are_preserved(
+    completeness: EvidenceCompleteness,
+) -> None:
+    audit = PerformanceEvidenceEngine().analyze(
+        request(
+            [
+                source(
+                    pagespeed_result(),
+                    completeness=completeness,
+                )
+            ]
+        )
+    )
+    reference = audit.evidence_references[0]
+    assert reference.completeness == completeness
+    if completeness == "complete":
+        assert audit.metadata.overall_cwv_status == "good"
+    else:
+        assert audit.metadata.overall_cwv_status == "insufficient_data"
+
+
+def test_missing_completeness_remains_unknown_and_does_not_assess_values() -> None:
+    payload = source(pagespeed_result())
+    payload.pop("completeness")
+    evidence = PerformanceEvidenceSource.model_validate(payload)
+    assert evidence.completeness == "unknown"
+    audit = PerformanceEvidenceEngine().analyze(
+        PerformanceAuditRequest(
+            requested_url=REQUESTED_URL,
+            evidence_sources=[evidence],
+        )
+    )
+    assert audit.evidence_references[0].completeness == "unknown"
+    assert audit.metadata.overall_cwv_status == "insufficient_data"
+
+
+def test_invalid_completeness_is_rejected_without_unknown_fallback() -> None:
+    with pytest.raises(ValueError, match="invalid completeness"):
+        _validated_completeness("invalid", "source-1")
+    invalid_source = source(pagespeed_result())
+    invalid_source["completeness"] = None
+    with pytest.raises(ValidationError):
+        PerformanceEvidenceSource.model_validate(invalid_source)
+
+
+@pytest.mark.parametrize(
+    ("scope", "expected"),
+    [("page", "page"), ("origin", "origin")],
+)
+def test_valid_metric_scopes_are_preserved(
+    scope: str,
+    expected: str,
+) -> None:
+    assert _validated_metric_scope(scope) == expected
+
+
+def test_unsupported_metric_scope_is_rejected() -> None:
+    with pytest.raises(ValueError, match="metric scope"):
+        _validated_metric_scope("site")
+
+
+def test_performance_url_normalization_requires_a_string_and_authorized_host() -> None:
+    assert (
+        _canonicalize_performance_url("https://guavatrees.com", "test URL")
+        == "https://guavatrees.com/"
+    )
+    with pytest.raises(TypeError, match="URL string"):
+        _canonicalize_performance_url({"url": REQUESTED_URL}, "test URL")
+    with pytest.raises(ValueError, match="authorized URL"):
+        _canonicalize_performance_url("https://evil.invalid/", "test URL")
 
 
 def test_lighthouse_lab_data_is_never_reported_as_field_cwv() -> None:
