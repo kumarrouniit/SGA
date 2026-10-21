@@ -16,6 +16,11 @@ from sga.llm.budget import AuditBudget, BudgetCoordinator
 from sga.llm.model_router import ModelRouter
 from sga.llm.schemas import RouteRequest, RoutingDecision
 from sga.llm.structured_schema import anthropic_schema_for
+from sga.performance.engine import PerformanceEvidenceEngine
+from sga.performance.schemas import (
+    PerformanceAuditRequest,
+    PerformanceAuditResponse,
+)
 from sga.schemas import (
     Finding,
     Recommendation,
@@ -53,10 +58,17 @@ class SeoAgent:
         self.client = client
         self.inference_slot = inference_slot
         self.model_router = ModelRouter(settings)
+        self.performance_evidence_engine = PerformanceEvidenceEngine()
         self.budget_coordinator = budget_coordinator or BudgetCoordinator(
             settings.claude_audit_cost_limit_usd,
             settings.claude_request_cost_limit_usd,
         )
+
+    def analyze_performance_evidence(
+        self,
+        request: PerformanceAuditRequest,
+    ) -> PerformanceAuditResponse:
+        return self.performance_evidence_engine.analyze(request)
 
     async def analyze(
         self,
@@ -228,11 +240,14 @@ class SeoAgent:
         budget: AuditBudget,
     ) -> SeoAnalysis:
         system, prompt = seo_analysis_prompt(request)
-        if estimate_request_input_tokens(
-            system,
-            prompt,
-            anthropic_schema_for(SeoAnalysis),
-        ) > decision.max_input_tokens:
+        if (
+            estimate_request_input_tokens(
+                system,
+                prompt,
+                anthropic_schema_for(SeoAnalysis),
+            )
+            > decision.max_input_tokens
+        ):
             raise ClaudeBudgetExceededError(
                 "SEO prompt content exceeds the conservative routed input budget"
             )
@@ -257,7 +272,9 @@ class SeoAgent:
     ) -> None:
         supplied_fields = request.supplied_evidence_fields()
         for item in (*analysis.findings, *analysis.recommendations):
-            if any(reference not in supplied_fields for reference in item.evidence_refs):
+            if any(
+                reference not in supplied_fields for reference in item.evidence_refs
+            ):
                 raise ModelOutputError(
                     "Claude response referenced evidence that was not supplied"
                 )

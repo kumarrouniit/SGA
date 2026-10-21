@@ -33,7 +33,7 @@ Supported settings use the `SGA_` prefix:
 | Setting | Default | Description |
 | --- | --- | --- |
 | `ANTHROPIC_API_KEY` or `SGA_ANTHROPIC_API_KEY` | unset | Enables paid Claude inference; not needed for startup or offline audits |
-| `SGA_REPORT_OUTPUT_ROOT` | unset | Approved root for local competitor reports; create the directory before writing reports |
+| `SGA_REPORT_OUTPUT_ROOT` | unset | Approved root for local competitor and opt-in performance evidence reports; create the directory before writing reports |
 | `SGA_WORKER_COUNT` | `1` | Must remain `1` while budget reservations are process-local |
 | `SGA_COORDINATION_LOCK_FILE` | `/tmp/sga-agentic-seo.lock` | POSIX lock held for the API lifespan to reject a competing service worker |
 | `SGA_CLAUDE_FAST_MODEL` | `claude-haiku-5-5` | Fast tier for simple classification and keyword intent |
@@ -131,6 +131,17 @@ observations are handled deterministically without inference. Semantic analysis
 requires an Anthropic key. Invalid requests return `422`, unavailable Claude
 service returns `503`, inference timeouts return `504`, and invalid or
 unsupported model output returns `502`.
+
+### Offline performance evidence audit
+
+`POST /api/v1/seo/performance-evidence-audit` processes saved Lighthouse,
+PageSpeed Insights, and CrUX JSON supplied in the request. It uses the M2 URL
+authorization rules, performs no crawl or external fetch, and makes no Claude
+request. Field CrUX and Lighthouse lab observations remain separate; origin
+metrics are never substituted for page metrics. Report files are optional and
+require the configured `SGA_REPORT_OUTPUT_ROOT`. See the [M9.0 performance
+evidence guide](docs/M9_PERFORMANCE_EVIDENCE.md) for the contract, thresholds,
+limits, and offline benchmark.
 
 ### Read-only website crawl (opt-in)
 

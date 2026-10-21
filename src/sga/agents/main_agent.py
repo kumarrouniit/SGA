@@ -41,6 +41,10 @@ from sga.llm.budget import AuditBudget
 from sga.llm.model_router import ModelRouter
 from sga.llm.schemas import RouteRequest, RoutingDecision
 from sga.llm.structured_schema import anthropic_schema_for
+from sga.performance.schemas import (
+    PerformanceAuditRequest,
+    PerformanceAuditResponse,
+)
 from sga.schemas import SeoAnalysis, SeoAnalysisRequest, SeoAnalysisResponse
 from sga.structured_data.agent import StructuredDataAgent
 from sga.structured_data.schemas import (
@@ -166,6 +170,12 @@ class MainAgent:
         request: StructuredDataAuditRequest,
     ) -> StructuredDataAuditResponse:
         return self.structured_data_agent.analyze(request)
+
+    def analyze_performance_evidence(
+        self,
+        request: PerformanceAuditRequest,
+    ) -> PerformanceAuditResponse:
+        return self.seo_agent.analyze_performance_evidence(request)
 
     async def analyze_advanced_content_async(
         self,

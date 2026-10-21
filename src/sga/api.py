@@ -2,6 +2,7 @@ import ipaddress
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 from threading import BoundedSemaphore
 
 from fastapi import APIRouter, FastAPI, HTTPException, Request, status
@@ -45,6 +46,9 @@ from sga.llm.budget import BudgetCoordinator
 from sga.observability import configure_logging
 from sga.onpage_audit.engine import OnPageContentEngine
 from sga.onpage_audit.schemas import OnPageAuditRequest, OnPageAuditResponse
+from sga.performance.engine import PerformanceEvidenceError
+from sga.performance.reports import AUDIT_JSON, AUDIT_MARKDOWN, write_reports
+from sga.performance.schemas import PerformanceAuditRequest, PerformanceAuditResponse
 from sga.process_coordination import single_worker_operation
 from sga.schemas import (
     ClaudeStatus,
@@ -237,6 +241,63 @@ async def technical_seo_audit(
                 ) from None
         engine: TechnicalAuditEngine = request.app.state.technical_audit_engine
         return await run_in_threadpool(engine.analyze, crawl_evidence)
+    finally:
+        audit_slot.release()
+
+
+@router.post(
+    "/api/v1/seo/performance-evidence-audit",
+    response_model=PerformanceAuditResponse,
+    tags=["performance"],
+    summary="Audit caller-supplied Lighthouse, PageSpeed, and CrUX evidence offline",
+)
+async def performance_evidence_audit(
+    payload: PerformanceAuditRequest,
+    request: Request,
+) -> PerformanceAuditResponse:
+    audit_slot: BoundedSemaphore = request.app.state.performance_audit_slot
+    if not audit_slot.acquire(blocking=False):
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="A performance evidence audit is already running",
+        )
+    try:
+        main_agent: MainAgent = request.app.state.main_agent
+        try:
+            result = await run_in_threadpool(
+                main_agent.analyze_performance_evidence,
+                payload,
+            )
+        except PerformanceEvidenceError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail=str(exc),
+            ) from exc
+        if payload.write_reports:
+            settings: Settings = request.app.state.settings
+            if settings.report_output_root is None:
+                raise HTTPException(
+                    status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                    detail="Report writing requires an explicitly configured output root",
+                )
+            output_dir = Path("performance-evidence") / result.audit_id
+            report_files = {
+                AUDIT_JSON: str(output_dir / AUDIT_JSON),
+                AUDIT_MARKDOWN: str(output_dir / AUDIT_MARKDOWN),
+            }
+            result = result.model_copy(update={"report_files": report_files})
+            paths = await run_in_threadpool(
+                lambda: write_reports(
+                    result,
+                    output_dir,
+                    approved_root=settings.report_output_root,
+                )
+            )
+            if len(paths) != 2:
+                raise RuntimeError(
+                    "Performance report writer returned an incomplete result"
+                )
+        return result
     finally:
         audit_slot.release()
 
@@ -702,6 +763,7 @@ def create_app(
     app.state.website_crawler = WebsiteCrawler(configured_settings)
     app.state.technical_audit_engine = TechnicalAuditEngine()
     app.state.technical_audit_slot = BoundedSemaphore(value=1)
+    app.state.performance_audit_slot = BoundedSemaphore(value=1)
     app.state.structured_data_engine = StructuredDataEngine()
     app.state.structured_data_audit_slot = BoundedSemaphore(value=1)
     app.state.onpage_content_engine = OnPageContentEngine()
@@ -717,6 +779,12 @@ def create_app(
         max_bytes=10_000_000,
         path="/api/v1/seo/structured-data-audit",
         label="Structured-data-audit",
+    )
+    app.add_middleware(
+        LinkAuditBodyLimitMiddleware,
+        max_bytes=10_000_000,
+        path="/api/v1/seo/performance-evidence-audit",
+        label="Performance-evidence-audit",
     )
     app.state.backlink_intelligence_engine = BacklinkIntelligenceEngine(
         frozenset(configured_settings.backlink_approved_destination_hosts)
