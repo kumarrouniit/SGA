@@ -19,7 +19,12 @@ from sga.performance.registry import (
     METRIC_REGISTRY_VERSION,
 )
 from sga.performance.schemas import (
+    CoreWebVitalMetricAssessment,
+    CoreWebVitalName,
+    CoreWebVitalsAssessment,
     DeviceStrategy,
+    DiagnosticCategory,
+    DiagnosticStatus,
     EvidenceCompleteness,
     EvidenceReference,
     FindingStatus,
@@ -33,14 +38,16 @@ from sga.performance.schemas import (
     PerformanceAuditMetadata,
     PerformanceAuditRequest,
     PerformanceAuditResponse,
+    PerformanceDiagnostic,
     PerformanceEvidenceSource,
     PerformanceFinding,
     PerformanceMetric,
+    PerformanceOpportunity,
 )
 
 logger = logging.getLogger(__name__)
 _FIELD_METRICS: tuple[MetricName, ...] = ("lcp", "inp", "cls", "ttfb", "fcp")
-_CORE_WEB_VITALS: tuple[MetricName, ...] = ("lcp", "inp", "cls")
+_CORE_WEB_VITALS: tuple[CoreWebVitalName, ...] = ("lcp", "inp", "cls")
 _LAB_METRICS: tuple[MetricName, ...] = (
     "lcp",
     "inp",
@@ -51,6 +58,91 @@ _LAB_METRICS: tuple[MetricName, ...] = (
     "speed_index",
     "performance_score",
 )
+_DIAGNOSTIC_SPECS: tuple[
+    tuple[CoreWebVitalName, DiagnosticCategory, str | None],
+    ...,
+] = (
+    ("lcp", "server_response", "server-response-time"),
+    ("lcp", "resource_load_delay", "lcp-discovery-insight"),
+    ("lcp", "resource_load_duration", None),
+    ("lcp", "element_render_delay", None),
+    ("lcp", "image_loading_priority", "priority-hints"),
+    ("lcp", "image_delivery", "uses-responsive-images"),
+    ("lcp", "render_blocking_resources", "render-blocking-resources"),
+    ("lcp", "lcp_element_attribution", "largest-contentful-paint-element"),
+    ("lcp", "hero_element_timing", None),
+    ("inp", "input_delay", None),
+    ("inp", "event_processing_duration", None),
+    ("inp", "presentation_delay", None),
+    ("inp", "long_main_thread_tasks", "long-tasks"),
+    ("inp", "javascript_execution", "bootup-time"),
+    ("inp", "interaction_responsiveness", "interaction-to-next-paint"),
+    ("inp", "lab_blocking_time", "total-blocking-time"),
+    ("cls", "images_without_dimensions", "unsized-images"),
+    ("cls", "dynamically_inserted_content", None),
+    ("cls", "late_loading_fonts", "font-display"),
+    ("cls", "advertisements_or_embeds", None),
+    ("cls", "unstable_ui_components", None),
+    ("cls", "layout_shift_attribution", "layout-shift-elements"),
+)
+_DIAGNOSTIC_ACTIONS: dict[DiagnosticCategory, str] = {
+    "server_response": (
+        "Investigate the recorded lab server-response timing with application "
+        "and hosting owners; verify the cause before changing caching or rendering."
+    ),
+    "resource_load_delay": (
+        "Review the recorded LCP resource-discovery audit and verify preload and "
+        "discovery behavior for the page."
+    ),
+    "resource_load_duration": (
+        "Review the recorded LCP resource-load diagnostic and verify the resource "
+        "transfer conditions before selecting an optimization."
+    ),
+    "image_loading_priority": (
+        "Review the reported priority-hints audit and confirm the actual LCP "
+        "request before changing loading priority."
+    ),
+    "image_delivery": (
+        "Review the image-delivery audit and verify the actual LCP resource before "
+        "changing image delivery."
+    ),
+    "render_blocking_resources": (
+        "Review the reported render-blocking resources and assess critical "
+        "rendering dependencies before changing their loading behavior."
+    ),
+    "lcp_element_attribution": (
+        "Inspect the Lighthouse-reported LCP element and correlate it with a "
+        "browser trace before changing the element or its loading behavior."
+    ),
+    "long_main_thread_tasks": (
+        "Inspect the reported lab long-task evidence with interaction traces; "
+        "long tasks are not measured INP and do not identify a responsible handler."
+    ),
+    "javascript_execution": (
+        "Review the reported JavaScript execution diagnostic and profile real "
+        "interactions before selecting a code-level change."
+    ),
+    "interaction_responsiveness": (
+        "Validate responsiveness with real-user field INP and interaction traces; "
+        "a Lighthouse lab diagnostic is not field INP."
+    ),
+    "lab_blocking_time": (
+        "Review the measured Lighthouse blocking-time signal and inspect real "
+        "interaction traces; TBT is not an INP substitute."
+    ),
+    "images_without_dimensions": (
+        "Review only the images reported by the diagnostic and measure their "
+        "layout impact before deciding whether to reserve dimensions."
+    ),
+    "late_loading_fonts": (
+        "Review the reported font-display diagnostic and confirm that font loading "
+        "contributes to shifts before changing font strategy."
+    ),
+    "layout_shift_attribution": (
+        "Inspect the reported layout-shift attribution and confirm it with a "
+        "browser or field trace before changing the identified component."
+    ),
+}
 
 
 class PerformanceEvidenceError(ValueError):
@@ -63,6 +155,7 @@ class PerformanceEvidenceEngine:
     def analyze(self, request: PerformanceAuditRequest) -> PerformanceAuditResponse:
         started = time.perf_counter()
         metric_records: list[PerformanceMetric] = []
+        diagnostic_records: list[PerformanceDiagnostic] = []
         references: list[EvidenceReference] = []
         audited_urls: set[str] = set()
         contradictions: set[str] = set()
@@ -74,12 +167,17 @@ class PerformanceEvidenceEngine:
 
         for source in request.evidence_sources:
             try:
-                normalized, embedded_audited_url = _normalize_source(source)
+                (
+                    normalized,
+                    embedded_audited_url,
+                    source_diagnostics,
+                ) = _normalize_source(source)
             except (KeyError, TypeError, ValueError, ValidationError) as exc:
                 raise PerformanceEvidenceError(
                     f"evidence source {source.source_id!r} is malformed: {exc}"
                 ) from exc
             metric_records.extend(normalized)
+            diagnostic_records.extend(source_diagnostics)
             selected_audited_url = source.audited_url or embedded_audited_url
             references.append(
                 _evidence_reference(
@@ -193,6 +291,23 @@ class PerformanceEvidenceEngine:
                 findings,
             )
         )
+        diagnostics = _complete_diagnostic_coverage(
+            request.device_strategies,
+            diagnostic_records,
+        )
+        cwv_assessments = _cwv_assessments(
+            request.device_strategies,
+            group_statuses,
+            findings,
+            metric_records,
+        )
+        opportunities = _optimization_opportunities(
+            request.requested_url,
+            audited_urls,
+            contradictions,
+            findings,
+            diagnostics,
+        )
         serialized = request.model_dump(mode="json", exclude={"write_reports"})
         audit_digest = hashlib.sha256(
             json.dumps(
@@ -211,6 +326,9 @@ class PerformanceEvidenceEngine:
             metrics=metric_records,
             availability=availability,
             findings=findings,
+            cwv_assessments=cwv_assessments,
+            diagnostics=diagnostics,
+            optimization_opportunities=opportunities,
             evidence_references=references,
             contradictions=sorted(contradictions),
             limitations=sorted(limitations),
@@ -240,6 +358,8 @@ class PerformanceEvidenceEngine:
                 "event": "performance_evidence_audit_completed",
                 "source_count": len(references),
                 "metric_count": len(metric_records),
+                "diagnostic_count": len(diagnostics),
+                "opportunity_count": len(opportunities),
                 "finding_count": len(findings),
                 "elapsed_ms": round((time.perf_counter() - started) * 1000, 2),
             },
@@ -273,14 +393,19 @@ def _evidence_reference(
 
 def _normalize_source(
     source: PerformanceEvidenceSource,
-) -> tuple[list[PerformanceMetric], str | None]:
+) -> tuple[list[PerformanceMetric], str | None, list[PerformanceDiagnostic]]:
     if source.source_type == "lighthouse_json":
         lighthouse = source.raw_evidence
         if "lighthouseResult" in lighthouse:
             raise ValueError(
                 "lighthouse_json must contain a Lighthouse result, not a PSI wrapper"
             )
-        return _normalize_lighthouse(source, lighthouse)
+        records, audited_url = _normalize_lighthouse(source, lighthouse)
+        return (
+            records,
+            audited_url,
+            _normalize_lighthouse_diagnostics(source, lighthouse),
+        )
     if source.source_type == "pagespeed_insights_json":
         lighthouse = source.raw_evidence.get("lighthouseResult")
         if not isinstance(lighthouse, dict):
@@ -298,9 +423,17 @@ def _normalize_source(
             raise PerformanceEvidenceError(
                 "PageSpeed lab and field evidence identify different page URLs"
             )
-        return [*records, *field_records], audited_url or field_audited_url
+        return (
+            [*records, *field_records],
+            audited_url or field_audited_url,
+            _normalize_lighthouse_diagnostics(
+                source,
+                _json_object(lighthouse, "PageSpeed lighthouseResult"),
+            ),
+        )
     if source.source_type == "crux_json":
-        return _normalize_crux(source)
+        records, audited_url = _normalize_crux(source)
+        return records, audited_url, []
     raise ValueError("unsupported source type")
 
 
@@ -371,6 +504,8 @@ def _normalize_lighthouse(
             else None
         )
         raw_value = audit.get("numericValue") if audit is not None else None
+        if audit is not None and metric_name != "performance_score":
+            _validate_lighthouse_metric_unit(metric_name, audit, audit_key)
         value = _numeric(raw_value)
         if value is not None and value < 0:
             raise ValueError(f"Lighthouse {audit_key} value must be nonnegative")
@@ -396,6 +531,143 @@ def _normalize_lighthouse(
             )
         )
     return records, embedded_audited
+
+
+def _normalize_lighthouse_diagnostics(
+    source: PerformanceEvidenceSource,
+    lighthouse: dict[str, object],
+) -> list[PerformanceDiagnostic]:
+    audits = _json_object(lighthouse.get("audits"), "Lighthouse audits")
+    diagnostics: list[PerformanceDiagnostic] = []
+    duration_categories: set[DiagnosticCategory] = {
+        "server_response",
+        "resource_load_delay",
+        "resource_load_duration",
+        "element_render_delay",
+        "lcp_element_attribution",
+        "long_main_thread_tasks",
+        "javascript_execution",
+        "interaction_responsiveness",
+        "lab_blocking_time",
+    }
+    for metric_name, category, audit_id in _DIAGNOSTIC_SPECS:
+        source_audit_ids: list[str] = []
+        status: DiagnosticStatus = "not_assessed"
+        observed_value: float | None = None
+        observed_item_count: int | None = None
+        explanation = "No compatible Lighthouse diagnostic evidence was supplied."
+        if audit_id is not None and audits.get(audit_id) is not None:
+            source_audit_ids.append(audit_id)
+            audit = _json_object(audits[audit_id], f"Lighthouse audit {audit_id}")
+            score_value = audit.get("score")
+            score = _strict_nonnegative_numeric(
+                score_value,
+                f"Lighthouse audit {audit_id} score",
+                allow_null=True,
+            )
+            if score is not None and score > 1:
+                raise ValueError(f"Lighthouse audit {audit_id} score must not exceed 1")
+            score_display_mode = audit.get("scoreDisplayMode")
+            if score_display_mode is not None and not isinstance(
+                score_display_mode,
+                str,
+            ):
+                raise TypeError(
+                    f"Lighthouse audit {audit_id} scoreDisplayMode must be a string"
+                )
+            numeric_value = _strict_nonnegative_numeric(
+                audit.get("numericValue"),
+                f"Lighthouse audit {audit_id} numericValue",
+                allow_null=True,
+            )
+            numeric_unit = audit.get("numericUnit")
+            if numeric_unit is not None and not isinstance(numeric_unit, str):
+                raise TypeError(
+                    f"Lighthouse audit {audit_id} numericUnit must be a string"
+                )
+            details_value = audit.get("details")
+            details = (
+                _json_object(details_value, f"Lighthouse audit {audit_id} details")
+                if details_value is not None
+                else {}
+            )
+            items_value = details.get("items")
+            item_count: int | None = None
+            if items_value is not None:
+                if not isinstance(items_value, list):
+                    raise TypeError(
+                        f"Lighthouse audit {audit_id} details.items must be an array"
+                    )
+                if len(items_value) > 1000:
+                    raise ValueError(
+                        f"Lighthouse audit {audit_id} contains too many diagnostic items"
+                    )
+                if any(not isinstance(item, dict) for item in items_value):
+                    raise TypeError(
+                        f"Lighthouse audit {audit_id} items must be objects"
+                    )
+                item_count = len(items_value)
+            if (
+                category in duration_categories
+                and numeric_unit in {"millisecond", "ms"}
+            ) or (category == "server_response" and numeric_unit is None):
+                observed_value = numeric_value
+            observed_item_count = item_count
+            comparable_score = (
+                score_display_mode in {None, "numeric", "binary"} and score is not None
+            )
+            if comparable_score and score is not None and score < 1:
+                status = "candidate"
+                explanation = (
+                    "The supplied Lighthouse audit recorded an opportunity signal; "
+                    "this lab evidence does not prove the cause of the field metric."
+                )
+            elif (
+                observed_value is not None
+                or (item_count is not None and item_count > 0)
+                or comparable_score
+            ):
+                status = "observed"
+                explanation = (
+                    "Compatible Lighthouse diagnostic data was supplied; it does "
+                    "not by itself establish a field cause."
+                )
+            else:
+                explanation = (
+                    "The Lighthouse audit was present but supplied no compatible "
+                    "score, timing value, or structured diagnostic items."
+                )
+        diagnostic_id = _stable_diagnostic_id(
+            metric_name,
+            category,
+            source.device_strategy,
+            source.source_id,
+            source_audit_ids,
+            source.evidence_ref,
+        )
+        diagnostics.append(
+            PerformanceDiagnostic(
+                diagnostic_id=diagnostic_id,
+                metric_name=metric_name,
+                category=category,
+                status=status,
+                scope="page",
+                measurement_type="lab",
+                device_strategy=source.device_strategy,
+                source_ids=[source.source_id],
+                source_audit_ids=source_audit_ids,
+                evidence_refs=[source.evidence_ref],
+                observed_value=observed_value,
+                unit="ms" if observed_value is not None else None,
+                observed_item_count=observed_item_count,
+                explanation=explanation,
+                limitations=[
+                    "Caller-supplied Lighthouse data is not independently authenticated.",
+                    "Lab diagnostics do not prove a field metric's cause.",
+                ],
+            )
+        )
+    return diagnostics
 
 
 def _normalize_pagespeed_field(
@@ -600,6 +872,18 @@ def _aggregate_observations(
             None,
         )
     values = {record.value for record in available}
+    if (
+        observations[0].measurement_type == "field"
+        and observations[0].metric_name in _CORE_WEB_VITALS
+    ):
+        percentiles = {record.percentile for record in available}
+        if len(percentiles) > 1:
+            return (
+                "conflicting",
+                "Field observations use different percentiles and cannot be compared.",
+                refs,
+                None,
+            )
     timestamps = [record.captured_at for record in available]
     if len(values) > 1:
         return (
@@ -620,6 +904,17 @@ def _aggregate_observations(
             refs,
             None,
         )
+    if (
+        observations[0].measurement_type == "field"
+        and observations[0].metric_name in _CORE_WEB_VITALS
+        and any(record.percentile != 75 for record in complete_records)
+    ):
+        return (
+            "unavailable",
+            "Core Web Vitals classifications require field p75 evidence.",
+            refs,
+            None,
+        )
     timestamps = [record.captured_at for record in complete_records]
     if timestamps and max(timestamps) - min(timestamps) > timedelta(
         days=FIELD_FRESHNESS_WINDOW_DAYS
@@ -632,6 +927,287 @@ def _aggregate_observations(
         )
     complete_refs = sorted({record.evidence_ref for record in complete_records})
     return "available", None, complete_refs, complete_records[0].value
+
+
+def _complete_diagnostic_coverage(
+    devices: list[DeviceStrategy],
+    diagnostics: list[PerformanceDiagnostic],
+) -> list[PerformanceDiagnostic]:
+    completed = list(diagnostics)
+    present = {
+        (item.metric_name, item.category, item.device_strategy) for item in diagnostics
+    }
+    for device in devices:
+        for metric_name, category, _ in _DIAGNOSTIC_SPECS:
+            key = (metric_name, category, device)
+            if key in present:
+                continue
+            completed.append(
+                PerformanceDiagnostic(
+                    diagnostic_id=_stable_diagnostic_id(
+                        metric_name,
+                        category,
+                        device,
+                        "",
+                        [],
+                        "",
+                    ),
+                    metric_name=metric_name,
+                    category=category,
+                    status="not_assessed",
+                    scope="page",
+                    measurement_type="lab",
+                    device_strategy=device,
+                    source_ids=[],
+                    source_audit_ids=[],
+                    evidence_refs=[],
+                    explanation=(
+                        "No compatible saved Lighthouse diagnostic source was supplied."
+                    ),
+                    limitations=[
+                        "A diagnostic not being assessed is not evidence of good performance."
+                    ],
+                )
+            )
+    return sorted(
+        completed,
+        key=lambda item: (
+            item.device_strategy,
+            item.metric_name,
+            item.category,
+            item.source_ids,
+        ),
+    )
+
+
+def _cwv_assessments(
+    devices: list[DeviceStrategy],
+    statuses: dict[
+        tuple[MetricName, MetricScope, MeasurementType, DeviceStrategy],
+        MetricAvailabilityStatus,
+    ],
+    findings: list[PerformanceFinding],
+    metric_records: list[PerformanceMetric],
+) -> list[CoreWebVitalsAssessment]:
+    result: list[CoreWebVitalsAssessment] = []
+    for scope in ("page", "origin"):
+        for device in devices:
+            selected_findings = [
+                next(
+                    (
+                        item
+                        for item in findings
+                        if item.metric_name == metric_name
+                        and item.scope == scope
+                        and item.measurement_type == "field"
+                        and item.device_strategy == device
+                    ),
+                    None,
+                )
+                for metric_name in _CORE_WEB_VITALS
+            ]
+            metric_assessments: list[CoreWebVitalMetricAssessment] = []
+            for metric_name, finding in zip(
+                _CORE_WEB_VITALS,
+                selected_findings,
+                strict=True,
+            ):
+                availability = statuses.get(
+                    (metric_name, scope, "field", device),
+                    "unavailable",
+                )
+                percentile = (
+                    next(
+                        (
+                            metric.percentile
+                            for metric in metric_records
+                            if metric.metric_name == metric_name
+                            and metric.scope == scope
+                            and metric.measurement_type == "field"
+                            and metric.device_strategy == device
+                            and metric.availability == "available"
+                        ),
+                        None,
+                    )
+                    if availability == "available"
+                    else None
+                )
+                metric_assessments.append(
+                    CoreWebVitalMetricAssessment(
+                        metric_name=metric_name,
+                        status=(
+                            _classify_cwv_value(metric_name, finding.value)
+                            if scope == "origin"
+                            and availability == "available"
+                            and finding is not None
+                            and finding.value is not None
+                            else (
+                                finding.status if finding is not None else "unavailable"
+                            )
+                        ),
+                        availability=availability,
+                        value=finding.value if finding is not None else None,
+                        unit=METRIC_DEFINITIONS[metric_name].unit,
+                        percentile=percentile,
+                        evidence_refs=finding.evidence_refs if finding else [],
+                        reason=(
+                            finding.explanation
+                            if finding is not None
+                            else "No eligible field observation was supplied."
+                        ),
+                    )
+                )
+            assessment_status = _aggregate_cwv_assessment(metric_assessments)
+            available_count = sum(
+                metric.availability == "available" for metric in metric_assessments
+            )
+            explanation = (
+                "Page-level field p75 evidence is required; origin observations are "
+                "not substituted for page observations."
+                if scope == "page"
+                else (
+                    "Origin-level field p75 evidence is contextual and is kept "
+                    "separate from the page-level assessment."
+                )
+            )
+            result.append(
+                CoreWebVitalsAssessment(
+                    scope=scope,
+                    device_strategy=device,
+                    status=assessment_status,
+                    available_metric_count=available_count,
+                    metrics=metric_assessments,
+                    explanation=explanation,
+                )
+            )
+    return result
+
+
+def _classify_cwv_value(
+    metric_name: CoreWebVitalName,
+    value: float | None,
+) -> FindingStatus:
+    if value is None:
+        return "unavailable"
+    definition = METRIC_DEFINITIONS[metric_name]
+    if definition.good_max is None or definition.poor_min is None:
+        raise ValueError("Core Web Vitals registry thresholds are incomplete")
+    if value <= definition.good_max:
+        return "good"
+    if value > definition.poor_min:
+        return "poor"
+    return "needs_improvement"
+
+
+def _aggregate_cwv_assessment(
+    metrics: list[CoreWebVitalMetricAssessment],
+) -> OverallCwvStatus:
+    if any(metric.availability == "conflicting" for metric in metrics):
+        return "conflicting"
+    if any(metric.availability != "available" for metric in metrics):
+        return "insufficient_data"
+    if any(metric.status == "poor" for metric in metrics):
+        return "poor"
+    if any(metric.status == "needs_improvement" for metric in metrics):
+        return "needs_improvement"
+    return "good"
+
+
+def _optimization_opportunities(
+    requested_url: str,
+    audited_urls: set[str],
+    contradictions: set[str],
+    findings: list[PerformanceFinding],
+    diagnostics: list[PerformanceDiagnostic],
+) -> list[PerformanceOpportunity]:
+    if contradictions:
+        return []
+    affected_url = next(iter(audited_urls)) if len(audited_urls) == 1 else requested_url
+    opportunities: list[PerformanceOpportunity] = []
+    for finding in findings:
+        if (
+            finding.scope != "page"
+            or finding.measurement_type != "field"
+            or finding.metric_name not in _CORE_WEB_VITALS
+            or finding.status not in {"poor", "needs_improvement"}
+        ):
+            continue
+        supporting = [
+            item
+            for item in diagnostics
+            if item.metric_name == finding.metric_name
+            and item.device_strategy == finding.device_strategy
+            and item.status in {"candidate", "observed"}
+            and item.category in _DIAGNOSTIC_ACTIONS
+        ]
+        if not supporting:
+            continue
+        diagnostic_ids = sorted({item.diagnostic_id for item in supporting})
+        evidence_refs = sorted(
+            {
+                *finding.evidence_refs,
+                *(ref for item in supporting for ref in item.evidence_refs),
+            }
+        )
+        actions = sorted({_DIAGNOSTIC_ACTIONS[item.category] for item in supporting})
+        observed_problem = (
+            f"Supplied page-level field p75 {finding.metric_name.upper()} is "
+            f"{finding.value:g} {finding.unit} ({finding.status.replace('_', ' ')})."
+        )
+        supporting_text = " ".join(sorted({item.explanation for item in supporting}))
+        proposed_action = " ".join(actions)
+        limitations = sorted(
+            {
+                *(limitation for item in supporting for limitation in item.limitations),
+                "The field measurement and lab diagnostic are separate observations; causality is not established.",
+                "Human review and an equivalent follow-up field measurement are required.",
+            }
+        )
+        acceptance_test = {
+            "lcp": (
+                "After any reviewed change, compare page-level mobile/desktop CrUX "
+                "LCP p75 over comparable collection windows; do not claim success "
+                "from Lighthouse alone."
+            ),
+            "inp": (
+                "After any reviewed change, compare real-user page-level INP p75 "
+                "over comparable collection windows; Lighthouse TBT is not an "
+                "acceptance substitute."
+            ),
+            "cls": (
+                "After any reviewed change, compare real-user page-level CLS p75 "
+                "over comparable collection windows and verify layout-shift attribution."
+            ),
+        }[finding.metric_name]
+        digest = hashlib.sha256(
+            "\0".join(
+                (
+                    affected_url,
+                    finding.finding_id,
+                    *diagnostic_ids,
+                    *evidence_refs,
+                    proposed_action,
+                )
+            ).encode("utf-8")
+        ).hexdigest()[:16]
+        opportunities.append(
+            PerformanceOpportunity(
+                opportunity_id=f"PERF-OPP-{digest}",
+                affected_url=affected_url,
+                device_strategy=finding.device_strategy,
+                metric_name=finding.metric_name,
+                finding_id=finding.finding_id,
+                evidence_refs=evidence_refs,
+                diagnostic_ids=diagnostic_ids,
+                observed_problem=observed_problem,
+                supporting_diagnostic_evidence=supporting_text,
+                proposed_action=proposed_action,
+                confidence="low",
+                limitations=limitations,
+                suggested_acceptance_test=acceptance_test,
+            )
+        )
+    return sorted(opportunities, key=lambda item: item.opportunity_id)
 
 
 def _make_finding(
@@ -714,9 +1290,11 @@ def _overall_cwv_status(
         MetricAvailabilityStatus,
     ],
     findings: list[PerformanceFinding],
+    *,
+    scope: MetricScope = "page",
 ) -> OverallCwvStatus:
     required = [
-        statuses.get((name, "page", "field", device), "unavailable")
+        statuses.get((name, scope, "field", device), "unavailable")
         for device in devices
         for name in _CORE_WEB_VITALS
     ]
@@ -727,7 +1305,7 @@ def _overall_cwv_status(
     cwv = [
         item
         for item in findings
-        if item.scope == "page"
+        if item.scope == scope
         and item.measurement_type == "field"
         and item.metric_name in _CORE_WEB_VITALS
         and item.device_strategy in devices
@@ -836,6 +1414,66 @@ def _numeric(value: object) -> float | None:
     except OverflowError:
         return None
     return converted if math.isfinite(converted) else None
+
+
+def _strict_nonnegative_numeric(
+    value: object,
+    label: str,
+    *,
+    allow_null: bool,
+) -> float | None:
+    if value is None and allow_null:
+        return None
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise TypeError(f"{label} must be a finite nonnegative number")
+    try:
+        converted = float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{label} must be finite") from exc
+    if not math.isfinite(converted) or converted < 0:
+        raise ValueError(f"{label} must be finite and nonnegative")
+    return converted
+
+
+def _validate_lighthouse_metric_unit(
+    metric_name: MetricName,
+    audit: dict[str, object],
+    audit_id: str,
+) -> None:
+    if audit.get("numericValue") is None:
+        return
+    numeric_unit = audit.get("numericUnit")
+    if numeric_unit is None:
+        return
+    if not isinstance(numeric_unit, str):
+        raise TypeError(f"Lighthouse audit {audit_id} numericUnit must be a string")
+    valid_units = {"unitless"} if metric_name == "cls" else {"millisecond", "ms"}
+    if numeric_unit not in valid_units:
+        expected = "unitless" if metric_name == "cls" else "milliseconds"
+        raise ValueError(f"Lighthouse {audit_id} numericUnit must represent {expected}")
+
+
+def _stable_diagnostic_id(
+    metric_name: CoreWebVitalName,
+    category: DiagnosticCategory,
+    device: DeviceStrategy,
+    source_id: str,
+    source_audit_ids: list[str],
+    evidence_ref: str,
+) -> str:
+    digest = hashlib.sha256(
+        "\0".join(
+            (
+                metric_name,
+                category,
+                device,
+                source_id,
+                ",".join(source_audit_ids),
+                evidence_ref,
+            )
+        ).encode("utf-8")
+    ).hexdigest()[:16]
+    return f"PERF-DIAG-{digest}"
 
 
 def _unit(metric_name: MetricName) -> MetricUnit:

@@ -25,6 +25,7 @@ def render_report(audit: PerformanceAuditResponse) -> str:
         "> This report evaluates only caller-supplied saved evidence. It does not",
         "> represent a live Lighthouse, PageSpeed, CrUX, or website request.",
         "> Observations and source metadata are not independently authenticated.",
+        "> Lab diagnostics are not field measurements and do not independently prove causes.",
         "",
         "## Metric observations",
         "",
@@ -64,6 +65,92 @@ def render_report(audit: PerformanceAuditResponse) -> str:
             f"| {item.metric_name.upper()} | {item.scope} | {item.measurement_type} "
             f"| {item.device_strategy} | {_inline(value)} | {item.status} | {references} |"
         )
+    lines.extend(
+        [
+            "",
+            "## Core Web Vitals assessments",
+            "",
+            "| Scope | Device | Aggregate status | Coverage | Metric | Value | Status | Evidence |",
+            "|---|---|---|---:|---|---:|---|---|",
+        ]
+    )
+    if not audit.cwv_assessments:
+        lines.append("| — | — | insufficient_data | 0/3 | — | — | unavailable | — |")
+    for assessment in audit.cwv_assessments:
+        for metric in assessment.metrics:
+            value = (
+                "unavailable"
+                if metric.value is None
+                else f"{metric.value:g} {metric.unit} p{metric.percentile}"
+            )
+            refs = ", ".join(f"`{_inline(ref)}`" for ref in metric.evidence_refs) or "—"
+            lines.append(
+                f"| {assessment.scope} | {assessment.device_strategy} "
+                f"| {assessment.status} "
+                f"| {assessment.available_metric_count}/"
+                f"{assessment.required_metric_count} "
+                f"| {metric.metric_name.upper()} | {_inline(value)} "
+                f"| {metric.status} | {refs} |"
+            )
+        lines.append(f"\n  - {_inline(assessment.explanation)}")
+    lines.extend(
+        [
+            "",
+            "## Diagnostic evidence",
+            "",
+            "| Diagnostic | Metric | Scope | Type | Device | Category | State | Observation | Evidence |",
+            "|---|---|---|---|---|---|---|---|---|",
+        ]
+    )
+    if not audit.diagnostics:
+        lines.append("| — | — | — | — | — | — | not_assessed | — | — |")
+    for diagnostic in audit.diagnostics:
+        observation_parts: list[str] = []
+        if diagnostic.observed_value is not None and diagnostic.unit is not None:
+            observation_parts.append(f"{diagnostic.observed_value:g} {diagnostic.unit}")
+        if diagnostic.observed_item_count is not None:
+            observation_parts.append(f"{diagnostic.observed_item_count} reported items")
+        observation = ", ".join(observation_parts) or "Not supplied"
+        refs = ", ".join(f"`{_inline(ref)}`" for ref in diagnostic.evidence_refs) or "—"
+        lines.append(
+            f"| `{_inline(diagnostic.diagnostic_id)}` "
+            f"| {diagnostic.metric_name.upper()} | {diagnostic.scope} "
+            f"| {diagnostic.measurement_type} | {diagnostic.device_strategy} "
+            f"| {diagnostic.category} | {diagnostic.status} "
+            f"| {_inline(observation)} | {refs} |"
+        )
+    lines.extend(["", "## Candidate optimization opportunities", ""])
+    if not audit.optimization_opportunities:
+        lines.append(
+            "No evidence-supported candidate opportunity was produced. "
+            "This is not a finding that optimization is unnecessary."
+        )
+    else:
+        for opportunity in audit.optimization_opportunities:
+            lines.extend(
+                [
+                    (
+                        f"### {_inline(opportunity.metric_name.upper())} "
+                        f"candidate for {_inline(opportunity.device_strategy)}"
+                    ),
+                    "",
+                    f"- Opportunity ID: `{_inline(opportunity.opportunity_id)}`",
+                    f"- State: **{opportunity.status}**",
+                    f"- Affected URL: `{_inline(opportunity.affected_url)}`",
+                    f"- Finding ID: `{_inline(opportunity.finding_id)}`",
+                    f"- Observed problem: {_inline(opportunity.observed_problem)}",
+                    f"- Supporting diagnostic evidence: {_inline(opportunity.supporting_diagnostic_evidence)}",
+                    f"- Diagnostic IDs: {', '.join(f'`{_inline(item)}`' for item in opportunity.diagnostic_ids)}",
+                    f"- Evidence references: {', '.join(f'`{_inline(item)}`' for item in opportunity.evidence_refs)}",
+                    f"- Proposed investigation: {_inline(opportunity.proposed_action)}",
+                    f"- Confidence: **{opportunity.confidence}**",
+                    f"- Human review required: {opportunity.human_review_required}",
+                    f"- Suggested acceptance test: {_inline(opportunity.suggested_acceptance_test)}",
+                    "- Limitations:",
+                    *[f"  - {_inline(item)}" for item in opportunity.limitations],
+                    "",
+                ]
+            )
     lines.extend(["", "## Findings", ""])
     if not audit.findings:
         lines.append("No findings were produced.")

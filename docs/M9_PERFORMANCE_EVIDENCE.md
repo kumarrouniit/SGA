@@ -1,16 +1,19 @@
-# M9.0 Performance Evidence Foundation
+# M9.1 Core Web Vitals Intelligence
 
-M9.0 accepts only saved, caller-supplied Lighthouse, PageSpeed Insights, or
-CrUX JSON. It performs deterministic local normalization and field Core Web
-Vitals assessment. It does not fetch URLs, invoke a browser, contact Google or
-Anthropic, crawl a site, or make website changes.
+M9.1 extends the M9.0 saved-evidence foundation with deterministic LCP, INP,
+and CLS assessments, source-linked Lighthouse diagnostics, cautious candidate
+investigation opportunities, and JSON/Markdown reporting. It accepts only
+caller-supplied Lighthouse, PageSpeed Insights, or CrUX JSON. It does not fetch
+URLs, invoke a browser, contact Google or Anthropic, crawl a site, or make
+website changes.
 
 ## Architecture and trust boundary
 
 The FastAPI route delegates through `MainAgent` to the SEO Agent's
 `PerformanceEvidenceEngine`. That engine has no HTTP client and is not routed
-through the Claude model router. The API retains the existing single-worker
-service policy and applies a dedicated nonblocking audit slot.
+through the Claude model router. M9.1 extends the existing endpoint and response
+contract; it adds no independently routed LLM. The API retains the existing
+single-worker service policy and applies a dedicated nonblocking audit slot.
 
 Input requested, audited, Lighthouse final, PageSpeed, and CrUX URLs use the M2
 HTTPS URL authorization and canonicalization contract. Only
@@ -121,7 +124,9 @@ Report writing without an approved root returns `503`.
   review. No value is selected as the winning observation. The timestamp
   comparison is relative to the supplied evidence only; it does not establish
   real-world freshness.
-- Only page-level field LCP, INP, and CLS have threshold classifications.
+- Page-level field LCP, INP, and CLS are threshold-classified only from eligible
+p75 evidence. Separate origin-level context assessments may be reported but
+never replace missing page evidence.
   Threshold registry version `core-web-vitals-2024-01` uses:
 
   | Metric | Good | Needs improvement | Poor |
@@ -134,19 +139,39 @@ Report writing without an approved root returns `503`.
   [LCP](https://web.dev/articles/lcp),
   [INP](https://web.dev/articles/inp),
   [CLS](https://web.dev/articles/cls).
+- A per-scope, per-device assessment reports its eligible metric coverage.
+  Page and origin assessments remain separate; mobile and desktop are never
+  averaged together.
 - An overall `good` status is returned only when page-level field p75 values
   exist for all three Core Web Vitals on every requested device. Missing,
   unsupported, or conflicting required metrics produce `insufficient_data` or
   `conflicting`, never an overall pass.
+- TBT, long tasks, JavaScript execution, and other Lighthouse diagnostics are
+  retained as lab evidence only. They are not converted into INP or treated as
+  proof of a responsible event handler. LCP subpart timings are not generated
+  when the source does not provide compatible measured values. An LCP element
+  is recognized only through its explicit Lighthouse audit, not inferred from
+  image size or markup.
 - A source must explicitly declare `completeness: "complete"` before its
   supplied metric values can support an assessment. Partial, truncated, and
   unknown-completeness values remain in the normalized evidence but do not
   establish an available aggregate result.
 
 The JSON response preserves the bounded raw source records, normalized
-observations, source references, metric availability, contradictions, and
-limitations. It does not emit optimization advice. Findings ask for human
-review and do not claim verified remediation.
+observations, per-device/page-origin CWV assessments, diagnostic coverage,
+source references, metric availability, contradictions, and limitations.
+Diagnostics are `observed`, `candidate`, or `not_assessed`; a diagnostic being
+unassessed is not a passing result. Candidate opportunities require both a
+non-good page field CWV finding and a compatible source-linked diagnostic.
+They identify a proposed investigation, use low confidence, require human
+review, and include an evidence-based acceptance test. They do not claim a
+verified cause or guaranteed performance or ranking improvement.
+
+The report renders CWV status and metric coverage, diagnostic states, candidate
+opportunities, evidence IDs, limitations, and follow-up acceptance tests.
+Untrusted source snippets are not inserted into diagnostic prose; Markdown
+content is escaped, and the existing approved-root, fixed-filename writer and
+symlink protections remain in force.
 
 ## Configuration
 
@@ -171,12 +196,23 @@ uv run --locked --no-sync python scripts/benchmark_performance_evidence.py \
   --iterations 20
 ```
 
-The benchmark covers one, five, and ten saved reports; partial and missing
-evidence; a 200 KB raw fixture; and mixed mobile/desktop sources. It reports
-median and p95 normalization runtime, peak traced Python allocations, fixture
-size, Python/platform versions, and provider calls. These synthetic results
-measure local JSON processing only and do not represent live PageSpeed,
-Lighthouse, CrUX, or website latency.
+The benchmark retains the M9.0 one/five/ten-report, partial, 200 KB, and mixed
+device scenarios and adds complete CWV, five/ten independent page audits,
+field-plus-lab diagnostics, missing and conflicting evidence, and aggregate
+report rendering. It reports median and p95 batch runtime, peak traced Python
+allocations, fixture size, request/report counts, Python/platform versions,
+and provider calls. These synthetic results measure local processing only;
+they do not represent live PageSpeed, Lighthouse, CrUX, or website latency.
+
+Scoped static analysis (with the project interpreter):
+
+```sh
+uv tool run --from pyright pyright --pythonpath .venv/bin/python \
+  src/sga/performance src/sga/api.py src/sga/agents/main_agent.py \
+  src/sga/agents/seo_agent.py tests/test_performance_evidence.py \
+  scripts/benchmark_performance_evidence.py
+uv run --locked --no-sync ruff format --check .
+```
 
 Full offline verification:
 
@@ -187,7 +223,7 @@ uv run --locked --no-sync ruff check .
 
 ## Scope boundary
 
-M9.0 provides evidence contracts, adapters, metric availability and baseline
-field CWV classifications. It does not implement rendering analysis,
-above-the-fold/below-the-fold analysis, optimization heuristics, live data
-collection, or M9.1-M9.7 functionality.
+M9.1 provides deterministic CWV classification and bounded diagnostic
+investigation suggestions over saved evidence. It does not implement live
+collection, browser rendering or interaction traces, independent evidence
+authentication, causal verification, remediation execution, or M9.2.
