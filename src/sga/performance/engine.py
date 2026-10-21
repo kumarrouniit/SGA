@@ -166,12 +166,13 @@ class PerformanceEvidenceEngine:
         }
 
         for source in request.evidence_sources:
+            evidence_ref = source.evidence_ref
             try:
                 (
                     normalized,
                     embedded_audited_url,
                     source_diagnostics,
-                ) = _normalize_source(source)
+                ) = _normalize_source(source, evidence_ref)
             except (KeyError, TypeError, ValueError, ValidationError) as exc:
                 raise PerformanceEvidenceError(
                     f"evidence source {source.source_id!r} is malformed: {exc}"
@@ -183,6 +184,7 @@ class PerformanceEvidenceEngine:
                 _evidence_reference(
                     source,
                     audited_url=selected_audited_url,
+                    evidence_ref=evidence_ref,
                 )
             )
             if selected_audited_url is not None:
@@ -371,9 +373,10 @@ def _evidence_reference(
     source: PerformanceEvidenceSource,
     *,
     audited_url: str | None,
+    evidence_ref: str,
 ) -> EvidenceReference:
     return EvidenceReference(
-        evidence_ref=source.evidence_ref,
+        evidence_ref=evidence_ref,
         source_id=source.source_id,
         source_type=source.source_type,
         requested_url=source.requested_url,
@@ -393,6 +396,7 @@ def _evidence_reference(
 
 def _normalize_source(
     source: PerformanceEvidenceSource,
+    evidence_ref: str,
 ) -> tuple[list[PerformanceMetric], str | None, list[PerformanceDiagnostic]]:
     if source.source_type == "lighthouse_json":
         lighthouse = source.raw_evidence
@@ -400,11 +404,15 @@ def _normalize_source(
             raise ValueError(
                 "lighthouse_json must contain a Lighthouse result, not a PSI wrapper"
             )
-        records, audited_url = _normalize_lighthouse(source, lighthouse)
+        records, audited_url = _normalize_lighthouse(
+            source,
+            lighthouse,
+            evidence_ref,
+        )
         return (
             records,
             audited_url,
-            _normalize_lighthouse_diagnostics(source, lighthouse),
+            _normalize_lighthouse_diagnostics(source, lighthouse, evidence_ref),
         )
     if source.source_type == "pagespeed_insights_json":
         lighthouse = source.raw_evidence.get("lighthouseResult")
@@ -413,8 +421,12 @@ def _normalize_source(
         records, audited_url = _normalize_lighthouse(
             source,
             _json_object(lighthouse, "PageSpeed lighthouseResult"),
+            evidence_ref,
         )
-        field_records, field_audited_url = _normalize_pagespeed_field(source)
+        field_records, field_audited_url = _normalize_pagespeed_field(
+            source,
+            evidence_ref,
+        )
         if (
             audited_url is not None
             and field_audited_url is not None
@@ -429,10 +441,11 @@ def _normalize_source(
             _normalize_lighthouse_diagnostics(
                 source,
                 _json_object(lighthouse, "PageSpeed lighthouseResult"),
+                evidence_ref,
             ),
         )
     if source.source_type == "crux_json":
-        records, audited_url = _normalize_crux(source)
+        records, audited_url = _normalize_crux(source, evidence_ref)
         return records, audited_url, []
     raise ValueError("unsupported source type")
 
@@ -440,6 +453,7 @@ def _normalize_source(
 def _normalize_lighthouse(
     source: PerformanceEvidenceSource,
     lighthouse: dict[str, object],
+    evidence_ref: str,
 ) -> tuple[list[PerformanceMetric], str | None]:
     embedded_requested = lighthouse.get("requestedUrl")
     if embedded_requested is not None:
@@ -473,6 +487,7 @@ def _normalize_lighthouse(
                 records.append(
                     _metric(
                         source,
+                        evidence_ref,
                         metric_name,
                         None,
                         "score_0_to_100",
@@ -488,6 +503,7 @@ def _normalize_lighthouse(
                 records.append(
                     _metric(
                         source,
+                        evidence_ref,
                         metric_name,
                         score_value * 100,
                         "score_0_to_100",
@@ -521,6 +537,7 @@ def _normalize_lighthouse(
         records.append(
             _metric(
                 source,
+                evidence_ref,
                 metric_name,
                 value if availability == "available" else None,
                 _unit(metric_name),
@@ -536,6 +553,7 @@ def _normalize_lighthouse(
 def _normalize_lighthouse_diagnostics(
     source: PerformanceEvidenceSource,
     lighthouse: dict[str, object],
+    evidence_ref: str,
 ) -> list[PerformanceDiagnostic]:
     audits = _json_object(lighthouse.get("audits"), "Lighthouse audits")
     diagnostics: list[PerformanceDiagnostic] = []
@@ -643,7 +661,7 @@ def _normalize_lighthouse_diagnostics(
             source.device_strategy,
             source.source_id,
             source_audit_ids,
-            source.evidence_ref,
+            evidence_ref,
         )
         diagnostics.append(
             PerformanceDiagnostic(
@@ -656,7 +674,7 @@ def _normalize_lighthouse_diagnostics(
                 device_strategy=source.device_strategy,
                 source_ids=[source.source_id],
                 source_audit_ids=source_audit_ids,
-                evidence_refs=[source.evidence_ref],
+                evidence_refs=[evidence_ref],
                 observed_value=observed_value,
                 unit="ms" if observed_value is not None else None,
                 observed_item_count=observed_item_count,
@@ -672,6 +690,7 @@ def _normalize_lighthouse_diagnostics(
 
 def _normalize_pagespeed_field(
     source: PerformanceEvidenceSource,
+    evidence_ref: str,
 ) -> tuple[list[PerformanceMetric], str | None]:
     root = source.raw_evidence
     requested = root.get("id")
@@ -733,6 +752,7 @@ def _normalize_pagespeed_field(
             records.append(
                 _metric(
                     source,
+                    evidence_ref,
                     metric_name,
                     value if status == "available" else None,
                     _unit(metric_name),
@@ -748,6 +768,7 @@ def _normalize_pagespeed_field(
 
 def _normalize_crux(
     source: PerformanceEvidenceSource,
+    evidence_ref: str,
 ) -> tuple[list[PerformanceMetric], str | None]:
     record_value = source.raw_evidence.get("record", source.raw_evidence)
     record = _json_object(record_value, "CrUX report record")
@@ -802,6 +823,7 @@ def _normalize_crux(
         records.append(
             _metric(
                 source,
+                evidence_ref,
                 metric_name,
                 value,
                 _unit(metric_name),
@@ -819,6 +841,7 @@ def _normalize_crux(
 
 def _metric(
     source: PerformanceEvidenceSource,
+    evidence_ref: str,
     name: MetricName,
     value: float | None,
     unit: MetricUnit,
@@ -839,7 +862,7 @@ def _metric(
         availability=availability,
         device_strategy=source.device_strategy,
         source_id=source.source_id,
-        evidence_ref=source.evidence_ref,
+        evidence_ref=evidence_ref,
         captured_at=source.captured_at,
         reason=reason,
     )

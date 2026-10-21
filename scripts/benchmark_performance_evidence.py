@@ -265,6 +265,15 @@ def _scenarios() -> dict[str, tuple[list[PerformanceAuditRequest], bool]]:
             ],
             False,
         ),
+        "schema_max_source_batch": (
+            [
+                PerformanceAuditRequest(
+                    requested_url=BENCH_URL,
+                    evidence_sources=[_source(index) for index in range(20)],
+                )
+            ],
+            False,
+        ),
         "field_plus_lab_diagnostics": (
             [_pagespeed_request(6, lcp=4500, diagnostic=True)],
             False,

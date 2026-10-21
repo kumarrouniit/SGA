@@ -896,6 +896,22 @@ def test_audit_does_not_mutate_request_or_raw_evidence() -> None:
     assert payload.model_dump(mode="json") == before
 
 
+def test_source_digest_is_reused_without_changing_provenance_or_stable_ids() -> None:
+    payload = request([source(pagespeed_result())])
+    expected_ref = payload.evidence_sources[0].evidence_ref
+    engine = PerformanceEvidenceEngine()
+
+    first = engine.analyze(payload)
+    second = engine.analyze(payload)
+
+    assert first.evidence_references[0].evidence_ref == expected_ref
+    assert {item.evidence_ref for item in first.metrics} == {expected_ref}
+    assert {ref for item in first.diagnostics for ref in item.evidence_refs} == {
+        expected_ref
+    }
+    assert first.model_dump(mode="json") == second.model_dump(mode="json")
+
+
 @pytest.mark.parametrize(
     "invalid_url",
     [
@@ -1216,6 +1232,7 @@ def test_offline_benchmark_covers_bounded_scenarios_without_provider_calls() -> 
         "one_page_complete_cwv",
         "five_pages",
         "ten_pages",
+        "schema_max_source_batch",
         "field_plus_lab_diagnostics",
         "missing_and_contradictory",
         "aggregate_and_reports",
@@ -1226,4 +1243,5 @@ def test_offline_benchmark_covers_bounded_scenarios_without_provider_calls() -> 
     assert all(item["iterations"] == 2 for item in scenarios.values())
     assert scenarios["five_pages"]["requests_per_iteration"] == 5
     assert scenarios["ten_pages"]["requests_per_iteration"] == 10
+    assert scenarios["schema_max_source_batch"]["fixture_bytes"] > 17_000
     assert scenarios["aggregate_and_reports"]["reports_rendered_per_iteration"] == 2

@@ -167,6 +167,11 @@ They identify a proposed investigation, use low confidence, require human
 review, and include an evidence-based acceptance test. They do not claim a
 verified cause or guaranteed performance or ranking improvement.
 
+During normalization, each source evidence digest is computed once and reused
+for that source's metric, diagnostic, and provenance records; request
+serialization independently includes its computed digest when forming the
+stable audit ID.
+
 The report renders CWV status and metric coverage, diagnostic states, candidate
 opportunities, evidence IDs, limitations, and follow-up acceptance tests.
 Untrusted source snippets are not inserted into diagnostic prose; Markdown
@@ -203,6 +208,9 @@ report rendering. It reports median and p95 batch runtime, peak traced Python
 allocations, fixture size, request/report counts, Python/platform versions,
 and provider calls. These synthetic results measure local processing only;
 they do not represent live PageSpeed, Lighthouse, CrUX, or website latency.
+The API accepts one requested page per audit and up to 20 evidence sources;
+the source-batch benchmark includes that schema maximum and does not imply
+that the endpoint accepts a multi-page batch request.
 
 Scoped static analysis (with the project interpreter):
 
