@@ -82,6 +82,245 @@ MAX_JSON_NODES = 50_000
 MAX_JSON_DEPTH = 24
 MetricUnit = Literal["ms", "unitless", "score_0_to_100"]
 EvidenceCompleteness = Literal["complete", "partial", "truncated", "unknown"]
+FoldFindingStatus = Literal[
+    "observed",
+    "candidate",
+    "not_assessed",
+    "insufficient_evidence",
+]
+FoldFindingSeverity = Literal["informational", "low", "medium", "high", "unknown"]
+FoldFindingCategory = Literal[
+    "viewport",
+    "hero_primary_loading",
+    "lcp_discovery_priority",
+    "render_blocking_resources",
+    "critical_image_dimensions",
+    "critical_font_loading",
+    "layout_shift_evidence",
+    "below_fold_image_loading",
+    "deferred_noncritical_resources",
+    "early_noncritical_downloads",
+    "resource_volume",
+    "critical_lcp_lazy_loading",
+]
+FOLD_FINDING_CATEGORIES: tuple[FoldFindingCategory, ...] = (
+    "viewport",
+    "hero_primary_loading",
+    "lcp_discovery_priority",
+    "render_blocking_resources",
+    "critical_image_dimensions",
+    "critical_font_loading",
+    "layout_shift_evidence",
+    "below_fold_image_loading",
+    "deferred_noncritical_resources",
+    "early_noncritical_downloads",
+    "resource_volume",
+    "critical_lcp_lazy_loading",
+)
+FoldResourceType = Literal[
+    "image",
+    "script",
+    "stylesheet",
+    "font",
+    "other",
+]
+FoldElementRole = Literal["hero", "primary_content", "other", "unknown"]
+FoldPosition = Literal["above_fold", "crosses_fold", "below_fold", "unknown"]
+FoldLoadingBehavior = Literal[
+    "eager",
+    "lazy",
+    "defer",
+    "async",
+    "preload",
+    "none",
+    "unknown",
+]
+FoldFetchPriority = Literal["high", "auto", "low", "unknown"]
+FoldImageFormat = Literal[
+    "avif", "webp", "jpeg", "png", "gif", "svg", "other", "unknown"
+]
+FoldEvidenceMethod = Literal[
+    "rendered_browser",
+    "browser_trace",
+    "performance_trace",
+]
+
+
+class FoldResourceEvidence(StrictModel):
+    resource_id: str = Field(
+        min_length=1,
+        max_length=80,
+        pattern=r"^[A-Za-z0-9._:-]+$",
+    )
+    resource_type: FoldResourceType
+    element_role: FoldElementRole = "unknown"
+    rendered_position: FoldPosition = "unknown"
+    top_px: float | None = Field(default=None, ge=0, le=100_000)
+    bottom_px: float | None = Field(default=None, ge=0, le=100_000)
+    critical: bool | None = None
+    loading_behavior: FoldLoadingBehavior = "unknown"
+    fetch_priority: FoldFetchPriority = "unknown"
+    render_blocking: bool | None = None
+    width_px: int | None = Field(default=None, ge=1, le=100_000)
+    height_px: int | None = Field(default=None, ge=1, le=100_000)
+    image_format: FoldImageFormat = "unknown"
+    discovered_at_ms: float | None = Field(default=None, ge=0, le=86_400_000)
+    request_start_ms: float | None = Field(default=None, ge=0, le=86_400_000)
+    loaded_at_ms: float | None = Field(default=None, ge=0, le=86_400_000)
+
+    @model_validator(mode="after")
+    def validate_rendered_position(self) -> "FoldResourceEvidence":
+        numeric_values = (
+            self.top_px,
+            self.bottom_px,
+            self.discovered_at_ms,
+            self.request_start_ms,
+            self.loaded_at_ms,
+        )
+        if any(
+            value is not None and not math.isfinite(value) for value in numeric_values
+        ):
+            raise ValueError("resource timing and position values must be finite")
+        if (self.top_px is None) != (self.bottom_px is None):
+            raise ValueError("resource top_px and bottom_px must be supplied together")
+        if (
+            self.top_px is not None
+            and self.bottom_px is not None
+            and self.top_px > self.bottom_px
+        ):
+            raise ValueError("resource top_px must not exceed bottom_px")
+        if self.resource_type != "image" and (
+            self.width_px is not None
+            or self.height_px is not None
+            or self.image_format != "unknown"
+        ):
+            raise ValueError("image dimensions and format apply only to images")
+        if (self.width_px is None) != (self.height_px is None):
+            raise ValueError("image width_px and height_px must be supplied together")
+        if (
+            self.request_start_ms is not None
+            and self.loaded_at_ms is not None
+            and self.request_start_ms > self.loaded_at_ms
+        ):
+            raise ValueError("resource request_start_ms must not exceed loaded_at_ms")
+        if (
+            self.discovered_at_ms is not None
+            and self.request_start_ms is not None
+            and self.discovered_at_ms > self.request_start_ms
+        ):
+            raise ValueError("resource discovery must not follow request start")
+        if self.rendered_position == "unknown":
+            if self.top_px is not None:
+                raise ValueError(
+                    "unknown fold position cannot include rendered coordinates"
+                )
+        elif self.top_px is None:
+            raise ValueError("known fold position requires rendered coordinates")
+        return self
+
+
+class FoldLayoutShiftEvidence(StrictModel):
+    shift_id: str = Field(
+        min_length=1,
+        max_length=80,
+        pattern=r"^[A-Za-z0-9._:-]+$",
+    )
+    score: float = Field(ge=0, le=1)
+    occurred_at_ms: float = Field(ge=0, le=86_400_000)
+    rendered_position: FoldPosition
+    attributed_element_id: str | None = Field(default=None, max_length=80)
+
+    @model_validator(mode="after")
+    def validate_finite_shift_values(self) -> "FoldLayoutShiftEvidence":
+        if not math.isfinite(self.score) or not math.isfinite(self.occurred_at_ms):
+            raise ValueError("layout shift evidence values must be finite")
+        return self
+
+
+class FoldPageEvidence(StrictModel):
+    capture_id: str = Field(
+        min_length=1,
+        max_length=80,
+        pattern=r"^[A-Za-z0-9._:-]+$",
+    )
+    method: FoldEvidenceMethod
+    viewport_width_px: int = Field(ge=1, le=10_000)
+    viewport_height_px: int = Field(ge=1, le=10_000)
+    device_pixel_ratio: float = Field(gt=0, le=10)
+    fold_boundary_y_px: float = Field(ge=0, le=10_000)
+    above_fold_paint_at_ms: float | None = Field(
+        default=None,
+        ge=0,
+        le=86_400_000,
+    )
+    hero_visible: bool | None = None
+    primary_content_visible: bool | None = None
+    lcp_resource_id: str | None = Field(default=None, max_length=80)
+    resources: list[FoldResourceEvidence] = Field(default_factory=list, max_length=100)
+    resource_inventory_complete: bool = False
+    total_resource_count: int | None = Field(default=None, ge=0, le=10_000)
+    layout_shifts: list[FoldLayoutShiftEvidence] = Field(
+        default_factory=list,
+        max_length=200,
+    )
+    layout_shift_trace_complete: bool = False
+
+    @model_validator(mode="after")
+    def validate_page_evidence(self) -> "FoldPageEvidence":
+        if not all(
+            math.isfinite(value)
+            for value in (
+                self.device_pixel_ratio,
+                self.fold_boundary_y_px,
+            )
+        ) or (
+            self.above_fold_paint_at_ms is not None
+            and not math.isfinite(self.above_fold_paint_at_ms)
+        ):
+            raise ValueError("viewport and paint timing values must be finite")
+        if self.fold_boundary_y_px > self.viewport_height_px:
+            raise ValueError("fold boundary must be within the rendered viewport")
+        resource_ids = [item.resource_id for item in self.resources]
+        if len(resource_ids) != len(set(resource_ids)):
+            raise ValueError("fold resource IDs must be unique within a capture")
+        if (
+            self.lcp_resource_id is not None
+            and self.lcp_resource_id not in resource_ids
+        ):
+            raise ValueError("LCP resource ID must identify a supplied resource")
+        if self.resource_inventory_complete and self.total_resource_count is None:
+            raise ValueError(
+                "complete resource inventory requires total_resource_count"
+            )
+        if (
+            self.resource_inventory_complete
+            and self.total_resource_count is not None
+            and self.total_resource_count < len(self.resources)
+        ):
+            raise ValueError(
+                "complete resource count cannot be less than supplied resource evidence"
+            )
+        for resource in self.resources:
+            if resource.top_px is None or resource.bottom_px is None:
+                if resource.rendered_position != "unknown":
+                    raise ValueError(
+                        "rendered coordinates are required for a known fold position"
+                    )
+                continue
+            if resource.bottom_px > self.viewport_height_px * 100:
+                raise ValueError("resource coordinates exceed the supported page range")
+            expected_position: FoldPosition
+            if resource.bottom_px <= self.fold_boundary_y_px:
+                expected_position = "above_fold"
+            elif resource.top_px >= self.fold_boundary_y_px:
+                expected_position = "below_fold"
+            else:
+                expected_position = "crosses_fold"
+            if resource.rendered_position != expected_position:
+                raise ValueError(
+                    "rendered position must agree with measured coordinates and fold boundary"
+                )
+        return self
 
 
 def canonical_performance_url(value: str) -> str:
@@ -91,6 +330,45 @@ def canonical_performance_url(value: str) -> str:
         raise ValueError(
             "performance evidence URLs must follow the authorized HTTPS URL policy"
         ) from exc
+
+
+def _evidence_reference_digest(
+    *,
+    source_type: PerformanceSourceType,
+    source_id: str,
+    requested_url: str,
+    audited_url: str | None,
+    device_strategy: DeviceStrategy,
+    captured_at: datetime,
+    source_version: str,
+    completeness: EvidenceCompleteness,
+    raw_evidence: dict[str, object],
+    rendered_page_evidence: FoldPageEvidence | None,
+) -> str:
+    payload: dict[str, object] = {
+        "source_type": source_type,
+        "source_id": source_id,
+        "requested_url": requested_url,
+        "audited_url": audited_url,
+        "device_strategy": device_strategy,
+        "captured_at": captured_at.isoformat(),
+        "source_version": source_version,
+        "completeness": completeness,
+        "raw_evidence": raw_evidence,
+    }
+    if rendered_page_evidence is not None:
+        payload["rendered_page_evidence"] = rendered_page_evidence.model_dump(
+            mode="json"
+        )
+    serialized = json.dumps(
+        payload,
+        ensure_ascii=True,
+        allow_nan=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    )
+    digest = hashlib.sha256(serialized.encode("utf-8")).hexdigest()[:24]
+    return f"perf-evidence-{digest}"
 
 
 def _validate_json_tree(value: object, *, maximum_bytes: int) -> None:
@@ -139,6 +417,7 @@ class PerformanceEvidenceSource(StrictModel):
     source_version: str = Field(min_length=1, max_length=100)
     completeness: EvidenceCompleteness = "unknown"
     raw_evidence: dict[str, object] = Field(max_length=10_000)
+    rendered_page_evidence: FoldPageEvidence | None = None
 
     @field_validator("requested_url", "audited_url")
     @classmethod
@@ -164,25 +443,18 @@ class PerformanceEvidenceSource(StrictModel):
     @computed_field
     @property
     def evidence_ref(self) -> str:
-        serialized = json.dumps(
-            {
-                "source_type": self.source_type,
-                "source_id": self.source_id,
-                "requested_url": self.requested_url,
-                "audited_url": self.audited_url,
-                "device_strategy": self.device_strategy,
-                "captured_at": self.captured_at.isoformat(),
-                "source_version": self.source_version,
-                "completeness": self.completeness,
-                "raw_evidence": self.raw_evidence,
-            },
-            ensure_ascii=True,
-            allow_nan=False,
-            sort_keys=True,
-            separators=(",", ":"),
+        return _evidence_reference_digest(
+            source_type=self.source_type,
+            source_id=self.source_id,
+            requested_url=self.requested_url,
+            audited_url=self.audited_url,
+            device_strategy=self.device_strategy,
+            captured_at=self.captured_at,
+            source_version=self.source_version,
+            completeness=self.completeness,
+            raw_evidence=self.raw_evidence,
+            rendered_page_evidence=self.rendered_page_evidence,
         )
-        digest = hashlib.sha256(serialized.encode("utf-8")).hexdigest()[:24]
-        return f"perf-evidence-{digest}"
 
 
 class PerformanceAuditRequest(StrictModel):
@@ -234,8 +506,9 @@ class PerformanceAuditRequest(StrictModel):
             raise ValueError(
                 "every evidence source device_strategy must be requested by the audit"
             )
-        total_bytes = sum(
-            len(
+        source_sizes: list[int] = []
+        for source in self.evidence_sources:
+            raw_size = len(
                 json.dumps(
                     source.raw_evidence,
                     ensure_ascii=True,
@@ -243,8 +516,18 @@ class PerformanceAuditRequest(StrictModel):
                     separators=(",", ":"),
                 ).encode("utf-8")
             )
-            for source in self.evidence_sources
-        )
+            fold_size = (
+                len(source.rendered_page_evidence.model_dump_json().encode("utf-8"))
+                if source.rendered_page_evidence is not None
+                else 0
+            )
+            source_size = raw_size + fold_size
+            if source_size > MAX_SOURCE_BYTES:
+                raise ValueError(
+                    "combined raw and rendered evidence exceeds the per-source size limit"
+                )
+            source_sizes.append(source_size)
+        total_bytes = sum(source_sizes)
         if total_bytes > MAX_TOTAL_SOURCE_BYTES:
             raise ValueError("combined raw evidence exceeds the 4 MB request limit")
         return self
@@ -295,17 +578,110 @@ class MetricAvailability(StrictModel):
 
 
 class EvidenceReference(StrictModel):
-    evidence_ref: str
-    source_id: str
+    evidence_ref: str = Field(pattern=r"^perf-evidence-[a-f0-9]{24}$")
+    source_id: str = Field(
+        min_length=1,
+        max_length=120,
+        pattern=r"^[A-Za-z0-9._:-]+$",
+    )
     source_type: PerformanceSourceType
-    requested_url: str
-    audited_url: str | None
+    requested_url: str = Field(min_length=1, max_length=2048)
+    audited_url: str | None = Field(default=None, min_length=1, max_length=2048)
+    source_audited_url: str | None = Field(default=None, min_length=1, max_length=2048)
     device_strategy: DeviceStrategy
     captured_at: datetime
-    source_version: str
+    source_version: str = Field(min_length=1, max_length=100)
     completeness: EvidenceCompleteness
     raw_evidence: dict[str, object] = Field(max_length=10_000)
-    provenance_note: str
+    rendered_page_evidence: FoldPageEvidence | None = None
+    provenance_note: str = Field(min_length=1, max_length=500)
+
+    @field_validator("requested_url", "audited_url", "source_audited_url")
+    @classmethod
+    def validate_reference_urls(cls, value: str | None) -> str | None:
+        return canonical_performance_url(value) if value is not None else None
+
+    @model_validator(mode="after")
+    def validate_reference_integrity(self) -> "EvidenceReference":
+        if self.captured_at.tzinfo is None or self.captured_at.utcoffset() is None:
+            raise ValueError("evidence reference timestamp must include a timezone")
+        _validate_json_tree(self.raw_evidence, maximum_bytes=MAX_SOURCE_BYTES)
+        expected_ref = _evidence_reference_digest(
+            source_type=self.source_type,
+            source_id=self.source_id,
+            requested_url=self.requested_url,
+            audited_url=self.source_audited_url,
+            device_strategy=self.device_strategy,
+            captured_at=self.captured_at,
+            source_version=self.source_version,
+            completeness=self.completeness,
+            raw_evidence=self.raw_evidence,
+            rendered_page_evidence=self.rendered_page_evidence,
+        )
+        if self.evidence_ref != expected_ref:
+            raise ValueError("evidence reference digest does not match its provenance")
+        return self
+
+
+def fold_page_provenance_issue(reference: EvidenceReference) -> str | None:
+    if reference.rendered_page_evidence is None:
+        return None
+    if reference.audited_url is None:
+        return "rendered evidence has no page-level audited URL"
+    if (
+        reference.source_audited_url is not None
+        and reference.source_audited_url != reference.audited_url
+    ):
+        return "declared and normalized audited URLs conflict"
+
+    embedded_url: object | None = None
+    if reference.source_type == "lighthouse_json":
+        embedded_url = reference.raw_evidence.get("finalUrl")
+    elif reference.source_type == "pagespeed_insights_json":
+        lighthouse = reference.raw_evidence.get("lighthouseResult")
+        loading_experience = reference.raw_evidence.get("loadingExperience")
+        lighthouse_url = (
+            lighthouse.get("finalUrl") if isinstance(lighthouse, dict) else None
+        )
+        page_url = (
+            loading_experience.get("id")
+            if isinstance(loading_experience, dict)
+            else None
+        )
+        if lighthouse_url is not None and page_url is not None:
+            try:
+                if _canonical_embedded_url(lighthouse_url) != _canonical_embedded_url(
+                    page_url
+                ):
+                    return "PageSpeed lab and page-level field URLs conflict"
+            except (TypeError, ValueError):
+                return "PageSpeed contains an invalid page-level URL"
+        embedded_url = lighthouse_url if lighthouse_url is not None else page_url
+    elif reference.source_type == "crux_json":
+        record = reference.raw_evidence.get("record", reference.raw_evidence)
+        key = record.get("key") if isinstance(record, dict) else None
+        page_url = key.get("url") if isinstance(key, dict) else None
+        if page_url is None:
+            return "CrUX evidence is not page-scoped"
+        embedded_url = page_url
+
+    if embedded_url is None:
+        if reference.source_audited_url is None:
+            return "source does not establish a page-level audited URL"
+        return None
+    try:
+        normalized_embedded_url = _canonical_embedded_url(embedded_url)
+    except (TypeError, ValueError):
+        return "source page URL is invalid or unprovable"
+    if normalized_embedded_url != reference.audited_url:
+        return "source page URL does not match the audited page"
+    return None
+
+
+def _canonical_embedded_url(value: object) -> str:
+    if not isinstance(value, str):
+        raise TypeError("embedded page URL must be a string")
+    return canonical_performance_url(value)
 
 
 class PerformanceFinding(StrictModel):
@@ -430,6 +806,23 @@ class PerformanceDiagnostic(StrictModel):
         return self
 
 
+class FoldPerformanceFinding(StrictModel):
+    finding_id: str = Field(pattern=r"^PERF-FOLD-[a-f0-9]{16}$")
+    category: FoldFindingCategory
+    status: FoldFindingStatus
+    device_strategy: DeviceStrategy
+    evidence_refs: list[str] = Field(max_length=20)
+    resource_ids: list[str] = Field(max_length=200)
+    related_cwv_finding_ids: list[str] = Field(max_length=10)
+    severity: FoldFindingSeverity
+    observation: str = Field(min_length=1, max_length=500)
+    severity_rationale: str = Field(min_length=1, max_length=500)
+    limitations: list[str] = Field(min_length=1, max_length=10)
+    proposed_action: str = Field(min_length=1, max_length=500)
+    suggested_acceptance_test: str = Field(min_length=1, max_length=500)
+    human_review_required: Literal[True] = True
+
+
 class PerformanceOpportunity(StrictModel):
     opportunity_id: str = Field(pattern=r"^PERF-OPP-[a-f0-9]{16}$")
     status: Literal["candidate"] = "candidate"
@@ -476,6 +869,10 @@ class PerformanceAuditResponse(StrictModel):
     findings: list[PerformanceFinding] = Field(max_length=1000)
     cwv_assessments: list[CoreWebVitalsAssessment] = Field(max_length=4)
     diagnostics: list[PerformanceDiagnostic] = Field(max_length=1000)
+    fold_findings: list[FoldPerformanceFinding] = Field(
+        default_factory=list,
+        max_length=48,
+    )
     optimization_opportunities: list[PerformanceOpportunity] = Field(max_length=1000)
     evidence_references: list[EvidenceReference] = Field(max_length=20)
     contradictions: list[str] = Field(max_length=100)
@@ -488,6 +885,210 @@ class PerformanceAuditResponse(StrictModel):
         known_refs = {item.evidence_ref for item in self.evidence_references}
         known_findings = {item.finding_id: item for item in self.findings}
         known_diagnostics = {item.diagnostic_id: item for item in self.diagnostics}
+        refs_by_id = {item.evidence_ref: item for item in self.evidence_references}
+        if len(refs_by_id) != len(self.evidence_references) or len(
+            {item.source_id for item in self.evidence_references}
+        ) != len(self.evidence_references):
+            raise ValueError("evidence references and source IDs must be unique")
+        if any(
+            item.requested_url != self.requested_url
+            or item.device_strategy not in self.device_strategies
+            for item in self.evidence_references
+        ):
+            raise ValueError(
+                "evidence provenance must match this audit URL and requested devices"
+            )
+        expected_audited_urls = sorted(
+            {
+                item.audited_url
+                for item in self.evidence_references
+                if item.audited_url is not None
+            }
+        )
+        if self.audited_urls != expected_audited_urls:
+            raise ValueError("audited URLs must match the normalized source provenance")
+        serialized_sources: list[dict[str, object]] = []
+        for reference in self.evidence_references:
+            source_payload = reference.model_dump(
+                mode="json",
+                exclude={"provenance_note", "source_audited_url"},
+            )
+            source_payload["audited_url"] = reference.source_audited_url
+            if source_payload.get("rendered_page_evidence") is None:
+                source_payload.pop("rendered_page_evidence")
+            serialized_sources.append(source_payload)
+        audit_payload = {
+            "requested_url": self.requested_url,
+            "device_strategies": self.device_strategies,
+            "evidence_sources": serialized_sources,
+        }
+        expected_audit_id = hashlib.sha256(
+            json.dumps(
+                audit_payload,
+                ensure_ascii=True,
+                allow_nan=False,
+                sort_keys=True,
+                separators=(",", ":"),
+            ).encode("utf-8")
+        ).hexdigest()[:16]
+        if self.audit_id != f"PERF-AUDIT-{expected_audit_id}":
+            raise ValueError("audit ID does not match its evidence provenance")
+
+        def validate_reference_devices(
+            references: list[str],
+            device: DeviceStrategy,
+            *,
+            source_id: str | None = None,
+        ) -> bool:
+            return all(
+                reference in refs_by_id
+                and refs_by_id[reference].device_strategy == device
+                and (source_id is None or refs_by_id[reference].source_id == source_id)
+                for reference in references
+            )
+
+        if any(
+            not validate_reference_devices(
+                [item.evidence_ref],
+                item.device_strategy,
+                source_id=item.source_id,
+            )
+            for item in self.metrics
+        ):
+            raise ValueError("metric evidence must match its source and device")
+        if any(
+            not validate_reference_devices(item.evidence_refs, item.device_strategy)
+            for item in self.findings
+        ):
+            raise ValueError("finding evidence cannot cross device boundaries")
+        if any(
+            not validate_reference_devices(item.evidence_refs, item.device_strategy)
+            for item in self.diagnostics
+        ):
+            raise ValueError("diagnostic evidence cannot cross device boundaries")
+        if any(
+            not validate_reference_devices(item.evidence_refs, item.device_strategy)
+            for item in self.optimization_opportunities
+        ):
+            raise ValueError("opportunity evidence cannot cross device boundaries")
+        if any(
+            not validate_reference_devices(
+                metric.evidence_refs, assessment.device_strategy
+            )
+            for assessment in self.cwv_assessments
+            for metric in assessment.metrics
+        ):
+            raise ValueError("Core Web Vitals evidence cannot cross device boundaries")
+        fold_source_devices = {
+            item.evidence_ref: item.device_strategy
+            for item in self.evidence_references
+            if item.rendered_page_evidence is not None
+        }
+        fold_keys = [
+            (item.device_strategy, item.category) for item in self.fold_findings
+        ]
+        expected_fold_keys = {
+            (device, category)
+            for device in self.device_strategies
+            for category in FOLD_FINDING_CATEGORIES
+        }
+        if (
+            len(fold_keys) != len(set(fold_keys))
+            or set(fold_keys) != expected_fold_keys
+            or len({item.finding_id for item in self.fold_findings})
+            != len(self.fold_findings)
+        ):
+            raise ValueError(
+                "fold findings must contain each category exactly once per requested device"
+            )
+        known_fold_refs = {
+            item.evidence_ref
+            for item in self.evidence_references
+            if item.rendered_page_evidence is not None
+        }
+        if any(
+            reference not in known_refs or reference not in known_fold_refs
+            for item in self.fold_findings
+            for reference in item.evidence_refs
+        ):
+            raise ValueError(
+                "fold findings must reference sources with rendered page evidence"
+            )
+        if any(
+            fold_source_devices[reference] != item.device_strategy
+            for item in self.fold_findings
+            for reference in item.evidence_refs
+        ):
+            raise ValueError("fold findings cannot reference another device's evidence")
+        from sga.performance.fold_analysis import analyze_fold_performance
+
+        reconstructed_sources = [
+            PerformanceEvidenceSource(
+                source_type=reference.source_type,
+                source_id=reference.source_id,
+                requested_url=reference.requested_url,
+                audited_url=reference.source_audited_url,
+                device_strategy=reference.device_strategy,
+                captured_at=reference.captured_at,
+                source_version=reference.source_version,
+                completeness=reference.completeness,
+                raw_evidence=reference.raw_evidence,
+                rendered_page_evidence=reference.rendered_page_evidence,
+            )
+            for reference in self.evidence_references
+        ]
+        reconstructed_request = PerformanceAuditRequest(
+            requested_url=self.requested_url,
+            device_strategies=self.device_strategies,
+            evidence_sources=reconstructed_sources,
+        )
+        provenance_conflicts = {
+            reference.source_id
+            for reference in self.evidence_references
+            if fold_page_provenance_issue(reference) is not None
+        }
+        expected_fold_findings, _, _ = analyze_fold_performance(
+            reconstructed_request,
+            self.findings,
+            self.evidence_references,
+            provenance_conflicts,
+        )
+        expected_by_key = {
+            (item.device_strategy, item.category): item.model_dump(mode="json")
+            for item in expected_fold_findings
+        }
+        actual_by_key = {
+            (item.device_strategy, item.category): item.model_dump(mode="json")
+            for item in self.fold_findings
+        }
+        if actual_by_key != expected_by_key:
+            raise ValueError(
+                "fold findings do not match the evidence-derived page provenance and assessment"
+            )
+        if any(
+            item.status == "candidate"
+            and (
+                not item.evidence_refs
+                or item.severity in {"informational", "unknown"}
+                or not item.human_review_required
+            )
+            for item in self.fold_findings
+        ):
+            raise ValueError(
+                "candidate fold findings require evidence, severity, and human review"
+            )
+        if any(
+            finding_id not in known_findings
+            or known_findings[finding_id].metric_name != "cls"
+            or known_findings[finding_id].scope != "page"
+            or known_findings[finding_id].measurement_type != "field"
+            or known_findings[finding_id].device_strategy != item.device_strategy
+            for item in self.fold_findings
+            for finding_id in item.related_cwv_finding_ids
+        ):
+            raise ValueError(
+                "fold CLS correlations must link to page-level field CLS findings on the same device"
+            )
         if any(
             reference not in known_refs
             for item in self.diagnostics

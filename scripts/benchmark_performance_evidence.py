@@ -57,6 +57,7 @@ def _source(
     url: str = BENCH_URL,
     source_type: str = "lighthouse_json",
     raw_evidence: dict[str, object] | None = None,
+    rendered_page_evidence: dict[str, object] | None = None,
 ) -> PerformanceEvidenceSource:
     completeness: EvidenceCompleteness = "partial" if partial else "complete"
     return PerformanceEvidenceSource.model_validate(
@@ -76,8 +77,71 @@ def _source(
                 partial=partial,
                 padding_bytes=padding_bytes,
             ),
+            **(
+                {"rendered_page_evidence": rendered_page_evidence}
+                if rendered_page_evidence is not None
+                else {}
+            ),
         }
     )
+
+
+def _fold_evidence(
+    *,
+    capture_id: str,
+    viewport_width_px: int,
+    viewport_height_px: int,
+) -> dict[str, object]:
+    return {
+        "capture_id": capture_id,
+        "method": "browser_trace",
+        "viewport_width_px": viewport_width_px,
+        "viewport_height_px": viewport_height_px,
+        "device_pixel_ratio": 1,
+        "fold_boundary_y_px": viewport_height_px,
+        "above_fold_paint_at_ms": 500,
+        "hero_visible": True,
+        "primary_content_visible": True,
+        "lcp_resource_id": "hero-image",
+        "resources": [
+            {
+                "resource_id": "hero-image",
+                "resource_type": "image",
+                "element_role": "hero",
+                "rendered_position": "above_fold",
+                "top_px": 100,
+                "bottom_px": 400,
+                "critical": True,
+                "loading_behavior": "eager",
+                "fetch_priority": "high",
+                "width_px": 1200,
+                "height_px": 800,
+                "image_format": "webp",
+                "discovered_at_ms": 10,
+                "request_start_ms": 20,
+                "loaded_at_ms": 200,
+            },
+            {
+                "resource_id": "below-image",
+                "resource_type": "image",
+                "rendered_position": "below_fold",
+                "top_px": viewport_height_px + 100,
+                "bottom_px": viewport_height_px + 300,
+                "critical": False,
+                "loading_behavior": "lazy",
+                "width_px": 640,
+                "height_px": 480,
+                "image_format": "avif",
+                "discovered_at_ms": 40,
+                "request_start_ms": 600,
+                "loaded_at_ms": 800,
+            },
+        ],
+        "resource_inventory_complete": True,
+        "total_resource_count": 2,
+        "layout_shifts": [],
+        "layout_shift_trace_complete": True,
+    }
 
 
 def _pagespeed_result(
@@ -182,6 +246,48 @@ def _scenarios() -> dict[str, tuple[list[PerformanceAuditRequest], bool]]:
             cls=0.12,
         ),
     ]
+    fold_request = PerformanceAuditRequest(
+        requested_url=BENCH_URL,
+        evidence_sources=[
+            _source(
+                7,
+                source_type="pagespeed_insights_json",
+                raw_evidence=_pagespeed_result(url=BENCH_URL),
+                rendered_page_evidence=_fold_evidence(
+                    capture_id="fold-mobile",
+                    viewport_width_px=390,
+                    viewport_height_px=844,
+                ),
+            )
+        ],
+    )
+    fold_mobile_desktop = PerformanceAuditRequest(
+        requested_url=BENCH_URL,
+        device_strategies=["mobile", "desktop"],
+        evidence_sources=[
+            _source(
+                8,
+                source_type="pagespeed_insights_json",
+                raw_evidence=_pagespeed_result(url=BENCH_URL),
+                rendered_page_evidence=_fold_evidence(
+                    capture_id="fold-mobile",
+                    viewport_width_px=390,
+                    viewport_height_px=844,
+                ),
+            ),
+            _source(
+                9,
+                device="desktop",
+                source_type="pagespeed_insights_json",
+                raw_evidence=_pagespeed_result(url=BENCH_URL),
+                rendered_page_evidence=_fold_evidence(
+                    capture_id="fold-desktop",
+                    viewport_width_px=1440,
+                    viewport_height_px=900,
+                ),
+            ),
+        ],
+    )
     return {
         "one_report": (
             [
@@ -279,6 +385,8 @@ def _scenarios() -> dict[str, tuple[list[PerformanceAuditRequest], bool]]:
             False,
         ),
         "missing_and_contradictory": ([missing, contradictory], False),
+        "fold_rendered_evidence": ([fold_request], True),
+        "fold_mobile_desktop": ([fold_mobile_desktop], True),
         "aggregate_and_reports": (aggregate, True),
     }
 

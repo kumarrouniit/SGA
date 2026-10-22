@@ -203,11 +203,12 @@ uv run --locked --no-sync python scripts/benchmark_performance_evidence.py \
 
 The benchmark retains the M9.0 one/five/ten-report, partial, 200 KB, and mixed
 device scenarios and adds complete CWV, five/ten independent page audits,
-field-plus-lab diagnostics, missing and conflicting evidence, and aggregate
-report rendering. It reports median and p95 batch runtime, peak traced Python
-allocations, fixture size, request/report counts, Python/platform versions,
-and provider calls. These synthetic results measure local processing only;
-they do not represent live PageSpeed, Lighthouse, CrUX, or website latency.
+field-plus-lab diagnostics, missing and conflicting evidence, fold evidence at
+mobile and desktop viewports, and aggregate report rendering. It reports median
+and p95 batch runtime, peak traced Python allocations, fixture size,
+request/report counts, Python/platform versions, and provider calls. These
+synthetic results measure local processing only; they do not represent live
+PageSpeed, Lighthouse, CrUX, or website latency.
 The API accepts one requested page per audit and up to 20 evidence sources;
 the source-batch benchmark includes that schema maximum and does not imply
 that the endpoint accepts a multi-page batch request.
@@ -229,9 +230,104 @@ uv run --locked --no-sync pytest -q -rs
 uv run --locked --no-sync ruff check .
 ```
 
+## M9.2 rendered fold evidence
+
+M9.2 is an additive extension to `POST /api/v1/seo/performance-evidence-audit`.
+The existing `MainAgent` → SEO Agent → `PerformanceEvidenceEngine` path and
+report writer are reused. No new route, LLM request, network client, browser
+automation, or collection service is added. Existing requests may omit
+`rendered_page_evidence`; their audit and evidence SHA-256 references retain
+their pre-M9.2 digest inputs.
+
+Each optional `rendered_page_evidence` object is attached to its existing
+source and therefore inherits that source's device, timestamp, completeness,
+URL, and evidence reference. The validated object records:
+
+- A bounded capture ID and declared rendered-browser or trace method.
+- Viewport width/height, DPR, measured fold boundary, and optional
+  above-fold-paint time.
+- Explicit hero and primary-content visibility, optional LCP resource ID, and
+  bounded resource/layout-shift records.
+- Resource identity/type/role, rendered coordinates and fold classification,
+  criticality, loading behavior, priority, render-blocking status, dimensions,
+  image format, and discovery/request/load times where available.
+- Whether resource and shift inventories are complete, with a bounded total
+  resource count.
+
+Coordinates must agree with the declared fold position. Unknown rendered
+position is allowed only without coordinates. Source HTML order is never used
+to infer visibility. Source/page/device scoping is preserved; mobile and
+desktop are assessed separately. Lab CWV observations remain distinct from
+field p75 values. Layout-shift traces may be linked to page field CLS on the
+same device but do not establish causality.
+
+Response validation recomputes evidence-reference digests and the audit ID
+from the response provenance, rejects duplicate source/reference identifiers,
+and prevents evidence links from crossing requested URL or device boundaries.
+It reconstructs the bounded fold inputs from those references and recomputes
+fold findings, rejecting serialized status promotions or evidence links that do
+not match the source-derived assessment.
+When rendered evidence from a device identifies more than one audited final
+page, fold findings for that device abstain rather than combine the pages.
+Rendered fold findings also abstain when a source has no provable page URL,
+its declared audited URL conflicts with its normalized report URL, or its
+CrUX record is origin-scoped rather than page-scoped. URL comparisons use the
+existing authorized canonicalizer; origin-level CWV evidence cannot establish
+rendered page geometry.
+These consistency checks do not authenticate a caller or the truth of supplied
+measurements.
+
+The response supplies one stable `fold_findings` item per requested device and
+category:
+
+| Category | Evidence evaluated |
+|---|---|
+| `viewport` | Rendered viewport, DPR, and fold boundary |
+| `hero_primary_loading` | Explicit hero/primary visibility |
+| `lcp_discovery_priority` | LCP identity, discovery time, and fetch priority |
+| `render_blocking_resources` | Explicit CSS/script render-blocking signals |
+| `critical_image_dimensions` | Dimensions and declared format of critical/LCP images |
+| `critical_font_loading` | Critical font loading mode and completion timing |
+| `layout_shift_evidence` | Supplied layout-shift events and trace completeness |
+| `below_fold_image_loading` | Explicitly below-fold, noncritical image loading, dimensions, and format |
+| `deferred_noncritical_resources` | Noncritical script scheduling and blocking signals |
+| `early_noncritical_downloads` | Explicitly noncritical requests before above-fold paint |
+| `resource_volume` | Complete inventory count; more than 30 is a local review heuristic |
+| `critical_lcp_lazy_loading` | Whether the explicitly identified LCP resource is lazy-loaded |
+
+States are `observed`, `candidate`, `not_assessed`, and
+`insufficient_evidence`. Missing, partial, or contradictory rendered evidence
+does not become a positive performance result. Candidate severity reflects a
+supplied signal only and every candidate includes evidence references,
+limitations, an acceptance test, and a human-reviewed proposed action.
+Lazy-loading suggestions are limited to explicitly below-fold noncritical
+images; their dimensions and declared formats are included, and the LCP asset
+is assessed separately. Early-download candidates require an explicit
+noncritical label, request start, and above-fold paint timing. More than 30
+resources is not a web standard or proof of excess. No finding claims that a
+resource caused LCP, INP, or CLS or guarantees an optimization outcome.
+An inventory count alone does not prove that image criticality, fold position,
+font criticality, or script criticality is known; those absence findings remain
+insufficient when the corresponding resource attributes are missing.
+
+M9.2 adds focused positive, candidate, incomplete, contradictory, boundary,
+device-isolation, report, API-path, and no-network tests to
+`tests/test_performance_evidence.py`. To run the full offline regression and
+lint:
+
+```sh
+uv run --locked --no-sync pytest -q -rs
+uv run --locked --no-sync ruff check .
+uv run --locked --no-sync ruff format --check .
+```
+
+The synthetic benchmark's fold scenarios are local/offline and report no
+provider calls. Use the 20-iteration command above for the documented workload.
+
 ## Scope boundary
 
-M9.1 provides deterministic CWV classification and bounded diagnostic
-investigation suggestions over saved evidence. It does not implement live
+M9.2 analyzes caller-supplied saved evidence only. It does not implement live
 collection, browser rendering or interaction traces, independent evidence
-authentication, causal verification, remediation execution, or M9.2.
+authentication, causal verification, remediation execution, or website/CMS
+changes. A declared capture method, timestamp, completeness label, and evidence
+digest are not authenticated proof of issuer identity.

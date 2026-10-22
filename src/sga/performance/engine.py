@@ -11,6 +11,7 @@ from pydantic import ValidationError
 
 from sga.crawler.errors import UrlRejected
 from sga.crawler.urls import canonicalize_url
+from sga.performance.fold_analysis import analyze_fold_performance
 from sga.performance.registry import (
     FIELD_FRESHNESS_WINDOW_DAYS,
     FIELD_METRIC_KEYS,
@@ -43,6 +44,7 @@ from sga.performance.schemas import (
     PerformanceFinding,
     PerformanceMetric,
     PerformanceOpportunity,
+    fold_page_provenance_issue,
 )
 
 logger = logging.getLogger(__name__)
@@ -159,6 +161,7 @@ class PerformanceEvidenceEngine:
         references: list[EvidenceReference] = []
         audited_urls: set[str] = set()
         contradictions: set[str] = set()
+        fold_provenance_conflicts: set[str] = set()
         limitations = {
             "Evidence is caller-supplied and was not independently authenticated.",
             "No Lighthouse, PageSpeed, CrUX, website, or Claude service was contacted.",
@@ -180,13 +183,14 @@ class PerformanceEvidenceEngine:
             metric_records.extend(normalized)
             diagnostic_records.extend(source_diagnostics)
             selected_audited_url = source.audited_url or embedded_audited_url
-            references.append(
-                _evidence_reference(
-                    source,
-                    audited_url=selected_audited_url,
-                    evidence_ref=evidence_ref,
-                )
+            reference = _evidence_reference(
+                source,
+                audited_url=selected_audited_url,
+                evidence_ref=evidence_ref,
             )
+            references.append(reference)
+            if fold_page_provenance_issue(reference) is not None:
+                fold_provenance_conflicts.add(source.source_id)
             if selected_audited_url is not None:
                 audited_urls.add(selected_audited_url)
             if (
@@ -297,6 +301,13 @@ class PerformanceEvidenceEngine:
             request.device_strategies,
             diagnostic_records,
         )
+        fold_findings, fold_contradictions, fold_limitations = analyze_fold_performance(
+            request, findings, references, fold_provenance_conflicts
+        )
+        contradictions.update(fold_contradictions)
+        limitations.update(fold_limitations)
+        if fold_contradictions:
+            overall_status = "conflicting"
         cwv_assessments = _cwv_assessments(
             request.device_strategies,
             group_statuses,
@@ -311,6 +322,14 @@ class PerformanceEvidenceEngine:
             diagnostics,
         )
         serialized = request.model_dump(mode="json", exclude={"write_reports"})
+        evidence_sources = serialized.get("evidence_sources")
+        if isinstance(evidence_sources, list):
+            for source_payload in evidence_sources:
+                if (
+                    isinstance(source_payload, dict)
+                    and source_payload.get("rendered_page_evidence") is None
+                ):
+                    source_payload.pop("rendered_page_evidence")
         audit_digest = hashlib.sha256(
             json.dumps(
                 serialized,
@@ -330,6 +349,7 @@ class PerformanceEvidenceEngine:
             findings=findings,
             cwv_assessments=cwv_assessments,
             diagnostics=diagnostics,
+            fold_findings=fold_findings,
             optimization_opportunities=opportunities,
             evidence_references=references,
             contradictions=sorted(contradictions),
@@ -381,11 +401,13 @@ def _evidence_reference(
         source_type=source.source_type,
         requested_url=source.requested_url,
         audited_url=audited_url,
+        source_audited_url=source.audited_url,
         device_strategy=source.device_strategy,
         captured_at=source.captured_at,
         source_version=source.source_version,
         completeness=source.completeness,
         raw_evidence=source.raw_evidence,
+        rendered_page_evidence=source.rendered_page_evidence,
         provenance_note=(
             "Source identity, capture time, and completeness are caller-supplied; "
             "an audited URL may be extracted from the saved report. The evidence "

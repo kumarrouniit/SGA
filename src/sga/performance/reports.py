@@ -119,6 +119,39 @@ def render_report(audit: PerformanceAuditResponse) -> str:
             f"| {diagnostic.category} | {diagnostic.status} "
             f"| {_inline(observation)} | {refs} |"
         )
+    lines.extend(
+        [
+            "",
+            "## Above-the-fold and below-the-fold evidence",
+            "",
+            "> Fold classifications use explicit caller-supplied rendered viewport",
+            "> and trace evidence. HTML source order is not used to infer visibility.",
+            "> Candidate findings do not establish causality and require human review.",
+            "",
+            "| Device | Capability | State | Severity | Observation | Evidence |",
+            "|---|---|---|---|---|---|",
+        ]
+    )
+    if not audit.fold_findings:
+        lines.append(
+            "| — | — | not_assessed | unknown | No rendered fold evidence | — |"
+        )
+    for finding in audit.fold_findings:
+        refs = ", ".join(f"`{_inline(ref)}`" for ref in finding.evidence_refs) or "—"
+        lines.append(
+            f"| {finding.device_strategy} | {finding.category} | "
+            f"{finding.status.upper()} | {finding.severity} | "
+            f"{_inline(finding.observation)} | {refs} |"
+        )
+        lines.extend(
+            [
+                f"  - Finding ID: `{_inline(finding.finding_id)}`",
+                f"  - Severity rationale: {_inline(finding.severity_rationale)}",
+                f"  - Proposed human-reviewed action: {_inline(finding.proposed_action)}",
+                f"  - Suggested acceptance test: {_inline(finding.suggested_acceptance_test)}",
+                *[f"  - Limitation: {_inline(item)}" for item in finding.limitations],
+            ]
+        )
     lines.extend(["", "## Candidate optimization opportunities", ""])
     if not audit.optimization_opportunities:
         lines.append(
