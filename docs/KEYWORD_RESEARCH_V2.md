@@ -77,7 +77,9 @@ provide cryptographic signatures or authenticate a source provider.
 
 M5 candidate page associations and existing primary/secondary mapping
 observations are retained as v1-sourced mapping candidates. M10.1 neither
-recalculates those roles nor treats a relevance score as a ranking.
+recalculates those roles nor treats a relevance score as a ranking. A mapping
+may target any explicitly authorized page on the same property; that
+recommendation is not misrepresented as the candidate's source-evidence page.
 
 ## Scope and abstention
 
@@ -136,14 +138,119 @@ M10.1 is a callable compatibility layer only. It does not register a FastAPI
 route or alter Main Agent/SEO Agent routing. Existing M5 JSON and the four M5
 report filenames remain unchanged. Default audits and tests remain offline.
 
+## M10.2 intent, relationships, clusters, and page mapping
+
+The separate `sga.keyword_research_v2.intelligence` layer emits contract
+version `2.1` without changing the M10.1 response model. Call
+`analyze_keyword_research_v21()` with the original v2 request and validated
+M5/M6/M7 inputs. The function adapts and context-validates the M10.1 evidence
+before analysis. Validate a serialized result with
+`validate_keyword_research_v21_response()` and those same independently
+retained inputs; ordinary response deserialization remains structural only.
+
+Intent assessments preserve the supplied M5 labels and their source evidence.
+`commercial` is in the v2 vocabulary but M5 v1 does not currently emit it.
+Mixed, unknown, conflicting, and unsegmented inputs remain uncertain.
+Commercial-investigation is never converted into transactional intent.
+There is no intent inference from page wording and no model/provider call, so
+these assessments are not verified SERP intent. The model advisory field is
+reserved and remains unset.
+
+Relationship labels are conservative: exact Unicode/case-normalized text,
+lexical token-order variants, explicitly evidenced aliases, shared-page topic
+co-observation, lexical broader/narrower candidates, potentially related,
+unrelated, and unknown. Only an alias cue in verified first-party source text
+can establish a verified-alias relationship, and the text on both sides of the
+alias cue must exactly match the candidate phrases. Shared words and token
+overlap are explicitly lexical clues, not semantic understanding. Related
+topics and broader/narrower candidates are not equivalent for clustering.
+Evidence used for a page mapping must be registered to that exact page. Pair
+comparison is capped at 20,000; verified alias evidence scanning is capped at
+500 first-party source records; clusters contain at most 50 members; and each
+relationship or page-mapping evidence field cites at most 100 deterministic
+references, with truncation disclosed. Candidate and page-mapping limits
+remain 500 and 5,000. Results are deterministically ordered; skipped
+comparisons are reported. Work is count-bounded, but there is no hard
+wall-clock or byte-level memory deadline.
+
+Clusters use complete-link admission: every pair of members must have
+evidence-backed exact-duplicate or verified-alias equivalence, compatible
+intent, and compatible explicit scope. A transitive bridge cannot merge
+otherwise unsupported pairs. Candidates can remain unclustered. Because M5
+legacy records are normally market/language-unsegmented, explicit target
+markets alone do not authorize cross-market cluster membership.
+
+Page mappings preserve existing M5 role, status, relevance score, and intent
+compatibility instead of replacing them, including mappings to another
+authorized target page distinct from the keyword's observed source page. They
+expose only canonical, authorized pages; first-party M6 page evidence and
+observed anchor evidence are referenced separately and never borrowed from
+another page. Missing page-purpose or anchor evidence stays unavailable.
+Market/language compatibility is unknown when legacy provenance cannot
+establish it. Recommendations require human review and make no ranking,
+cannibalization, or geographic-targeting claim.
+
+The fixed offline labeled-pair fixture is exposed by
+`labeled_evaluation_metrics()`. It measures deterministic safe-cluster
+admissions, including scope and intent conflicts, not general semantic
+equivalence or live-search accuracy; see the M10.2 acceptance report for its
+results and scope.
+
 Run the focused v2 tests:
 
 ```sh
 uv run --locked --no-sync pytest -q tests/test_keyword_research_v2.py
+uv run --locked --no-sync pytest -q tests/test_keyword_research_v21.py
 ```
 
 The v2 tests cover deterministic output, input immutability, explicit scope,
 intent preservation, stale and malformed evidence, M5/M6/M7 ownership,
 tampered references, limits, and legacy report-name compatibility. M10.2
-clustering, new provider ingestion, a v2 API endpoint, and writer plans remain
-out of scope.
+tests cover intent conflicts, semantic relationship classes, complete-link
+bridge prevention, market/language isolation, page-scoped evidence, bounded
+evidence references, deterministic output, tampering, and the fixed labeled
+pair evaluation. New provider ingestion, a v2 API endpoint, and writer plans
+remain out of scope.
+
+### M10.2.1 bounded execution and v2.2 resource reporting
+
+The optimized alias path normalizes trusted, eligible first-party evidence once
+and builds a deterministic normalized-term-pair index. It does not relax alias
+matching: both sides of an explicit cue must still exactly match the two
+candidate term forms, and only verified first-party records contribute.
+Eligible records are considered in evidence-ID order. At most 50,000
+alias-bearing text values are inspected and at most 500 eligible alias evidence
+records are indexed. If a scan or evidence cap is reached, only findings
+supported by the inspected records are emitted; the assessment reports
+truncation and does not promote an unevaluated pair to a verified alias.
+
+The existing `analyze_keyword_research_v21()` and its v2.1 response contract
+remain available. Use the compatible resource-reporting extension
+`analyze_keyword_research_v22()` to receive an explicit `resource_assessment`.
+Validate serialized v2.2 results with
+`validate_keyword_research_v22_response()` and the separately retained trusted
+request and source models. The v2.2 extension reports:
+
+- possible, completed, and unevaluated relationship comparisons (20,000
+  comparisons maximum);
+- eligible source records inspected/uninspected, accepted/omitted alias
+  records, examined/omitted alias text, and alias lookup/reference work;
+- cluster candidate admissions and member checks (125,000 admission and
+  1,000,000 member checks maximum), including candidates not admitted after a
+  work cap and explicitly flagged memberships omitted by the 50-member
+  cluster-size limit;
+- possible, completed, and omitted mapping opportunities (5,000 maximum) and
+  mapping evidence-reference checks;
+- evidence-reference entries processed, output-item count, and overall
+  completeness (`complete`, `evidence_limited`, `truncated`, or
+  `evidence_limited_and_truncated`).
+
+The underlying input schemas additionally bound candidates to 500, source
+evidence records to 5,000, candidate references to 100, and field-provenance
+references to 100 per source record. Relationship evidence references remain
+limited to 100 per relationship and mapping evidence to 100 per field. Limits
+are deterministic and do not claim a universal wall-clock or process-memory
+guarantee. Invalid provenance is rejected before analysis; unavailable source
+evidence is reported separately; work excluded by limits is reported as
+truncated; unexpected execution errors propagate rather than returning a
+complete-looking result.

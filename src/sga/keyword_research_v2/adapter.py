@@ -763,8 +763,6 @@ def _adapt_m5(
         candidate_mappings = []
         for mapping in mappings_by_keyword[item.keyword_id]:
             mapping_page = _canonical_page(mapping.page_url, request, page_urls)
-            if mapping_page not in item_pages:
-                raise ValueError("M5 page mapping conflicts with its keyword candidate")
             candidate_mappings.append(
                 M5PageMappingV2(
                     page_url=mapping_page,

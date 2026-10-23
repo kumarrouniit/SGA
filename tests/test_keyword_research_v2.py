@@ -302,6 +302,31 @@ def test_m5_candidates_adapt_deterministically_without_mutation() -> None:
     ]
 
 
+def test_m5_mapping_targets_can_be_other_authorized_pages() -> None:
+    other_page = "https://guavatrees.com/guides/tree-health"
+    audit = _m5(_crawl(_page(), _page(other_page)))
+    audit_ref, source_ref = _m5_reference(audit)
+    request = _v2_request(
+        audit_references=[audit_ref],
+        trusted=[source_ref],
+        pages=[PAGE_URL, other_page],
+    )
+
+    result = adapt_keyword_research_v2(request, m5=audit)
+    candidate = next(
+        item for item in result.keyword_topic_candidates if item.term == "tree pruning"
+    )
+
+    assert candidate.associated_page_urls == [PAGE_URL]
+    assert other_page not in candidate.associated_page_urls
+    assert any(item.page_url == other_page for item in candidate.m5_page_mappings)
+    assert {item.page_url for item in candidate.m5_page_mappings} == {
+        item.page_url
+        for item in audit.page_mappings
+        if item.keyword_id == candidate.candidate_id
+    }
+
+
 def test_m5_candidates_without_trusted_associations_are_abstained() -> None:
     audit = _m5()
     reference = ExistingAuditReference(module="M5", audit_id=audit.audit_id)
