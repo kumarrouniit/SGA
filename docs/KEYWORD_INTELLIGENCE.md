@@ -3,6 +3,11 @@
 M5 analyzes validated crawler and analyst/provider evidence offline. It does not
 search the web, collect live SERPs, modify pages, or publish recommendations.
 
+M10.1 adds a separate, callable v2 evidence contract without changing these
+M5 endpoint, analysis, or report behaviors. See
+[Advanced Keyword Research v2](./KEYWORD_RESEARCH_V2.md) for its scope,
+provenance rules, and offline adapter contract.
+
 ## API
 
 `POST /api/v1/seo/keyword-audit` accepts a strict JSON request with exactly one
