@@ -523,3 +523,4 @@ uv run uvicorn sga.main:app --host 127.0.0.1 --port 8000 --workers 1
 
 M5 keyword, semantic-entity, and topic intelligence is implemented. M6 has not
 been started; this migration does not authorize or implement it.
+# SGA
