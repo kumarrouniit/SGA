@@ -1,7 +1,7 @@
 # SGA v9.0 Mission Status
 
-**Status date:** 2026-10-27
-**Overall decision:** PARTIAL
+**Status date:** 2026-10-27<br>
+**Overall decision:** PARTIAL<br>
 **Scope:** Repository-level inventory and acceptance register. This is not a
 claim that the v9.0 mission is complete.
 
