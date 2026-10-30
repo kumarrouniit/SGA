@@ -2,8 +2,16 @@ from functools import lru_cache
 from math import isfinite
 from pathlib import Path
 from typing import Literal
+from urllib.parse import parse_qsl, unquote, urlsplit
 
-from pydantic import AliasChoices, Field, SecretStr, field_validator
+from pydantic import (
+    AliasChoices,
+    Field,
+    SecretStr,
+    ValidationInfo,
+    field_validator,
+    model_validator,
+)
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from sga.crawler.urls import ALLOWED_HOSTS
@@ -24,6 +32,45 @@ class Settings(BaseSettings):
         validation_alias=AliasChoices("ANTHROPIC_API_KEY", "SGA_ANTHROPIC_API_KEY"),
         repr=False,
     )
+    database_url: SecretStr | None = Field(
+        default=None,
+        validation_alias=AliasChoices("SGA_DATABASE_URL", "DATABASE_URL"),
+        repr=False,
+    )
+    migration_database_url: SecretStr | None = Field(
+        default=None,
+        validation_alias=AliasChoices(
+            "SGA_MIGRATION_DATABASE_URL", "migration_database_url"
+        ),
+        repr=False,
+    )
+    database_pool_size: int = Field(default=5, ge=1, le=20)
+    database_max_overflow: int = Field(default=2, ge=0, le=20)
+    database_pool_timeout_seconds: float = Field(default=5.0, gt=0, le=30)
+    database_connect_timeout_seconds: int = Field(default=5, ge=1, le=30)
+    database_statement_timeout_ms: int = Field(default=15_000, ge=100, le=120_000)
+    auth_session_lifetime_minutes: int = Field(default=480, ge=5, le=1440)
+    auth_cookie_secure: bool = True
+    auth_allow_insecure_dev: bool = False
+    auth_allowed_hosts: list[str] = Field(
+        default=["127.0.0.1:8000", "localhost:8000"], min_length=1, max_length=16
+    )
+    auth_allowed_origins: list[str] = Field(
+        default=[
+            "https://127.0.0.1:8000",
+            "https://localhost:8000",
+        ],
+        min_length=1,
+        max_length=16,
+    )
+    auth_password_min_length: int = Field(default=14, ge=12, le=64)
+    auth_hash_concurrency: int = Field(default=2, ge=1, le=8)
+    auth_login_window_seconds: int = Field(default=900, ge=60, le=3600)
+    auth_login_max_attempts: int = Field(default=10, ge=3, le=30)
+    auth_login_max_failures: int = Field(default=5, ge=3, le=10)
+    auth_login_lockout_seconds: int = Field(default=900, ge=60, le=3600)
+    auth_global_login_window_seconds: int = Field(default=60, ge=10, le=600)
+    auth_global_login_max_attempts: int = Field(default=120, ge=10, le=1000)
     report_output_root: Path | None = None
     worker_count: Literal[1] = 1
     coordination_lock_file: Path = Path("/tmp/sga-agentic-seo.lock")
@@ -78,6 +125,7 @@ class Settings(BaseSettings):
         default=0.20, ge=0, le=1000
     )
     claude_fast_large_input_usd_per_million: float = Field(default=0.50, ge=0, le=1000)
+    claude_fast_large_output_usd_per_million: float = Field(default=2.50, ge=0, le=1000)
     claude_fast_large_cache_read_usd_per_million: float = Field(
         default=0.05, ge=0, le=1000
     )
@@ -135,6 +183,54 @@ class Settings(BaseSettings):
             )
         return normalized
 
+    @field_validator("auth_allowed_hosts")
+    @classmethod
+    def validate_auth_allowed_hosts(cls, value: list[str]) -> list[str]:
+        normalized = sorted({host.strip().casefold() for host in value})
+        if not normalized or any(
+            not host or "/" in host or "*" in host or "@" in host for host in normalized
+        ):
+            raise ValueError("auth allowed hosts must be exact host[:port] values")
+        return normalized
+
+    @field_validator("auth_allowed_origins")
+    @classmethod
+    def validate_auth_allowed_origins(cls, value: list[str]) -> list[str]:
+        normalized = sorted({origin.rstrip("/") for origin in value})
+        if not normalized:
+            raise ValueError("at least one exact browser origin must be configured")
+        for origin in normalized:
+            parsed = urlsplit(origin)
+            if (
+                parsed.scheme not in {"https", "http"}
+                or not parsed.netloc
+                or parsed.path
+                or parsed.query
+                or parsed.fragment
+                or parsed.username
+                or parsed.password
+                or "*" in origin
+            ):
+                raise ValueError("auth origins must be exact HTTP(S) origins")
+        return normalized
+
+    @model_validator(mode="after")
+    def validate_auth_cookie_transport(self) -> "Settings":
+        has_http_origin = any(
+            urlsplit(origin).scheme == "http" for origin in self.auth_allowed_origins
+        )
+        if not self.auth_cookie_secure and not self.auth_allow_insecure_dev:
+            raise ValueError(
+                "insecure auth cookies require SGA_AUTH_ALLOW_INSECURE_DEV=true"
+            )
+        if has_http_origin and not (
+            self.auth_allow_insecure_dev and not self.auth_cookie_secure
+        ):
+            raise ValueError(
+                "HTTP auth origins require the explicit insecure-development settings"
+            )
+        return self
+
     @field_validator(
         "claude_fast_efforts", "claude_balanced_efforts", "claude_advanced_efforts"
     )
@@ -170,6 +266,7 @@ class Settings(BaseSettings):
         "claude_fast_cache_write_usd_per_million",
         "claude_fast_cache_write_1h_usd_per_million",
         "claude_fast_large_input_usd_per_million",
+        "claude_fast_large_output_usd_per_million",
         "claude_fast_large_cache_read_usd_per_million",
         "claude_fast_large_cache_write_usd_per_million",
         "claude_fast_large_cache_write_1h_usd_per_million",
@@ -189,6 +286,67 @@ class Settings(BaseSettings):
         if not isfinite(value):
             raise ValueError("Claude prices and cost limits must be finite")
         return value
+
+    @field_validator("database_url", "migration_database_url")
+    @classmethod
+    def validate_database_url(
+        cls, value: SecretStr | None, info: ValidationInfo
+    ) -> SecretStr | None:
+        setting_name = (
+            "SGA_MIGRATION_DATABASE_URL"
+            if info.field_name == "migration_database_url"
+            else "SGA_DATABASE_URL"
+        )
+        if value is None:
+            return value
+        try:
+            parsed = urlsplit(value.get_secret_value())
+            hostname = parsed.hostname
+            port = parsed.port
+            database = parsed.path.removeprefix("/")
+            decoded_database = unquote(database)
+            query = dict(parse_qsl(parsed.query, keep_blank_values=True))
+        except ValueError as exc:
+            raise ValueError(
+                f"{setting_name} must be a valid local PostgreSQL URL"
+            ) from exc
+
+        if (
+            parsed.scheme != "postgresql+psycopg"
+            or not database
+            or "/" in decoded_database
+            or not parsed.username
+            or parsed.fragment
+        ):
+            raise ValueError(
+                f"{setting_name} must use postgresql+psycopg and include a user and database"
+            )
+        if {"hostaddr", "service", "servicefile", "options"} & query.keys():
+            raise ValueError(
+                f"{setting_name} contains a connection override that is not permitted"
+            )
+        if port is not None and not 1 <= port <= 65535:
+            raise ValueError(f"{setting_name} contains an invalid port")
+
+        socket_host = query.get("host")
+        if hostname is not None and socket_host is not None:
+            raise ValueError(f"{setting_name} has conflicting host settings")
+        host = hostname or socket_host
+        if not host:
+            raise ValueError(
+                f"{setting_name} must explicitly select a local host or socket"
+            )
+        if host.startswith("/"):
+            if hostname is not None:
+                raise ValueError(f"{setting_name} has conflicting host settings")
+        elif host.casefold() not in {"localhost", "127.0.0.1", "::1"}:
+            raise ValueError(f"{setting_name} must point to a local PostgreSQL host")
+        return value
+
+
+def get_migration_database_url(settings: Settings) -> SecretStr | None:
+    """Prefer the migration-only URL, preserving legacy configuration fallback."""
+    return settings.migration_database_url or settings.database_url
 
 
 @lru_cache

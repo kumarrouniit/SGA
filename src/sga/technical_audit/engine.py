@@ -71,6 +71,13 @@ class TechnicalAuditEngine:
                 page, title_groups, description_groups, findings
             )
         self._analyze_failures(crawl.failures, findings, evidence_timestamp)
+        self._analyze_sitemap_responses(
+            crawl.sitemap_urls,
+            pages,
+            crawl.failures,
+            findings,
+            evidence_timestamp,
+        )
         self._analyze_links(
             pages,
             failed_urls,
@@ -90,11 +97,12 @@ class TechnicalAuditEngine:
             "ROBOTS_TXT_POLICY",
             "The crawl response does not include robots.txt response content or parsed policy evidence.",
         )
-        _unavailable(
-            unavailable,
-            "SITEMAP_COVERAGE",
-            "The crawl response contains no sitemap URL, contents, or coverage evidence.",
+        sitemap_reason = (
+            "The crawl response has sitemap URL observations but lacks sitemap contents and complete discovery evidence; sitemap consistency and coverage cannot be verified."
+            if crawl.sitemap_urls
+            else "The crawl response contains no sitemap URL, contents, or coverage evidence."
         )
+        _unavailable(unavailable, "SITEMAP_COVERAGE", sitemap_reason)
 
         ordered_findings = sorted(
             findings.values(),
@@ -135,6 +143,63 @@ class TechnicalAuditEngine:
             },
         )
         return response
+
+    @staticmethod
+    def _analyze_sitemap_responses(
+        sitemap_urls: list[AnyHttpUrl],
+        pages: list[PageEvidence],
+        failures: list[CrawlFailure],
+        findings: dict[str, TechnicalFinding],
+        timestamp: datetime,
+    ) -> None:
+        observed_statuses: dict[str, int] = {}
+        for page in pages:
+            if 400 <= page.http_status < 600:
+                for url in (page.requested_url, page.final_url):
+                    normalized = _normalize_url(str(url)) if url else None
+                    if normalized:
+                        observed_statuses[normalized] = page.http_status
+        for failure in failures:
+            normalized = _normalize_url(failure.url)
+            if normalized and failure.http_status is not None:
+                observed_statuses[normalized] = failure.http_status
+
+        for sitemap_url in sitemap_urls:
+            url = str(sitemap_url)
+            normalized = _normalize_url(url)
+            status = observed_statuses.get(normalized or "")
+            if status is None:
+                continue
+            _add_finding(
+                findings,
+                rule_id="SITEMAP_URL_HTTP_ERROR_OBSERVED",
+                url=url,
+                status="verified",
+                priority="medium" if status < 500 else "high",
+                justification=(
+                    "The sitemap lists this URL, and the same crawl contains "
+                    f"direct evidence of HTTP {status}."
+                ),
+                title=f"Sitemap URL returned HTTP {status}",
+                evidence=[
+                    ("sitemap.url", url),
+                    ("crawl.http_status", str(status)),
+                ],
+                recommendation=(
+                    "Verify whether the sitemap entry is intended to resolve; "
+                    "update the sitemap or URL behavior only after confirming intent."
+                ),
+                confidence=1.0,
+                timestamp=timestamp,
+                limitations=[
+                    "A single observed response does not establish whether the URL or status is intentional."
+                ],
+                acceptance=(
+                    "Confirm the intended sitemap entry and verify its expected "
+                    f"HTTP response; HTTP {status} was observed."
+                ),
+                discriminator=str(status),
+            )
 
     def _analyze_page(
         self,

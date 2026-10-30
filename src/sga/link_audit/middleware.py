@@ -13,11 +13,17 @@ class LinkAuditBodyLimitMiddleware:
         max_bytes: int,
         path: str = "/api/v1/seo/link-audit",
         label: str = "Link-audit",
+        methods: tuple[str, ...] = ("POST",),
+        path_prefix: str | None = None,
+        limit_label: str = "10 MB",
     ) -> None:
         self.app = app
         self.max_bytes = max_bytes
         self.path = path
         self.label = label
+        self.methods = methods
+        self.path_prefix = path_prefix
+        self.limit_label = limit_label
 
     async def __call__(
         self,
@@ -27,8 +33,14 @@ class LinkAuditBodyLimitMiddleware:
     ) -> None:
         if (
             scope["type"] != "http"
-            or scope.get("path") != self.path
-            or scope.get("method") != "POST"
+            or (
+                scope.get("path") != self.path
+                and not (
+                    self.path_prefix is not None
+                    and scope.get("path", "").startswith(self.path_prefix)
+                )
+            )
+            or scope.get("method") not in self.methods
         ):
             await self.app(scope, receive, send)
             return
@@ -81,7 +93,11 @@ class LinkAuditBodyLimitMiddleware:
 
     async def _too_large(self, send: Send) -> None:
         body = json.dumps(
-            {"detail": f"{self.label} request body exceeds the 10 MB limit"}
+            {
+                "detail": (
+                    f"{self.label} request body exceeds the {self.limit_label} limit"
+                )
+            }
         ).encode("utf-8")
         await send(
             {

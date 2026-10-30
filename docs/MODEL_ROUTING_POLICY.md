@@ -78,8 +78,10 @@ selected-tier limit, global `SGA_CLAUDE_REQUEST_COST_LIMIT_USD`, configured
 audit limit, and currently remaining audit budget. Before every Messages API
 attempt (including each retry), the adapter atomically reserves a conservative
 maximum based on the input bound, full output ceiling, and the highest
-applicable input/cache-creation price. Cache savings are not assumed for the
-reservation.
+applicable uncached-input, cache-read, or cache-creation price. Cache savings
+are not assumed for the reservation. When the input crosses the configured
+large-prompt threshold, the corresponding large-prompt output price is also
+used for both the reservation and reconciled usage estimate.
 
 Each logical audit tracks confirmed usage and in-flight reservations across
 validation retries and escalation. Provider usage is reconciled after every

@@ -888,6 +888,68 @@ def test_request_requires_exactly_one_primary_source() -> None:
         )
 
 
+@pytest.mark.parametrize(
+    ("page_update", "crawl_update"),
+    [
+        ({}, {"requested_url": "https://user:secret@guavatrees.com/"}),
+        (
+            {
+                "final_url": URL_ADAPTER.validate_python(
+                    "https://user:secret@guavatrees.com/services"
+                )
+            },
+            {},
+        ),
+        ({}, {"sitemap_urls": ["https://user:secret@guavatrees.com/sitemap-page"]}),
+        (
+            {},
+            {"site_discovery_urls": ["https://user:secret@guavatrees.com/discovered"]},
+        ),
+        (
+            {
+                "canonical_declarations": [
+                    "https://user:secret@guavatrees.com/canonical"
+                ]
+            },
+            {},
+        ),
+        (
+            {
+                "internal_links": [
+                    LinkEvidence(
+                        url=URL_ADAPTER.validate_python(
+                            "https://guavatrees.com/destination"
+                        ),
+                        anchor_text="destination",
+                        destination="internal",
+                        rel=[],
+                        raw_destination="https://user:secret@guavatrees.com/",
+                    )
+                ]
+            },
+            {},
+        ),
+    ],
+    ids=[
+        "requested-url",
+        "page-url",
+        "sitemap-url",
+        "site-discovery-url",
+        "canonical-declaration",
+        "raw-href",
+    ],
+)
+def test_request_rejects_credentials_in_crawl_url_evidence(
+    page_update: dict[str, Any],
+    crawl_update: dict[str, Any],
+) -> None:
+    page = make_page().model_copy(update=page_update)
+    crawl = make_crawl(page).model_copy(update=crawl_update)
+
+    with pytest.raises(ValidationError, match="must not contain credentials"):
+        AdvancedContentAuditRequest(crawl_evidence=crawl)
+
+
 class _RecordedClaudeCall(TypedDict):
     system: str
     user: str

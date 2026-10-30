@@ -249,6 +249,61 @@ def test_robots_disallow_is_respected() -> None:
     assert result.failures[0].code == "robots_disallowed"
 
 
+def test_specific_robots_disallow_overrides_broad_allow() -> None:
+    requested: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requested.append(request.url.path)
+        if request.url.path == "/robots.txt":
+            return response(
+                request,
+                content=b"User-agent: *\nAllow: /\nDisallow: /private\n",
+            )
+        return response(request)
+
+    result = asyncio.run(
+        WebsiteCrawler(
+            crawler_settings(),
+            resolver=public_resolver,
+            transport=mock_transport(handler),
+        ).crawl(CrawlRequest(url=f"{ROOT}private", max_pages=1))
+    )
+
+    assert requested == ["/robots.txt"]
+    assert result.failures[0].code == "robots_disallowed"
+
+
+def test_robots_disallowed_page_does_not_trigger_sitemap_fetch() -> None:
+    requested: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requested.append(request.url.path)
+        if request.url.path == "/robots.txt":
+            return response(
+                request,
+                content=(
+                    b"User-agent: *\nDisallow: /\n"
+                    b"Sitemap: https://guavatrees.com/sitemap.xml\n"
+                ),
+            )
+        return response(
+            request,
+            content=b"<urlset><url><loc>https://guavatrees.com/about</loc></url></urlset>",
+            content_type="application/xml",
+        )
+
+    result = asyncio.run(
+        WebsiteCrawler(
+            crawler_settings(),
+            resolver=public_resolver,
+            transport=mock_transport(handler),
+        ).crawl(CrawlRequest(url=ROOT, max_pages=2))
+    )
+
+    assert requested == ["/robots.txt"]
+    assert result.failures[0].code == "robots_disallowed"
+
+
 def test_robots_fetch_error_fails_closed() -> None:
     requested: list[str] = []
 
@@ -282,6 +337,220 @@ def test_malformed_robots_rules_fail_closed() -> None:
     )
     assert requested == ["/robots.txt"]
     assert result.failures[0].code == "robots_unavailable"
+
+
+def test_robots_sitemap_urls_are_discovered_and_crawled_within_page_limit() -> None:
+    requested: list[str] = []
+    sitemap = b"""<?xml version="1.0"?>
+    <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+      <url><loc>https://guavatrees.com/about</loc></url>
+      <url><loc>https://guavatrees.com/services</loc></url>
+    </urlset>
+    """
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requested.append(request.url.path)
+        if request.url.path == "/robots.txt":
+            return response(
+                request,
+                content=b"User-agent: *\nAllow: /\nSitemap: https://guavatrees.com/sitemap.xml\n",
+            )
+        if request.url.path == "/sitemap.xml":
+            return response(request, content=sitemap, content_type="application/xml")
+        return response(request)
+
+    result = asyncio.run(
+        WebsiteCrawler(
+            crawler_settings(),
+            resolver=public_resolver,
+            transport=mock_transport(handler),
+        ).crawl(CrawlRequest(url=ROOT, max_pages=3))
+    )
+
+    assert requested.count("/sitemap.xml") == 1
+    assert [str(page.final_url) for page in result.pages] == [
+        ROOT,
+        "https://guavatrees.com/about",
+        "https://guavatrees.com/services",
+    ]
+    assert {str(url) for url in result.site_discovery_urls} == {
+        ROOT,
+        "https://guavatrees.com/about",
+        "https://guavatrees.com/services",
+    }
+    assert {str(url) for url in result.sitemap_urls} == {
+        "https://guavatrees.com/about",
+        "https://guavatrees.com/services",
+    }
+    assert not result.site_discovery_complete
+    assert not result.crawl_coverage_complete
+
+
+def test_sitemap_index_is_followed_within_file_limit() -> None:
+    requested: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requested.append(request.url.path)
+        if request.url.path == "/robots.txt":
+            return response(
+                request,
+                content=b"User-agent: *\nAllow: /\nSitemap: https://guavatrees.com/index.xml\n",
+            )
+        if request.url.path == "/index.xml":
+            body = (
+                b"<sitemapindex><sitemap><loc>"
+                b"https://guavatrees.com/pages.xml"
+                b"</loc></sitemap></sitemapindex>"
+            )
+            return response(request, content=body, content_type="application/xml")
+        if request.url.path == "/pages.xml":
+            body = (
+                b"<urlset><url><loc>https://guavatrees.com/about</loc></url></urlset>"
+            )
+            return response(request, content=body, content_type="application/xml")
+        return response(request)
+
+    result = asyncio.run(
+        WebsiteCrawler(
+            crawler_settings(),
+            resolver=public_resolver,
+            transport=mock_transport(handler),
+        ).crawl(CrawlRequest(url=ROOT, max_pages=2))
+    )
+
+    assert requested.count("/index.xml") == 1
+    assert requested.count("/pages.xml") == 1
+    assert "https://guavatrees.com/about" in {
+        str(url) for url in result.site_discovery_urls
+    }
+
+
+def test_sitemap_file_limit_is_enforced_per_crawl() -> None:
+    requested_sitemaps: list[str] = []
+    sitemap_directives = "".join(
+        f"Sitemap: https://guavatrees.com/map-{index}.xml\n" for index in range(6)
+    ).encode()
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/robots.txt":
+            return response(
+                request,
+                content=b"User-agent: *\nAllow: /\n" + sitemap_directives,
+            )
+        if request.url.path.startswith("/map-"):
+            requested_sitemaps.append(request.url.path)
+            return response(
+                request,
+                content=(
+                    b"<urlset><url><loc>https://guavatrees.com/page"
+                    + request.url.path.removeprefix("/map-")
+                    .removesuffix(".xml")
+                    .encode()
+                    + b"</loc></url></urlset>"
+                ),
+                content_type="application/xml",
+            )
+        return response(request)
+
+    result = asyncio.run(
+        WebsiteCrawler(
+            crawler_settings(),
+            resolver=public_resolver,
+            transport=mock_transport(handler),
+        ).crawl(CrawlRequest(url=ROOT, max_pages=1))
+    )
+
+    assert len(requested_sitemaps) == 5
+    assert any(failure.code == "sitemap_unavailable" for failure in result.failures)
+
+
+def test_sitemap_rejects_external_urls_and_never_fetches_them() -> None:
+    requested: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requested.append(str(request.url))
+        if request.url.path == "/robots.txt":
+            return response(
+                request,
+                content=b"User-agent: *\nAllow: /\nSitemap: https://guavatrees.com/sitemap.xml\n",
+            )
+        if request.url.path == "/sitemap.xml":
+            body = b"<urlset><url><loc>https://evil.test/private</loc></url></urlset>"
+            return response(request, content=body, content_type="application/xml")
+        return response(request)
+
+    result = asyncio.run(
+        WebsiteCrawler(
+            crawler_settings(),
+            resolver=public_resolver,
+            transport=mock_transport(handler),
+        ).crawl(CrawlRequest(url=ROOT, max_pages=2))
+    )
+
+    assert not any("evil.test" in url for url in requested)
+    assert [str(page.final_url) for page in result.pages] == [ROOT]
+    assert not any("evil.test" in str(url) for url in result.site_discovery_urls)
+
+
+def test_sitemap_path_disallowed_by_robots_is_not_fetched() -> None:
+    requested: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requested.append(request.url.path)
+        if request.url.path == "/robots.txt":
+            return response(
+                request,
+                content=(
+                    b"User-agent: *\nAllow: /\nDisallow: /private.xml\n"
+                    b"Sitemap: https://guavatrees.com/private.xml\n"
+                ),
+            )
+        return response(request)
+
+    result = asyncio.run(
+        WebsiteCrawler(
+            crawler_settings(),
+            resolver=public_resolver,
+            transport=mock_transport(handler),
+        ).crawl(CrawlRequest(url=ROOT, max_pages=1))
+    )
+
+    assert requested == ["/robots.txt", "/"]
+    assert result.pages
+    assert any(failure.code == "sitemap_unavailable" for failure in result.failures)
+
+
+@pytest.mark.parametrize("encoding", ["utf-8", "utf-16"])
+def test_sitemap_doctype_and_entity_expansion_are_rejected(encoding: str) -> None:
+    requested: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requested.append(str(request.url))
+        if request.url.path == "/robots.txt":
+            return response(
+                request,
+                content=b"User-agent: *\nAllow: /\nSitemap: https://guavatrees.com/sitemap.xml\n",
+            )
+        if request.url.path == "/sitemap.xml":
+            body = (
+                "<!DOCTYPE urlset [<!ENTITY xxe SYSTEM "
+                '"https://evil.test/private">]>'
+                "<urlset><url><loc>&xxe;</loc></url></urlset>"
+            ).encode(encoding)
+            return response(request, content=body, content_type="application/xml")
+        return response(request)
+
+    result = asyncio.run(
+        WebsiteCrawler(
+            crawler_settings(),
+            resolver=public_resolver,
+            transport=mock_transport(handler),
+        ).crawl(CrawlRequest(url=ROOT, max_pages=1))
+    )
+
+    assert not any("evil.test" in url for url in requested)
+    assert result.pages
+    assert any(failure.code == "sitemap_unavailable" for failure in result.failures)
 
 
 def test_extracts_metadata_headings_links_images_and_visible_main_text() -> None:

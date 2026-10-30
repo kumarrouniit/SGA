@@ -4,6 +4,7 @@ import logging
 import re
 import time
 import unicodedata
+import xml.etree.ElementTree as ET
 from collections import deque
 from copy import deepcopy
 from dataclasses import dataclass
@@ -60,6 +61,8 @@ MAX_IMAGES = 100
 MAX_HEADINGS = 100
 MAX_TEXT_CHARS = 20_000
 ROBOTS_MAX_BYTES = 64_000
+MAX_SITEMAP_FILES = 5
+MAX_SITEMAP_URLS = 2_000
 MAX_CACHE_ENTRIES = 32
 ROBOTS_DIRECTIVES = {
     "allow",
@@ -111,10 +114,12 @@ class WebsiteCrawler:
 
         state = _CrawlState()
         robots: dict[str, RobotFileParser] = {}
+        sitemap_sources: dict[str, list[str]] = {}
         visited: set[str] = set()
         pages: list[PageEvidence] = []
         failures: list[CrawlFailure] = []
         queue: deque[tuple[str, int]] = deque([(start_url, 0)])
+        state.site_discovery_urls.add(start_url)
         transport = self.transport or PinnedHttpxTransport(max_connections=2)
         client = httpx.AsyncClient(
             transport=transport,
@@ -145,6 +150,7 @@ class WebsiteCrawler:
                                     state,
                                     url,
                                     robots,
+                                    sitemap_sources,
                                     failures,
                                 )
                                 for url, _ in frontier
@@ -155,8 +161,13 @@ class WebsiteCrawler:
                                 continue
                             page, discovered = result
                             pages.append(page)
+                            state.site_discovery_urls.update(discovered)
+                            state.site_discovery_urls.update(state.sitemap_urls)
                             if depth < request.max_depth:
-                                for target in discovered:
+                                for target in [
+                                    *state.sitemap_urls,
+                                    *discovered,
+                                ]:
                                     if (
                                         target not in visited
                                         and len(visited) < request.max_pages
@@ -171,11 +182,20 @@ class WebsiteCrawler:
                     )
                 )
 
+        state.site_discovery_urls.update(state.sitemap_urls)
         elapsed_ms = (time.perf_counter() - start_time) * 1000
         result = CrawlResponse(
             requested_url=start_url,
             pages=pages,
             failures=failures,
+            sitemap_urls=[
+                HTTP_URL_ADAPTER.validate_python(url)
+                for url in sorted(set(state.sitemap_urls))[:MAX_SITEMAP_URLS]
+            ],
+            site_discovery_urls=[
+                HTTP_URL_ADAPTER.validate_python(url)
+                for url in sorted(state.site_discovery_urls)[:MAX_SITEMAP_URLS]
+            ],
             request_count=state.request_count,
             elapsed_ms=elapsed_ms,
             completed_at=datetime.now(UTC),
@@ -192,6 +212,7 @@ class WebsiteCrawler:
         state: "_CrawlState",
         url: str,
         robots: dict[str, RobotFileParser],
+        sitemap_sources: dict[str, list[str]],
         failures: list[CrawlFailure],
     ) -> tuple[PageEvidence, list[str]] | None:
         try:
@@ -205,12 +226,26 @@ class WebsiteCrawler:
                 state,
                 host,
                 robots,
+                sitemap_sources,
             )
             if not parser.can_fetch(self.settings.crawler_user_agent, url):
                 raise _KnownCrawlFailure(
                     "robots_disallowed",
                     "Access is disallowed by robots.txt.",
                 )
+            async with state.sitemap_lock:
+                if host not in state.sitemap_hosts_processed:
+                    state.sitemap_hosts_processed.add(host)
+                    state.sitemap_urls.extend(
+                        await self._read_sitemaps(
+                            client,
+                            semaphore,
+                            state,
+                            sitemap_sources.get(host, []),
+                            parser,
+                            failures,
+                        )
+                    )
             fetched = await self._fetch(
                 client,
                 semaphore,
@@ -261,6 +296,7 @@ class WebsiteCrawler:
         state: "_CrawlState",
         hostname: str,
         cache: dict[str, RobotFileParser],
+        sitemap_sources: dict[str, list[str]],
     ) -> RobotFileParser:
         existing = cache.get(hostname)
         if existing is not None:
@@ -284,6 +320,7 @@ class WebsiteCrawler:
         parser = RobotFileParser(robots_url)
         if fetched.status == 404:
             parser.parse([])
+            sitemap_sources[hostname] = []
         elif 200 <= fetched.status < 300:
             try:
                 content = fetched.body.decode("utf-8")
@@ -299,6 +336,8 @@ class WebsiteCrawler:
                     "robots.txt could not be parsed; access is denied.",
                 ) from exc
             parser.parse(content.splitlines())
+            _prefer_specific_robots_rules(parser)
+            sitemap_sources[hostname] = _robots_sitemap_locations(content)
         else:
             raise _KnownCrawlFailure(
                 "robots_unavailable",
@@ -306,6 +345,80 @@ class WebsiteCrawler:
             )
         cache[hostname] = parser
         return parser
+
+    async def _read_sitemaps(
+        self,
+        client: httpx.AsyncClient,
+        semaphore: asyncio.Semaphore,
+        state: "_CrawlState",
+        sitemap_sources: list[str],
+        robots: RobotFileParser,
+        failures: list[CrawlFailure],
+    ) -> list[str]:
+        pending = deque(dict.fromkeys(sitemap_sources))
+        visited_sitemaps = state.sitemap_files_processed
+        discovered_urls: list[str] = []
+        file_limit_source: str | None = None
+        while pending:
+            source = pending.popleft()
+            try:
+                sitemap_url = canonicalize_url(source)
+                if sitemap_url in visited_sitemaps:
+                    continue
+                if not robots.can_fetch(self.settings.crawler_user_agent, sitemap_url):
+                    failures.append(
+                        _failure(
+                            sitemap_url,
+                            "sitemap_unavailable",
+                            "Sitemap access is disallowed by robots.txt.",
+                        )
+                    )
+                    continue
+                if len(visited_sitemaps) >= MAX_SITEMAP_FILES:
+                    file_limit_source = source
+                    break
+                visited_sitemaps.add(sitemap_url)
+                fetched = await self._fetch(
+                    client,
+                    semaphore,
+                    state,
+                    sitemap_url,
+                    max_bytes=ROBOTS_MAX_BYTES,
+                )
+                if not 200 <= fetched.status < 300:
+                    raise ValueError("Sitemap returned a non-success status")
+                locations, child_sitemaps = _parse_sitemap(fetched.body)
+                total_urls = len(set(state.sitemap_urls + discovered_urls + locations))
+                if total_urls > MAX_SITEMAP_URLS:
+                    raise ValueError("Sitemap URL limit exceeded")
+                discovered_urls.extend(locations)
+                for child in child_sitemaps:
+                    if child not in visited_sitemaps and child not in pending:
+                        pending.append(child)
+            except (
+                ValueError,
+                ET.ParseError,
+                CrawlRequestError,
+                DnsRejected,
+                UrlRejected,
+                httpx.RequestError,
+            ):
+                failures.append(
+                    _failure(
+                        source,
+                        "sitemap_unavailable",
+                        "Sitemap could not be safely fetched or parsed.",
+                    )
+                )
+        if file_limit_source is not None:
+            failures.append(
+                _failure(
+                    file_limit_source,
+                    "sitemap_unavailable",
+                    "Sitemap file limit exceeded; discovery is incomplete.",
+                )
+            )
+        return list(dict.fromkeys(discovered_urls))
 
     async def _fetch(
         self,
@@ -655,10 +768,13 @@ class _KnownCrawlFailure(Exception):
 
 
 class _CrawlState:
-    request_count: int = 0
-
     def __init__(self) -> None:
         self.request_count = 0
+        self.sitemap_hosts_processed: set[str] = set()
+        self.sitemap_files_processed: set[str] = set()
+        self.sitemap_urls: list[str] = []
+        self.site_discovery_urls: set[str] = set()
+        self.sitemap_lock = asyncio.Lock()
 
 
 def _failure(
@@ -784,6 +900,66 @@ def _validate_robots_content(content: str) -> None:
             group_has_user_agent = True
         elif directive in {"allow", "disallow"} and not group_has_user_agent:
             raise ValueError("Robots rules must follow a user-agent")
+
+
+def _robots_sitemap_locations(content: str) -> list[str]:
+    locations: list[str] = []
+    for line in content.splitlines():
+        directive_line = line.partition("#")[0].strip()
+        name, separator, value = directive_line.partition(":")
+        if separator and name.strip().lower() == "sitemap" and value.strip():
+            locations.append(value.strip())
+    return list(dict.fromkeys(locations))
+
+
+def _prefer_specific_robots_rules(parser: RobotFileParser) -> None:
+    entries = [*parser.entries]
+    if parser.default_entry is not None:
+        entries.append(parser.default_entry)
+    for entry in entries:
+        entry.rulelines.sort(
+            key=lambda rule: (
+                len((rule.path or "").replace("*", "").rstrip("$")),
+                rule.allowance,
+            ),
+            reverse=True,
+        )
+
+
+def _parse_sitemap(content: bytes) -> tuple[list[str], list[str]]:
+    if len(content) > ROBOTS_MAX_BYTES:
+        raise ValueError("Sitemap exceeded the configured byte limit")
+    try:
+        xml_content = content.decode("utf-8-sig")
+    except UnicodeDecodeError as exc:
+        raise ValueError("Sitemap must be UTF-8 encoded") from exc
+    upper_content = xml_content.upper()
+    if "<!DOCTYPE" in upper_content or "<!ENTITY" in upper_content:
+        raise ValueError("Sitemap document types and entities are not permitted")
+
+    root = ET.fromstring(xml_content)
+    root_name = root.tag.rsplit("}", 1)[-1].lower()
+    if root_name not in {"urlset", "sitemapindex"}:
+        raise ValueError("Sitemap root element is unsupported")
+
+    locations: list[str] = []
+    for element in root.iter():
+        if element.tag.rsplit("}", 1)[-1].lower() != "loc" or not element.text:
+            continue
+        location = element.text.strip()
+        if not location:
+            continue
+        try:
+            normalized = canonicalize_url(location)
+        except UrlRejected:
+            continue
+        locations.append(normalized)
+        if len(locations) > MAX_SITEMAP_URLS:
+            raise ValueError("Sitemap URL limit exceeded")
+
+    if root_name == "urlset":
+        return list(dict.fromkeys(locations)), []
+    return [], list(dict.fromkeys(locations))
 
 
 def _safe_http_url(value: str) -> AnyHttpUrl | None:

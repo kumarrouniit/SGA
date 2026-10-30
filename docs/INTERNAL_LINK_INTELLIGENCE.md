@@ -56,6 +56,11 @@ separately. The audit records natural-variation, ambiguity, and possible
 misleading-label review candidates qualitatively; it enforces no density or
 distribution percentages.
 
+The request rejects URL credentials across supplied crawl URLs, sitemap and
+discovery entries, canonical and redirect evidence, internal and outbound
+links (including raw hrefs), image URLs, structured-markup source URLs, crawl
+failures, and topic mappings before analysis or report generation.
+
 `rel` is preserved as normalized tokens. An empty token list means no
 qualifying `rel` attribute. `nofollow`, `sponsored`, `ugc`, and combinations
 are recorded; a `dofollow` token is never required and `nofollow` is not by

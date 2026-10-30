@@ -18,6 +18,7 @@ CrawlFailureCode = Literal[
     "dns_rejected",
     "robots_unavailable",
     "robots_disallowed",
+    "sitemap_unavailable",
     "redirect_limit",
     "redirect_missing_location",
     "redirect_loop",
@@ -204,6 +205,7 @@ class CrawlResponse(StrictModel):
     requested_url: str = Field(max_length=2048)
     pages: list[PageEvidence] = Field(max_length=10)
     failures: list[CrawlFailure] = Field(max_length=50)
+    sitemap_urls: list[AnyHttpUrl] = Field(default_factory=list, max_length=2000)
     site_discovery_urls: list[AnyHttpUrl] = Field(default_factory=list, max_length=2000)
     site_discovery_complete: bool = False
     crawl_coverage_complete: bool = False

@@ -14,6 +14,7 @@ from sga.config import Settings
 from sga.crawler.schemas import (
     CrawlFailure,
     CrawlResponse,
+    ImageEvidence,
     LinkEvidence,
     PageEvidence,
     RedirectEvidence,
@@ -36,6 +37,9 @@ HTTP_URL_ADAPTER = TypeAdapter(AnyHttpUrl)
 
 def http_url(value: str) -> AnyHttpUrl:
     return HTTP_URL_ADAPTER.validate_python(value)
+
+
+# def SBASE(value: str) -> AnyHttpUrl:
 
 
 def link(
@@ -125,6 +129,68 @@ def audit(
         brand_names=brand_names or [],
     )
     return ENGINE.analyze(data, options)
+
+
+def test_link_audit_rejects_credentials_in_sitemap_evidence() -> None:
+    data = crawl(
+        [page("/")],
+        sitemap_urls=["https://user:secret@guavatrees.com/private"],
+    )
+
+    with pytest.raises(ValidationError, match="must not contain credentials"):
+        LinkAuditRequest(crawl_evidence=data)
+
+
+@pytest.mark.parametrize(
+    "page_update",
+    [
+        {"canonical_url": http_url("https://user:secret@guavatrees.com/canonical")},
+        {"canonical_declarations": ["https://user:secret@guavatrees.com/canonical"]},
+        {
+            "redirects": [
+                RedirectEvidence(
+                    source_url=http_url("https://user:secret@guavatrees.com/source"),
+                    destination_url=http_url(f"{BASE}/target"),
+                    status_code=301,
+                )
+            ]
+        },
+        {
+            "outbound_links": [
+                link("https://user:secret@example.com/destination").model_copy(
+                    update={"destination": "outbound"}
+                )
+            ]
+        },
+        {
+            "images": [
+                ImageEvidence(
+                    url=http_url("https://user:secret@guavatrees.com/image.jpg")
+                )
+            ]
+        },
+        {
+            "internal_links": [
+                link(f"{BASE}/destination", raw="https://user:secret@guavatrees.com/")
+            ]
+        },
+    ],
+    ids=[
+        "canonical-url",
+        "canonical-declaration",
+        "redirect",
+        "outbound-link",
+        "image",
+        "raw-href",
+    ],
+)
+def test_link_audit_rejects_credentials_in_all_page_url_evidence(
+    page_update: dict[str, Any],
+) -> None:
+    data = crawl([page("/").model_copy(update=page_update)])
+
+    with pytest.raises(ValidationError, match="must not contain credentials"):
+        LinkAuditRequest(crawl_evidence=data)
 
 
 def test_graph_incoming_outgoing_unique_sources_and_cross_page_links() -> None:

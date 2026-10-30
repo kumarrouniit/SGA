@@ -29,6 +29,8 @@ primary crawl. Audit URL, page identity, and relevant timestamps are checked
 before evidence is combined. M4C backlink records are not accepted as evidence
 of on-page content. All collections and text fields have schema bounds; the
 API body is limited to 10 MB.
+URL credentials in the supplied crawl evidence are rejected before evidence
+integration or optional Claude analysis.
 
 Example using a previously saved crawl response:
 

@@ -1,15 +1,30 @@
 import hashlib
+import json
+import os
 import signal
+import subprocess
+import sys
+import threading
 import time
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 from pydantic import AnyHttpUrl, TypeAdapter, ValidationError
 
+from sga.advanced_content.schemas import (
+    AdvancedContentAuditResponse,
+    PageContentProfile,
+)
 from sga.crawler.schemas import CrawlResponse, HeadingEvidence, PageEvidence
 from sga.keyword_audit.engine import KeywordIntelligenceEngine
-from sga.keyword_audit.schemas import KeywordAuditRequest, KeywordEvidence
+from sga.keyword_audit.schemas import (
+    KeywordAuditRequest,
+    KeywordAuditResponse,
+    KeywordEvidence,
+    TopicGap,
+)
 from sga.keyword_research_v2.intelligence import (
     _assess_intent,
     _classify_pair,
@@ -36,6 +51,22 @@ from sga.keyword_research_v2.schemas import (
     KeywordTopicCandidateV2,
     M5PageMappingV2,
     RegisteredEvidenceReference,
+)
+from sga.keyword_research_v2.topic_intelligence import (
+    KeywordResearchResourceLimitError,
+    _classify_page_overlap,
+    _combined_scope_compatibility,
+    _count_evidence_reference_strings,
+    _enforce_serialized_response_size,
+    _fixture_assignment,
+    _indexed_pair_comparison_count,
+    _iter_indexed_pair_matches,
+    analyze_keyword_research_v23,
+    labeled_candidate_metrics_v23,
+    validate_keyword_research_v23_response,
+)
+from sga.keyword_research_v2.topic_intelligence_schemas import (
+    KeywordResearchV23Response,
 )
 
 NOW = datetime(2026, 10, 23, 12, 0, tzinfo=UTC)
@@ -1187,6 +1218,1034 @@ def test_v22_reports_deterministic_resource_completeness() -> None:
     tampered["resource_assessment"]["relationship_comparisons_unevaluated"] += 1
     with pytest.raises(ValidationError, match="resource relationship counts"):
         KeywordResearchV22Response.model_validate(tampered)
+
+
+def _two_page_m5(
+    *,
+    second_page_role: str = "primary",
+    include_topic_gap: bool = False,
+):
+    request, audit = _base(
+        ["tree pruning"],
+        page_urls=[PAGES[0]],
+        intents={"tree pruning": "informational"},
+    )
+    request = KeywordResearchV2Request.model_validate(
+        request.model_copy(update={"authorized_target_pages": list(PAGES)}).model_dump(
+            mode="python"
+        )
+    )
+    candidate = next(item for item in audit.keywords if item.keyword == "tree pruning")
+    original_mapping = next(
+        mapping
+        for mapping in audit.page_mappings
+        if mapping.keyword_id == candidate.keyword_id
+    ).model_copy(update={"candidate_role": "primary"})
+    second_page = next(page for page in PAGES if page != original_mapping.page_url)
+    second_mapping = original_mapping.model_copy(
+        update={
+            "page_url": second_page,
+            "candidate_role": (
+                "primary" if second_page_role == "primary" else "secondary"
+            ),
+        }
+    )
+    updates = {
+        "keywords": [
+            item.model_copy(update={"page_urls": sorted(PAGES)})
+            if item.keyword_id == candidate.keyword_id
+            else item
+            for item in audit.keywords
+        ],
+        "page_mappings": [
+            mapping
+            for mapping in audit.page_mappings
+            if mapping.keyword_id != candidate.keyword_id
+        ]
+        + [original_mapping, second_mapping],
+    }
+    if include_topic_gap:
+        updates["topic_gaps"] = [
+            TopicGap(
+                topic=candidate.normalized_keyword,
+                status="observed_insufficient_topic_coverage",
+                page_urls=[PAGES[0]],
+                intended_intent=None,
+                business_relevance="medium",
+                observed_coverage=[],
+                justification="Offline fixture for a page-scoped candidate gap.",
+                suggested_action="Have an editor verify the supplied page evidence.",
+                evidence_sufficiency="medium",
+                acceptance_test="A reviewer confirms the source and page scope.",
+            )
+        ]
+    verified_audit = KeywordAuditResponse.model_validate(
+        audit.model_copy(update=updates).model_dump(mode="python")
+    )
+    return request, verified_audit
+
+
+def _many_term_two_page_m5(term_count: int):
+    terms = [f"shared service topic {index:03d}" for index in range(term_count - 1)]
+    terms.append("zzzz shared service topic")
+    request, audit = _base(
+        terms,
+        page_urls=[PAGES[0]],
+        intents={term: "informational" for term in terms},
+    )
+    request = KeywordResearchV2Request.model_validate(
+        request.model_copy(update={"authorized_target_pages": list(PAGES)}).model_dump(
+            mode="python"
+        )
+    )
+    selected_keywords = [item for item in audit.keywords if item.keyword in set(terms)]
+    assert len(selected_keywords) == term_count
+    mappings_by_keyword = {
+        item.keyword_id: item
+        for item in audit.page_mappings
+        if item.keyword_id in {candidate.keyword_id for candidate in selected_keywords}
+    }
+    expanded_mappings = []
+    for candidate in selected_keywords:
+        mapping = mappings_by_keyword[candidate.keyword_id].model_copy(
+            update={"candidate_role": "primary"}
+        )
+        expanded_mappings.append(mapping)
+        expanded_mappings.append(
+            mapping.model_copy(
+                update={
+                    "page_url": PAGES[1],
+                    "candidate_role": (
+                        "secondary"
+                        if candidate.normalized_keyword == "zzzz shared service topic"
+                        else "primary"
+                    ),
+                }
+            )
+        )
+    keywords = [
+        candidate.model_copy(update={"page_urls": sorted(PAGES)})
+        for candidate in selected_keywords
+    ]
+    verified_audit = KeywordAuditResponse.model_validate(
+        audit.model_copy(
+            update={"keywords": keywords, "page_mappings": expanded_mappings}
+        ).model_dump(mode="python")
+    )
+    selected_ids = {candidate.keyword_id for candidate in selected_keywords}
+    request = KeywordResearchV2Request.model_validate(
+        request.model_copy(
+            update={
+                "existing_audit_references": [
+                    item.model_copy(update={"evidence_ids": sorted(selected_ids)})
+                    for item in request.existing_audit_references
+                ],
+                "trusted_source_references": [
+                    item
+                    for item in request.trusted_source_references
+                    if item.evidence_id in selected_ids
+                ],
+            }
+        ).model_dump(mode="python")
+    )
+    return request, verified_audit
+
+
+def test_v23_identical_primary_mappings_are_candidates_not_confirmed_conflicts() -> (
+    None
+):
+    request, audit = _two_page_m5()
+    original_request = request.model_dump(mode="python")
+    original_audit = audit.model_dump(mode="python")
+
+    result = analyze_keyword_research_v23(request, m5=audit)
+    finding = result.page_overlap_findings[0]
+
+    assert finding.classification == "potential_cannibalization_candidate"
+    assert finding.page_urls == sorted(PAGES)
+    assert finding.scope_compatibility == "unsegmented"
+    assert finding.market_id is None
+    assert finding.language_code is None
+    assert finding.performance_conflict_status == "unavailable"
+    assert result.recommendations[0].kind == "obtain_search_performance_evidence"
+    assert result.recommendations[0].human_review_required is True
+    assert result.resource_assessment.page_pairs_possible == 1
+    assert result.resource_assessment.page_pairs_completed == 1
+    assert request.model_dump(mode="python") == original_request
+    assert audit.model_dump(mode="python") == original_audit
+    assert analyze_keyword_research_v23(request, m5=audit) == result
+    assert (
+        validate_keyword_research_v23_response(
+            result.model_dump(mode="json"),
+            request=request,
+            m5=audit,
+        )
+        == result
+    )
+
+
+def test_v23_primary_supporting_roles_are_not_cannibalization_candidates() -> None:
+    request, audit = _two_page_m5(second_page_role="supporting")
+    result = analyze_keyword_research_v23(request, m5=audit)
+
+    assert result.page_overlap_findings[0].classification == (
+        "legitimate_supporting_relationship"
+    )
+    assert result.recommendations[0].kind == "keep_pages_separate"
+
+
+def test_v23_supporting_relationship_is_valid_when_primary_is_second_page() -> None:
+    request, audit = _two_page_m5()
+    candidate = next(item for item in audit.keywords if item.keyword == "tree pruning")
+    reversed_roles = [
+        mapping.model_copy(
+            update={
+                "candidate_role": (
+                    "secondary" if mapping.page_url == PAGES[0] else "primary"
+                )
+            }
+        )
+        if mapping.keyword_id == candidate.keyword_id
+        else mapping
+        for mapping in audit.page_mappings
+    ]
+    audit = KeywordAuditResponse.model_validate(
+        audit.model_copy(update={"page_mappings": reversed_roles}).model_dump(
+            mode="python"
+        )
+    )
+
+    result = analyze_keyword_research_v23(request, m5=audit)
+
+    assert (
+        result.page_overlap_findings[0].classification
+        == "legitimate_supporting_relationship"
+    )
+    assert result.page_overlap_findings[0].supporting_relationship_observed is True
+
+
+def test_v23_mixed_roles_keep_primary_overlap_visible_at_evidence_cap() -> None:
+    request, audit = _many_term_two_page_m5(51)
+
+    result = analyze_keyword_research_v23(request, m5=audit)
+
+    finding = result.page_overlap_findings[0]
+    assert finding.classification == "potential_cannibalization_candidate"
+    assert finding.supporting_relationship_observed is True
+    assert len(finding.keyword_evidence) == 100
+    assert finding.keyword_evidence_items_omitted == 2
+    assert any(
+        item.normalized_term == "zzzz shared service topic"
+        and item.page_role == "supporting"
+        for item in finding.keyword_evidence
+    )
+    assert finding.performance_conflict_status == "unavailable"
+    assert result.recommendations[0].kind == "obtain_search_performance_evidence"
+    assert result.resource_assessment.keyword_evidence_items_observed == 102
+    assert result.resource_assessment.keyword_evidence_items_emitted == 100
+    assert result.resource_assessment.keyword_evidence_items_omitted == 2
+    assert (
+        validate_keyword_research_v23_response(
+            result.model_dump(mode="json"),
+            request=request,
+            m5=audit,
+        )
+        == result
+    )
+
+
+def test_v23_aggregate_budgets_keep_findings_atomic_and_count_omissions(
+    monkeypatch,
+) -> None:
+    from sga.keyword_research_v2 import topic_intelligence
+
+    request, audit = _two_page_m5()
+    complete = analyze_keyword_research_v23(request, m5=audit)
+    complete_resource = complete.resource_assessment
+    assert complete_resource.aggregate_evidence_items_emitted == (
+        len(complete.foundation.source_response.evidence_records)
+        + sum(len(item.keyword_evidence) for item in complete.page_overlap_findings)
+    )
+    assert complete_resource.aggregate_evidence_references_emitted == (
+        _count_evidence_reference_strings(complete)
+    )
+    tampered_counters = complete.model_dump(mode="json")
+    tampered_counters["resource_assessment"][
+        "aggregate_evidence_references_emitted"
+    ] += 1
+    with pytest.raises(ValidationError, match="resource counts are inconsistent"):
+        KeywordResearchV23Response.model_validate(tampered_counters)
+
+    for budget, exact_value in (
+        (
+            "MAX_M103_AGGREGATE_EVIDENCE_ITEMS",
+            complete_resource.aggregate_evidence_items_emitted,
+        ),
+        (
+            "MAX_M103_AGGREGATE_EVIDENCE_REFERENCES",
+            complete_resource.aggregate_evidence_references_emitted,
+        ),
+    ):
+        monkeypatch.setattr(topic_intelligence, budget, exact_value - 1)
+        limited = analyze_keyword_research_v23(request, m5=audit)
+        assert limited.page_overlap_findings == []
+        assert limited.recommendations == []
+        assert limited.resource_assessment.findings_omitted == 1
+        assert limited.resource_assessment.recommendations_omitted == 1
+        assert limited.resource_assessment.finding_output_truncated is True
+        assert (
+            validate_keyword_research_v23_response(
+                limited.model_dump_json(),
+                request=request,
+                m5=audit,
+            )
+            == limited
+        )
+
+        monkeypatch.setattr(topic_intelligence, budget, exact_value)
+        at_limit = analyze_keyword_research_v23(request, m5=audit)
+        assert len(at_limit.page_overlap_findings) == 1
+        assert len(at_limit.recommendations) == 1
+        assert (
+            getattr(
+                at_limit.resource_assessment,
+                f"{budget.removeprefix('MAX_M103_').lower()}_emitted",
+            )
+            == exact_value
+        )
+
+        monkeypatch.setattr(topic_intelligence, budget, exact_value + 1)
+        above_limit = analyze_keyword_research_v23(request, m5=audit)
+        assert len(above_limit.page_overlap_findings) == 1
+        assert len(above_limit.recommendations) == 1
+        assert (
+            getattr(
+                above_limit.resource_assessment,
+                f"{budget.removeprefix('MAX_M103_').lower()}_emitted",
+            )
+            == exact_value
+        )
+
+
+def test_v23_serialized_response_limit_accepts_boundary_and_rejects_overage(
+    monkeypatch,
+) -> None:
+    from sga.keyword_research_v2 import topic_intelligence
+    from sga.keyword_research_v2.topic_intelligence_schemas import (
+        MAX_M103_RESPONSE_BYTES,
+    )
+
+    assert _enforce_serialized_response_size(b"x" * MAX_M103_RESPONSE_BYTES) == (
+        MAX_M103_RESPONSE_BYTES
+    )
+    assert _enforce_serialized_response_size(b"x" * (MAX_M103_RESPONSE_BYTES - 1)) == (
+        MAX_M103_RESPONSE_BYTES - 1
+    )
+    assert (
+        _enforce_serialized_response_size("\u00e9" * (MAX_M103_RESPONSE_BYTES // 2))
+        == MAX_M103_RESPONSE_BYTES
+    )
+    with pytest.raises(KeywordResearchResourceLimitError) as error:
+        _enforce_serialized_response_size(b"x" * (MAX_M103_RESPONSE_BYTES + 1))
+    assert error.value.details.resource == "serialized_response_bytes"
+    assert error.value.details.limit == MAX_M103_RESPONSE_BYTES
+    assert error.value.details.observed == MAX_M103_RESPONSE_BYTES + 1
+    request, audit = _two_page_m5()
+    with pytest.raises(KeywordResearchResourceLimitError) as validation_error:
+        validate_keyword_research_v23_response(
+            b"x" * (MAX_M103_RESPONSE_BYTES + 1),
+            request=request,
+            m5=audit,
+        )
+    assert validation_error.value.details.resource == "serialized_response_bytes"
+
+    monkeypatch.setattr(topic_intelligence, "MAX_M103_RESPONSE_BYTES", 1)
+    with pytest.raises(KeywordResearchResourceLimitError) as output_error:
+        analyze_keyword_research_v23(request, m5=audit)
+    assert output_error.value.details.resource == "serialized_response_bytes"
+    assert output_error.value.details.observed > 1
+
+
+def test_v23_existing_finding_and_recommendation_caps_are_unchanged() -> None:
+    request, audit = _two_page_m5(include_topic_gap=True)
+    response = analyze_keyword_research_v23(request, m5=audit)
+    original = response.model_dump(mode="python")
+    for field, limit in (
+        ("page_overlap_findings", 45),
+        ("topic_gap_findings", 500),
+        ("recommendations", 500),
+    ):
+        template = original[field][0]
+        for count in (limit - 1, limit, limit + 1):
+            payload = dict(original)
+            payload[field] = [template] * count
+            with pytest.raises(ValidationError) as error:
+                KeywordResearchV23Response.model_validate(payload)
+            has_length_error = any(
+                item["type"] == "too_long" and item["loc"] == (field,)
+                for item in error.value.errors()
+            )
+            assert has_length_error is (count > limit)
+
+
+def test_v23_concurrent_analysis_is_rejected_with_validated_error(
+    monkeypatch,
+) -> None:
+    from sga.keyword_research_v2 import topic_intelligence
+
+    request, audit = _two_page_m5()
+    started = threading.Event()
+    finish = threading.Event()
+    results: list[KeywordResearchV23Response] = []
+    original = topic_intelligence._analyze_keyword_research_v23
+
+    def blocked_analysis(*args, **kwargs):
+        started.set()
+        if not finish.wait(timeout=10):
+            raise AssertionError("test failed to release the in-flight analysis")
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(
+        topic_intelligence,
+        "_analyze_keyword_research_v23",
+        blocked_analysis,
+    )
+
+    def run_first_analysis() -> None:
+        results.append(analyze_keyword_research_v23(request, m5=audit))
+
+    worker = threading.Thread(target=run_first_analysis)
+    worker.start()
+    try:
+        assert started.wait(timeout=5)
+        with pytest.raises(KeywordResearchResourceLimitError) as error:
+            analyze_keyword_research_v23(request, m5=audit)
+    finally:
+        finish.set()
+        worker.join(timeout=15)
+    assert not worker.is_alive()
+    assert len(results) == 1
+    assert error.value.details.resource == "concurrent_jobs"
+    assert error.value.details.limit == 1
+    assert error.value.details.observed == 2
+
+
+def test_v23_nested_repeated_evidence_references_are_counted() -> None:
+    assert (
+        _count_evidence_reference_strings(
+            {
+                "source_evidence_references": ["M5-EVIDENCE-a", "M5-EVIDENCE-a"],
+                "nested": {
+                    "content_evidence": ["M6-EVIDENCE-b"],
+                    "unrelated_labels": ["café", "service"],
+                },
+            }
+        )
+        == 3
+    )
+
+
+@pytest.mark.parametrize(
+    ("term_count", "emitted", "omitted"),
+    [(49, 98, 0), (50, 100, 0)],
+)
+def test_v23_evidence_cap_is_exact_below_and_at_limit(
+    term_count: int,
+    emitted: int,
+    omitted: int,
+) -> None:
+    request, audit = _many_term_two_page_m5(term_count)
+
+    result = analyze_keyword_research_v23(request, m5=audit)
+
+    finding = result.page_overlap_findings[0]
+    assert len(finding.keyword_evidence) == emitted
+    assert finding.keyword_evidence_items_observed == emitted + omitted
+    assert finding.keyword_evidence_items_omitted == omitted
+    assert finding.supporting_relationship_observed is True
+
+
+def test_v23_topic_gaps_remain_page_scoped_candidates() -> None:
+    request, audit = _two_page_m5(include_topic_gap=True)
+    result = analyze_keyword_research_v23(request, m5=audit)
+
+    assert len(result.page_overlap_findings) == 1
+    assert result.page_overlap_findings[0].classification == (
+        "potential_cannibalization_candidate"
+    )
+    finding = result.topic_gap_findings[0]
+    assert finding.status == "candidate_gap"
+    assert finding.affected_pages == [PAGES[0]]
+    candidate = next(item for item in audit.keywords if item.keyword == "tree pruning")
+    assert finding.first_party_evidence_references == [candidate.keyword_id]
+    assert finding.business_offering_alignment == "unknown"
+    assert finding.search_opportunity_status == "not_assessed"
+    assert finding.confidence == "low"
+
+
+def test_v23_maximum_m5_topic_gap_batch_stays_bounded_and_trusted() -> None:
+    terms = [f"tree care topic {index:03d}" for index in range(500)]
+    request, audit = _base(terms, page_urls=[PAGES[0]])
+    gaps = [
+        TopicGap(
+            topic=term,
+            status="observed_insufficient_topic_coverage",
+            page_urls=[PAGES[0]],
+            intended_intent=None,
+            business_relevance="medium",
+            observed_coverage=[],
+            justification="Maximum-size offline page-scoped topic-gap fixture.",
+            suggested_action="Ask an editor to verify the supplied page evidence.",
+            evidence_sufficiency="medium",
+            acceptance_test="A reviewer confirms the topic and source evidence.",
+        )
+        for term in terms
+    ]
+    audit = KeywordAuditResponse.model_validate(
+        audit.model_copy(update={"topic_gaps": gaps}).model_dump(mode="python")
+    )
+
+    response = analyze_keyword_research_v23(request, m5=audit)
+    serialized = response.model_dump_json().encode("utf-8")
+
+    assert len(response.topic_gap_findings) == 500
+    assert len(response.recommendations) == 500
+    assert response.resource_assessment.findings_omitted == 0
+    assert response.resource_assessment.recommendations_omitted == 0
+    assert response.resource_assessment.aggregate_evidence_items_emitted <= 10_000
+    assert response.resource_assessment.aggregate_evidence_references_emitted <= 110_000
+    assert len(serialized) <= 32 * 1024 * 1024
+    assert (
+        validate_keyword_research_v23_response(
+            serialized,
+            request=request,
+            m5=audit,
+        )
+        == response
+    )
+
+
+def test_v23_scope_and_intent_conflicts_abstain_from_conflict_candidate() -> None:
+    request, _ = _base(["tree pruning"], page_urls=PAGES)
+    first = _fixture_assignment("first", PAGES[0], "primary")
+    second = _fixture_assignment("second", PAGES[1], "primary")
+    first = first.model_copy(update={"market_id": "IN", "language_code": "en"})
+    second = second.model_copy(update={"market_id": "AE", "language_code": "en"})
+
+    assert _combined_scope_compatibility([first, second], request) == "different"
+    assert _classify_page_overlap([first, second], "compatible", "different") == (
+        "shared_keyword_overlap"
+    )
+    different_intent = [
+        first,
+        second.model_copy(update={"intent": "transactional"}),
+    ]
+    assert (
+        _classify_page_overlap(
+            different_intent,
+            "different",
+            "compatible",
+        )
+        == "shared_keyword_overlap"
+    )
+
+
+def test_v23_labeled_offline_fixture_reports_its_limited_metrics() -> None:
+    metrics = labeled_candidate_metrics_v23()
+
+    assert metrics["fixture_count"] == 9
+    assert metrics["true_positive"] == 2
+    assert metrics["false_positive"] == 0
+    assert metrics["false_negative"] == 0
+    assert metrics["precision"] == 1.0
+    assert metrics["recall"] == 1.0
+    assert metrics["false_positive_examples"] == []
+
+
+def test_v23_m6_profile_gap_is_limited_to_its_authorized_page() -> None:
+    request, audit = _two_page_m5()
+    m6 = AdvancedContentAuditResponse(
+        audit_id="M6-AUDIT-1234567890abcdef",
+        audited_at=NOW,
+        requested_url=PROPERTY_URL,
+        pages_analyzed=1,
+        profiles=[
+            PageContentProfile(
+                url=PAGES[0],
+                evidence_status="available",
+                main_content_source="main",
+                word_count=100,
+                heading_count=2,
+                h1_count=1,
+                section_count=1,
+                paragraph_count=4,
+                sentence_count=4,
+                average_sentence_words=12.0,
+                repeated_passage_groups=0,
+                topic_coverage_status="candidate_gaps",
+                covered_required_topics=[],
+                missing_required_topics=["tree risk assessment"],
+                inferred_page_type="service",
+                inferred_intent="informational",
+                intent_confidence=0.6,
+                provisional_decision="NEEDS_HUMAN_REVIEW",
+                decision_rationale="Synthetic page-scoped coverage fixture.",
+            )
+        ],
+        findings=[],
+        unavailable_checks=[],
+        interview_briefs=[],
+        engagement_observations=[],
+        snippet_assessments=[],
+        trust_assessments=[],
+        integrated_evidence=[],
+        semantic_advisories=[],
+        semantic_analysis_status="not_requested",
+        summary="Synthetic M6 page profile.",
+    )
+    request = KeywordResearchV2Request.model_validate(
+        request.model_copy(
+            update={
+                "existing_audit_references": [
+                    *request.existing_audit_references,
+                    ExistingAuditReference(module="M6", audit_id=m6.audit_id),
+                ]
+            }
+        ).model_dump(mode="python")
+    )
+
+    result = analyze_keyword_research_v23(request, m5=audit, m6=m6)
+
+    gap = next(
+        item
+        for item in result.topic_gap_findings
+        if item.topic == "tree risk assessment"
+    )
+    assert gap.status == "candidate_gap"
+    assert gap.affected_pages == [PAGES[0]]
+    assert gap.source_modules == ["M6"]
+    assert gap.source_audit_ids == [m6.audit_id]
+    assert gap.first_party_evidence_references
+
+
+def test_v23_structural_and_trusted_validation_reject_tampered_claims() -> None:
+    request, audit = _two_page_m5()
+    result = analyze_keyword_research_v23(request, m5=audit)
+
+    forged_ranking_claim = result.model_dump(mode="json")
+    forged_ranking_claim["page_overlap_findings"][0]["performance_conflict_status"] = (
+        "verified_conflict"
+    )
+    with pytest.raises(ValidationError, match="verified ranking conflicts"):
+        KeywordResearchV23Response.model_validate(forged_ranking_claim)
+
+    forged_classification = result.model_dump(mode="json")
+    forged_classification["page_overlap_findings"][0]["classification"] = (
+        "legitimate_supporting_relationship"
+    )
+    with pytest.raises(ValidationError, match="supporting relationship roles"):
+        KeywordResearchV23Response.model_validate(forged_classification)
+
+    missing_page_evidence = result.model_dump(mode="json")
+    missing_page_evidence["page_overlap_findings"][0]["keyword_evidence"] = [
+        item
+        for item in missing_page_evidence["page_overlap_findings"][0][
+            "keyword_evidence"
+        ]
+        if item["page_url"] == PAGES[0]
+    ]
+    with pytest.raises(ValidationError, match="must cover both reported pages"):
+        KeywordResearchV23Response.model_validate(missing_page_evidence)
+
+    forged_recommendation = result.model_dump(mode="json")
+    forged_recommendation["recommendations"][0]["kind"] = "keep_pages_separate"
+    with pytest.raises(
+        ValueError,
+        match="does not match trusted source inputs",
+    ):
+        validate_keyword_research_v23_response(
+            forged_recommendation,
+            request=request,
+            m5=audit,
+        )
+
+
+@pytest.mark.parametrize(
+    ("comparison_cap", "completed", "partially_assessed", "untouched"),
+    [(0, 0, 0, 1), (11, 11, 1, 0), (12, 12, 0, 0)],
+)
+def test_v23_page_comparison_cap_reports_incomplete_work(
+    monkeypatch,
+    comparison_cap: int,
+    completed: int,
+    partially_assessed: int,
+    untouched: int,
+) -> None:
+    from sga.keyword_research_v2 import topic_intelligence
+
+    request, audit = _many_term_two_page_m5(12)
+    monkeypatch.setattr(
+        topic_intelligence,
+        "MAX_PAGE_KEYWORD_COMPARISONS",
+        comparison_cap,
+    )
+
+    result = analyze_keyword_research_v23(request, m5=audit)
+
+    resource = result.resource_assessment
+    assert resource.page_pairs_possible == 1
+    assert resource.page_pairs_eligible == 1
+    assert resource.page_pairs_completed == int(comparison_cap == 12)
+    assert resource.page_pairs_partially_assessed == partially_assessed
+    assert resource.page_pairs_untouched == untouched
+    assert resource.page_pairs_unevaluated == partially_assessed + untouched
+    assert resource.page_keyword_comparisons_possible == 12
+    assert resource.page_keyword_comparisons_completed == completed
+    assert resource.page_keyword_comparisons_unevaluated == 12 - completed
+    truncated = comparison_cap < 12
+    assert resource.page_keyword_comparisons_truncated is truncated
+    if truncated and completed > 0:
+        finding = result.page_overlap_findings[0]
+        assert finding.analysis_status == "partial"
+        assert finding.keyword_comparisons_completed == completed
+        assert finding.keyword_comparisons_possible == 12
+        assert "partially assessed" in result.recommendations[0].uncertainty
+    assert resource.assessment_completeness == (
+        "evidence_limited_and_truncated" if truncated else "evidence_limited"
+    )
+
+
+def test_v23_indexed_candidates_match_exhaustive_reference() -> None:
+    left = [
+        _fixture_assignment("left-a", PAGES[0], "primary").model_copy(
+            update={
+                "normalized_term": "oak pruning",
+                "cluster_id": "CLUSTER-0000000000000001",
+            }
+        ),
+        _fixture_assignment("left-b", PAGES[0], "primary").model_copy(
+            update={
+                "normalized_term": "maple care",
+                "cluster_id": "CLUSTER-0000000000000001",
+            }
+        ),
+    ]
+    right = [
+        _fixture_assignment("right-a", PAGES[1], "primary").model_copy(
+            update={
+                "normalized_term": "oak pruning",
+                "cluster_id": "CLUSTER-0000000000000001",
+            }
+        ),
+        _fixture_assignment("right-b", PAGES[1], "primary").model_copy(
+            update={
+                "normalized_term": "pine care",
+                "cluster_id": "CLUSTER-0000000000000001",
+            }
+        ),
+    ]
+    left_terms = {item.normalized_term: [item] for item in left}
+    right_terms = {item.normalized_term: [item] for item in right}
+    left_clusters = {"CLUSTER-0000000000000001": left}
+    right_clusters = {"CLUSTER-0000000000000001": right}
+    exhaustive = {
+        (first.candidate_id, second.candidate_id)
+        for first in left
+        for second in right
+        if first.normalized_term == second.normalized_term
+        or (first.cluster_id is not None and first.cluster_id == second.cluster_id)
+    }
+    indexed = list(
+        _iter_indexed_pair_matches(
+            left_terms,
+            right_terms,
+            left_clusters,
+            right_clusters,
+        )
+    )
+
+    assert len(indexed) == len(exhaustive) == 4
+    assert {
+        (first.candidate_id, second.candidate_id) for _, first, second in indexed
+    } == exhaustive
+    assert _indexed_pair_comparison_count(
+        left_terms,
+        right_terms,
+        left_clusters,
+        right_clusters,
+    ) == len(exhaustive)
+
+
+def test_v23_sparse_index_assesses_noneligible_page_pairs_without_budget() -> None:
+    request, audit = _many_term_two_page_m5(1)
+    pages = [
+        *PAGES,
+        *[f"https://guavatrees.com/coverage/{index}" for index in range(8)],
+    ]
+    request = KeywordResearchV2Request.model_validate(
+        request.model_copy(update={"authorized_target_pages": pages}).model_dump(
+            mode="python"
+        )
+    )
+
+    result = analyze_keyword_research_v23(request, m5=audit)
+    resource = result.resource_assessment
+
+    assert resource.page_pairs_possible == 45
+    assert resource.page_pairs_eligible == 1
+    assert resource.page_pairs_completed == 45
+    assert resource.page_pairs_partially_assessed == 0
+    assert resource.page_pairs_untouched == 0
+    assert resource.page_keyword_comparisons_possible == 1
+    assert resource.page_keyword_comparisons_completed == 1
+    assert result.page_overlap_findings[0].analysis_status == "complete"
+
+
+def test_v23_no_shared_assignments_completes_pair_without_keyword_work() -> None:
+    request, audit = _base(
+        ["oak pruning"],
+        page_urls=[PAGES[0]],
+        intents={"oak pruning": "informational"},
+    )
+    request = KeywordResearchV2Request.model_validate(
+        request.model_copy(update={"authorized_target_pages": list(PAGES)}).model_dump(
+            mode="python"
+        )
+    )
+
+    result = analyze_keyword_research_v23(request, m5=audit)
+    resource = result.resource_assessment
+
+    assert result.page_overlap_findings == []
+    assert resource.page_pairs_possible == 1
+    assert resource.page_pairs_eligible == 0
+    assert resource.page_pairs_completed == 1
+    assert resource.page_pairs_partially_assessed == 0
+    assert resource.page_pairs_untouched == 0
+    assert resource.page_keyword_comparisons_possible == 0
+
+
+def test_v23_empty_inputs_are_offline_and_return_explicit_insufficient_scope(
+    monkeypatch,
+    tmp_path,
+) -> None:
+    def deny_network(*args, **kwargs):
+        raise AssertionError("network access is not permitted in M10.3")
+
+    monkeypatch.setattr("socket.socket", deny_network)
+    request = KeywordResearchV2Request(
+        audit_id="empty-v23",
+        audited_at=NOW,
+        canonical_property_url=PROPERTY_URL,
+        authorized_target_pages=[],
+    )
+
+    result = analyze_keyword_research_v23(request)
+
+    assert result.page_overlap_findings == []
+    assert result.topic_gap_findings == []
+    assert result.recommendations == []
+    assert result.resource_assessment.assessment_completeness == "evidence_limited"
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_v23_maximum_page_keyword_workload_is_bounded_in_watchdog_subprocess() -> None:
+    root = Path(__file__).resolve().parents[1]
+    environment = os.environ.copy()
+    environment["PYTHONPATH"] = os.pathsep.join(
+        [
+            str(root / "tests"),
+            str(root / "src"),
+            environment.get("PYTHONPATH", ""),
+        ]
+    )
+    script = """
+import json
+import resource
+import time
+from datetime import UTC, datetime
+
+from sga.keyword_research_v2.schemas import KeywordResearchV2Request
+from sga.keyword_research_v2.topic_intelligence import _page_overlap_findings
+from sga.keyword_research_v2.topic_intelligence_schemas import KeywordPageEvidenceV23
+
+pages = ["https://guavatrees.com/services/tree-care"]
+pages.extend(f"https://guavatrees.com/coverage/{index}" for index in range(1, 10))
+request = KeywordResearchV2Request(
+    audit_id="m1031-index-stress",
+    audited_at=datetime.now(UTC),
+    canonical_property_url="https://guavatrees.com/",
+    authorized_target_pages=pages,
+)
+assignments = {}
+for page_index, page in enumerate(pages):
+    assignments[page] = [
+        KeywordPageEvidenceV23(
+            candidate_id=f"KEYWORD-{keyword_index:016x}",
+            page_url=page,
+            term=f"arborist service concept {keyword_index:03d}",
+            normalized_term=f"arborist service concept {keyword_index:03d}",
+            intent="commercial",
+            page_role="primary",
+            mapping_id=f"MAP-{keyword_index * 10 + page_index:016x}",
+            evidence_references=[f"M5-KEYWORD-{keyword_index:016x}"],
+        )
+        for keyword_index in range(500)
+    ]
+started = time.perf_counter()
+result = _page_overlap_findings(request, assignments, {})
+elapsed = time.perf_counter() - started
+evidence_observed = sum(item.keyword_evidence_items_observed for item in result.findings)
+evidence_emitted = sum(len(item.keyword_evidence) for item in result.findings)
+evidence_omitted = sum(item.keyword_evidence_items_omitted for item in result.findings)
+assert result.page_pairs_possible == 45
+assert result.page_pairs_eligible == 45
+assert result.comparisons_possible == 22_500
+assert result.comparisons_completed == 20_000
+assert result.page_pairs_completed == 0
+assert result.page_pairs_partially_assessed == 45
+assert result.page_pairs_untouched == 0
+assert evidence_observed == 40_000
+assert evidence_emitted == 4_500
+assert evidence_omitted == 35_500
+print(json.dumps({
+    "elapsed_seconds": elapsed,
+    "max_rss": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+    "page_pairs_completed": result.page_pairs_completed,
+    "page_pairs_partially_assessed": result.page_pairs_partially_assessed,
+    "page_pairs_untouched": result.page_pairs_untouched,
+    "page_pairs_eligible": result.page_pairs_eligible,
+    "comparisons_possible": result.comparisons_possible,
+    "comparisons_completed": result.comparisons_completed,
+    "comparisons_omitted": result.comparisons_possible - result.comparisons_completed,
+    "evidence_items_observed": evidence_observed,
+    "evidence_items_emitted": evidence_emitted,
+    "evidence_items_omitted": evidence_omitted,
+    "pair_comparison_counts": [
+        item.keyword_comparisons_completed
+        for item in result.findings
+    ],
+}))
+"""
+    completed = subprocess.run(
+        [sys.executable, "-c", script],
+        capture_output=True,
+        check=True,
+        cwd=root,
+        env=environment,
+        text=True,
+        timeout=15,
+    )
+    metrics = json.loads(completed.stdout)
+
+    assert metrics["elapsed_seconds"] < 15
+    assert metrics["page_pairs_completed"] == 0
+    assert metrics["page_pairs_partially_assessed"] == 45
+    assert metrics["page_pairs_untouched"] == 0
+    assert metrics["page_pairs_eligible"] == 45
+    assert metrics["comparisons_possible"] == 22_500
+    assert metrics["comparisons_completed"] == 20_000
+    assert metrics["comparisons_omitted"] == 2_500
+    assert len(set(metrics["pair_comparison_counts"])) == 2
+    assert sorted(metrics["pair_comparison_counts"]) == [444] * 25 + [445] * 20
+    assert metrics["evidence_items_observed"] == 40_000
+    assert metrics["evidence_items_emitted"] == 4_500
+    assert metrics["evidence_items_omitted"] == 35_500
+    assert metrics["max_rss"] > 0
+
+
+def test_v23_maximum_full_response_respects_aggregate_budgets_in_watchdog() -> None:
+    root = Path(__file__).resolve().parents[1]
+    environment = os.environ.copy()
+    environment["PYTHONPATH"] = os.pathsep.join(
+        [
+            str(root / "tests"),
+            str(root / "src"),
+            environment.get("PYTHONPATH", ""),
+        ]
+    )
+    script = """
+import json
+import resource
+from test_keyword_research_v21 import PAGES, _base
+from sga.keyword_audit.schemas import KeywordAuditResponse
+from sga.keyword_research_v2.schemas import KeywordResearchV2Request
+from sga.keyword_research_v2.topic_intelligence import (
+    analyze_keyword_research_v23,
+    validate_keyword_research_v23_response,
+)
+
+pages = [PAGES[0], *(f"https://guavatrees.com/coverage/{index}" for index in range(1, 10))]
+request, audit = _base(
+    [f"arborist service concept {index:03d}" for index in range(500)],
+    page_urls=[PAGES[0]],
+)
+request = KeywordResearchV2Request.model_validate(
+    request.model_copy(update={"authorized_target_pages": pages}).model_dump(mode="python")
+)
+mapping_by_keyword = {item.keyword_id: item for item in audit.page_mappings}
+audit = KeywordAuditResponse.model_validate(
+    audit.model_copy(
+        update={
+            "keywords": [
+                item.model_copy(update={"page_urls": pages}) for item in audit.keywords
+            ],
+            "page_mappings": [
+                mapping_by_keyword[candidate.keyword_id].model_copy(update={"page_url": page})
+                for candidate in audit.keywords
+                for page in pages
+            ],
+        }
+    ).model_dump(mode="python")
+)
+response = analyze_keyword_research_v23(request, m5=audit)
+serialized = response.model_dump_json().encode("utf-8")
+assert len(serialized) <= 32 * 1024 * 1024
+assert response.resource_assessment.aggregate_evidence_items_emitted <= 10_000
+assert response.resource_assessment.aggregate_evidence_references_emitted <= 110_000
+assert response.resource_assessment.aggregate_evidence_references_emitted == 69_000
+assert len(response.page_overlap_findings) == 45
+assert response.resource_assessment.findings_omitted == 0
+assert response.resource_assessment.recommendations_omitted == response.resource_assessment.findings_omitted
+assert validate_keyword_research_v23_response(
+    serialized,
+    request=request,
+    m5=audit,
+) == response
+repeat = analyze_keyword_research_v23(request, m5=audit)
+assert repeat == response
+print(json.dumps({
+    "response_bytes": len(serialized),
+    "peak_rss": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+    "page_findings_emitted": len(response.page_overlap_findings),
+    "findings_omitted": response.resource_assessment.findings_omitted,
+    "evidence_items_emitted": response.resource_assessment.aggregate_evidence_items_emitted,
+    "evidence_references_emitted": response.resource_assessment.aggregate_evidence_references_emitted,
+    "comparisons_completed": response.resource_assessment.page_keyword_comparisons_completed,
+    "partial_pairs": response.resource_assessment.page_pairs_partially_assessed,
+    "untouched_pairs": response.resource_assessment.page_pairs_untouched,
+}))
+"""
+    completed = subprocess.run(
+        [sys.executable, "-c", script],
+        capture_output=True,
+        check=True,
+        cwd=root,
+        env=environment,
+        text=True,
+        timeout=90,
+    )
+    metrics = json.loads(completed.stdout)
+    assert metrics["response_bytes"] <= 32 * 1024 * 1024
+    assert metrics["peak_rss"] > 0
+    assert metrics["page_findings_emitted"] > 0
+    assert metrics["evidence_items_emitted"] <= 10_000
+    assert metrics["evidence_references_emitted"] == 69_000
+    assert metrics["comparisons_completed"] == 20_000
+    assert metrics["page_findings_emitted"] == 45
+    assert metrics["findings_omitted"] == 0
+    assert metrics["partial_pairs"] == 45
+    assert metrics["untouched_pairs"] == 0
 
 
 def test_no_provider_calls_and_empty_inputs_remain_offline(

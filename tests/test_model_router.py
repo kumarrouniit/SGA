@@ -186,3 +186,23 @@ def test_cache_pricing_handles_duration_and_large_prompt_modifiers() -> None:
         cache_read_tokens=100_001,
         total_input_tokens=100_001,
     ) == pytest.approx(0.00500005)
+
+
+def test_large_prompt_output_price_is_used_for_cost_and_reservation() -> None:
+    fast = build_registry(Settings())["fast"]
+
+    assert fast.estimate_cost(
+        100_001,
+        1_000,
+        total_input_tokens=100_001,
+    ) == pytest.approx(0.0525005)
+    assert fast.maximum_cost(100_001, 1_000) == pytest.approx(0.102501)
+
+
+def test_reservation_covers_the_highest_configured_input_category() -> None:
+    fast = replace(
+        build_registry(Settings())["fast"],
+        cache_read_usd_per_million=2.0,
+    )
+
+    assert fast.maximum_cost(1_000, 0) == pytest.approx(0.002)

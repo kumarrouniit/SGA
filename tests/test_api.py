@@ -7,7 +7,8 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import BaseModel, SecretStr
 
-from sga.api import create_app
+from sga.api import create_app as _create_app
+from sga.auth.router import get_authenticated_account, validate_browser_request
 from sga.config import Settings
 from sga.errors import (
     ClaudeAuthenticationError,
@@ -24,6 +25,21 @@ from sga.llm.schemas import (
     ClaudeUsage,
     RoutingDecision,
 )
+
+
+def create_app(settings, claude_client=None):
+    app = _create_app(settings, claude_client)
+    app.dependency_overrides[get_authenticated_account] = lambda: object()
+    app.dependency_overrides[validate_browser_request] = lambda: None
+    return app
+
+
+@pytest.fixture(autouse=True)
+def bypass_property_database_for_engine_tests(monkeypatch):
+    async def allow_test_scope(_request, _urls):
+        return None
+
+    monkeypatch.setattr("sga.api.require_property_assignment", allow_test_scope)
 
 
 class RecordedClaudeCall(TypedDict):

@@ -427,6 +427,42 @@ def _revalidate(value, model_type):
     return model_type.model_validate(value.model_dump(mode="python"))
 
 
+def validate_keyword_research_v2_source_references(
+    request: KeywordResearchV2Request,
+    *,
+    m5: KeywordAuditResponse | None = None,
+    m6: AdvancedContentAuditResponse | None = None,
+    m7: CompetitorAuditResponse | None = None,
+    m7_request: CompetitorAuditRequest | None = None,
+) -> None:
+    """Validate supplied audit identities and evidence IDs against the request."""
+    validated_request = KeywordResearchV2Request.model_validate(
+        request.model_dump(mode="python")
+    )
+    m5 = _revalidate(m5, KeywordAuditResponse)
+    m6 = _revalidate(m6, AdvancedContentAuditResponse)
+    m7 = _revalidate(m7, CompetitorAuditResponse)
+    m7_request = _revalidate(m7_request, CompetitorAuditRequest)
+    _validate_audit_references(
+        validated_request,
+        m5=m5,
+        m6=m6,
+        m7=m7,
+        m7_request=m7_request,
+    )
+    registry = {
+        (item.module, item.evidence_id): item
+        for item in validated_request.trusted_source_references
+    }
+    _validate_registered_references(
+        validated_request,
+        registry,
+        m5=m5,
+        m6=m6,
+        m7_request=m7_request,
+    )
+
+
 def _validate_audit_references(
     request: KeywordResearchV2Request,
     *,

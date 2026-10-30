@@ -66,6 +66,7 @@ class ModelRouter:
             raise ClaudeBudgetExceededError(
                 "Estimated request tokens exceed the configured input-token budget"
             )
+
         if estimated_input + output_tokens > spec.context_tokens:
             raise ClaudeBudgetExceededError(
                 "Estimated request tokens exceed the configured model context"

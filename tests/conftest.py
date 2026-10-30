@@ -7,6 +7,7 @@ from typing import Any, Protocol
 
 import anthropic
 import pytest
+from fastapi import FastAPI
 
 from sga.config import Settings
 
@@ -18,6 +19,23 @@ _LIVE_TEST_FLAGS = {
         "SGA_RUN_CLAUDE_HAIKU_LIVE",
     ),
 }
+_API_BEHAVIOR_TEST_MODULES = frozenset(
+    {
+        "test_advanced_content.py",
+        "test_backlink_audit.py",
+        "test_competitor_intelligence.py",
+        "test_crawler.py",
+        "test_keyword_audit.py",
+        "test_keyword_research_api.py",
+        "test_link_audit.py",
+        "test_live_claude.py",
+        "test_onpage_audit.py",
+        "test_performance_evidence.py",
+        "test_structured_data.py",
+        "test_structured_data_agent.py",
+        "test_technical_audit.py",
+    }
+)
 
 
 class _TestConfig(Protocol):
@@ -262,3 +280,31 @@ def isolate_test_network(
         )
         yield
     policy.revoke()
+
+
+@pytest.fixture(autouse=True)
+def authorize_existing_api_behavior_tests(
+    monkeypatch: pytest.MonkeyPatch,
+    request: pytest.FixtureRequest,
+) -> None:
+    if request.path.name not in _API_BEHAVIOR_TEST_MODULES:
+        return
+
+    from sga import api
+    from sga.auth.router import get_authenticated_account, validate_browser_request
+
+    original_init = FastAPI.__init__
+
+    def initialize_test_app(app: FastAPI, *args: Any, **kwargs: Any) -> None:
+        original_init(app, *args, **kwargs)
+        app.dependency_overrides[get_authenticated_account] = lambda: object()
+        app.dependency_overrides[validate_browser_request] = lambda: None
+
+    async def allow_test_property_scope(
+        _request: object,
+        _urls: list[str],
+    ) -> None:
+        return None
+
+    monkeypatch.setattr(FastAPI, "__init__", initialize_test_app)
+    monkeypatch.setattr(api, "require_property_assignment", allow_test_property_scope)

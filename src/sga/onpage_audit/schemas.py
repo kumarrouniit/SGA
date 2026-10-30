@@ -64,17 +64,24 @@ class OnPageAuditRequest(StrictModel):
         if (self.crawl_evidence is None) == (self.crawl_request is None):
             raise ValueError("provide exactly one of crawl_evidence or crawl_request")
         if self.crawl_evidence is not None:
-            urls = [self.crawl_evidence.requested_url]
+            urls = [
+                self.crawl_evidence.requested_url,
+                *(str(item) for item in self.crawl_evidence.sitemap_urls),
+                *(str(item) for item in self.crawl_evidence.site_discovery_urls),
+            ]
             for page in self.crawl_evidence.pages:
                 urls.extend(
                     [
                         str(page.final_url),
                         str(page.requested_url) if page.requested_url else "",
                         str(page.canonical_url) if page.canonical_url else "",
+                        *page.canonical_declarations,
                     ]
                 )
-                urls.extend(str(item.url) for item in page.internal_links)
-                urls.extend(str(item.url) for item in page.outbound_links)
+                for link in (*page.internal_links, *page.outbound_links):
+                    urls.append(str(link.url))
+                    if link.raw_destination:
+                        urls.append(link.raw_destination)
                 urls.extend(str(item.url) for item in page.images)
                 for redirect in page.redirects:
                     urls.extend(

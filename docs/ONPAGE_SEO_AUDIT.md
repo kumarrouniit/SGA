@@ -133,7 +133,9 @@ created during implementation without actual supplied crawl evidence.
   instructions or executable content.
 - Offline evidence analysis performs no network access.
 - Evidence containing URLs with embedded user credentials is rejected before
-  analysis or report generation.
+  analysis or report generation, including sitemap and site-discovery URLs,
+  canonical declarations, redirects, links (including raw hrefs), and image
+  URLs.
 - Optional collection goes only through M2's explicit opt-in and local-caller
   checks. This audit does not loosen its SSRF defenses or permissions.
 - Crawler paragraph fingerprints are derived from bounded extracted text.

@@ -36,6 +36,7 @@ class _TierConfig:
     maximum_cost: float
     default_tasks: frozenset[str]
     large_input_price: float
+    large_output_price: float
     large_cache_read_price: float
     large_cache_write_price: float
     large_cache_write_1h_price: float
@@ -80,6 +81,7 @@ class ModelSpec:
     output_tokens: int
     input_usd_per_million: float
     output_usd_per_million: float
+    large_output_usd_per_million: float
     cache_read_usd_per_million: float
     cache_write_usd_per_million: float
     cache_write_1h_usd_per_million: float
@@ -98,6 +100,7 @@ class ModelSpec:
         prices = (
             self.input_usd_per_million,
             self.output_usd_per_million,
+            self.large_output_usd_per_million,
             self.cache_read_usd_per_million,
             self.cache_write_usd_per_million,
             self.cache_write_1h_usd_per_million,
@@ -175,9 +178,14 @@ class ModelSpec:
             if large_prompt
             else self.cache_write_1h_usd_per_million
         )
+        output_price = (
+            self.large_output_usd_per_million
+            if large_prompt
+            else self.output_usd_per_million
+        )
         cost = (
             input_tokens * input_price
-            + output_tokens * self.output_usd_per_million
+            + output_tokens * output_price
             + cache_read_tokens * cache_read_price
             + cache_write_5m_tokens * cache_write_5m_price
             + cache_write_1h_tokens * cache_write_1h_price
@@ -196,19 +204,24 @@ class ModelSpec:
         prices = (
             (
                 self.large_input_usd_per_million,
+                self.large_cache_read_usd_per_million,
                 self.large_cache_write_usd_per_million,
                 self.large_cache_write_1h_usd_per_million,
             )
             if large_prompt
             else (
                 self.input_usd_per_million,
+                self.cache_read_usd_per_million,
                 self.cache_write_usd_per_million,
                 self.cache_write_1h_usd_per_million,
             )
         )
-        return (
-            input_tokens * max(prices) + output_tokens * self.output_usd_per_million
-        ) / 1_000_000
+        output_price = (
+            self.large_output_usd_per_million
+            if large_prompt
+            else self.output_usd_per_million
+        )
+        return (input_tokens * max(prices) + output_tokens * output_price) / 1_000_000
 
 
 def build_registry(settings: Settings) -> dict[ModelTier, ModelSpec]:
@@ -228,6 +241,7 @@ def build_registry(settings: Settings) -> dict[ModelTier, ModelSpec]:
             settings.claude_fast_request_cost_limit_usd,
             frozenset({"simple_classification", "keyword_intent"}),
             settings.claude_fast_large_input_usd_per_million,
+            settings.claude_fast_large_output_usd_per_million,
             settings.claude_fast_large_cache_read_usd_per_million,
             settings.claude_fast_large_cache_write_usd_per_million,
             settings.claude_fast_large_cache_write_1h_usd_per_million,
@@ -247,6 +261,7 @@ def build_registry(settings: Settings) -> dict[ModelTier, ModelSpec]:
             settings.claude_balanced_request_cost_limit_usd,
             frozenset({"content_evaluation"}),
             settings.claude_balanced_input_usd_per_million,
+            settings.claude_balanced_output_usd_per_million,
             settings.claude_balanced_cache_read_usd_per_million,
             settings.claude_balanced_cache_write_usd_per_million,
             settings.claude_balanced_cache_write_1h_usd_per_million,
@@ -266,6 +281,7 @@ def build_registry(settings: Settings) -> dict[ModelTier, ModelSpec]:
             settings.claude_advanced_request_cost_limit_usd,
             frozenset({"complex_strategy"}),
             settings.claude_advanced_input_usd_per_million,
+            settings.claude_advanced_output_usd_per_million,
             settings.claude_advanced_cache_read_usd_per_million,
             settings.claude_advanced_cache_write_usd_per_million,
             settings.claude_advanced_cache_write_1h_usd_per_million,
@@ -316,6 +332,7 @@ def build_registry(settings: Settings) -> dict[ModelTier, ModelSpec]:
             output_tokens=registered_output,
             input_usd_per_million=config.input_price,
             output_usd_per_million=config.output_price,
+            large_output_usd_per_million=config.large_output_price,
             cache_read_usd_per_million=config.cache_read_price,
             cache_write_usd_per_million=config.cache_write_price,
             cache_write_1h_usd_per_million=config.cache_write_1h_price,

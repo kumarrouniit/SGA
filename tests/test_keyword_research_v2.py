@@ -16,6 +16,7 @@ from sga.competitor_intelligence.engine import CompetitorIntelligenceEngine
 from sga.competitor_intelligence.schemas import (
     CompetitorAuditRequest,
     CompetitorAuditResponse,
+    CompetitorGap,
 )
 from sga.crawler.schemas import CrawlResponse, HeadingEvidence, PageEvidence
 from sga.keyword_audit.engine import KeywordIntelligenceEngine
@@ -43,6 +44,7 @@ from sga.keyword_research_v2.schemas import (
     MarketScope,
     RegisteredEvidenceReference,
 )
+from sga.keyword_research_v2.topic_intelligence import analyze_keyword_research_v23
 
 NOW = datetime(2026, 10, 22, 12, 0, tzinfo=UTC)
 FETCHED = NOW - timedelta(days=1)
@@ -300,6 +302,120 @@ def test_m5_candidates_adapt_deterministically_without_mutation() -> None:
         "clicks",
         "conversions",
     ]
+
+
+def test_m10_3_competitor_gap_stays_competitor_owned_and_unconfirmed() -> None:
+    m7_request, m7_response = _m7_pair()
+    gap = CompetitorGap(
+        finding_id="M7-0123456789abcdef",
+        candidate_id="arbora",
+        topic="arborist assessment",
+        status="CANDIDATE_GAP",
+        guava_page_urls=[URL_ADAPTER.validate_python(PAGE_URL)],
+        competitor_evidence_refs=["arbora-page"],
+        guava_evidence_refs=[],
+        rationale="Offline candidate comparison.",
+    )
+    m7_response = CompetitorAuditResponse.model_validate(
+        m7_response.model_copy(update={"gaps": [gap]}).model_dump(mode="python")
+    )
+    request = _v2_request(
+        audit_references=[ExistingAuditReference(module="M7")],
+        trusted=[
+            RegisteredEvidenceReference(
+                module="M7",
+                evidence_id="arbora-page",
+                ownership="competitor",
+                canonical_competitor_url=COMPETITOR_URL,
+            )
+        ],
+    )
+
+    result = analyze_keyword_research_v23(
+        request,
+        m7=m7_response,
+        m7_request=m7_request,
+    )
+
+    finding = result.topic_gap_findings[0]
+    competitor_record = next(
+        item
+        for item in result.foundation.source_response.evidence_records
+        if item.evidence_id == "arbora-page"
+    )
+    assert competitor_record.ownership == "competitor"
+    assert finding.competitor_evidence_references == ["arbora-page"]
+    assert finding.first_party_evidence_references == []
+    assert finding.status == "insufficient_evidence"
+    assert finding.search_opportunity_status == "not_a_ranking_claim"
+    assert "ranking" in finding.limitations[1]
+
+
+def test_m10_3_rejects_competitor_gap_evidence_from_another_candidate() -> None:
+    m7_request, m7_response = _m7_pair()
+    gap = CompetitorGap(
+        finding_id="M7-1123456789abcdef",
+        candidate_id="arbora",
+        topic="arborist assessment",
+        status="CANDIDATE_GAP",
+        guava_page_urls=[URL_ADAPTER.validate_python(PAGE_URL)],
+        competitor_evidence_refs=["forged-competitor-page"],
+        rationale="Adversarial fixture.",
+    )
+    m7_response = m7_response.model_copy(update={"gaps": [gap]})
+    request = _v2_request(
+        audit_references=[ExistingAuditReference(module="M7")],
+        trusted=[
+            RegisteredEvidenceReference(
+                module="M7",
+                evidence_id="arbora-page",
+                ownership="competitor",
+                canonical_competitor_url=COMPETITOR_URL,
+            )
+        ],
+    )
+
+    with pytest.raises(
+        ValueError,
+        match="competitor reference from another candidate",
+    ):
+        analyze_keyword_research_v23(
+            request,
+            m7=m7_response,
+            m7_request=m7_request,
+        )
+
+
+def test_m10_3_rejects_unbounded_competitor_topic_text() -> None:
+    m7_request, m7_response = _m7_pair()
+    gap = CompetitorGap(
+        finding_id="M7-2123456789abcdef",
+        candidate_id="arbora",
+        topic="x" * 201,
+        status="CANDIDATE_GAP",
+        guava_page_urls=[URL_ADAPTER.validate_python(PAGE_URL)],
+        competitor_evidence_refs=["arbora-page"],
+        rationale="Oversized adversarial fixture.",
+    )
+    m7_response = m7_response.model_copy(update={"gaps": [gap]})
+    request = _v2_request(
+        audit_references=[ExistingAuditReference(module="M7")],
+        trusted=[
+            RegisteredEvidenceReference(
+                module="M7",
+                evidence_id="arbora-page",
+                ownership="competitor",
+                canonical_competitor_url=COMPETITOR_URL,
+            )
+        ],
+    )
+
+    with pytest.raises(ValueError, match="M7 topic exceeds"):
+        analyze_keyword_research_v23(
+            request,
+            m7=m7_response,
+            m7_request=m7_request,
+        )
 
 
 def test_m5_mapping_targets_can_be_other_authorized_pages() -> None:

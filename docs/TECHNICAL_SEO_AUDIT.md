@@ -40,7 +40,8 @@ only on a 404 or missing metadata.
 Implemented rule IDs:
 
 - HTTP: `HTTP_404_OBSERVED`, `HTTP_4XX_OBSERVED`,
-  `HTTP_5XX_OBSERVED`, `REDIRECT_LOOP_OBSERVED`,
+  `HTTP_5XX_OBSERVED`, `SITEMAP_URL_HTTP_ERROR_OBSERVED`,
+  `REDIRECT_LOOP_OBSERVED`,
   `URL_REDIRECT_OBSERVED`, `REDIRECT_CHAIN_OBSERVED`,
   `REDIRECT_TRACE_INCOMPLETE`, `URL_CHANGED_WITHOUT_REDIRECT_TRACE`.
 - Metadata: `TITLE_MISSING_OR_EMPTY`, `TITLE_EMPTY_DECLARATION`,
@@ -67,10 +68,15 @@ whether a redirect or URL change is intended.
 Internal links are marked as returning 4xx only if the target itself appears
 in collected page or fetch-failure evidence with that status. Unfetched links
 are not called broken; the response marks internal destination status
-verification unavailable when needed. `robots.txt` content and sitemap
-coverage are not in the M2 response and are explicitly reported as unavailable.
-The implementation does not claim Google indexing status or Google's selected
-canonical.
+verification unavailable when needed. Sitemap URL observations are available
+as partial crawl-discovery evidence, but `site_discovery_complete` and
+`crawl_coverage_complete` remain false; the audit does not claim exhaustive
+sitemap or site coverage. Sitemap contents are not retained, so sitemap
+consistency checks remain explicitly unavailable. `robots.txt` content is not
+included in the M2 response. A sitemap URL is flagged only when the same crawl
+contains a directly observed 4xx/5xx response for that URL; unvisited sitemap
+entries are not classified as broken. The implementation does not claim Google
+indexing status or Google's selected canonical.
 
 ## Determinism, limits, and reports
 

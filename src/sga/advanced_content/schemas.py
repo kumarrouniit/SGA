@@ -1,5 +1,6 @@
 from datetime import datetime
 from typing import Literal
+from urllib.parse import urlsplit
 
 from pydantic import Field, model_validator
 
@@ -172,6 +173,40 @@ class AdvancedContentAuditRequest(StrictModel):
             raise ValueError("provide exactly one of crawl_evidence or crawl_request")
         if self.crawl_evidence is None:
             return self
+
+        crawl = self.crawl_evidence
+        urls = [
+            crawl.requested_url,
+            *(str(item) for item in crawl.sitemap_urls),
+            *(str(item) for item in crawl.site_discovery_urls),
+        ]
+        for page in crawl.pages:
+            urls.extend(
+                [
+                    str(page.final_url),
+                    str(page.requested_url) if page.requested_url else "",
+                    str(page.canonical_url) if page.canonical_url else "",
+                    *page.canonical_declarations,
+                ]
+            )
+            for redirect in page.redirects:
+                urls.extend([str(redirect.source_url), str(redirect.destination_url)])
+            for link in (*page.internal_links, *page.outbound_links):
+                urls.append(str(link.url))
+                if link.raw_destination:
+                    urls.append(link.raw_destination)
+            urls.extend(str(image.url) for image in page.images)
+            urls.extend(
+                str(markup.source_page_url) for markup in page.structured_data_markup
+            )
+        urls.extend(failure.url for failure in crawl.failures)
+        if any(
+            (parsed := urlsplit(url)).username is not None
+            or parsed.password is not None
+            for url in urls
+            if url
+        ):
+            raise ValueError("crawl evidence URLs must not contain credentials")
 
         page_urls = {str(page.final_url) for page in self.crawl_evidence.pages}
         for item in (

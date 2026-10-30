@@ -138,6 +138,53 @@ def test_successful_200_page_has_no_unjustified_missing_metadata_findings() -> N
     }
 
 
+def test_sitemap_url_observations_do_not_claim_coverage_or_consistency() -> None:
+    crawl = make_crawl([make_page()])
+    crawl = crawl.model_copy(
+        update={"sitemap_urls": [any_http_url("https://guavatrees.com/about")]}
+    )
+
+    audit = TechnicalAuditEngine().analyze(crawl)
+    sitemap_check = next(
+        item for item in audit.unavailable_checks if item.check_id == "SITEMAP_COVERAGE"
+    )
+
+    assert "URL observations" in sitemap_check.reason
+    assert "cannot be verified" in sitemap_check.reason
+
+
+def test_sitemap_entry_with_observed_client_error_is_flagged_with_both_sources() -> (
+    None
+):
+    crawl = make_crawl(
+        [make_page("/gone", status=404)],
+    ).model_copy(update={"sitemap_urls": [any_http_url(ROOT + "gone")]})
+
+    audit = TechnicalAuditEngine().analyze(crawl)
+    finding = next(
+        item
+        for item in audit.findings
+        if item.rule_id == "SITEMAP_URL_HTTP_ERROR_OBSERVED"
+    )
+
+    assert finding.affected_url == ROOT + "gone"
+    assert finding.status == "verified"
+    assert {(item.source, item.observed) for item in finding.evidence} == {
+        ("sitemap.url", ROOT + "gone"),
+        ("crawl.http_status", "404"),
+    }
+
+
+def test_unfetched_sitemap_entry_is_not_reported_as_broken() -> None:
+    crawl = make_crawl([make_page()]).model_copy(
+        update={"sitemap_urls": [any_http_url(ROOT + "unfetched")]}
+    )
+
+    audit = TechnicalAuditEngine().analyze(crawl)
+
+    assert "SITEMAP_URL_HTTP_ERROR_OBSERVED" not in finding_rules(audit)
+
+
 def test_observed_404_and_500_statuses_are_separate_evidence() -> None:
     audit = TechnicalAuditEngine().analyze(
         make_crawl(

@@ -61,6 +61,7 @@ class LinkAuditRequest(StrictModel):
         if self.crawl_evidence is not None:
             urls = [
                 self.crawl_evidence.requested_url,
+                *(str(item) for item in self.crawl_evidence.sitemap_urls),
                 *(str(item) for item in self.crawl_evidence.site_discovery_urls),
             ]
             for page in self.crawl_evidence.pages:
@@ -68,9 +69,22 @@ class LinkAuditRequest(StrictModel):
                     [
                         str(page.final_url),
                         str(page.requested_url) if page.requested_url else "",
+                        str(page.canonical_url) if page.canonical_url else "",
+                        *page.canonical_declarations,
                     ]
                 )
-                urls.extend(str(item.url) for item in page.internal_links)
+                for redirect in page.redirects:
+                    urls.extend(
+                        [str(redirect.source_url), str(redirect.destination_url)]
+                    )
+                for link in (*page.internal_links, *page.outbound_links):
+                    urls.append(str(link.url))
+                    if link.raw_destination:
+                        urls.append(link.raw_destination)
+                urls.extend(str(item.url) for item in page.images)
+                urls.extend(
+                    str(item.source_page_url) for item in page.structured_data_markup
+                )
             urls.extend(item.url for item in self.crawl_evidence.failures)
             for url in urls:
                 if not url:
