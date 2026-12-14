@@ -1036,7 +1036,7 @@ def test_source_digest_is_reused_without_changing_provenance_or_stable_ids() -> 
     "invalid_url",
     [
         "http://guavatrees.com/",
-        "https://evil.example/",
+        "https://evil.internal/",
         "https://guavatrees.com:8443/",
         "https://user@guavatrees.com/",
     ],

@@ -13,6 +13,8 @@ from pydantic import (
 
 from sga.schemas import StrictModel
 
+ROBOTS_TIMEOUT_MESSAGE = "Crawl stopped because robots.txt could not be verified."
+
 CrawlFailureCode = Literal[
     "url_rejected",
     "dns_rejected",
@@ -36,8 +38,18 @@ MainContentSource = Literal["main", "article", "role_main", "body", "legacy_or_u
 
 class CrawlRequest(StrictModel):
     url: str = Field(min_length=1, max_length=2048)
-    max_pages: int = Field(default=10, ge=1, le=10)
-    max_depth: int = Field(default=1, ge=0, le=2)
+    full_site: bool = False
+    fresh: bool = False
+    max_pages: int = Field(default=10, ge=1, le=500)
+    max_depth: int = Field(default=1, ge=0, le=50)
+
+    @model_validator(mode="after")
+    def validate_mode_limits(self):
+        if not self.full_site and (self.max_pages > 10 or self.max_depth > 2):
+            raise ValueError(
+                "Sample crawls allow up to 10 pages and depth 2; use full_site for website discovery"
+            )
+        return self
 
 
 class LinkEvidence(StrictModel):
@@ -71,6 +83,11 @@ class HeadingEvidence(StrictModel):
     text: str = Field(max_length=500)
 
 
+class QuestionHeadingEvidence(StrictModel):
+    heading: str = Field(min_length=1, max_length=500)
+    paragraph_excerpt: str | None = Field(default=None, max_length=240)
+
+
 class ContentBlockEvidence(StrictModel):
     kind: Literal["paragraph"] = "paragraph"
     fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
@@ -83,7 +100,9 @@ class StructuredMarkupEvidence(StrictModel):
     block_index: int = Field(ge=0, le=39)
     source_page_url: AnyHttpUrl = Field(max_length=2048)
     source_ref: str = Field(pattern=r"^markup-[a-f0-9]{16}$")
-    markup: str = Field(max_length=20_000)
+    markup: Annotated[str, StringConstraints(strip_whitespace=False)] = Field(
+        max_length=20_000
+    )
 
     @model_validator(mode="after")
     def source_ref_matches_markup(self) -> "StructuredMarkupEvidence":
@@ -111,7 +130,40 @@ class RedirectEvidence(StrictModel):
         return value
 
 
+class MetaRobotsDeclaration(StrictModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=False)
+
+    name: str = Field(max_length=50)
+    content: str = Field(max_length=2048)
+
+
+class ContentChunk(StrictModel):
+    kind: Literal["section", "cta"]
+    index: int = Field(ge=0)
+    start: int = Field(ge=0)
+    end: int = Field(gt=0)
+    heading: str
+
+
+class PrimaryContent(StrictModel):
+    chunks: list[ContentChunk] = Field(default_factory=list, max_length=8192)
+    resource_limits: dict[str, int] = Field(default_factory=dict)
+    method: Literal["static", "offline_dom", "legacy"] = "legacy"
+    language: str | None = None
+    dates: list[tuple[str, str]] = Field(default_factory=list, max_length=20)
+    breadcrumbs: list[str] = Field(default_factory=list, max_length=30)
+    limits: list[str] = Field(default_factory=list, max_length=20)
+    sections_context: list[tuple[str, str]] = Field(
+        default_factory=list, max_length=4096
+    )
+    dom_sha256: str | None = None
+    sections: list[tuple[str, str]] = Field(max_length=4096)
+    ctas: list[str] = Field(max_length=4096)
+    incomplete: bool
+
+
 class PageEvidence(StrictModel):
+    primary_content: PrimaryContent | None = None
     final_url: AnyHttpUrl = Field(max_length=2048)
     http_status: int = Field(ge=100, le=599)
     requested_url: AnyHttpUrl | None = Field(default=None, max_length=2048)
@@ -131,12 +183,29 @@ class PageEvidence(StrictModel):
         default_factory=list, max_length=100
     )
     heading_structure_available: bool = False
+    question_headings: list[QuestionHeadingEvidence] | None = Field(
+        default=None, max_length=20
+    )
     canonical_url: AnyHttpUrl | None = Field(default=None, max_length=2048)
-    canonical_declarations: list[Annotated[str, Field(max_length=2048)]] = Field(
+    canonical_declarations: list[
+        Annotated[str, StringConstraints(strip_whitespace=False, max_length=2048)]
+    ] = Field(
         default_factory=list,
         max_length=10,
     )
+    canonical_link_headers: (
+        list[Annotated[str, StringConstraints(strip_whitespace=False, max_length=4096)]]
+        | None
+    ) = Field(default=None, max_length=20)
     meta_robots: list[Annotated[str, Field(max_length=100)]] = Field(max_length=40)
+    meta_robots_declarations: list[MetaRobotsDeclaration] | None = Field(
+        default=None, max_length=40
+    )
+    indexability_declarations_complete: bool = False
+    x_robots_tags: (
+        list[Annotated[str, StringConstraints(strip_whitespace=False, max_length=500)]]
+        | None
+    ) = Field(default=None, max_length=20)
     internal_links: list[LinkEvidence] = Field(max_length=200)
     outbound_links: list[LinkEvidence] = Field(max_length=200)
     images: list[ImageEvidence] = Field(max_length=100)
@@ -199,14 +268,89 @@ class CrawlFailure(StrictModel):
     code: CrawlFailureCode
     message: str = Field(max_length=300)
     http_status: int | None = Field(default=None, ge=400, le=599)
+    final_url: AnyHttpUrl | None = Field(default=None, max_length=2048)
+
+
+class RobotsPolicyEvidence(StrictModel):
+    url: str = Field(max_length=2048)
+    final_url: str = Field(max_length=2048)
+    http_status: int = Field(ge=200, le=599)
+    user_agent: str = Field(max_length=500)
+    content: str = Field(max_length=64000)
+    captured_at: datetime
+
+
+class FetchAttempt(StrictModel):
+    url: AnyHttpUrl = Field(max_length=2048)
+    retry_count: int = Field(ge=0, le=1)
+    elapsed_ms: float = Field(default=0, ge=0)
+    exception_type: str | None = Field(
+        default=None, max_length=100, pattern=r"^[A-Za-z_][A-Za-z0-9_]*$"
+    )
+    http_status: int | None = Field(default=None, ge=100, le=599)
+    last_completed_stage: (
+        Literal[
+            "connection.connect_tcp",
+            "connection.start_tls",
+            "http11.send_request_headers",
+            "http11.send_request_body",
+            "http11.receive_response_headers",
+            "http11.receive_response_body",
+        ]
+        | None
+    ) = None
+
+
+class PageFetchAttempt(FetchAttempt):
+    final_url: AnyHttpUrl | None = Field(default=None, max_length=2048)
+
+
+class RobotsFetchAttempt(FetchAttempt):
+    @field_validator("url")
+    @classmethod
+    def require_robots_url(cls, url):
+        if (
+            url.scheme != "https"
+            or url.port not in (None, 443)
+            or url.path != "/robots.txt"
+            or url.username is not None
+            or url.password is not None
+            or url.query is not None
+            or url.fragment is not None
+        ):
+            raise ValueError("Use a credential-free HTTPS robots.txt URL")
+        return url
+
+
+class SitemapDocumentEvidence(StrictModel):
+    url: str = Field(max_length=2048)
+    http_status: int = Field(ge=200, le=599)
+    parsed: bool
+    page_urls: list[str] = Field(max_length=2000)
+    child_sitemaps: list[str] = Field(max_length=2000)
+    sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
+    captured_at: datetime
 
 
 class CrawlResponse(StrictModel):
     requested_url: str = Field(max_length=2048)
-    pages: list[PageEvidence] = Field(max_length=10)
-    failures: list[CrawlFailure] = Field(max_length=50)
+    pages: list[PageEvidence] = Field(max_length=500)
+    failures: list[CrawlFailure] = Field(max_length=2000)
     sitemap_urls: list[AnyHttpUrl] = Field(default_factory=list, max_length=2000)
     site_discovery_urls: list[AnyHttpUrl] = Field(default_factory=list, max_length=2000)
+    robots_evidence: list[RobotsPolicyEvidence] = Field(
+        default_factory=list, max_length=10
+    )
+    robots_attempts: list[RobotsFetchAttempt] = Field(
+        default_factory=list, max_length=2000
+    )
+    page_attempts: list[PageFetchAttempt] = Field(default_factory=list, max_length=2000)
+    sitemap_documents: list[SitemapDocumentEvidence] = Field(
+        default_factory=list, max_length=5
+    )
+    stop_reason: str | None = None
+    discovered_count: int = 0
+    attempted_count: int = 0
     site_discovery_complete: bool = False
     crawl_coverage_complete: bool = False
     request_count: int = Field(ge=0)

@@ -1,0 +1,109 @@
+{
+  "source_run_id": "021daa9d-61c3-47e9-8f22-6f89cb6fa6f8",
+  "source_status": "partial",
+  "source_pages": 203,
+  "source_failed_batches": {
+    "structured": 20,
+    "links": 1,
+    "keywords": 1
+  },
+  "raw_observations": 6117,
+  "grouped_actions": 52,
+  "compact_markdown_bytes": 61716,
+  "action_csv_bytes": 637858,
+  "historical_reformat_only": true,
+  "coverage": [
+    {
+      "module": "technical",
+      "name": "Technical SEO",
+      "status": "completed",
+      "page_responses_checked": 203,
+      "successful_batches": 21,
+      "failed_batches": 0,
+      "reason": ""
+    },
+    {
+      "module": "onpage",
+      "name": "On-page",
+      "status": "completed",
+      "page_responses_checked": 203,
+      "successful_batches": 21,
+      "failed_batches": 0,
+      "reason": ""
+    },
+    {
+      "module": "links",
+      "name": "Internal links",
+      "status": "partial",
+      "page_responses_checked": 193,
+      "successful_batches": 20,
+      "failed_batches": 1,
+      "reason": ""
+    },
+    {
+      "module": "keywords",
+      "name": "Keywords",
+      "status": "partial",
+      "page_responses_checked": 192,
+      "successful_batches": 20,
+      "failed_batches": 1,
+      "reason": ""
+    },
+    {
+      "module": "content",
+      "name": "Advanced content",
+      "status": "completed",
+      "page_responses_checked": 203,
+      "successful_batches": 21,
+      "failed_batches": 0,
+      "reason": ""
+    },
+    {
+      "module": "structured",
+      "name": "Structured data",
+      "status": "partial",
+      "page_responses_checked": 10,
+      "successful_batches": 1,
+      "failed_batches": 20,
+      "reason": ""
+    },
+    {
+      "module": "research",
+      "name": "Advanced keyword research",
+      "status": "not_assessed",
+      "page_responses_checked": null,
+      "successful_batches": 0,
+      "failed_batches": 0,
+      "reason": "Not included or no source evidence supplied"
+    },
+    {
+      "module": "performance",
+      "name": "Performance",
+      "status": "not_assessed",
+      "page_responses_checked": null,
+      "successful_batches": 0,
+      "failed_batches": 0,
+      "reason": "Not included or no source evidence supplied"
+    },
+    {
+      "module": "competitors",
+      "name": "Competitors",
+      "status": "not_assessed",
+      "page_responses_checked": null,
+      "successful_batches": 0,
+      "failed_batches": 0,
+      "reason": "Not included or no source evidence supplied"
+    },
+    {
+      "module": "backlinks",
+      "name": "Backlinks",
+      "status": "not_assessed",
+      "page_responses_checked": null,
+      "successful_batches": 0,
+      "failed_batches": 0,
+      "reason": "Not included or no source evidence supplied"
+    }
+  ],
+  "original_markdown_bytes": 187124781,
+  "verified_claim_correction": "22 failed batches, not 15; 203 collected responses were not complete specialist coverage."
+}

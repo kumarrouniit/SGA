@@ -1,0 +1,751 @@
+{
+  "checks": {
+    "unauthenticated_denied": "passed",
+    "login": "passed",
+    "secure_session_cookie": "passed",
+    "authenticated_session": "passed",
+    "missing_csrf_denied": "passed",
+    "synthetic_saved_evidence_audit": "passed",
+    "dashboard_page": "passed",
+    "dashboard_script": "passed",
+    "assigned_properties": "passed",
+    "durable_audit_accepted": "passed",
+    "durable_report_saved": "passed",
+    "markdown_export": "passed",
+    "unassigned_markdown_export_denied": "passed",
+    "unassigned_operator_history_denied": "passed",
+    "ten_specialists_in_catalog": "passed",
+    "specialist_cross_property_denied": "passed",
+    "specialist_durable_accepted": "passed",
+    "specialist_report_saved": "passed",
+    "specialist_history_survives_restart": "passed",
+    "history_survives_restart": "passed",
+    "interrupted_run_recovered": "passed",
+    "full_site_durable_audit_and_markdown": "passed",
+    "revoked_report_denied": "passed",
+    "revoked_history_hidden": "passed",
+    "revoked_property_denied": "passed",
+    "logout": "passed",
+    "session_rejected_after_logout": "passed"
+  },
+  "synthetic_audit": {
+    "status": "completed",
+    "source_run_id": null,
+    "pages_collected": 1,
+    "crawl_failures": 0,
+    "technical": {
+      "audit_id": "AUDIT-f80092e74fe00f59",
+      "audited_at": "2026-10-30T10:00:00Z",
+      "requested_url": "https://guavatrees.com/",
+      "pages_audited": 1,
+      "findings": [
+        {
+          "issue_id": "SEO-afc3b52cecd61590",
+          "rule_id": "CANONICAL_MISSING_ADVISORY",
+          "affected_url": "https://guavatrees.com/",
+          "status": "advisory",
+          "priority": "info",
+          "priority_justification": "No canonical declaration was present in the supplied evidence.",
+          "title": "Canonical declaration not observed",
+          "evidence": [
+            {
+              "source": "page.canonical_url",
+              "observed": "not supplied"
+            }
+          ],
+          "recommendation": "Review canonicalization needs for this page; an explicit canonical is not required in every case.",
+          "confidence": 1.0,
+          "timestamp": "2026-10-30T10:00:00Z",
+          "limitations": [
+            "The audit cannot infer the preferred canonical URL or Google's selected canonical."
+          ],
+          "suggested_acceptance_test": "Verify the intended canonical policy for this page and compare it with the rendered declaration."
+        },
+        {
+          "issue_id": "SEO-12ee6d5e2b338329",
+          "rule_id": "HTTP_404_OBSERVED",
+          "affected_url": "https://guavatrees.com/",
+          "status": "verified",
+          "priority": "medium",
+          "priority_justification": "A 404 is directly observed, but evidence does not establish whether the URL is intended to exist.",
+          "title": "Observed HTTP 404",
+          "evidence": [
+            {
+              "source": "page.http_status",
+              "observed": "404"
+            }
+          ],
+          "recommendation": "Verify the intended URL and content owner before deciding whether to restore, redirect, or retain this response.",
+          "confidence": 1.0,
+          "timestamp": "2026-10-30T10:00:00Z",
+          "limitations": [
+            "HTTP 404 alone does not establish URL intent or SEO severity."
+          ],
+          "suggested_acceptance_test": "Confirm the intended URL behavior and test the final HTTP response."
+        },
+        {
+          "issue_id": "SEO-e5041c5187d96e2c",
+          "rule_id": "META_DESCRIPTION_MISSING_OR_EMPTY",
+          "affected_url": "https://guavatrees.com/",
+          "status": "advisory",
+          "priority": "low",
+          "priority_justification": "No non-empty meta description value is present in the supplied page evidence.",
+          "title": "Missing or empty meta description",
+          "evidence": [
+            {
+              "source": "page.meta_description_declarations",
+              "observed": "[]"
+            }
+          ],
+          "recommendation": "Consider a unique, accurate summary if it would help describe this page to visitors.",
+          "confidence": 1.0,
+          "timestamp": "2026-10-30T10:00:00Z",
+          "limitations": [
+            "A description may be rewritten or omitted in search results and is not a ranking guarantee."
+          ],
+          "suggested_acceptance_test": "Verify the page has the approved description, or document why it is intentionally omitted."
+        },
+        {
+          "issue_id": "SEO-a87a65cb0b5e33d1",
+          "rule_id": "TITLE_MISSING_OR_EMPTY",
+          "affected_url": "https://guavatrees.com/",
+          "status": "verified",
+          "priority": "medium",
+          "priority_justification": "No non-empty title value is present in the page evidence.",
+          "title": "Missing or empty title",
+          "evidence": [
+            {
+              "source": "page.title_declarations",
+              "observed": "[]"
+            }
+          ],
+          "recommendation": "Review the page purpose and add one concise, descriptive title if appropriate.",
+          "confidence": 1.0,
+          "timestamp": "2026-10-30T10:00:00Z",
+          "limitations": [
+            "The audit does not prescribe a keyword or guarantee ranking impact."
+          ],
+          "suggested_acceptance_test": "Verify the rendered HTML has one non-empty title that accurately describes the page."
+        }
+      ],
+      "unavailable_checks": [
+        {
+          "check_id": "HEADING_STRUCTURE",
+          "reason": "Evidence does not include structured heading tags; H1 counts, empty headings, and level order are unverified."
+        },
+        {
+          "check_id": "MULTIPLE_METADATA_DECLARATIONS",
+          "reason": "Legacy page evidence exposes only one title/description value; duplicate declarations within a page cannot be checked."
+        },
+        {
+          "check_id": "ROBOTS_TXT_POLICY",
+          "reason": "The crawl response does not include robots.txt response content or parsed policy evidence."
+        },
+        {
+          "check_id": "SITEMAP_COVERAGE",
+          "reason": "The crawl response contains no sitemap URL, contents, or coverage evidence."
+        }
+      ],
+      "summary": "Analyzed 1 unique page(s); found 4 evidence-backed or advisory finding(s). 4 check(s) lack required evidence."
+    },
+    "onpage": {
+      "audit_id": "ONPAGE-AUDIT-d14fba115c5f8c3a",
+      "audited_at": "2026-10-30T10:00:00Z",
+      "requested_url": "https://guavatrees.com/",
+      "pages_audited": 1,
+      "findings": [
+        {
+          "finding_id": "ONPAGE-620480dc7702cf5d",
+          "rule_id": "ONPAGE_MAIN_CONTENT_EVIDENCE_INSUFFICIENT",
+          "affected_url": "https://guavatrees.com/",
+          "status": "unverified",
+          "priority": "info",
+          "priority_justification": "The evidence does not confirm a successfully extracted content region.",
+          "title": "Insufficient evidence for main-content analysis",
+          "evidence": [
+            {
+              "source": "page.main_content_available",
+              "observed": "false"
+            }
+          ],
+          "recommendation": "Collect a successful authorized page extraction that records the main-content region.",
+          "confidence": 1.0,
+          "rationale": "An empty text field without extraction provenance cannot establish that the page itself is empty.",
+          "limitations": [
+            "No page quality or content absence is inferred from missing extraction evidence."
+          ],
+          "suggested_acceptance_test": "Verify the crawler records a content region and its extracted text for this URL.",
+          "timestamp": "2026-10-30T10:00:00Z"
+        }
+      ],
+      "unavailable_checks": [
+        {
+          "check_id": "ONPAGE_CONTENT_BLOCKS",
+          "reason": "Paragraph-level evidence was not collected for every page; duplicated-block analysis may be incomplete."
+        },
+        {
+          "check_id": "ONPAGE_HEADING_EVIDENCE",
+          "reason": "Heading structure extraction was not marked available."
+        },
+        {
+          "check_id": "ONPAGE_LIVE_SERP_INTENT",
+          "reason": "No independently sourced search-result evidence was supplied; this audit does not infer live SERP intent."
+        },
+        {
+          "check_id": "ONPAGE_MAIN_CONTENT",
+          "reason": "Main content text and successful extraction provenance are unavailable."
+        },
+        {
+          "check_id": "ONPAGE_TITLE_EVIDENCE",
+          "reason": "Title metadata extraction was not marked available."
+        },
+        {
+          "check_id": "ONPAGE_VIEWPORT_EVIDENCE",
+          "reason": "The crawler does not collect viewport-specific rendering or above-the-fold evidence."
+        },
+        {
+          "check_id": "ONPAGE_VISIBLE_CONTENT_ALIGNMENT",
+          "reason": "Visible main content is unavailable for alignment comparisons."
+        }
+      ],
+      "page_statistics": [
+        {
+          "url": "https://guavatrees.com/",
+          "evidence_status": "unavailable",
+          "main_content_source": "legacy_or_unknown",
+          "word_count": 0,
+          "sentence_count": 0,
+          "average_sentence_words": 0.0,
+          "paragraph_count": 0,
+          "heading_count": 0,
+          "normalized_character_count": 0
+        }
+      ],
+      "keyword_assessments": [],
+      "intent_assessments": [
+        {
+          "url": "https://guavatrees.com/",
+          "target_intent": null,
+          "status": "not_assessed",
+          "indicator_counts": {
+            "informational": 0,
+            "navigational": 0,
+            "commercial": 0,
+            "transactional": 0
+          },
+          "explanation": "No target intent was supplied; actual search intent is not guessed."
+        }
+      ],
+      "summary": "Analyzed 1 unique page(s); produced 1 evidence-backed or advisory finding(s). 7 check(s) lack required evidence."
+    },
+    "links": {
+      "audit_id": "LINK-AUDIT-c24becab13e2cbc3",
+      "audited_at": "2026-10-30T10:00:00Z",
+      "requested_url": "https://guavatrees.com/",
+      "graph": {
+        "pages_analyzed": 1,
+        "verified_internal_links": 0,
+        "source_unverified_links": 0,
+        "duplicate_links": 0,
+        "self_referencing_links": 0,
+        "unverified_destinations": 0,
+        "confirmed_failure_destinations": 0,
+        "redirected_destinations": 0,
+        "ambiguous_anchors": 0,
+        "potentially_misleading_anchors": 0,
+        "anchors_not_assessed_for_relevance": 0,
+        "orphan_candidates": 0,
+        "confirmed_orphans": 0,
+        "page_statistics": [
+          {
+            "url": "https://guavatrees.com/",
+            "outgoing_internal_links": 0,
+            "source_unverified_outgoing_links": 0,
+            "observed_incoming_links": 0,
+            "unique_linking_source_pages": 0,
+            "receives_no_observed_internal_links": true,
+            "orphan_assessment": "not_candidate"
+          }
+        ],
+        "anchor_class_counts": {
+          "branded": 0,
+          "exact_match": 0,
+          "partial_match": 0,
+          "generic": 0,
+          "naked_url": 0,
+          "image_alt_text": 0,
+          "empty": 0,
+          "other_descriptive": 0
+        }
+      },
+      "observations": [],
+      "findings": [],
+      "unavailable_checks": [
+        {
+          "check_id": "LINK_EVIDENCE",
+          "reason": "No links came from pages with verified successful link extraction."
+        }
+      ],
+      "recommendations": [],
+      "summary": "Analyzed 1 unique page(s) and 0 verified internal link(s); produced 0 link recommendation finding(s). 1 check(s) lack sufficient evidence."
+    },
+    "keywords": {
+      "audit_id": "KEYWORD-AUDIT-ccfb44faf8a0a62d",
+      "audited_at": "2026-10-30T10:00:00Z",
+      "requested_url": "https://guavatrees.com/",
+      "pages_analyzed": 0,
+      "keywords": [],
+      "keyword_clusters": [],
+      "page_mappings": [],
+      "semantic_entities": [],
+      "model_inferred_entity_candidates": [],
+      "entity_relationships": [],
+      "topic_gaps": [],
+      "topic_cluster_plans": [],
+      "cannibalization_candidates": [],
+      "findings": [],
+      "unavailable_checks": [
+        {
+          "check_id": "M5_ENTITY_TAXONOMY",
+          "reason": "Entity categories are not inferred without an explicit taxonomy; provide one to classify observed terms."
+        },
+        {
+          "check_id": "M5_IMPORTED_KEYWORDS",
+          "reason": "No analyst-supplied keywords, search-query evidence, or explicit target topics were supplied."
+        },
+        {
+          "check_id": "M5_MODEL_ENTITY_INFERENCE",
+          "reason": "Model-inferred entity candidates are disabled; only taxonomy-matched phrases observed in crawl evidence are reported."
+        },
+        {
+          "check_id": "M5_PAGE_EVIDENCE",
+          "reason": "No successful authorized crawl pages were available for page mapping."
+        },
+        {
+          "check_id": "M5_SEARCH_QUERY_PAGE_DATA",
+          "reason": "No query-to-page evidence was supplied; actual search-performance cannibalization is unverified."
+        },
+        {
+          "check_id": "M5_TARGET_TOPICS",
+          "reason": "No explicit target topics were supplied; topic-gap suggestions are not assessed."
+        }
+      ],
+      "unavailable_metrics": [
+        "monthly_search_volume",
+        "cost_per_click",
+        "ranking_position",
+        "keyword_difficulty",
+        "user_demand"
+      ],
+      "summary": "Analyzed 0 authorized page(s) and 0 keyword candidate(s); generated 0 topic cluster(s), 0 topic-gap assessment(s), and 0 finding(s)."
+    },
+    "content": {
+      "audit_id": "M6-AUDIT-b3bcb7795a46e454",
+      "audited_at": "2026-10-30T10:00:00Z",
+      "requested_url": "https://guavatrees.com/",
+      "pages_analyzed": 1,
+      "profiles": [
+        {
+          "url": "https://guavatrees.com/",
+          "evidence_status": "unavailable",
+          "main_content_source": "legacy_or_unknown",
+          "word_count": 0,
+          "heading_count": 0,
+          "h1_count": 0,
+          "section_count": 0,
+          "paragraph_count": 0,
+          "sentence_count": 0,
+          "average_sentence_words": 0.0,
+          "estimated_reading_ease": null,
+          "long_sentence_count": 0,
+          "repeated_passage_groups": 0,
+          "topic_coverage_status": "not_assessed",
+          "covered_required_topics": [],
+          "missing_required_topics": [],
+          "inferred_page_type": "unclassified",
+          "inferred_intent": "unknown",
+          "intent_confidence": 0.0,
+          "provisional_decision": "NEEDS_HUMAN_REVIEW",
+          "decision_rationale": "Main-content extraction is unavailable, so no content change is justified."
+        }
+      ],
+      "findings": [],
+      "unavailable_checks": [
+        {
+          "check_id": "M6_ABOVE_FOLD",
+          "status": "unavailable",
+          "reason": "No viewport-specific first-screen evidence was provided."
+        },
+        {
+          "check_id": "M6_CROSS_PAGE_DUPLICATES",
+          "status": "unavailable",
+          "reason": "Cross-page passage comparison requires paragraph fingerprints for at least two pages."
+        },
+        {
+          "check_id": "M6_ENGAGEMENT",
+          "status": "unavailable",
+          "reason": "No explicitly supplied engagement evidence was provided."
+        },
+        {
+          "check_id": "M6_MAIN_CONTENT",
+          "status": "unavailable",
+          "reason": "Main text is absent or its extraction provenance is not confirmed."
+        },
+        {
+          "check_id": "M6_POGO_STICKING",
+          "status": "not_assessed",
+          "reason": "Return-to-search behavior is not directly measured; Google Search Console data alone is not direct pogo-sticking evidence."
+        },
+        {
+          "check_id": "M6_TOPIC_CONTEXT",
+          "status": "unavailable",
+          "reason": "No validated M5 keyword or topic context was provided."
+        },
+        {
+          "check_id": "M6_TRUST_EVIDENCE",
+          "status": "unavailable",
+          "reason": "No attributable first-party trust evidence was supplied; trust dimensions are not assessed."
+        }
+      ],
+      "interview_briefs": [],
+      "engagement_observations": [],
+      "snippet_assessments": [],
+      "trust_assessments": [],
+      "integrated_evidence": [
+        {
+          "module": "M2",
+          "reference": "content_fingerprint:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "url": "https://guavatrees.com/",
+          "observed_at": "2026-10-30T10:00:00Z",
+          "summary": "Read-only main-content extraction source: legacy_or_unknown; available=False."
+        }
+      ],
+      "semantic_advisories": [],
+      "semantic_analysis_status": "not_requested",
+      "summary": "Analyzed 1 supplied page(s); produced 0 evidence-grounded finding(s). 7 check(s) were unavailable or not assessed."
+    },
+    "structured": {
+      "audit_id": "SDAUDIT-5fe6fd357581867e",
+      "audited_at": "2026-10-30T10:00:00Z",
+      "requested_url": "https://guavatrees.com/",
+      "pages_audited": 1,
+      "evidence_sufficiency": {
+        "complete_for_captured_formats": false,
+        "pages_with_extraction": 0,
+        "pages_with_markup": 0,
+        "pages_with_truncated_markup": 0,
+        "pages_without_markup_source": 1,
+        "explanation": "Completeness describes only the bounded captured JSON-LD, Microdata, and RDFa formats; it is not a claim about all page semantics or Google feature eligibility."
+      },
+      "entities": [],
+      "claim_assessments": [],
+      "findings": [
+        {
+          "finding_id": "SD-1950feeb0ea83c2d",
+          "rule_id": "GOOGLE_FEATURE_CHECK_NOT_ASSESSED",
+          "rule_version": "google-search-central-snapshot-2026-10-19.1",
+          "rule_reference_url": null,
+          "category": "not_assessed",
+          "status": "unavailable",
+          "affected_url": "https://guavatrees.com/",
+          "entity_id": null,
+          "source_location": null,
+          "title": "Google feature check not assessed",
+          "observed": "No supported structured entity was available for feature-specific policy checks.",
+          "rationale": "No entity declaration was available to associate with a Google feature policy.",
+          "evidence_refs": [
+            "page.structured_data_extraction_available"
+          ],
+          "recommendation": "Supply complete structured-markup evidence before evaluating a feature-specific rule.",
+          "severity": "info",
+          "confidence": 1.0,
+          "acceptance_test": "Provide a typed entity in validated M2 evidence and confirm a feature policy is selected.",
+          "human_review_required": true,
+          "timestamp": "2026-10-30T10:00:00Z",
+          "limitations": [
+            "Deterministic M8.1 local snapshot; human review is required before changes."
+          ]
+        },
+        {
+          "finding_id": "SD-7f5c2f7969b384b6",
+          "rule_id": "STRUCTURED_MARKUP_UNAVAILABLE",
+          "rule_version": "m8.1-local-1",
+          "rule_reference_url": null,
+          "category": "unavailable",
+          "status": "unavailable",
+          "affected_url": "https://guavatrees.com/",
+          "entity_id": null,
+          "source_location": null,
+          "title": "Structured markup evidence unavailable",
+          "observed": "Saved M2 evidence predates structured-markup extraction or does not contain authenticated markup observations.",
+          "rationale": "Saved M2 evidence predates structured-markup extraction or does not contain authenticated markup observations.",
+          "evidence_refs": [
+            "page.structured_data_extraction_available"
+          ],
+          "recommendation": "Provide validated M2 evidence containing bounded structured-markup observations.",
+          "severity": "info",
+          "confidence": 0.8,
+          "acceptance_test": "Review the cited evidence and rule definition before acting.",
+          "human_review_required": true,
+          "timestamp": "2026-10-30T10:00:00Z",
+          "limitations": [
+            "Deterministic M8.1 local snapshot; human review is required before changes."
+          ]
+        }
+      ],
+      "unavailable_checks": [
+        {
+          "check_id": "MARKUP_ENTITY_ANALYSIS",
+          "affected_url": "https://guavatrees.com/",
+          "reason": "No structured entities were available from this page's supplied evidence."
+        }
+      ],
+      "semantic_analysis_status": "not_requested",
+      "semantic_model": null,
+      "semantic_findings": [],
+      "limitations": [],
+      "summary": "Analyzed 1 page(s), normalized 0 structured-data entity declaration(s), and recorded 2 finding(s)."
+    },
+    "competitors": null,
+    "backlinks": null,
+    "performance": null,
+    "research": null,
+    "failures": [],
+    "limitations": [
+      "Run history is saved only when started through the dashboard or audit-runs API. Interrupted runs require a new audit.",
+      "Crawl coverage is bounded; missing evidence is not proof of absence.",
+      "Competitor, backlink, performance and advanced keyword research require separate supplied evidence.",
+      "No Claude inference is used by this workflow."
+    ]
+  },
+  "live_audit": null,
+  "full_site": {
+    "status": "completed",
+    "specialist_failures": [],
+    "comparison_scope": "all_collected_pages",
+    "pages_compared": 196,
+    "global_findings": 2524,
+    "pages": 203,
+    "coverage": {
+      "stop_reason": "discovery_exhausted",
+      "discovered_urls": 203,
+      "attempted_urls": 203,
+      "audited_urls": [
+        "https://guavatrees.com/",
+        "https://guavatrees.com/about-us/",
+        "https://guavatrees.com/authors/",
+        "https://guavatrees.com/authors/basit-azeem-sheikh/",
+        "https://guavatrees.com/authors/gopika-sodani/",
+        "https://guavatrees.com/authors/saurabh-namdev/",
+        "https://guavatrees.com/blogs/",
+        "https://guavatrees.com/blogs/agile-vs-waterfall-vs-devops-sdlc-methodology/",
+        "https://guavatrees.com/blogs/ai-mistakes-that-hurt-your-brand-review-guide/",
+        "https://guavatrees.com/blogs/ai-ml-transforming-enterprise-software-2026/",
+        "https://guavatrees.com/blogs/ai-powered-mobile-app-trends-driving-business-growth-in-2025/",
+        "https://guavatrees.com/blogs/ai-powered-software-development-building-smarter-custom-solutions/",
+        "https://guavatrees.com/blogs/archive/2025-02/",
+        "https://guavatrees.com/blogs/archive/2025-03/",
+        "https://guavatrees.com/blogs/archive/2025-04/",
+        "https://guavatrees.com/blogs/archive/2025-05/",
+        "https://guavatrees.com/blogs/archive/2025-06/",
+        "https://guavatrees.com/blogs/archive/2025-07/",
+        "https://guavatrees.com/blogs/archive/2025-08/",
+        "https://guavatrees.com/blogs/archive/2025-09/",
+        "https://guavatrees.com/blogs/archive/2025-10/",
+        "https://guavatrees.com/blogs/archive/2025-11/",
+        "https://guavatrees.com/blogs/archive/2025-12/",
+        "https://guavatrees.com/blogs/archive/2026-01/",
+        "https://guavatrees.com/blogs/archive/2026-02/",
+        "https://guavatrees.com/blogs/archive/2026-03/",
+        "https://guavatrees.com/blogs/archive/2026-04/",
+        "https://guavatrees.com/blogs/archive/2026-05/",
+        "https://guavatrees.com/blogs/archive/2026-06/",
+        "https://guavatrees.com/blogs/archive/2026-07/",
+        "https://guavatrees.com/blogs/archive/2026-08/",
+        "https://guavatrees.com/blogs/archive/2026-09/",
+        "https://guavatrees.com/blogs/archive/2026-10/",
+        "https://guavatrees.com/blogs/artificial-intelligence-fundamentals-business-operations-roi/",
+        "https://guavatrees.com/blogs/benefits-of-cloud-based-hotel-management-software/",
+        "https://guavatrees.com/blogs/category/artificial-intelligence/",
+        "https://guavatrees.com/blogs/category/business/",
+        "https://guavatrees.com/blogs/category/digital-agency/",
+        "https://guavatrees.com/blogs/category/enterprise/",
+        "https://guavatrees.com/blogs/category/fintech/",
+        "https://guavatrees.com/blogs/category/healthcare/",
+        "https://guavatrees.com/blogs/category/machine-learning/",
+        "https://guavatrees.com/blogs/category/mobile-development/",
+        "https://guavatrees.com/blogs/category/privacy/",
+        "https://guavatrees.com/blogs/category/technology/",
+        "https://guavatrees.com/blogs/category/tips/",
+        "https://guavatrees.com/blogs/custom-ml-models-vs-off-the-shelf-ai-tools/",
+        "https://guavatrees.com/blogs/custom-software-development-in-usa-concept-to-code/",
+        "https://guavatrees.com/blogs/dashboard-development-turning-data-into-insights/",
+        "https://guavatrees.com/blogs/essential-features-construction-management-software-2026/",
+        "https://guavatrees.com/blogs/evolution-of-digital-payments-trends-2026/",
+        "https://guavatrees.com/blogs/from-bottlenecks-to-breakthroughs-reinventing-delivery-devops/",
+        "https://guavatrees.com/blogs/from-chatbots-to-custom-ai-agents-llm-integration-reshaping-enterprise-operations/",
+        "https://guavatrees.com/blogs/from-design-systems-to-dynamic-screens-front-end-innovation/",
+        "https://guavatrees.com/blogs/healthcare-patient-tracking-app-real-time-alerts-hipaa-compliance/",
+        "https://guavatrees.com/blogs/how-a-mobile-app-can-transform-your-retail-stores-operations-and-customer-experience/",
+        "https://guavatrees.com/blogs/how-ai-and-machine-learning-are-shaping-the-future-of-software/",
+        "https://guavatrees.com/blogs/how-apis-connect-payment-gateways-with-websites-and-apps/",
+        "https://guavatrees.com/blogs/how-custom-healthcare-software-is-transforming-medical-practices/",
+        "https://guavatrees.com/blogs/how-machine-learning-helps-ecommerce-businesses-increase-sales/",
+        "https://guavatrees.com/blogs/how-machine-learning-powers-the-next-generation-of-artificial-intelligence/",
+        "https://guavatrees.com/blogs/how-to-choose-the-right-platform-for-your-app/",
+        "https://guavatrees.com/blogs/how-to-choose-the-right-real-estate-crm/",
+        "https://guavatrees.com/blogs/how-to-integrate-a-payment-gateway-in-spring-boot-applications/",
+        "https://guavatrees.com/blogs/hybrid-app-development-in-usa-approach-is-right-for-you/",
+        "https://guavatrees.com/blogs/importance-of-agile-methodology-in-modern-software-development/",
+        "https://guavatrees.com/blogs/innovative-mobile-apps-elevate-brand-experience/",
+        "https://guavatrees.com/blogs/integrating-ai-into-your-software-solutions-for-retail/",
+        "https://guavatrees.com/blogs/machine-learning-beginners-guide-business-applications-roi/",
+        "https://guavatrees.com/blogs/machine-learning-fraud-detection-risk-scoring-fintech/",
+        "https://guavatrees.com/blogs/ml-algorithms-reducing-fuel-costs-fleet-management/",
+        "https://guavatrees.com/blogs/mobile-app-security-checklist-before-launch/",
+        "https://guavatrees.com/blogs/page/2/",
+        "https://guavatrees.com/blogs/page/3/",
+        "https://guavatrees.com/blogs/page/4/",
+        "https://guavatrees.com/blogs/page/5/",
+        "https://guavatrees.com/blogs/page/6/",
+        "https://guavatrees.com/blogs/page/7/",
+        "https://guavatrees.com/blogs/page/8/",
+        "https://guavatrees.com/blogs/principles-of-integrating-ai-into-existing-software-checklist/",
+        "https://guavatrees.com/blogs/quick-and-effective-solutions-to-boost-app-installs/",
+        "https://guavatrees.com/blogs/saas-application-security-common-risks-prevention/",
+        "https://guavatrees.com/blogs/safe-secure-protecting-your-data-during-legacy-system-migration/",
+        "https://guavatrees.com/blogs/solutions-the-future-of-enterprise-applications/",
+        "https://guavatrees.com/blogs/the-benefits-of-sdlc-support/",
+        "https://guavatrees.com/blogs/the-complexities-of-enterprise-application-development/",
+        "https://guavatrees.com/blogs/the-easiest-way-to-test-your-java-payment-integration/",
+        "https://guavatrees.com/blogs/the-future-of-software-why-cloud-native-is-here-to-stay/",
+        "https://guavatrees.com/blogs/the-integration-blueprint-a-step-by-step-guide-to-api-integration-for-newbies/",
+        "https://guavatrees.com/blogs/the-intelligent-storefront-how-ai-is-transforming-ecommerce/",
+        "https://guavatrees.com/blogs/the-role-of-ai-in-api-creation-and-automation/",
+        "https://guavatrees.com/blogs/the-role-of-third-party-systems-integration-in-digital-transform/",
+        "https://guavatrees.com/blogs/the-role-of-ux-ui-design-in-modern-app-development/",
+        "https://guavatrees.com/blogs/the-silicon-engine-software-development-in-automotive-industry/",
+        "https://guavatrees.com/blogs/tips-for-securing-your-cloud-native-applications/",
+        "https://guavatrees.com/blogs/top-benefits-of-cloud-native-development-for-agile-teams/",
+        "https://guavatrees.com/blogs/top-features-every-enterprise-application-should-have/",
+        "https://guavatrees.com/blogs/top-retail-technology-trends-shaping-future-of-stores-2026/",
+        "https://guavatrees.com/blogs/transforming-healthcare-workflows-ai-automation-future-of-care/",
+        "https://guavatrees.com/blogs/understanding-digital-transformation-key-strategies-for-business-success-in-the-modern-era/",
+        "https://guavatrees.com/blogs/understanding-each-sdlc-phase-for-better-outcomes/",
+        "https://guavatrees.com/blogs/what-is-responsible-ai/",
+        "https://guavatrees.com/blogs/what-is-saas-how-does-software-as-a-service-work/",
+        "https://guavatrees.com/blogs/why-ai-is-the-future-of-app-development-key-insights-for-businesses/",
+        "https://guavatrees.com/blogs/why-businesses-choose-custom-software-over-ready-made-apps/",
+        "https://guavatrees.com/blogs/why-businesses-invest-in-industrial-automation/",
+        "https://guavatrees.com/blogs/why-custom-software-is-key-for-small-businesses-today/",
+        "https://guavatrees.com/blogs/why-hotels-and-resorts-are-embracing-custom-software-solutions-to-transform-hospitality/",
+        "https://guavatrees.com/blogs/why-mobile-apps-boost-retail-sales-development-tips/",
+        "https://guavatrees.com/blogs/why-most-companies-struggle-with-legacy-system-upgrades/",
+        "https://guavatrees.com/blogs/why-regular-checks-make-your-software-better/",
+        "https://guavatrees.com/blogs/why-tech-led-organizations-must-invest-in-ai-ml-now/",
+        "https://guavatrees.com/careers/",
+        "https://guavatrees.com/careers/ai-ml-engineer/",
+        "https://guavatrees.com/careers/angular-developer/",
+        "https://guavatrees.com/careers/java-springboot-developer/",
+        "https://guavatrees.com/careers/python-developer/",
+        "https://guavatrees.com/careers/react-react-native-developer/",
+        "https://guavatrees.com/careers/software-engineer-fresher/",
+        "https://guavatrees.com/case-studies/",
+        "https://guavatrees.com/case-studies/advance-management-app-facility-compliance/",
+        "https://guavatrees.com/case-studies/advanced-masjid-it-solutions/",
+        "https://guavatrees.com/case-studies/app-marketplace-openchannel-io/",
+        "https://guavatrees.com/case-studies/b2b-saas-business-clinic-management-software/",
+        "https://guavatrees.com/case-studies/ipoms/",
+        "https://guavatrees.com/case-studies/swift-society-digital-transformation/",
+        "https://guavatrees.com/contact/",
+        "https://guavatrees.com/industries/",
+        "https://guavatrees.com/industries/automotive/",
+        "https://guavatrees.com/industries/construction-engineering/",
+        "https://guavatrees.com/industries/ecommerce/",
+        "https://guavatrees.com/industries/education/",
+        "https://guavatrees.com/industries/energy-utilities/",
+        "https://guavatrees.com/industries/fintech/",
+        "https://guavatrees.com/industries/government-public-sector/",
+        "https://guavatrees.com/industries/healthcare/",
+        "https://guavatrees.com/industries/industrial-automation/",
+        "https://guavatrees.com/industries/insurance/",
+        "https://guavatrees.com/industries/logistics-transportation/",
+        "https://guavatrees.com/industries/media-entertainment/",
+        "https://guavatrees.com/industries/real-estate/",
+        "https://guavatrees.com/industries/retail/",
+        "https://guavatrees.com/industries/telecommunications/",
+        "https://guavatrees.com/industries/travel-hospitality/",
+        "https://guavatrees.com/our-team/",
+        "https://guavatrees.com/privacy-policy/",
+        "https://guavatrees.com/products/",
+        "https://guavatrees.com/products/playtambola-live/",
+        "https://guavatrees.com/refund-cancellation-policy/",
+        "https://guavatrees.com/services/",
+        "https://guavatrees.com/services/ai-ml-services-in-dubai/",
+        "https://guavatrees.com/services/ai-ml-services-in-saudi-arabia/",
+        "https://guavatrees.com/services/ai-ml-services/",
+        "https://guavatrees.com/services/api-development-in-dubai/",
+        "https://guavatrees.com/services/api-development-in-saudi-arabia/",
+        "https://guavatrees.com/services/api-development/",
+        "https://guavatrees.com/services/cloud-native-application-development-in-dubai/",
+        "https://guavatrees.com/services/cloud-native-application-development-in-saudi-arabia/",
+        "https://guavatrees.com/services/cloud-native-application-development/",
+        "https://guavatrees.com/services/comprehensive-dashboard-development-in-dubai/",
+        "https://guavatrees.com/services/comprehensive-dashboard-development-in-saudi-arabia/",
+        "https://guavatrees.com/services/comprehensive-dashboard-development/",
+        "https://guavatrees.com/services/custom-software-development-in-dubai/",
+        "https://guavatrees.com/services/custom-software-development-in-saudi-arabia/",
+        "https://guavatrees.com/services/custom-software-development/",
+        "https://guavatrees.com/services/digital-transformation-legacy-system-migration-in-dubai/",
+        "https://guavatrees.com/services/digital-transformation-legacy-system-migration-in-saudi-arabia/",
+        "https://guavatrees.com/services/digital-transformation-legacy-system-migration/",
+        "https://guavatrees.com/services/enterprise-application-development-in-dubai/",
+        "https://guavatrees.com/services/enterprise-application-development-in-saudi-arabia/",
+        "https://guavatrees.com/services/enterprise-application-development/",
+        "https://guavatrees.com/services/full-sdlc-support-in-dubai/",
+        "https://guavatrees.com/services/full-sdlc-support-in-saudi-arabia/",
+        "https://guavatrees.com/services/full-sdlc-support/",
+        "https://guavatrees.com/services/mobile-application-development-in-dubai/",
+        "https://guavatrees.com/services/mobile-application-development-in-saudi-arabia/",
+        "https://guavatrees.com/services/mobile-application-development/",
+        "https://guavatrees.com/services/saas-solutions-in-dubai/",
+        "https://guavatrees.com/services/saas-solutions-in-saudi-arabia/",
+        "https://guavatrees.com/services/saas-solutions/",
+        "https://guavatrees.com/services/third-party-systems-integration-in-dubai/",
+        "https://guavatrees.com/services/third-party-systems-integration-in-saudi-arabia/",
+        "https://guavatrees.com/services/third-party-systems-integration/",
+        "https://guavatrees.com/shipping-delivery-policy/",
+        "https://guavatrees.com/solutions/gt-cloud-console/",
+        "https://guavatrees.com/technologies/",
+        "https://guavatrees.com/technologies/ai-ml/",
+        "https://guavatrees.com/technologies/backend/",
+        "https://guavatrees.com/technologies/cloud/",
+        "https://guavatrees.com/technologies/devops/",
+        "https://guavatrees.com/technologies/frontend/",
+        "https://guavatrees.com/technologies/middleware/",
+        "https://guavatrees.com/technologies/mobile/",
+        "https://guavatrees.com/technologies/monitoring/",
+        "https://guavatrees.com/terms-conditions/",
+        "https://guavatrees.com/why-us/",
+        "https://guavatrees.com/blogs/why-regular-checks-make-your-software-better/",
+        "https://guavatrees.com/services/mobile-app-development/",
+        "https://guavatrees.com/blogs/how-custom-healthcare-software-is-transforming-medical-practices/",
+        "https://guavatrees.com/blogs/custom-software-development-in-usa-concept-to-code/",
+        "https://guavatrees.com/blogs/how-to-choose-the-right-platform-for-your-app/",
+        "https://guavatrees.com/blogs/importance-of-agile-methodology-in-modern-software-development/",
+        "https://guavatrees.com/blogs/the-role-of-ux-ui-design-in-modern-app-development/"
+      ],
+      "crawl_failures": [],
+      "page_limit": 500,
+      "depth_limit": 50
+    },
+    "modules": [
+      "technical",
+      "onpage",
+      "links",
+      "keywords",
+      "content",
+      "structured"
+    ]
+  }
+}

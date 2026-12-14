@@ -1,6 +1,7 @@
 import hashlib
 import json
 import logging
+import re
 import time
 from collections import defaultdict
 from datetime import UTC, datetime
@@ -27,6 +28,34 @@ DESCRIPTION_SHORT = 50
 DESCRIPTION_LONG = 160
 FindingStatus = Literal["verified", "advisory", "unverified"]
 FindingPriority = Literal["critical", "high", "medium", "low", "info"]
+
+
+def _google_robots_header_rules(headers: list[str]) -> set[str]:
+    rules = set()
+    for header in headers:
+        agent = ""
+        for entry in header.lower().split(","):
+            directive = entry.strip()
+            prefix, separator, value = directive.partition(":")
+            prefix = prefix.strip()
+            if separator and re.fullmatch(r"[a-z][a-z0-9_-]*", prefix):
+                if prefix in {
+                    "max-snippet",
+                    "max-image-preview",
+                    "max-video-preview",
+                    "unavailable_after",
+                }:
+                    continue
+                agent = prefix
+                directive = value.strip()
+            if agent in {"", "googlebot"} and directive in {
+                "index",
+                "noindex",
+                "nofollow",
+                "none",
+            }:
+                rules.add(directive)
+    return rules
 
 
 class TechnicalAuditEngine:
@@ -92,17 +121,24 @@ class TechnicalAuditEngine:
                 "PAGE_EVIDENCE",
                 "No page evidence was supplied for page-level rules.",
             )
-        _unavailable(
-            unavailable,
-            "ROBOTS_TXT_POLICY",
-            "The crawl response does not include robots.txt response content or parsed policy evidence.",
-        )
-        sitemap_reason = (
-            "The crawl response has sitemap URL observations but lacks sitemap contents and complete discovery evidence; sitemap consistency and coverage cannot be verified."
-            if crawl.sitemap_urls
-            else "The crawl response contains no sitemap URL, contents, or coverage evidence."
-        )
-        _unavailable(unavailable, "SITEMAP_COVERAGE", sitemap_reason)
+        if not crawl.robots_evidence:
+            _unavailable(
+                unavailable,
+                "ROBOTS_TXT_POLICY",
+                "The crawl response does not include robots.txt response content or parsed policy evidence.",
+            )
+        if not crawl.sitemap_documents:
+            _unavailable(
+                unavailable,
+                "SITEMAP_COVERAGE",
+                "No fetched, parsed sitemap documents are supplied; URL observations alone mean sitemap contents and consistency cannot be verified.",
+            )
+        else:
+            _unavailable(
+                unavailable,
+                "SITEMAP_INDEX_COVERAGE",
+                "Fetched sitemap declarations are available. Search-engine indexing and submission status require Search Console evidence and are not inferred from discovery.",
+            )
 
         ordered_findings = sorted(
             findings.values(),
@@ -742,11 +778,16 @@ class TechnicalAuditEngine:
         findings: dict[str, TechnicalFinding],
         timestamp: datetime,
     ) -> None:
-        directives = list(
-            dict.fromkeys(
-                item.strip().lower() for item in page.meta_robots if item.strip()
-            )
-        )
+        meta_rules = {item.strip().lower() for item in page.meta_robots if item.strip()}
+        header_rules = _google_robots_header_rules(page.x_robots_tags or [])
+        directives = meta_rules | header_rules
+        if "none" in directives:
+            directives |= {"noindex", "nofollow"}
+        evidence = []
+        if meta_rules:
+            evidence.append(("page.meta_robots", _json_value(sorted(meta_rules))))
+        if header_rules:
+            evidence.append(("page.x_robots_tags", _json_value(sorted(header_rules))))
         if "noindex" in directives:
             _add_finding(
                 findings,
@@ -756,7 +797,7 @@ class TechnicalAuditEngine:
                 priority="info",
                 justification="The page evidence explicitly contains a noindex directive.",
                 title="Noindex directive observed",
-                evidence=[("page.meta_robots", _json_value(directives))],
+                evidence=evidence,
                 recommendation="Confirm the exclusion is intentional with the content owner before changing the directive.",
                 confidence=1.0,
                 timestamp=timestamp,
@@ -775,15 +816,15 @@ class TechnicalAuditEngine:
                 priority="medium",
                 justification="Both index and noindex are present in the extracted directives.",
                 title="Conflicting robots index directives",
-                evidence=[("page.meta_robots", _json_value(directives))],
+                evidence=evidence,
                 recommendation="Review the page template and specify one intended indexation directive.",
                 confidence=1.0,
                 timestamp=timestamp,
                 limitations=[
-                    "Directive precedence may depend on the user-agent and response-level headers, which are not in this evidence."
+                    "The audit reports conflicting directives in the collected response. Actual indexing requires separate evidence."
                 ],
                 acceptance="Verify that HTML and response headers express the approved, non-conflicting indexation policy.",
-                discriminator=_json_value(directives),
+                discriminator=_json_value(sorted(directives)),
             )
         if "nofollow" in directives:
             _add_finding(
@@ -794,14 +835,14 @@ class TechnicalAuditEngine:
                 priority="info",
                 justification="The page evidence explicitly contains a nofollow directive.",
                 title="Nofollow directive observed",
-                evidence=[("page.meta_robots", _json_value(directives))],
+                evidence=evidence,
                 recommendation="Confirm the link-following policy is intentional before changing the directive.",
                 confidence=1.0,
                 timestamp=timestamp,
                 limitations=[
                     "The audit does not determine crawler behavior or policy intent."
                 ],
-                acceptance="Compare the directive with the approved page policy and verify the rendered metadata.",
+                acceptance="Compare the directive with the approved page policy and verify the HTML metadata and HTTP headers.",
                 discriminator="nofollow",
             )
 
@@ -953,7 +994,14 @@ class TechnicalAuditEngine:
                 link_url = _normalize_url(str(link.url))
                 if not link_url:
                     continue
-                if not link.anchor_text.strip():
+                if not any(
+                    value and value.strip()
+                    for value in (
+                        link.anchor_text,
+                        link.aria_label,
+                        link.image_alt_text,
+                    )
+                ):
                     key = ("INTERNAL_LINK_EMPTY_ANCHOR", _affected_url(page), link_url)
                     if key not in visited:
                         visited.add(key)
@@ -961,7 +1009,7 @@ class TechnicalAuditEngine:
                             findings,
                             rule_id=key[0],
                             url=_affected_url(page),
-                            status="verified",
+                            status="advisory",
                             priority="low",
                             justification="The collected internal link has no anchor text.",
                             title="Empty internal link anchor",

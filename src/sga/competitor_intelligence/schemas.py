@@ -8,8 +8,9 @@ from urllib.parse import urlsplit, urlunsplit
 from pydantic import AnyHttpUrl, Field, field_validator, model_validator
 
 from sga.advanced_content.schemas import AdvancedContentAuditResponse
+from sga.crawler.errors import UrlRejected
 from sga.crawler.schemas import CrawlResponse
-from sga.crawler.urls import ALLOWED_HOSTS
+from sga.crawler.urls import ALLOWED_HOSTS, parse_public_url
 from sga.keyword_audit.schemas import KeywordAuditResponse
 from sga.link_audit.schemas import LinkAuditResponse
 from sga.onpage_audit.schemas import OnPageAuditResponse
@@ -389,6 +390,7 @@ class CompetitorCandidate(StrictModel):
 
 
 class CompetitorAuditRequest(StrictModel):
+    homepage_comparison_only: bool = False
     audited_at: datetime
     guava_crawl_evidence: CrawlResponse
     guava_service_page_urls: list[AnyHttpUrl] = Field(min_length=1, max_length=10)
@@ -669,7 +671,14 @@ class CompetitorAuditRequest(StrictModel):
             raise ValueError("competitor candidate IDs must be unique")
         if len(candidate_hosts) != len(set(candidate_hosts)):
             raise ValueError("competitor candidate domains must be unique")
-        if any(host in ALLOWED_HOSTS for host in candidate_hosts):
+        first_party_hosts = {
+            _normalized_host(crawl.requested_url),
+            *(_normalized_host(str(page.final_url)) for page in crawl.pages),
+        }
+        if any(
+            host in ALLOWED_HOSTS or host in first_party_hosts
+            for host in candidate_hosts
+        ):
             raise ValueError("Guava Trees cannot be supplied as a competitor")
         all_evidence_ids = [
             page.evidence_id
@@ -912,12 +921,9 @@ def _normalized_host(url: str) -> str:
 
 
 def _require_guava_url(url: str) -> None:
-    parsed = urlsplit(url)
-    if (
-        parsed.scheme != "https"
-        or parsed.hostname not in ALLOWED_HOSTS
-        or parsed.username is not None
-        or parsed.password is not None
-        or parsed.port not in (None, 443)
-    ):
-        raise ValueError("Guava Trees crawl evidence must use an authorized HTTPS host")
+    try:
+        parse_public_url(url)
+    except (ValueError, UrlRejected) as exc:
+        raise ValueError(
+            "First-party crawl evidence must use an authorized HTTPS host with public DNS syntax"
+        ) from exc

@@ -1,5 +1,14 @@
 # Guava Trees Agentic SEO System (SGA)
 
+Private Mac deployment and the integrated deterministic crawl-to-report
+workflow are documented in [PRIVATE_MAC_DEPLOYMENT.md](docs/PRIVATE_MAC_DEPLOYMENT.md).
+`POST /api/v1/seo/audit` combines technical, on-page, internal-link, and keyword
+analysis over one crawl or saved evidence. It requires authentication/property
+authorization and does not call Claude. Open `/` for the authenticated browser
+dashboard. Dashboard audits use `/api/v1/audit-runs` to persist property-scoped
+history and JSON reports in PostgreSQL; interrupted runs remain visible after
+restart. See [dashboard and history](docs/DASHBOARD_AND_HISTORY.md).
+
 SGA is a read-only FastAPI service that analyzes SEO evidence explicitly
 supplied by the caller. The LangGraph main agent selects a configured Claude
 tier deterministically; the SEO agent requests schema-constrained JSON and
@@ -457,9 +466,72 @@ include selected model/tier, effort, bounded latency, token usage, estimated
 cost, retry count, schema-validation status, and end-to-end LangGraph duration.
 Prompts, page evidence, and secrets are not logged.
 
+### Supplied search performance evidence
+
+Shared-crawl audit requests and saved audit runs accept an optional
+`search_query_page_evidence` array (up to 100 rows). Each row supplies a
+`query`, `page_url`, `provider_name`, timezone-aware `observed_at` and an
+`evidence_status` of `provider_reported` or `independently_verified`.
+Optional metrics are `clicks`, `impressions` and `average_position`.
+SGA checks property access for each row. The keyword specialist receives rows
+for pages in its crawl batch, and the Markdown lists the supplied observations.
+Provide query-and-page data together. This input uses supplied evidence and
+does not authorize or fetch Search Console data.
+
+### Search Console URL Inspection
+
+Full-site audits that include Technical SEO can inspect a sample of audited
+URLs with the Search Console connection. Set
+`SGA_SEARCH_CONSOLE_INSPECTION_LIMIT` to control the sample size (default
+3, maximum 20, or 0 to disable). Canonical and indexability findings take
+precedence in the sample. To pin an exact Google property, set
+`SGA_SEARCH_CONSOLE_INSPECTION_PROPERTIES` to a JSON mapping such as
+`{"example.com":"sc-domain:example.com"}`. Otherwise, SGA chooses from the
+Google properties accessible to the configured token.
+
+SGA checks its own property assignment before requesting evidence. Inspection
+reads Google's indexed snapshot and preserves Google's last crawl time alongside
+SGA's crawl date. Quota or token failures leave unfinished URLs Not Assessed.
+
+#### Offline access and renewal
+
+Set `SGA_SEARCH_CONSOLE_GRANTS_FILE` in the private service environment to an
+absolute path outside the checkout, for example `/Users/me/.config/sga/grants.json`.
+Use the Google OAuth client that issued the grant. With the authorized work
+account, request offline consent for only
+`https://www.googleapis.com/auth/webmasters.readonly`. For a client registered
+with Google OAuth Playground, select your own OAuth credentials, offline access
+and consent, then exchange the authorization code. Enter the refresh token
+only at the local hidden prompt.
+
+```sh
+.venv/bin/python scripts/connect_search_console.py example.com sc-domain:example.com /private/path/client.json
+```
+
+The helper checks property access and atomically saves the client credentials
+and refresh token in an owner-only file. Reload the service after changing the
+environment path. Subsequent grant replacements are picked up on the next call.
+Repeat for each host and exact property. For multiple properties on one host,
+pin the inspection property using the mapping above. With a grant file configured,
+missing assignments fail closed. Without one, the legacy shared
+`SGA_SEARCH_CONSOLE_ACCESS_TOKEN` requires manual replacement and a reload.
+SGA caches renewed access tokens in memory and renews them before expiry or
+once on HTTP 401. Reconnect a revoked grant using the same helper.
+
 ## Tests and lint
 
-Run the offline test suite and Ruff:
+Run full SEO verification, including both live Claude tests:
+
+```sh
+uv run --locked --no-sync python scripts/verify_seo.py
+```
+
+This command requires a configured Anthropic API key and may incur API charges.
+It runs the offline suite, then runs each live test with its own explicit
+selection. Verification fails if either live test is skipped. Pass `--live-only`
+to run just the two live tests.
+
+For offline development, run the test suite and Ruff:
 
 ```sh
 uv run --locked --no-sync pytest -q
@@ -521,6 +593,11 @@ uv run uvicorn sga.main:app --host 127.0.0.1 --port 8000 --workers 1
 - Claude latency and costs depend on the provider, selected model, request
   size, and current pricing. Cost values are estimates, not guarantees.
 
-M5 keyword, semantic-entity, and topic intelligence is implemented. M6 has not
-been started; this migration does not authorize or implement it.
+M5 keyword/topic intelligence and M6 advanced-content intelligence are
+implemented to their documented scopes. The integrated local workflow covers
+six deterministic crawl-based modules. All ten specialists are listed in the dashboard,
+with supplied-evidence runs for competitor, backlink and performance analysis.
+Advanced keyword research uses the protected local Lima/Linux worker on this Mac;
+see [Mac keyword research](docs/KEYWORD_RESEARCH_MAC_DEPLOYMENT.md). A browser dashboard and durable audit history are
+available; full all-module orchestration remains pending.
 # SGA

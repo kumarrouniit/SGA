@@ -825,7 +825,7 @@ def test_cross_property_and_tampered_m5_page_references_are_rejected() -> None:
         }
     )
     request = _v2_request(audit_references=[audit_ref], trusted=[source_ref])
-    with pytest.raises(ValueError, match="authorized HTTPS policy"):
+    with pytest.raises(ValueError, match="another property"):
         adapt_keyword_research_v2(request, m5=tampered_audit)
 
 

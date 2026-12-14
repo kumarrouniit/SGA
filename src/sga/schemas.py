@@ -5,6 +5,7 @@ from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
+    PrivateAttr,
     field_validator,
     model_validator,
 )
@@ -99,6 +100,7 @@ class SeoAnalysis(StrictModel):
 
 
 class SeoAnalysisResponse(SeoAnalysis):
+    _claim_diagnostics: list[dict] = PrivateAttr(default_factory=list)
     url: AnyHttpUrl
     evidence: SeoEvidence
 

@@ -8,7 +8,7 @@ from datetime import UTC, datetime
 from urllib.parse import urlsplit, urlunsplit
 
 from sga.crawler.schemas import CrawlResponse, LinkEvidence, PageEvidence
-from sga.crawler.urls import ALLOWED_HOSTS
+from sga.crawler.urls import active_hosts
 from sga.link_audit.schemas import (
     AnchorClass,
     AnchorClassification,
@@ -392,7 +392,7 @@ def _normalize_url(value: str) -> str | None:
 
 def _is_allowed_internal_url(value: str) -> bool:
     try:
-        return urlsplit(value).hostname in ALLOWED_HOSTS
+        return urlsplit(value).hostname in active_hosts()
     except ValueError:
         return False
 

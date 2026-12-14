@@ -224,6 +224,25 @@ def test_migration_upgrade_seed_and_safe_downgrade_refusal(
                     logged_in = await service.login(
                         "first-admin", "correct-horse-battery-12"
                     )
+                    # An idle identity bucket must survive pruning even when
+                    # its new timestamp has not been flushed to PostgreSQL yet.
+                    from datetime import UTC, datetime, timedelta
+
+                    from sqlalchemy import update
+
+                    stale_time = datetime.now(UTC) - timedelta(days=2)
+                    async with database.transaction() as db:
+                        await db.execute(
+                            update(LoginRateLimit)
+                            .where(
+                                LoginRateLimit.bucket_key == digest_token("first-admin")
+                            )
+                            .values(updated_at=stale_time, window_started_at=stale_time)
+                        )
+                    stale_login = await service.login(
+                        "first-admin", "correct-horse-battery-12"
+                    )
+                    await service.logout(stale_login.principal)
                     principal = await service.authenticate(logged_in.session_token)
                     assert isinstance(principal, AuthenticatedAccount)
                     assert principal.account.account_id == admin_id
@@ -295,7 +314,162 @@ def test_migration_upgrade_seed_and_safe_downgrade_refusal(
                     assert operator["roles"] == ["operator"]
                     assert len(await service.list_accounts(principal, 10, 0)) == 2
                     operator_id = operator["account_id"]
+                    # Exercise the real authorization dependency against committed
+                    # PostgreSQL state, without route-test dependency overrides.
+                    from types import SimpleNamespace
+
+                    from fastapi import HTTPException
+                    from starlette.requests import Request
+
+                    from sga.auth.property_access import require_property_assignment
+
+                    request = Request(
+                        {
+                            "type": "http",
+                            "method": "POST",
+                            "scheme": "https",
+                            "path": "/api/v1/seo/analyze",
+                            "headers": [],
+                            "server": ("localhost", 8000),
+                            "app": SimpleNamespace(
+                                state=SimpleNamespace(
+                                    database=database, auth_service=service
+                                )
+                            ),
+                        }
+                    )
+                    request.state.authenticated_account = principal
+                    await require_property_assignment(
+                        request, ["https://provision-test.example/page"]
+                    )
+                    from datetime import date
+
+                    from fastapi import Response
+
+                    from sga.database.models import PropertyHost
+                    from sga.search_console_history import (
+                        DailySearchImport,
+                        audit_search_history,
+                        import_history,
+                        read_history,
+                    )
+
+                    async with database.transaction() as session:
+                        history_property = await session.scalar(
+                            select(PropertyHost.property_id).where(
+                                PropertyHost.hostname == "provision-test.example"
+                            )
+                        )
+                    day = date(2026, 11, 1)
+                    payload = DailySearchImport.model_validate(
+                        {
+                            "rows": [
+                                {
+                                    "day": day,
+                                    "page_url": "https://provision-test.example/page",
+                                    "query": "tree care",
+                                    "clicks": 2,
+                                    "impressions": 10,
+                                    "average_position": 4,
+                                }
+                            ]
+                        }
+                    )
+                    await import_history(history_property, payload, request, Response())
+                    payload.rows[0].clicks = 3
+                    await import_history(history_property, payload, request, Response())
+                    history = await read_history(
+                        history_property, day, day, request, Response(), 100, 0
+                    )
+                    assert len(history["rows"]) == 1
+                    assert history["rows"][0]["clicks"] == 3
+                    snapshot = await audit_search_history(
+                        request, "https://provision-test.example/"
+                    )
+                    assert snapshot["end_date"] == "2026-11-01"
+                    assert snapshot["rows"][0]["clicks"] == 3
+                    from sga.markdown_report import render_markdown
+
+                    markdown = render_markdown(
+                        {"report": {"search_console_history": snapshot}}
+                    )
+                    assert "## Saved Search Console history" in markdown
+                    assert "tree care" in markdown
+
+                    excluded = await read_history(
+                        history_property,
+                        date(2026, 11, 2),
+                        date(2026, 11, 2),
+                        request,
+                        Response(),
+                        100,
+                        0,
+                    )
+                    assert excluded["rows"] == []
+                    initial_operator_login = await service.login(
+                        "seo-operator", "correct-horse-operator-12"
+                    )
+                    request.state.authenticated_account = (
+                        initial_operator_login.principal
+                    )
+                    with pytest.raises(HTTPException) as unassigned:
+                        await require_property_assignment(
+                            request, ["https://provision-test.example/page"]
+                        )
+                    assert unassigned.value.status_code == 403
+                    with pytest.raises(HTTPException) as foreign_history:
+                        await read_history(
+                            history_property, day, day, request, Response(), 100, 0
+                        )
+                    assert foreign_history.value.status_code == 404
+                    request.state.authenticated_account = principal
+                    with pytest.raises(HTTPException) as unregistered:
+                        await require_property_assignment(
+                            request, ["https://unregistered.example/"]
+                        )
+                    assert unregistered.value.status_code == 403
+                    assert (
+                        await service.revoke_property(
+                            principal, "provision-test.example"
+                        )
+                        == "succeeded"
+                    )
+                    with pytest.raises(HTTPException) as revoked:
+                        await require_property_assignment(
+                            request, ["https://provision-test.example/page"]
+                        )
+                    assert revoked.value.status_code == 403
+                    assert (
+                        await service.revoke_property(
+                            principal, "provision-test.example"
+                        )
+                        == "already_revoked"
+                    )
+                    async with database.transaction() as db:
+                        revoked_assignment = await db.scalar(
+                            select(AccountPropertyAssignment).where(
+                                AccountPropertyAssignment.property_id
+                                == provisioned_property_id
+                            )
+                        )
+                        assert revoked_assignment.state == "revoked"
+                        assert revoked_assignment.revoked_at is not None
+                        assert revoked_assignment.revoked_by_account_id == admin_id
+                        outcomes = (
+                            await db.scalars(
+                                select(SecurityAuditEvent.outcome).where(
+                                    SecurityAuditEvent.property_id
+                                    == provisioned_property_id,
+                                    SecurityAuditEvent.event_type == "property_revoked",
+                                )
+                            )
+                        ).all()
+                        assert sorted(outcomes) == ["already_revoked", "succeeded"]
                     await service.initiate_password_reset(principal, operator_id)
+                    with pytest.raises(AuthenticationRejected):
+                        await service.authenticate(initial_operator_login.session_token)
+                    with pytest.raises(AuthenticationRejected):
+                        await service.login("seo-operator", "correct-horse-operator-12")
                     await service.set_password_from_cli(
                         "seo-operator", "replacement-password-12"
                     )
@@ -303,6 +477,8 @@ def test_migration_upgrade_seed_and_safe_downgrade_refusal(
                         "seo-operator", "replacement-password-12"
                     )
                     assert operator_login.principal.roles == ("operator",)
+                    with pytest.raises(AuthenticationRejected):
+                        await service.authenticate(initial_operator_login.session_token)
                     with pytest.raises(
                         AuthConflict, match="last enabled administrator"
                     ):

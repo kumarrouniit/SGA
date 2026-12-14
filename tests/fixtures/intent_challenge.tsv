@@ -1,0 +1,13 @@
+industry	lang	intent	query
+shop	en	informational	how to return a defective order
+blog	en	informational	book binding tutorial
+saas	en	informational	why did my free trial end
+shop	es	informational	cómo cancelar un pedido
+marketplace	en	commercial	which phone should I buy
+local	en	local	late night dentist in Bristol
+service	fr	local	plombier à Lyon
+saas	en	navigational	Northwind customer dashboard
+blog	en	unknown	book
+service	en	unknown	support
+marketplace	en	transactional	get a taxi now
+shop	de	transactional	Laufschuhe jetzt kaufen

@@ -58,6 +58,18 @@ class _FakeManager:
     def probe(self) -> None:
         return
 
+    def prepare(self, input_path, output_path):
+        from sga.keyword_research_v2.topic_intelligence_worker import _worker_command
+
+        return _worker_command(input_path, output_path)
+
+    def read_response(self, output_path):
+        from sga.keyword_research_v2.topic_intelligence_worker import (
+            _read_worker_response,
+        )
+
+        return _read_worker_response(output_path)
+
     def start(self, unit, command) -> None:
         if self.start_error is not None:
             raise self.start_error

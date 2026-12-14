@@ -1,0 +1,1103 @@
+{
+  "run_id": "458d4e93-ecd6-4878-bb17-4ff765e71752",
+  "requested_url": "https://guavatrees.com/",
+  "status": "partial",
+  "created_at": "2026-11-04T18:45:42.612344+05:30",
+  "finished_at": "2026-11-04T18:48:26.642455+05:30",
+  "error": null,
+  "checks": {
+    "full_site_mode": true,
+    "six_crawl_specialists_cover_all_responses": true,
+    "all_four_markets_requested": true,
+    "competitors_returned_in_all_markets": false,
+    "backlink_check_completed": true,
+    "markdown_has_four_country_breakdown": true
+  },
+  "profile": {
+    "version": "2",
+    "website_type": "service_business",
+    "confidence": "high",
+    "selection_basis": "homepage_signals_supported_by_crawl",
+    "secondary_types": [
+      "ecommerce",
+      "saas"
+    ],
+    "evidence": [
+      {
+        "url": "https://guavatrees.com/",
+        "signal": "Service / case-study pages",
+        "observed": "/services/"
+      },
+      {
+        "url": "https://guavatrees.com/",
+        "signal": "Service / enquiry language",
+        "observed": "software development"
+      },
+      {
+        "url": "https://guavatrees.com/services/",
+        "signal": "Service markup",
+        "observed": "Service"
+      }
+    ],
+    "candidate_signals": [
+      {
+        "website_type": "ecommerce",
+        "signal_families": 3,
+        "homepage_signal_families": 1
+      },
+      {
+        "website_type": "service_business",
+        "signal_families": 3,
+        "homepage_signal_families": 2
+      },
+      {
+        "website_type": "saas",
+        "signal_families": 2,
+        "homepage_signal_families": 1
+      },
+      {
+        "website_type": "documentation",
+        "signal_families": 1,
+        "homepage_signal_families": 0
+      },
+      {
+        "website_type": "nonprofit",
+        "signal_families": 1,
+        "homepage_signal_families": 0
+      },
+      {
+        "website_type": "publisher",
+        "signal_families": 1,
+        "homepage_signal_families": 0
+      }
+    ],
+    "assumed_goal": "Relevant service enquiries",
+    "priority_paths": [
+      "services",
+      "solutions",
+      "case-studies",
+      "contact"
+    ],
+    "recommended_focus": [
+      "Service-page intent and internal links",
+      "Verifiable case studies, claims and trust evidence",
+      "Contact / enquiry paths and measurement readiness"
+    ],
+    "limitations": [
+      "Type and goal are inferred from collected public content, not confirmed business objectives.",
+      "Mixed-purpose and JavaScript-only websites may need owner review. These focus areas are not proof that a check succeeded.",
+      "Purchases, form submissions, rankings and conversions are not tested or inferred."
+    ]
+  },
+  "pages_collected": 203,
+  "coverage": [
+    {
+      "module": "technical",
+      "name": "Technical SEO",
+      "status": "completed",
+      "page_responses_checked": 203,
+      "successful_batches": 21,
+      "failed_batches": 0,
+      "reason": ""
+    },
+    {
+      "module": "onpage",
+      "name": "On-page",
+      "status": "completed",
+      "page_responses_checked": 203,
+      "successful_batches": 21,
+      "failed_batches": 0,
+      "reason": ""
+    },
+    {
+      "module": "links",
+      "name": "Internal links",
+      "status": "completed",
+      "page_responses_checked": 203,
+      "successful_batches": 21,
+      "failed_batches": 0,
+      "reason": ""
+    },
+    {
+      "module": "keywords",
+      "name": "Keywords",
+      "status": "completed",
+      "page_responses_checked": 203,
+      "successful_batches": 21,
+      "failed_batches": 0,
+      "reason": ""
+    },
+    {
+      "module": "content",
+      "name": "Advanced content",
+      "status": "completed",
+      "page_responses_checked": 203,
+      "successful_batches": 21,
+      "failed_batches": 0,
+      "reason": ""
+    },
+    {
+      "module": "structured",
+      "name": "Structured data",
+      "status": "completed",
+      "page_responses_checked": 203,
+      "successful_batches": 21,
+      "failed_batches": 0,
+      "reason": ""
+    },
+    {
+      "module": "research",
+      "name": "Advanced keyword research",
+      "status": "completed",
+      "page_responses_checked": 203,
+      "successful_batches": 21,
+      "failed_batches": 0,
+      "reason": ""
+    },
+    {
+      "module": "performance",
+      "name": "Performance",
+      "status": "completed",
+      "page_responses_checked": 1,
+      "successful_batches": 1,
+      "failed_batches": 0,
+      "reason": ""
+    },
+    {
+      "module": "competitors",
+      "name": "Competitors",
+      "status": "unavailable",
+      "page_responses_checked": null,
+      "successful_batches": 0,
+      "failed_batches": 1,
+      "reason": "4 of 4 search markets could not complete; inspect failed_markets for reasons."
+    },
+    {
+      "module": "backlinks",
+      "name": "Backlinks",
+      "status": "completed",
+      "page_responses_checked": null,
+      "successful_batches": 1,
+      "failed_batches": 0,
+      "reason": ""
+    }
+  ],
+  "global_comparisons": {
+    "pages_compared": 196,
+    "input_page_responses": 203,
+    "duplicate_successful_responses": 6,
+    "non_successful_responses": 1
+  },
+  "source_status": {
+    "research": {
+      "status": "completed",
+      "source": "SGA crawl \u2192 keyword/content specialists \u2192 protected Linux worker",
+      "completed_batches": 21,
+      "failed_batches": 0,
+      "failed_batch_details": []
+    },
+    "performance": {
+      "status": "completed",
+      "source": "Local Lighthouse mobile measurement",
+      "scope": "requested URL, mobile",
+      "measured_pages": 1
+    },
+    "backlinks": {
+      "status": "completed",
+      "source": "DataForSEO API",
+      "provider_records": 100,
+      "excluded_out_of_property_records": 38,
+      "accepted_records": 62,
+      "scope": "up to 3 competitor homepages / up to 100 referring-domain backlink observations; provider coverage is not exhaustive"
+    },
+    "competitors": {
+      "status": "unavailable",
+      "source": "DataForSEO API",
+      "requested_markets": [
+        2840,
+        2356,
+        2784,
+        2682
+      ],
+      "completed_markets": [],
+      "failed_markets": [
+        {
+          "location_code": 2840,
+          "reason": "Market evidence could not be collected or validated.",
+          "homepage_collection": {
+            "comparison_mode": "business_service_pages",
+            "search_query": "custom software development company United States",
+            "location_code": 2840,
+            "first_party_service_urls": [
+              "https://guavatrees.com/services/custom-software-development/"
+            ],
+            "first_party_services": [
+              "custom software development",
+              "software development",
+              "enterprise application development",
+              "mobile application development",
+              "API development"
+            ],
+            "first_party_audiences": [
+              "businesses",
+              "enterprises",
+              "startups",
+              "companies",
+              "business",
+              "enterprise",
+              "startup"
+            ],
+            "qualified_businesses": [
+              {
+                "candidate_id": "business-081381e98301d437",
+                "name": "lengreo.com",
+                "profile": {
+                  "services": [
+                    "software development"
+                  ],
+                  "audiences": [
+                    "businesses",
+                    "companies",
+                    "business",
+                    "enterprise"
+                  ],
+                  "markets": [
+                    "United States",
+                    "USA"
+                  ],
+                  "business_type": "service_provider",
+                  "evidence_ids": [
+                    "business-3c3fba0aec2d7de5",
+                    "business-44f499e41d6f9f0d",
+                    "business-4e6808c24ddc5356"
+                  ],
+                  "conflicting_claims": []
+                },
+                "facts": [
+                  {
+                    "attribute": "software development",
+                    "url": "https://lengreo.com/",
+                    "evidence_id": "business-3c3fba0aec2d7de5",
+                    "observed_at": "2026-11-04T13:16:23.454288+00:00",
+                    "excerpt": "ices Industries Company YOUR COMPLETE MARKETING & TECH PARTNER Targets we\u2019ve achieved: Increased US Software Development Company's annually acquired clients by 400% * Generated 50+ business opportunities for UK Architecture & Design Services Provider * Reduced cost per "
+                  },
+                  {
+                    "attribute": "businesses",
+                    "url": "https://lengreo.com/",
+                    "evidence_id": "business-3c3fba0aec2d7de5",
+                    "observed_at": "2026-11-04T13:16:23.454288+00:00",
+                    "excerpt": "more productive Focusing on generating qualified leads and optimizing strategies, we help ambitious businesses reach their goals Marketing strategies tailored to your unique strengths Integration into your team and taking leadership of your digital marketing T"
+                  },
+                  {
+                    "attribute": "companies",
+                    "url": "https://lengreo.com/paid-advertising-for-software-development-companies/",
+                    "evidence_id": "business-44f499e41d6f9f0d",
+                    "observed_at": "2026-11-04T13:16:36.115497+00:00",
+                    "excerpt": "Paid Ads for Software Companies \u2014 Drive Leads & ROI Paid Advertising for Soft Dev Companies Turning High-Intent Traffic Into High-Value Clients Proven Results for SoftDev Firms Our "
+                  },
+                  {
+                    "attribute": "business",
+                    "url": "https://lengreo.com/",
+                    "evidence_id": "business-3c3fba0aec2d7de5",
+                    "observed_at": "2026-11-04T13:16:23.454288+00:00",
+                    "excerpt": "eved: Increased US Software Development Company's annually acquired clients by 400% * Generated 50+ business opportunities for UK Architecture & Design Services Provider * Reduced cost per lead by over 6X for Dutch Event Technology Company * Reached out to 1"
+                  },
+                  {
+                    "attribute": "enterprise",
+                    "url": "https://lengreo.com/paid-advertising-for-software-development-companies/",
+                    "evidence_id": "business-44f499e41d6f9f0d",
+                    "observed_at": "2026-11-04T13:16:36.115497+00:00",
+                    "excerpt": "aigns. Every software company gets a custom advertising blueprint designed around technical buyers, enterprise sales cycles, and scalable growth that matches your development capacity. Discovery & Strategy \u2192 Precision market mapping. ICP breakdown. Competitor "
+                  },
+                  {
+                    "attribute": "United States",
+                    "url": "https://lengreo.com/paid-advertising-for-software-development-companies/",
+                    "evidence_id": "business-44f499e41d6f9f0d",
+                    "observed_at": "2026-11-04T13:16:36.115497+00:00",
+                    "excerpt": "here to double down. Ready to Scale with Paid Ads? Let\u2019s talk PAST PROJECTS WE\u2019RE PROUD TO SHOW OFF United States 11-50 Software Development view full case CXDOJO Lead Generation Business Development How Software Development Company increased acquired clients by "
+                  },
+                  {
+                    "attribute": "USA",
+                    "url": "https://lengreo.com/",
+                    "evidence_id": "business-3c3fba0aec2d7de5",
+                    "observed_at": "2026-11-04T13:16:23.454288+00:00",
+                    "excerpt": " buyers and providers 9 months from idea to launched platform 3 roles Admins, providers, and buyers USA Tobacco view full case Windy City Cigars SEO AI SEO CRO How Strategic SEO Helped a Premium Tobacco Store Increase Organic Revenue by 27% and much mor"
+                  }
+                ],
+                "service_pages": [
+                  {
+                    "url": "https://lengreo.com/paid-advertising-for-software-development-companies/",
+                    "title": "Paid Ads for Software Companies \u2014 Drive Leads & ROI",
+                    "observed_at": "2026-11-04T13:16:36.115497+00:00",
+                    "evidence_id": "business-44f499e41d6f9f0d"
+                  },
+                  {
+                    "url": "https://lengreo.com/software-development-marketing-strategy-consulting-services/",
+                    "title": "Software Development Digital Marketing | Drive Leads & ROI",
+                    "observed_at": "2026-11-04T13:16:48.529020+00:00",
+                    "evidence_id": "business-4e6808c24ddc5356"
+                  }
+                ],
+                "qualification_basis": "Observed service offering, shared customer terms, and explicit market mention or operating presence. Website claims are not independently verified."
+              }
+            ],
+            "rejected_candidates": [
+              {
+                "domain": "revenuebase.ai",
+                "reason": "Homepage unavailable under public DNS, robots, TLS and response requirements."
+              },
+              {
+                "domain": "a3logics.com",
+                "reason": "Homepage unavailable under public DNS, robots, TLS and response requirements."
+              },
+              {
+                "domain": "ohhmybrand.com",
+                "reason": "Homepage unavailable under public DNS, robots, TLS and response requirements."
+              },
+              {
+                "domain": "whatech.com",
+                "reason": "Homepage unavailable under public DNS, robots, TLS and response requirements."
+              },
+              {
+                "domain": "nrtechstudio.com",
+                "reason": "Homepage unavailable under public DNS, robots, TLS and response requirements."
+              }
+            ],
+            "stage": "request_validation",
+            "serp_results": [
+              {
+                "type": "ai_overview",
+                "domain": null,
+                "url": null,
+                "breadcrumb": null
+              },
+              {
+                "type": "organic",
+                "domain": "google.com",
+                "url": "https://google.com/goto?url=CAESnwEB6zswFXo8KQKiIUVJNUxlVdkX583sxfLZ51SSagjga_PqCxnHEsH5FA34qBDsFMWuIA0SouoR5ZyqrUGZOfESjsnIZivpZNA_fCt3WiV2Q1VkWOp-hfk0x3uFBGLh0Qx-nCHA1PLtynlZIKeKFzrIy_hSMtMYOebmzFOEWElFwE8LQxZ6SuuKo11wtYSTIpD5-tYihWnfaonFp1Q1Xhc",
+                "breadcrumb": "https://revenuebase.ai \u203a ... \u203a United States"
+              },
+              {
+                "type": "local_pack",
+                "domain": "google.com",
+                "url": "https://google.com/goto?url=CAESmwEB6zswFcW2cc9XvftqvI9Rd7aIXSSYXN4aDH72gDZ_jhoFKMVTnA_ZgXFjKGzmtOS0uxI8tP2y6CZ-wLxoJeF8ciukQe6yyBs2YHtd8vlUlDR9lPlEuLpiEi7yqd2ejW-uS1tb8EHve-AySR5LuSKT2_y59hutXX6Q4SeHJeaaN2qkZ3myMnmkmcffxyHjN2gX48O1BAdPkHrPZA",
+                "breadcrumb": null
+              },
+              {
+                "type": "local_pack",
+                "domain": "google.com",
+                "url": "https://google.com/goto?url=CAESXwHrOzAV6CGgDbj6KukahDRXRWXF3pU9nVL9HUFPd65P2JzVvtqc9i0dJG8osJF5nTdaXANWvpqm9ncbjm2yyJusfbQ5r2AYR3KSk5pCW-JQgO-Wg5StBUxEyv1Rho7T",
+                "breadcrumb": null
+              },
+              {
+                "type": "local_pack",
+                "domain": "google.com",
+                "url": "https://google.com/goto?url=CAESUQHrOzAVcPk4xKAysiso-BYEXIfXHF7jIXNrh64LxMtt91CpVB2usXqUw4QI--MT3NnQ1Zkq5Ho5k-tabfMjSa_pCRLnEC1466fVdUrATSAPkQ",
+                "breadcrumb": null
+              },
+              {
+                "type": "organic",
+                "domain": "google.com",
+                "url": "https://google.com/goto?url=CAESpQEB6zswFYMZVEVmMv1A8wMNP8juSB7DTWJudUz2QbtnfBawA06io1ZF9vWRGhfgD8chKCwTanpomh09Wvt_cm7kmP3GbmHdhuc4A1OAKmx7XKleA67MG40hdgqM75nwcAJo9CHf_azhhhKSBQD5SrgI08ktEi7SY5pjHlthv6DiDxFzFz1RP88TxfpO5l66q0Hu-Lm65O5jtKra0FAeFyCTnnuQYUY",
+                "breadcrumb": "10+ reactions  \u00b7  2 months ago"
+              },
+              {
+                "type": "organic",
+                "domain": "google.com",
+                "url": "https://google.com/goto?url=CAEShQEB6zswFf4XLNwuq5tUvoi-43Cg6aQrMhlrT_SeDbCujDx9JloHG8zZumPPxHUFXJDhLwVpmhtE3Wqq31mv7lY1R51Hh3bIZzbuDNj6LT-UZFDsbqYqPYyMczy0sBklZUNvUBsh0FoNcyYDdAzDFIAw3BHkZNJhJMWycz8u3rvk8d8AIjmx",
+                "breadcrumb": "https://lengreo.com \u203a custom-software-development-solu..."
+              },
+              {
+                "type": "paid",
+                "domain": "www.avibeweb.com",
+                "url": "https://www.avibeweb.com/",
+                "breadcrumb": "http://www.avibeweb.com"
+              },
+              {
+                "type": "paid",
+                "domain": "google.com",
+                "url": "https://google.com/goto?url=CAESbQHrOzAVlkXF6UCKC2Ab7hC_B-983mLs4fDm7__-nzMzB0z1U7cAsnW8BUufnb9cOJQ9n1bDigI4uI927IEhcVVytHN9GhtR49I44EqKBpQF6RtaOnsWMv3ZHZZMnm-UCqQv1FMy-FwHLgeMwzg",
+                "breadcrumb": "https://www.slashdev.io \u203a software \u203a development"
+              },
+              {
+                "type": "organic",
+                "domain": "google.com",
+                "url": "https://google.com/goto?url=CAESjAEB6zswFYdSQq1LuLeTpA1CeT9xdehTN7OI1s3bN3eKvMH3Qe5PZ_S8bNsqXXK-XN7nvI_t6x5nYN-rYHpH2y5IUhHWinY_OTUInhq5SHCv5o9AJN_NSUTvP27iE6Gp-VpXgI5DR85SvMzDpqenqul-8JYoYKCdW3Ank_41rKUgax1Aw2DDSVZUuLGWyg",
+                "breadcrumb": "https://www.a3logics.com \u203a blog \u203a top-custom-software..."
+              },
+              {
+                "type": "organic",
+                "domain": "google.com",
+                "url": "https://google.com/goto?url=CAESrgEB6zswFQ-SnpmYL8EssrrBB6UamE0nS2H1IvTB9ZcciMvofdhaiiRaqWjroS-gAZPKfYZI_sKaSa1K8zxvSoFfPOhBXfytiLOLdv0EGc4mmuaw4p2ZVb3mKR2y0RfgqN6pBkdBNXQblZddYx58Cad_haJcvNLWgkfd6ABPgnurou5XSThiBMShz26-2Jf1psOjiLIMydhAkION18wrQ5mBqVpfQgNT8LlDRFwt6mY",
+                "breadcrumb": "https://www.ohhmybrand.com \u203a Blogs"
+              },
+              {
+                "type": "organic",
+                "domain": "lengreo.com",
+                "url": "https://lengreo.com/custom-software-development-outsourcing-companies-usa/",
+                "breadcrumb": "https://lengreo.com \u203a custom-software-development-outs..."
+              },
+              {
+                "type": "organic",
+                "domain": "google.com",
+                "url": "https://google.com/goto?url=CAESsAEB6zswFUUJ4hpM-jD4hcs8qLrhJ3Ci9CUV84WSL13Js2xe85CASegsHIa5da1Rdf9qnVFqoLa-EUY8yNqKpXOc17mwf0YnBzIdR645iqdUaASX9PknxIp4QXhY162YuP2w2FJUfDKaxqgbXtjfQAW0aCxvVN1jYBciQVlLECViWNGQBQzeSgny4kKCQ_27oUxF0eRKyJsVXLn5qeLMA_3aInCRitMRIEH2IFR3IF5elA",
+                "breadcrumb": "https://www.whatech.com \u203a ... \u203a Blog"
+              },
+              {
+                "type": "organic",
+                "domain": "google.com",
+                "url": "https://google.com/goto?url=CAESiQEB6zswFUlxK4tyxH2xN4QkhyfM67aIHWP_CfVPqEWisamEcjyuBMtKTlgCgm2PEp2jlkMskQlLDOb2tNqwByGLI8RB8sN6IBH5Hbng6hQ_M1cXWSl1k3RPHqjVSS2YpR54jcEZogG5v4Dv30nbjltMjyHghMPOR5i0K4TRLgbp9gvF5SDa6Y87Ug",
+                "breadcrumb": "https://www.a3logics.com \u203a blog \u203a top-custom-software..."
+              },
+              {
+                "type": "organic",
+                "domain": "google.com",
+                "url": "https://google.com/goto?url=CAEShAEB6zswFSbMeZsTjWs1_cLhGjuqzQ9IOO9uvTUPlMbxGXFsAIERIrmlvwoD26QHAlabhUlL6H4mNrLw8OyqsK6JWYTOfOF7HPV4MzeNBrbJjYhn1j2XTwdejF4vuGM_7IHiN5bbMMb905gvU0FOJKVoIr64MCEhDOgiqRcAX_A0F1mZuBY",
+                "breadcrumb": "https://nrtechstudio.com \u203a top-custom-software-develop..."
+              }
+            ]
+          },
+          "validation_fields": [
+            {
+              "loc": [],
+              "type": "value_error"
+            }
+          ],
+          "error_type": "ValidationError"
+        },
+        {
+          "location_code": 2356,
+          "reason": "Market evidence could not be collected or validated.",
+          "homepage_collection": {
+            "comparison_mode": "business_service_pages",
+            "search_query": "custom software development company India",
+            "location_code": 2356,
+            "first_party_service_urls": [
+              "https://guavatrees.com/services/custom-software-development/"
+            ],
+            "first_party_services": [
+              "custom software development",
+              "software development",
+              "enterprise application development",
+              "mobile application development",
+              "API development"
+            ],
+            "first_party_audiences": [
+              "businesses",
+              "enterprises",
+              "startups",
+              "companies",
+              "business",
+              "enterprise",
+              "startup"
+            ],
+            "qualified_businesses": [
+              {
+                "candidate_id": "business-c00984845bdf940f",
+                "name": "spacetotech.com",
+                "profile": {
+                  "services": [
+                    "custom software development",
+                    "software development"
+                  ],
+                  "audiences": [
+                    "businesses",
+                    "enterprises",
+                    "startups",
+                    "companies",
+                    "business",
+                    "enterprise",
+                    "startup"
+                  ],
+                  "markets": [
+                    "India"
+                  ],
+                  "business_type": "service_provider",
+                  "evidence_ids": [
+                    "business-5fde1c5f36dc4e05",
+                    "business-eefd549c851d69ad"
+                  ],
+                  "conflicting_claims": []
+                },
+                "facts": [
+                  {
+                    "attribute": "custom software development",
+                    "url": "https://spacetotech.com/",
+                    "evidence_id": "business-5fde1c5f36dc4e05",
+                    "observed_at": "2026-11-04T13:17:22.581737+00:00",
+                    "excerpt": " Direct Engineer Communication Transparent Scope & Pricing Software Development Services We Deliver Custom Software Development Mobile App Development Web Application Development UI/UX Design Cloud & DevOps QA & Testing AI Chatbot Development Welcome to the Future Industries W"
+                  },
+                  {
+                    "attribute": "software development",
+                    "url": "https://spacetotech.com/",
+                    "evidence_id": "business-5fde1c5f36dc4e05",
+                    "observed_at": "2026-11-04T13:17:22.581737+00:00",
+                    "excerpt": "Space To Tech - Leading Software & App Development Company in India SpaceToTech A Software Development CompanyThat Builds What Your Business Actually Needs Trusted by Businesses That Build the Future Who We Are and How We Actually Work Two-Week Develop"
+                  },
+                  {
+                    "attribute": "businesses",
+                    "url": "https://spacetotech.com/",
+                    "evidence_id": "business-5fde1c5f36dc4e05",
+                    "observed_at": "2026-11-04T13:17:22.581737+00:00",
+                    "excerpt": " SpaceToTech A Software Development CompanyThat Builds What Your Business Actually Needs Trusted by Businesses That Build the Future Who We Are and How We Actually Work Two-Week Development Sprints Direct Engineer Communication Transparent Scope & Pricing Soft"
+                  },
+                  {
+                    "attribute": "enterprises",
+                    "url": "https://spacetotech.com/",
+                    "evidence_id": "business-5fde1c5f36dc4e05",
+                    "observed_at": "2026-11-04T13:17:22.581737+00:00",
+                    "excerpt": "ech Solutions Smart City Solutions AUSTRALIA Building world-class digital products for startups and enterprises. Product Engineering Healthcare Solutions Enterprise Platforms INDIA Our technology hub delivering innovative and scalable engineering solutions. AI "
+                  },
+                  {
+                    "attribute": "startups",
+                    "url": "https://spacetotech.com/",
+                    "evidence_id": "business-5fde1c5f36dc4e05",
+                    "observed_at": "2026-11-04T13:17:22.581737+00:00",
+                    "excerpt": "ormation FinTech Solutions Smart City Solutions AUSTRALIA Building world-class digital products for startups and enterprises. Product Engineering Healthcare Solutions Enterprise Platforms INDIA Our technology hub delivering innovative and scalable engineerin"
+                  },
+                  {
+                    "attribute": "companies",
+                    "url": "https://spacetotech.com/",
+                    "evidence_id": "business-5fde1c5f36dc4e05",
+                    "observed_at": "2026-11-04T13:17:22.581737+00:00",
+                    "excerpt": "ization to help businesses automate and scale efficiently. As one of the Top Mobile App Development Companies , we deliver end-to-end digital solutions tailored to your business needs. Why should I choose Space To Tech for my app or web project? As a top-rate"
+                  },
+                  {
+                    "attribute": "business",
+                    "url": "https://spacetotech.com/",
+                    "evidence_id": "business-5fde1c5f36dc4e05",
+                    "observed_at": "2026-11-04T13:17:22.581737+00:00",
+                    "excerpt": " & App Development Company in India SpaceToTech A Software Development CompanyThat Builds What Your Business Actually Needs Trusted by Businesses That Build the Future Who We Are and How We Actually Work Two-Week Development Sprints Direct Engineer Communica"
+                  },
+                  {
+                    "attribute": "enterprise",
+                    "url": "https://spacetotech.com/",
+                    "evidence_id": "business-5fde1c5f36dc4e05",
+                    "observed_at": "2026-11-04T13:17:22.581737+00:00",
+                    "excerpt": "stries We Have Actually Delivered For Fintech Healthcare Logistics E-commerce Real Estate Education Enterprise Gaming Fitness Social AI Industries Our Technology Stack Core Stack Smart Solutions.For Every Industry. What Actually Makes Working With SpaceToTech "
+                  },
+                  {
+                    "attribute": "startup",
+                    "url": "https://spacetotech.com/",
+                    "evidence_id": "business-5fde1c5f36dc4e05",
+                    "observed_at": "2026-11-04T13:17:22.581737+00:00",
+                    "excerpt": "ut what your product needs to achieve commercially, not which framework we find easiest to staff. A startup validating an idea in eight weeks needs a fundamentally different architecture decision than a product company scaling a platform with 100 concurrent"
+                  },
+                  {
+                    "attribute": "India",
+                    "url": "https://spacetotech.com/",
+                    "evidence_id": "business-5fde1c5f36dc4e05",
+                    "observed_at": "2026-11-04T13:17:22.581737+00:00",
+                    "excerpt": "Space To Tech - Leading Software & App Development Company in India SpaceToTech A Software Development CompanyThat Builds What Your Business Actually Needs Trusted by Businesses That Build the Future Who We Are and Ho"
+                  }
+                ],
+                "service_pages": [
+                  {
+                    "url": "https://spacetotech.com/top-software-developers-in-india",
+                    "title": "Top Software Developers in India \u2013 Hire Skilled Experts",
+                    "observed_at": "2026-11-04T13:17:23.140972+00:00",
+                    "evidence_id": "business-eefd549c851d69ad"
+                  }
+                ],
+                "qualification_basis": "Observed service offering, shared customer terms, and explicit market mention or operating presence. Website claims are not independently verified."
+              }
+            ],
+            "rejected_candidates": [
+              {
+                "domain": "milleniance.com",
+                "reason": "Homepage unavailable under public DNS, robots, TLS and response requirements."
+              },
+              {
+                "domain": "esparkinfo.com",
+                "reason": "Homepage unavailable under public DNS, robots, TLS and response requirements."
+              },
+              {
+                "domain": "coderower.com",
+                "reason": "Homepage unavailable under public DNS, robots, TLS and response requirements."
+              },
+              {
+                "domain": "spec-india.com",
+                "reason": "Homepage unavailable under public DNS, robots, TLS and response requirements."
+              },
+              {
+                "domain": "metadesignsolutions.com",
+                "reason": "Insufficient cited service-page, customer, market or delivery evidence.",
+                "services_observed": [],
+                "audiences_observed": [
+                  "enterprises",
+                  "business",
+                  "enterprise",
+                  "startup"
+                ],
+                "markets_observed": [
+                  "India"
+                ]
+              },
+              {
+                "domain": "levitation.in",
+                "reason": "Homepage unavailable under public DNS, robots, TLS and response requirements."
+              },
+              {
+                "domain": "indiainternets.com",
+                "reason": "Homepage unavailable under public DNS, robots, TLS and response requirements."
+              }
+            ],
+            "stage": "request_validation",
+            "serp_results": [
+              {
+                "type": "organic",
+                "domain": "google.com",
+                "url": "https://google.com/goto?url=CAESeAHrOzAVc1lZo0i5WWxyWvIfGmkgDAzlIlMwDQUeergqBCQ15qyJmoTSEXNzNK0w9LpxVK2itbiXRa77Q5rBEkMjW8vgrnS7R0XmjYEVR2qrha9yT8xG50vm6X1EP7C320Oihsxa_44YjGc8lxTbenAyZcz6D8qd2A",
+                "breadcrumb": "https://milleniance.com \u203a Services"
+              },
+              {
+                "type": "local_pack",
+                "domain": "google.com",
+                "url": "https://google.com/goto?url=CAESUAHrOzAVgH6L9wENZ_-iBRmQW2hOyohX07NLrpnbGexkuFWNl7Gel_nB_N1cEy4Ba3F3Nzfc2hlPFuDiH5O3idFWk3W38JvvJHQu-nz5cxdb",
+                "breadcrumb": null
+              },
+              {
+                "type": "local_pack",
+                "domain": null,
+                "url": null,
+                "breadcrumb": null
+              },
+              {
+                "type": "local_pack",
+                "domain": "www.jain.software",
+                "url": "https://www.jain.software/",
+                "breadcrumb": null
+              },
+              {
+                "type": "organic",
+                "domain": "google.com",
+                "url": "https://google.com/goto?url=CAEShQEB6zswFa540084PXYo6P1DhaaRw3E2sOFZOtcitYzbaZp1dYmJdLcMvpkc3d_VLPM_EyZfwBrJb6ExH5GKfzerf6C6n9OwhmJcEHhpjkLtLBZNSWVGZ8LUUm8_Y-o6o3BHWVy30kEppx1B0bEuiTJJGkoRIkG7jkhG1f6THrI1FD8GM921",
+                "breadcrumb": "https://www.esparkinfo.com \u203a software-development \u203a i..."
+              },
+              {
+                "type": "organic",
+                "domain": "google.com",
+                "url": "https://google.com/goto?url=CAESiwEB6zswFR5vVaGBk5qpYJc_FPJiLEw_vrr-fjMWCTxq5gofORfebmmuDpByi6dNAyptV8v87MA2Ts_CA8Qm0UcYq_6usYKZXvhfp6FvHgFlI9M0Xvu4HnUxXuBSOGlGdwj0eePbuzMF1cRJNW2hzCebiN6S00RVSN68oxXdGdX33bmgVs_F_aHOQV5z",
+                "breadcrumb": "https://coderower.com \u203a blogs \u203a leading-custom-software..."
+              },
+              {
+                "type": "organic",
+                "domain": "www.spec-india.com",
+                "url": "https://www.spec-india.com/",
+                "breadcrumb": "https://www.spec-india.com"
+              },
+              {
+                "type": "organic",
+                "domain": "google.com",
+                "url": "https://google.com/goto?url=CAESqwEB6zswFZ6A_r6L_V5lKCWRDbbQ1vT0QXmTFcfHNN78oZMD25wWs_B7v5SBdHL5aEepBa9pxDrb7YQulLlbjxTVazcCTPhoxUsPjV15xIw1WMX5IW3z2fbn_qA88TQRnE5Sg9Xg9vGk-V9SvFKQGz0H3053lttzQSczERXAgF1ezznfdvovf-Jwxen2KadJvBOGy3Y370_N4Fm76I-tIypV7EYMlQbxTkLP0TA",
+                "breadcrumb": "https://metadesignsolutions.com \u203a blog \u203a best-custom-s..."
+              },
+              {
+                "type": "organic",
+                "domain": "google.com",
+                "url": "https://google.com/goto?url=CAESgwEB6zswFYboVuYBVewr1RJhFhFPkyKMt5PUA1FLXzGM-HSEc627ejM6zwGEYymsMi-EzWfiH79S6JCWLZ8mtD8iRQX_e_S47esRByPOlNR5Xa3M6jNgeHxWhBQv04qg57MsshDSUBVXXkqNk5PpRJ2BofibuJMZGNIAjDmf_XtGSSDv8w",
+                "breadcrumb": "https://levitation.in \u203a top-custom-software-development-c..."
+              },
+              {
+                "type": "organic",
+                "domain": "google.com",
+                "url": "https://google.com/goto?url=CAESrgEB6zswFXGp8pYS5bgP_XLDQyTVhU31-Ssbxy4FqkfP61HRZSKUmWrrL2lIb6vfhjr1i28Z5fXDZf0m7C0TAN2Uo9hYRNZTtuAniUM_V7fKmFlUjxNbGyeNt_5HS8h_kqpZRV2ryU_Ddj3j5H7IRv3Try4a154tq52x657OhLCtrARLBJtYQCR4-5Ft9hVV4DgO4FUVFiA8rgtzRCaiW0xL-ghF8KBOqtr_CLeMYrA",
+                "breadcrumb": "7 reactions  \u00b7  7 months ago"
+              },
+              {
+                "type": "organic",
+                "domain": "google.com",
+                "url": "https://google.com/goto?url=CAEShQEB6zswFTFV1rRkS0LJPh9ISp--4dph--R81gIzgXUWFCHzie_0W3yWM6kXdQKJqtfape1DNebVDFziy31HTHMY3RdCezXqn83duttnA1Jf3W2W2HYI7_9vL8fix2VAD0yuWd-N2uQck6qXkdRqF3M3ttccB3hnp69AP4-BbF3WL6zbQQu4",
+                "breadcrumb": "https://spacetotech.com \u203a top-custom-software-developm..."
+              },
+              {
+                "type": "organic",
+                "domain": "www.indiainternets.com",
+                "url": "https://www.indiainternets.com/web-development/custom-software-development-services.html",
+                "breadcrumb": "https://www.indiainternets.com \u203a Web Development"
+              },
+              {
+                "type": "organic",
+                "domain": "google.com",
+                "url": "https://google.com/goto?url=CAESpAEB6zswFT6z0lTPCAjNbM3QK6_y704l7EADCZQw39RAmoOGFJexS8YlpMHvioCEZmMqT70xOIrGMXP4l9lGj8BDqpZ8dz40anMUbgxJAUMW_8h9-W37R8J2x_5Knx_hzvSgN64zuQVmHh7D59QkxIXRahG0IFZN6eMde614jKBn8InNAFRvz-qEHeWRglVHnpkyTxGEGWm_la2uTEFJfZ8sFERK2Q",
+                "breadcrumb": "20+ comments  \u00b7  1 year ago"
+              },
+              {
+                "type": "related_searches",
+                "domain": null,
+                "url": null,
+                "breadcrumb": null
+              }
+            ]
+          },
+          "validation_fields": [
+            {
+              "loc": [],
+              "type": "value_error"
+            }
+          ],
+          "error_type": "ValidationError"
+        },
+        {
+          "location_code": 2784,
+          "reason": "Market evidence could not be collected or validated.",
+          "homepage_collection": {
+            "comparison_mode": "business_service_pages",
+            "search_query": "custom software development company United Arab Emirates",
+            "location_code": 2784,
+            "first_party_service_urls": [
+              "https://guavatrees.com/services/custom-software-development/"
+            ],
+            "first_party_services": [
+              "custom software development",
+              "software development",
+              "enterprise application development",
+              "mobile application development",
+              "API development"
+            ],
+            "first_party_audiences": [
+              "businesses",
+              "enterprises",
+              "startups",
+              "companies",
+              "business",
+              "enterprise",
+              "startup"
+            ],
+            "qualified_businesses": [
+              {
+                "candidate_id": "business-fe7a106477cfb714",
+                "name": "uae.mplussoft.com",
+                "profile": {
+                  "services": [
+                    "custom software development",
+                    "software development",
+                    "mobile application development"
+                  ],
+                  "audiences": [
+                    "businesses",
+                    "enterprises",
+                    "companies",
+                    "business",
+                    "enterprise",
+                    "startup"
+                  ],
+                  "markets": [
+                    "United Arab Emirates",
+                    "UAE",
+                    "Dubai"
+                  ],
+                  "business_type": "service_provider",
+                  "evidence_ids": [
+                    "business-329596ae700f8aea",
+                    "business-bd8227b13e92e905"
+                  ],
+                  "conflicting_claims": []
+                },
+                "facts": [
+                  {
+                    "attribute": "custom software development",
+                    "url": "https://uae.mplussoft.com/",
+                    "evidence_id": "business-329596ae700f8aea",
+                    "observed_at": "2026-11-04T13:18:01.241595+00:00",
+                    "excerpt": "nt Trends in 2025 and What to Expect in the Future of Mobile Apps Why Manufacturing Industries Need Custom Software Development Get In Touch Today BOOST your Business to the next level. Connect With Us Services Important Links Subscribe to Newsletter Countries which we served "
+                  },
+                  {
+                    "attribute": "software development",
+                    "url": "https://uae.mplussoft.com/",
+                    "evidence_id": "business-329596ae700f8aea",
+                    "observed_at": "2026-11-04T13:18:01.241595+00:00",
+                    "excerpt": "Software Development Company In Dubai, UAE | Mplussoft Innovative solutions built by passionate minds, together as one Digital solutions crafted with purpose, passion, an"
+                  },
+                  {
+                    "attribute": "mobile application development",
+                    "url": "https://uae.mplussoft.com/",
+                    "evidence_id": "business-329596ae700f8aea",
+                    "observed_at": "2026-11-04T13:18:01.241595+00:00",
+                    "excerpt": " +971 54 438 2101 Services Custom Software Development Custom ERP & CRM Development Web Development Mobile Application Development Machine Learning (ML) Artificial Intelligence (AI) IoT (Internet of Things) Mplus Digital Cloud Servers & Hostings IT Strategic Consulting Industries"
+                  },
+                  {
+                    "attribute": "businesses",
+                    "url": "https://uae.mplussoft.com/",
+                    "evidence_id": "business-329596ae700f8aea",
+                    "observed_at": "2026-11-04T13:18:01.241595+00:00",
+                    "excerpt": "ions built by passionate minds, together as one Read More Watch Video Customized Solutions for your businesses Digital solutions crafted with purpose, passion, and precision Read More Watch Video Transforming Ideas into Interactive Experiences Success begins w"
+                  },
+                  {
+                    "attribute": "enterprises",
+                    "url": "https://uae.mplussoft.com/custom-software-development-company",
+                    "evidence_id": "business-bd8227b13e92e905",
+                    "observed_at": "2026-11-04T13:18:02.374608+00:00",
+                    "excerpt": " for its reliability, efficiency, and long-term stability. Custom Development Did you know 40 % OFF Enterprises Globally Prefer Custom Development Over Branded ERP's Let's build something amazing together. INNOVATION STARTS WITH US Technology We Use Get In Touc"
+                  },
+                  {
+                    "attribute": "companies",
+                    "url": "https://uae.mplussoft.com/",
+                    "evidence_id": "business-329596ae700f8aea",
+                    "observed_at": "2026-11-04T13:18:01.241595+00:00",
+                    "excerpt": "ver 14+ years of experience, we take pride in being one of the fastest-growing software development companies, delivering high-performing, tailor-made solutions that drive innovation, improve operational efficiency, and reduce manual efforts. Our expert team "
+                  },
+                  {
+                    "attribute": "business",
+                    "url": "https://uae.mplussoft.com/",
+                    "evidence_id": "business-329596ae700f8aea",
+                    "observed_at": "2026-11-04T13:18:01.241595+00:00",
+                    "excerpt": "tive teams driving digital change through smart solutions Purpose-driven innovation that transforms business and user experience Where ideas grow, and innovation meets execution Inspired by challenges, driven to create real impact Teamwork fuels innovation a"
+                  },
+                  {
+                    "attribute": "enterprise",
+                    "url": "https://uae.mplussoft.com/",
+                    "evidence_id": "business-329596ae700f8aea",
+                    "observed_at": "2026-11-04T13:18:01.241595+00:00",
+                    "excerpt": "s Mplussoft is a responsive software development company in Dubai that offers strategic consulting, enterprise resource planning (ERP), custom development, website and portal development, digital marketing, mobile app development, server and hosting solutions,"
+                  },
+                  {
+                    "attribute": "startup",
+                    "url": "https://uae.mplussoft.com/",
+                    "evidence_id": "business-329596ae700f8aea",
+                    "observed_at": "2026-11-04T13:18:01.241595+00:00",
+                    "excerpt": "ient-centric approach, we build software that\u2019s modular, secure, and future-ready. Whether you're a startup or an established business, we deliver cost-effective solutions designed to maximise efficiency, accelerate growth, and give your brand a competitive"
+                  },
+                  {
+                    "attribute": "United Arab Emirates",
+                    "url": "https://uae.mplussoft.com/",
+                    "evidence_id": "business-329596ae700f8aea",
+                    "observed_at": "2026-11-04T13:18:01.241595+00:00",
+                    "excerpt": "Sri Lanka United Kingdom Global Office Building A1, Dubai Digital Park, Dubai Silicon Oasis, Dubai, United Arab Emirates Head Office 4014 & 4013, 4th Floor, Ganga Trueno Business Park, New Airport Road, Viman Nagar, Pune 411014 (MH), India Copyright \u00a9 2011-26 Mplussoft."
+                  },
+                  {
+                    "attribute": "UAE",
+                    "url": "https://uae.mplussoft.com/",
+                    "evidence_id": "business-329596ae700f8aea",
+                    "observed_at": "2026-11-04T13:18:01.241595+00:00",
+                    "excerpt": "Software Development Company In Dubai, UAE | Mplussoft Innovative solutions built by passionate minds, together as one Digital solutions crafted with purpose, passion, and precision Success be"
+                  },
+                  {
+                    "attribute": "Dubai",
+                    "url": "https://uae.mplussoft.com/",
+                    "evidence_id": "business-329596ae700f8aea",
+                    "observed_at": "2026-11-04T13:18:01.241595+00:00",
+                    "excerpt": "Software Development Company In Dubai, UAE | Mplussoft Innovative solutions built by passionate minds, together as one Digital solutions crafted with purpose, passion, and precision Succe"
+                  }
+                ],
+                "service_pages": [
+                  {
+                    "url": "https://uae.mplussoft.com/custom-software-development-company",
+                    "title": "Custom Software Development Company in Dubai, UAE | Mplussoft",
+                    "observed_at": "2026-11-04T13:18:02.374608+00:00",
+                    "evidence_id": "business-bd8227b13e92e905"
+                  }
+                ],
+                "qualification_basis": "Observed service offering, shared customer terms, and explicit market mention or operating presence. Website claims are not independently verified."
+              }
+            ],
+            "rejected_candidates": [
+              {
+                "domain": "vlinkinfo.com",
+                "reason": "Homepage unavailable under public DNS, robots, TLS and response requirements."
+              },
+              {
+                "domain": "lastingdynamics.com",
+                "reason": "Homepage unavailable under public DNS, robots, TLS and response requirements."
+              },
+              {
+                "domain": "competenza.ae",
+                "reason": "Homepage unavailable under public DNS, robots, TLS and response requirements."
+              },
+              {
+                "domain": "jumpgrowth.com",
+                "reason": "Insufficient cited service-page, customer, market or delivery evidence.",
+                "services_observed": [],
+                "audiences_observed": [
+                  "businesses",
+                  "companies",
+                  "business",
+                  "startup"
+                ],
+                "markets_observed": []
+              },
+              {
+                "domain": "empyrealinfotech.com",
+                "reason": "Homepage unavailable under public DNS, robots, TLS and response requirements."
+              },
+              {
+                "domain": "molecularcloud.org",
+                "reason": "Insufficient cited service-page, customer, market or delivery evidence.",
+                "services_observed": [
+                  "custom software development",
+                  "software development"
+                ],
+                "audiences_observed": [
+                  "businesses",
+                  "enterprises",
+                  "startups",
+                  "companies",
+                  "business",
+                  "enterprise",
+                  "startup"
+                ],
+                "markets_observed": [
+                  "UAE",
+                  "Dubai"
+                ]
+              }
+            ],
+            "stage": "request_validation",
+            "serp_results": [
+              {
+                "type": "local_pack",
+                "domain": "google.com",
+                "url": "https://google.com/goto?url=CAESTQHrOzAVGOHJ1GzRYT_FTOCG3xNSyEYg-v2Sdc8D3TywAETQ3KqcWdKb-MztjrfF7QU-NbZWf2C4H5a34vIsmr1bMrgd9pqHLBxOFM6C",
+                "breadcrumb": null
+              },
+              {
+                "type": "local_pack",
+                "domain": "google.com",
+                "url": "https://google.com/goto?url=CAEScQHrOzAVLJ_ohcpaHAdrBHcDTk0zlZ2Y6knxyhicJxggUkkGAr0yVkjaHePRjsSXmsqhorg7MIs7bBUswNwjd8G8uRRQqwUEkU0EjHLLl9lsFnRBnB2E_QeVwuCp302XMxySOyJsWJHjKWrbxY8LLIyE",
+                "breadcrumb": null
+              },
+              {
+                "type": "local_pack",
+                "domain": "google.com",
+                "url": "https://google.com/goto?url=CAESTwHrOzAVxIC7GbmhzblyAqDxMazaEZqun5wqpqQlhu-c0WoCZXBPLOlyU84qW9bt-st1xcC60aRoCtSuWfUX9VNFeK-HJJnQGSRcNcudrzQ",
+                "breadcrumb": null
+              },
+              {
+                "type": "organic",
+                "domain": "google.com",
+                "url": "https://google.com/goto?url=CAEShQEB6zswFVoVR1EaS-w16L9zsqI25emC1JfW9renMFoz8iW0omwvPAZ0GDnRZ-ntT3MeZ0jl5-P7-zqaXTUWUX6KB7sJ0diM7RGopKWgp1a9_-lLBfdOj2zM5anvS4Rd8nt4nKBxXr39hbtuNOIkIO36w2GS4zeoVOw6BZi8uVeNbsMdB-nD",
+                "breadcrumb": "https://vlinkinfo.com \u203a blog \u203a top-custom-software-dev..."
+              },
+              {
+                "type": "organic",
+                "domain": "www.lastingdynamics.com",
+                "url": "https://www.lastingdynamics.com/blog/custom-software-development-companies-abu-dhabi/",
+                "breadcrumb": "https://www.lastingdynamics.com \u203a Custom Software"
+              },
+              {
+                "type": "organic",
+                "domain": "google.com",
+                "url": "https://google.com/goto?url=CAEShgEB6zswFaZs7D2qkXg-J1EaWqqJMGDwkx2Y1jUCEVV2vMns0KPeCRMNcVQtQbDKPLDqlWJ5AOtu2TA9ywSgv6Hoo1hPzvt599e-ldl2SD14dm2HeqOWeoQYvUDNCFQyEG7275Wnc-xrMst6931OX0U1Fko7beqZcI9tDSAgqjHITfIzoB9wuA",
+                "breadcrumb": "https://competenza.ae \u203a Blogs"
+              },
+              {
+                "type": "organic",
+                "domain": "google.com",
+                "url": "https://google.com/goto?url=CAESmAEB6zswFa64BquehzUfv5-nox0Q058zlVidIqfYAukxpNsM_u1bGfO_yK0v1Xfh1pqD5AcuagdvVsXbLcB3cfpOxY_akckPOQxKBlTFSJA0KRHO5KJRWR2TyOx_p2X65D0iyA8zp3-sQRfu9wwxP7Cmb9yOHPE3f_cjWk1hnvkwGBKQjaLMxF07uwl_I-2YTdVKL4H89NpgCQ",
+                "breadcrumb": "2 reactions  \u00b7  1 month ago"
+              },
+              {
+                "type": "organic",
+                "domain": "google.com",
+                "url": "https://google.com/goto?url=CAESdAHrOzAVE_etPa48UE3K_bE8gRoxycjvIHt2zgXvAdto8H65yvJzR9hG59UouqmKAlsKHo_hucOell6nPpqwYRRlmNmxvQy8GYn3vYZzsGyGSTY0HuaAK5rKU2zdcwUJd1DbjKt66zz5Z5B_JPskgQSaDMhA",
+                "breadcrumb": "https://jumpgrowth.com \u203a uae \u203a custom-software-devel..."
+              },
+              {
+                "type": "organic",
+                "domain": "www.empyrealinfotech.com",
+                "url": "https://www.empyrealinfotech.com/blogs/top-custom-software-development-companies-dubai-2025",
+                "breadcrumb": "https://www.empyrealinfotech.com \u203a Blogs"
+              },
+              {
+                "type": "organic",
+                "domain": "www.molecularcloud.org",
+                "url": "https://www.molecularcloud.org/p/top-thirteen-custom-software-development-companies-in-uae-dubai",
+                "breadcrumb": "https://www.molecularcloud.org \u203a top-thirteen-custom-so..."
+              },
+              {
+                "type": "organic",
+                "domain": "google.com",
+                "url": "https://google.com/goto?url=CAESegHrOzAVSafDc0GOlDPkkzgxHo_f_xKT_3ZUoxkQegtJpC5vTcGquvQbIe_MROgCjVM009wiOjO7b2OyQsbUtAodjLI4PPKVFwDUEU9bX2hhslmlHvJ6uoyAIBMeTjFJ4Fm54CapsDzjk6jTjtZ1s1yqxY1HnoNoxipF",
+                "breadcrumb": "https://uae.mplussoft.com \u203a custom-software-developm..."
+              },
+              {
+                "type": "organic",
+                "domain": "google.com",
+                "url": "https://google.com/goto?url=CAESowEB6zswFUqmjJeGqV6WbSHPpzvepAPzc5Sss08F2ZyUmC-6Gp_ZehkuiVqBcZzTt-SSIqmZAp-4IebbtCfH9z_yT_Pxn2UkrrPqouzhf0jT1ktY6wvsyoDyh4JKloP_sWSwPxPoTSRk0gDBWDYyKxWykZsMDdaTAnsPBsn-WFjbs29ogtTP-padvgeduepLH2Pn345uBvFJnggQv6QFZQ1MYm_Y",
+                "breadcrumb": "10+ reactions  \u00b7  1 month ago"
+              },
+              {
+                "type": "paid",
+                "domain": "google.com",
+                "url": "https://google.com/goto?url=CAESdQHrOzAVWvojphSbJUwXNNY5EsM0aCHXuWgmRM0sI58KYFPwbWkX325YW2zaIwmcPoPjFdBIONGMmE571zQYrlH4YjO1-qYouLnnPHpyfXHgk8n-rGB1A_9Hrtl6myOxK7Ouafmnnoz5Jy0cs0wXXRGOxArN9g",
+                "breadcrumb": "https://www.3axissolutions.com"
+              },
+              {
+                "type": "paid",
+                "domain": "google.com",
+                "url": "https://google.com/goto?url=CAESdgHrOzAViqd7O5Fz_5Vfsu9VT_ZQpGP_JNwfG1qeDsSvaVW4f37YfDrJTyf_Wolv2xuQScNnfi7yrIP3vK8plwnaDy8wG-zdFVNxHYvLRDXss1KLff2P-QSJeQNZDdHZaGk5hINQV9pq2eC8GrKr3dGAM7ais80",
+                "breadcrumb": "https://www.infinum.com"
+              }
+            ]
+          },
+          "validation_fields": [
+            {
+              "loc": [],
+              "type": "value_error"
+            }
+          ],
+          "error_type": "ValidationError"
+        },
+        {
+          "location_code": 2682,
+          "reason": "DataForSEO rejected the task (provider status 40101). Check credentials, balance and endpoint access.",
+          "homepage_collection": {
+            "comparison_mode": "business_service_pages",
+            "search_query": "custom software development company Saudi Arabia",
+            "location_code": 2682,
+            "first_party_service_urls": [
+              "https://guavatrees.com/services/custom-software-development/"
+            ],
+            "first_party_services": [
+              "custom software development",
+              "software development",
+              "enterprise application development",
+              "mobile application development",
+              "API development"
+            ],
+            "first_party_audiences": [
+              "businesses",
+              "enterprises",
+              "startups",
+              "companies",
+              "business",
+              "enterprise",
+              "startup"
+            ],
+            "qualified_businesses": [],
+            "rejected_candidates": []
+          }
+        }
+      ],
+      "scope": "Evidence-qualified business service-page comparisons; English-language discovery.",
+      "reason": "4 of 4 search markets could not complete; inspect failed_markets for reasons."
+    }
+  },
+  "failures": [
+    {
+      "module": "competitors",
+      "status_code": 503,
+      "reason": "4 of 4 search markets could not complete; inspect failed_markets for reasons."
+    }
+  ],
+  "markdown_bytes": 107092,
+  "markdown_sha256": "d553327f3f14b9ea1e8ad904f09380f63a345cf2150391754104e1dac47f6af6",
+  "retry_context": {
+    "original_run_id": "4323d1a4-1f86-45a2-a09e-36224b41f1d9",
+    "source_run_id": "d27c1a28-e594-4502-b75f-c4c4479a2cdb",
+    "source_audit_created_at": "2026-11-04T13:25:45.643507+05:30",
+    "retry_started_at": "2026-11-04T13:15:42.633983+00:00",
+    "crawl_reused": true,
+    "research_reused_batches": 21,
+    "research_rerun_batches": [],
+    "performance_refreshed": false,
+    "providers_refreshed": true,
+    "provider_homepage_collected_at": "2026-11-04T13:15:42.633983+00:00",
+    "provider_modules_refreshed": [
+      "competitors"
+    ],
+    "backlinks_refreshed": false,
+    "business_competitors": false
+  },
+  "dashboard_url": "https://127.0.0.1:8000/#run=458d4e93-ecd6-4878-bb17-4ff765e71752"
+}

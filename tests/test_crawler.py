@@ -273,6 +273,39 @@ def test_specific_robots_disallow_overrides_broad_allow() -> None:
     assert result.failures[0].code == "robots_disallowed"
 
 
+@pytest.mark.parametrize(
+    "rules,path,blocked",
+    [
+        ("Disallow: /private/*", "private/file", True),
+        ("Disallow: /draft$", "draft", True),
+        ("Disallow: /draft$", "draft-copy", False),
+        ("Disallow: /*?preview=*$", "article?preview=yes", True),
+        ("Disallow: /private/*\nAllow: /private/public$", "private/public", False),
+        ("Disallow: /private/*\nAllow: /private/*", "private/file", False),
+        ("Disallow: /file%2A$", "file%2A", True),
+        ("Disallow: /file%2A$", "file-other", False),
+    ],
+)
+def test_robots_patterns_are_enforced_before_fetch(rules, path, blocked):
+    requested = []
+
+    def handler(request):
+        requested.append(request.url.path)
+        if request.url.path == "/robots.txt":
+            return response(request, content=("User-agent: *\n" + rules).encode())
+        return response(request)
+
+    crawler = WebsiteCrawler(
+        crawler_settings(), resolver=public_resolver, transport=mock_transport(handler)
+    )
+    result = asyncio.run(crawler.crawl(CrawlRequest(url=ROOT + path, max_pages=1)))
+    if blocked:
+        assert requested == ["/robots.txt"]
+        assert result.failures[0].code == "robots_disallowed"
+    else:
+        assert len(result.pages) == 1
+
+
 def test_robots_disallowed_page_does_not_trigger_sitemap_fetch() -> None:
     requested: list[str] = []
 
@@ -319,6 +352,39 @@ def test_robots_fetch_error_fails_closed() -> None:
     result = asyncio.run(crawler.crawl(CrawlRequest(url=ROOT, max_pages=1)))
     assert requested == ["/robots.txt"]
     assert result.failures[0].code == "robots_unavailable"
+    assert result.failures[0].http_status == 503
+
+
+@pytest.mark.parametrize("recover", [True, False])
+def test_robots_timeout_retries_once_and_fails_closed_if_unverified(recover: bool) -> None:
+    requested: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requested.append(request.url.path)
+        if request.url.path == "/robots.txt":
+            if len(requested) == 1 or not recover:
+                raise httpx.ReadTimeout("timed out reading robots.txt", request=request)
+            return response(request, content=ROBOTS)
+        return response(request)
+
+    result = asyncio.run(
+        WebsiteCrawler(
+            crawler_settings(),
+            resolver=public_resolver,
+            transport=mock_transport(handler),
+        ).crawl(CrawlRequest(url=ROOT, max_pages=1))
+    )
+
+    assert requested[:2] == ["/robots.txt", "/robots.txt"]
+    if recover:
+        assert requested[2:] == ["/"]
+        assert len(result.pages) == 1
+        assert not result.failures
+    else:
+        assert len(requested) == 2
+        assert not result.pages
+        assert result.failures[0].code == "robots_unavailable"
+        assert "ReadTimeout" in result.failures[0].message
 
 
 def test_malformed_robots_rules_fail_closed() -> None:
@@ -813,6 +879,27 @@ def test_oversized_content_is_rejected() -> None:
     assert result.pages == []
 
 
+def test_page_retry_recovers_one_timeout() -> None:
+    attempts = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal attempts
+        if request.url.path == "/robots.txt":
+            return response(request, content=ROBOTS)
+        attempts += 1
+        if attempts == 1:
+            raise httpx.ReadTimeout("timeout", request=request)
+        return response(request, content=b"<html><title>FAQ</title></html>")
+
+    crawler = WebsiteCrawler(
+        crawler_settings(), resolver=public_resolver, transport=mock_transport(handler)
+    )
+    result = asyncio.run(crawler.crawl(CrawlRequest(url=ROOT, max_pages=1)))
+    assert attempts == 2
+    assert len(result.pages) == 1
+    assert not result.failures
+
+
 def test_timeout_and_wrong_content_type_are_explicit() -> None:
     def timeout_handler(request: httpx.Request) -> httpx.Response:
         if request.url.path == "/robots.txt":
@@ -830,6 +917,8 @@ def test_timeout_and_wrong_content_type_are_explicit() -> None:
         ).crawl(CrawlRequest(url=ROOT, max_pages=1))
     )
     assert timed_out.failures[0].code == "timeout"
+    assert timed_out.request_count == 3  # robots.txt and two page attempts
+    assert not timed_out.pages
 
     def type_handler(request: httpx.Request) -> httpx.Response:
         if request.url.path == "/robots.txt":
@@ -920,3 +1009,38 @@ def test_crawl_api_works_without_calling_claude() -> None:
     assert result.status_code == 200
     assert result.json()["pages"][0]["main_text"] == "read-only"
     assert requested == ["/robots.txt", "/"]
+
+
+def test_indented_json_ld_preserves_raw_bytes_and_validates_provenance():
+    import hashlib
+
+    from pydantic import ValidationError
+
+    from sga.crawler.schemas import StructuredMarkupEvidence
+    from sga.crawler.service import FetchedPage
+
+    markup = '\n  {"@context":"https://schema.org","@type":"Organization"}\n'
+    fetched = FetchedPage(
+        requested_url=ROOT,
+        url=ROOT,
+        status=200,
+        headers=httpx.Headers({"content-type": "text/html"}),
+        body=(
+            '<html><head><script type="application/ld+json">'
+            + markup
+            + "</script></head><body><main>Software development services.</main></body></html>"
+        ).encode(),
+        redirects=[],
+    )
+    page, _ = WebsiteCrawler(crawler_settings())._extract(fetched)
+    evidence = page.structured_data_markup[0]
+    assert evidence.markup == markup
+    assert (
+        evidence.source_ref
+        == "markup-"
+        + hashlib.sha256(f"json_ld\0{0}\0{ROOT}\0{markup}".encode()).hexdigest()[:16]
+    )
+    data = evidence.model_dump()
+    data["markup"] = markup + " "
+    with pytest.raises(ValidationError, match="source_ref"):
+        StructuredMarkupEvidence.model_validate(data)

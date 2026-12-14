@@ -1,5 +1,11 @@
 # PostgreSQL database foundation
 
+Fresh targeted PostgreSQL/authentication acceptance passed on 30 October 2026:
+**99 tests passed**, including the disposable PostgreSQL integration test.
+See [the dated verification record](DATABASE_AUTH_VERIFICATION_2026-10-30.md)
+for isolation, coverage, and remaining acceptance scope. Historical blocker
+statements below do not supersede that evidence.
+
 The database foundation provides PostgreSQL-backed schema models, an
 asynchronous SQLAlchemy engine/session factory, and explicit Alembic
 migrations. Phase 2C.2 adds local account authentication, browser sessions,
@@ -7,7 +13,8 @@ bootstrap, login throttling, audit events, and administrator account APIs.
 An authenticated administrator can enroll one exact hostname and assign it to
 their own account through the local `sga auth provision-property` CLI command;
 property enrollment and assignment management are not exposed through the API.
-The dashboard is not implemented.
+The authenticated browser dashboard and property-scoped audit history are
+implemented; see [dashboard and history](DASHBOARD_AND_HISTORY.md).
 
 ## Local connection configuration
 
@@ -289,3 +296,38 @@ The test role must be allowed to create and drop schemas in that disposable
 database. After the test, the database itself can be removed by its owner.
 Database installation, role provisioning, backups, and restore procedures
 remain deployment responsibilities.
+
+## Search Console history
+
+Apply migration `0006_search_console_history` before using these endpoints.
+They require an active account assignment to the selected property.
+
+- `POST /api/v1/properties/{property_id}/search-console/import` accepts up to
+  500 rows per request. Each row contains `day` (YYYY-MM-DD), `page_url`,
+  `query`, `clicks`, `impressions`, and `average_position`.
+- `GET /api/v1/properties/{property_id}/search-console/history` accepts
+  inclusive `start_date` and `end_date`, plus optional `limit` and `offset`.
+  Follow `next_offset` until it is null.
+
+Supply daily web-search totals grouped by date, page, and query. Preserve the
+source dates. Import whole daily rows without combining device, country, or
+search-type slices. The same property, day, page, and query replace the
+previous metrics on reimport. The history endpoints use supplied data and do
+not connect to Google.
+
+### Refresh from Google
+
+Use the [property-specific offline grant](../README.md#offline-access-and-renewal)
+shared with URL Inspection. SGA keeps OAuth credentials outside PostgreSQL.
+Legacy access-token-only installations require manual renewal.
+
+Call `POST /api/v1/properties/{property_id}/search-console/refresh` with
+`site_url` (the exact Google property identifier, such as
+`sc-domain:guavatrees.com`), `start_date`, and `end_date`. Each request fetches
+up to 500 finalized daily web-search rows over up to 31 days. The response
+reports the import count, exclusions, and whether the request hit the row cap.
+Google may return a sample. An empty response leaves existing rows in place.
+
+Automatic full-site audits read up to 100 rows from the 28 days ending on
+the newest saved day. The Markdown records the date range. Refresh the history
+before running an audit when you need current data.

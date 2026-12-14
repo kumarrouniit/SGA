@@ -7,7 +7,7 @@ from typing import Literal
 from pydantic import Field, computed_field, field_validator, model_validator
 
 from sga.crawler.errors import UrlRejected
-from sga.crawler.urls import canonicalize_url
+from sga.crawler.urls import canonical_public_url
 from sga.schemas import StrictModel
 
 PerformanceSourceType = Literal[
@@ -325,7 +325,7 @@ class FoldPageEvidence(StrictModel):
 
 def canonical_performance_url(value: str) -> str:
     try:
-        return canonicalize_url(value)
+        return canonical_public_url(value)
     except UrlRejected as exc:
         raise ValueError(
             "performance evidence URLs must follow the authorized HTTPS URL policy"

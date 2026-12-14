@@ -86,6 +86,11 @@ class LinkAuditRequest(StrictModel):
                     str(item.source_page_url) for item in page.structured_data_markup
                 )
             urls.extend(item.url for item in self.crawl_evidence.failures)
+            urls.extend(
+                str(item.final_url)
+                for item in self.crawl_evidence.failures
+                if item.final_url
+            )
             for url in urls:
                 if not url:
                     continue
@@ -202,7 +207,7 @@ class LinkFinding(StrictModel):
     finding_id: str = Field(pattern=r"^LINK-[a-f0-9]{16}$")
     rule_id: str = Field(pattern=r"^LINK_[A-Z0-9_]{2,76}$")
     source_urls: list[str] = Field(min_length=1, max_length=10)
-    affected_urls: list[str] = Field(min_length=1, max_length=10)
+    affected_urls: list[str] = Field(min_length=1, max_length=2010)
     evidence_references: LinkEvidenceReference
     evidence_sufficiency: EvidenceSufficiency
     confidence: float = Field(ge=0, le=1)
@@ -224,7 +229,7 @@ class UnavailableLinkCheck(StrictModel):
 class LinkRecommendation(StrictModel):
     recommendation_id: str = Field(pattern=r"^LINKREC-[a-f0-9]{16}$")
     finding_id: str = Field(pattern=r"^LINK-[a-f0-9]{16}$")
-    affected_urls: list[str] = Field(min_length=1, max_length=10)
+    affected_urls: list[str] = Field(min_length=1, max_length=2010)
     action: str = Field(min_length=1, max_length=1000)
     priority_rationale: str = Field(min_length=1, max_length=500)
     coding_guidance: str = Field(min_length=1, max_length=1000)

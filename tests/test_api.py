@@ -255,7 +255,7 @@ def test_escalation_is_rejected_when_cumulative_budget_is_insufficient() -> None
         create_app(
             Settings(
                 anthropic_api_key=SecretStr("test-only"),
-                claude_request_cost_limit_usd=0.015,
+                claude_audit_cost_limit_usd=0.04,
                 claude_max_output_tokens=128,
             ),
             client,

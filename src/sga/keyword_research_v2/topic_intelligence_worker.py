@@ -1,4 +1,4 @@
-"""Linux user-systemd isolation for offline M10.3 analysis jobs."""
+"""Linux systemd isolation, directly or through a local Lima VM, for M10.3."""
 
 from __future__ import annotations
 
@@ -93,6 +93,7 @@ class KeywordResearchWorkerError(RuntimeError):
 
 class _SystemdUserManager:
     def __init__(self) -> None:
+        self.prefix: list[str] = []
         self.systemctl = ["systemctl", "--user", "--no-pager"]
 
     def probe(self) -> None:
@@ -125,8 +126,15 @@ class _SystemdUserManager:
                 "The user systemd manager is unavailable.",
             )
 
+    def prepare(self, input_path: Path, output_path: Path) -> list[str]:
+        return _worker_command(input_path, output_path)
+
+    def read_response(self, output_path: Path) -> KeywordResearchV23Response:
+        return _read_worker_response(output_path)
+
     def start(self, unit: str, command: list[str]) -> None:
         arguments = [
+            *self.prefix,
             "systemd-run",
             "--user",
             "--no-pager",
@@ -268,6 +276,9 @@ class IsolatedKeywordResearchSupervisor:
         self,
         *,
         timeout_seconds: float = WORKER_WALL_CLOCK_LIMIT_SECONDS,
+        lima_instance: str | None = None,
+        lima_executable: str = "/usr/local/bin/limactl",
+        lima_python: str | None = None,
     ) -> None:
         if not 0 < timeout_seconds <= WORKER_WALL_CLOCK_LIMIT_SECONDS:
             raise ValueError("worker timeout must be between 0 and 30 seconds")
@@ -278,7 +289,14 @@ class IsolatedKeywordResearchSupervisor:
         self._starting = False
         self._shutting_down = False
         self._cancel_requested = threading.Event()
-        self._manager = _SystemdUserManager()
+        if lima_instance:
+            from sga.keyword_research_v2.lima_worker import LimaSystemdManager
+
+            self._manager = LimaSystemdManager(
+                lima_instance, lima_executable, lima_python
+            )
+        else:
+            self._manager = _SystemdUserManager()
 
     def cancel_active(self) -> bool:
         with self._state_lock:
@@ -329,7 +347,7 @@ class IsolatedKeywordResearchSupervisor:
                         self._starting = True
                     try:
                         self._manager.start(
-                            unit, _worker_command(input_path, output_path)
+                            unit, self._manager.prepare(input_path, output_path)
                         )
                     finally:
                         with self._state_lock:
@@ -366,7 +384,7 @@ class IsolatedKeywordResearchSupervisor:
                             "The isolated M10.3 worker exited unexpectedly.",
                             observed=_integer_or_none(service.get("ExecMainStatus")),
                         )
-                    result = _read_worker_response(output_path)
+                    result = self._manager.read_response(output_path)
                     if time.monotonic() - started_at > self.timeout_seconds:
                         raise _worker_error(
                             "worker_timeout",
@@ -506,7 +524,9 @@ def _encode_worker_input(
     return bytes(encoded)
 
 
-def _worker_command(input_path: Path, output_path: Path) -> list[str]:
+def _worker_command(
+    input_path: Path, output_path: Path, executable: str | None = None
+) -> list[str]:
     output_limit = MAX_M103_RESPONSE_BYTES + MAX_WORKER_ERROR_BYTES
     bootstrap = (
         "import resource,sys;"
@@ -517,7 +537,7 @@ def _worker_command(input_path: Path, output_path: Path) -> list[str]:
         f"from {_WORKER_MODULE} import _worker_main;"
         f"raise SystemExit(_worker_main({str(input_path)!r},{str(output_path)!r}))"
     )
-    return [sys.executable, "-c", bootstrap]
+    return [executable or sys.executable, "-c", bootstrap]
 
 
 def _worker_main(input_path: str, output_path: str) -> int:

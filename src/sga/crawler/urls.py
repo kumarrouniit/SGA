@@ -2,15 +2,75 @@ import asyncio
 import ipaddress
 import socket
 from collections.abc import Awaitable, Callable
+from contextlib import contextmanager
+from contextvars import ContextVar
 from urllib.parse import SplitResult, urlsplit, urlunsplit
 
 from sga.crawler.errors import DnsRejected, UrlRejected
 
-ALLOWED_HOSTS = frozenset({"guavatrees.com", "www.guavatrees.com"})
+HOST_GROUPS = (
+    frozenset({"guavatrees.com", "www.guavatrees.com"}),
+    frozenset({"playtambola.live"}),
+)
+ALLOWED_HOSTS = frozenset().union(*HOST_GROUPS)
+_crawl_hosts: ContextVar[frozenset[str]] = ContextVar(
+    "crawl_hosts", default=ALLOWED_HOSTS
+)
+
+
+def active_hosts() -> frozenset[str]:
+    return _crawl_hosts.get()
+
+
+@contextmanager
+def crawl_scope(url: str):
+    hostname = parse_authorized_url(url).hostname
+    hosts = next((group for group in HOST_GROUPS if hostname in group), active_hosts())
+    token = _crawl_hosts.set(hosts & active_hosts())
+    try:
+        yield
+    finally:
+        _crawl_hosts.reset(token)
+
+
+@contextmanager
+def provider_crawl_host(hostname: str):
+    """Exact public competitor host selected by a server-side provider adapter.
+
+    This does not expand first-party enrollment or the default URL policy.
+    Every fetch still resolves and pins public DNS addresses and validates TLS.
+    """
+    if (
+        not hostname
+        or any(
+            char not in "abcdefghijklmnopqrstuvwxyz0123456789.-" for char in hostname
+        )
+        or hostname.endswith(".")
+    ):
+        raise UrlRejected("Provider hostname is invalid")
+    try:
+        ipaddress.ip_address(hostname)
+    except ValueError:
+        pass
+    else:
+        raise UrlRejected("Provider IP literals are forbidden")
+    base = hostname.removeprefix("www.")
+    token = _crawl_hosts.set(frozenset({base, "www." + base}))
+    try:
+        yield
+    finally:
+        _crawl_hosts.reset(token)
+
+
 AddressResolver = Callable[[str], Awaitable[list[str]]]
 
 
-def parse_authorized_url(url: str) -> SplitResult:
+def set_property_hosts(hosts: frozenset[str]) -> None:
+    """Bind only after database assignment authorization; inherited by audit task."""
+    _crawl_hosts.set(hosts)
+
+
+def parse_public_url(url: str) -> SplitResult:
     try:
         parsed = urlsplit(url)
         port = parsed.port
@@ -24,8 +84,14 @@ def parse_authorized_url(url: str) -> SplitResult:
     if port not in (None, 443):
         raise UrlRejected("Only the default HTTPS port is permitted")
     hostname = parsed.hostname
-    if hostname is None or hostname.lower() not in ALLOWED_HOSTS:
-        raise UrlRejected("URL host is not authorized")
+    if hostname is None:
+        raise UrlRejected("URL hostname is required")
+    from sga.auth.service import normalize_property_hostname
+
+    try:
+        normalize_property_hostname(hostname)
+    except ValueError as exc:
+        raise UrlRejected("A public DNS hostname is required") from exc
     if "%" in parsed.netloc or hostname.endswith("."):
         raise UrlRejected("Non-canonical URL hosts are not permitted")
     try:
@@ -37,6 +103,18 @@ def parse_authorized_url(url: str) -> SplitResult:
     if parsed.fragment:
         parsed = parsed._replace(fragment="")
     return parsed
+
+
+def parse_authorized_url(url: str) -> SplitResult:
+    parsed = parse_public_url(url)
+    if parsed.hostname not in active_hosts():
+        raise UrlRejected("URL host is not authorized")
+    return parsed
+
+
+def canonical_public_url(url: str) -> str:
+    parsed = parse_public_url(url)
+    return urlunsplit(("https", parsed.hostname, parsed.path or "/", parsed.query, ""))
 
 
 def canonicalize_url(url: str) -> str:
@@ -81,7 +159,7 @@ async def resolve_public_addresses(
     hostname: str,
     resolver: AddressResolver = system_resolve,
 ) -> list[str]:
-    if hostname not in ALLOWED_HOSTS:
+    if hostname not in active_hosts():
         raise UrlRejected("URL host is not authorized")
     try:
         addresses = await resolver(hostname)

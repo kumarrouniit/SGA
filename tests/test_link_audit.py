@@ -792,3 +792,18 @@ def test_saved_crawl_evidence_generates_reports_offline(tmp_path: Path) -> None:
     outputs = generate_reports_from_evidence(evidence_path, tmp_path / "reports")
     assert all(path.is_file() for path in outputs)
     assert outputs[0].name == "link_intelligence_audit.json"
+
+
+def test_one_source_can_report_more_than_ten_affected_destinations():
+    destinations = [f"{BASE}/service-{i}" for i in range(11)]
+    result = audit(
+        crawl([page("/source", [link(url, "our services") for url in destinations])])
+    )
+    finding = next(
+        f for f in result.findings if f.rule_id == "LINK_AMBIGUOUS_REPEATED_ANCHOR"
+    )
+    assert finding.affected_urls == sorted(destinations)
+    recommendation = next(
+        r for r in result.recommendations if r.finding_id == finding.finding_id
+    )
+    assert recommendation.affected_urls == sorted(destinations)

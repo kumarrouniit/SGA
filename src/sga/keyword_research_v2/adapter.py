@@ -79,7 +79,7 @@ def adapt_keyword_research_v2(
     validated_request = KeywordResearchV2Request.model_validate(
         request.model_dump(mode="python")
     )
-    _validate_field_provenance_registry(response, validated_request)
+    _validate_field_provenance_registry(response, validated_request, m5=m5)
     return response
 
 
@@ -116,7 +116,7 @@ def validate_keyword_research_v2_response(
         m7=m7,
         m7_request=m7_request,
     )
-    _validate_field_provenance_registry(response, validated_request)
+    _validate_field_provenance_registry(response, validated_request, m5=m5)
     if response.model_dump(mode="python") != expected.model_dump(mode="python"):
         raise ValueError(
             "keyword research v2 response does not match its trusted source inputs"
@@ -379,15 +379,49 @@ def _build_keyword_research_v2_response(
         evidence_completeness=evidence_completeness,
         unavailable_metrics=UNAVAILABLE_METRICS,
         deterministic_identifiers=deterministic_ids,
-        warnings=sorted(set(warnings)),
-        abstentions=sorted(set(abstentions)),
+        warnings=_bounded_messages(warnings, "warnings"),
+        abstentions=_bounded_messages(abstentions, "abstentions"),
     )
+
+
+def _bounded_messages(messages: list[str], kind: str) -> list[str]:
+    unique = sorted(set(messages))
+    if len(unique) <= 100:
+        return unique
+    return [
+        *unique[:99],
+        f"{len(unique) - 99} additional {kind} omitted from this bounded display. Omitted messages do not establish evidence sufficiency; review the source audit and registered evidence scope.",
+    ]
 
 
 def _validate_field_provenance_registry(
     response: KeywordResearchV2Response,
     request: KeywordResearchV2Request,
+    *,
+    m5: KeywordAuditResponse | None = None,
 ) -> None:
+    # One M5 keyword can be observed on multiple pages. A registration anchors
+    # that keyword to one proven page; other provenance pages are accepted only
+    # when the original supplied M5 record independently contains them.
+    known_m5_pages = {}
+    registered_m5 = {
+        item.evidence_id
+        for item in request.trusted_source_references
+        if item.module == "M5"
+    }
+    if m5 is not None:
+        for item in m5.keywords:
+            if item.keyword_id not in registered_m5:
+                continue
+            values = [
+                *item.page_urls,
+                *(part.page_url for part in item.provenance if part.page_url),
+            ]
+            known_m5_pages[item.keyword_id] = {
+                _canonical_page(value, request, set(request.authorized_target_pages))
+                for value in values
+            }
+
     registry = {
         (item.module, item.evidence_id): item
         for item in request.trusted_source_references
@@ -408,9 +442,19 @@ def _validate_field_provenance_registry(
                 and field.canonical_page_url is not None
                 and source.canonical_page_url != field.canonical_page_url
             ):
-                raise ValueError(
-                    "field provenance page conflicts with its trusted source"
-                )
+                known = known_m5_pages.get(field.source_reference, set())
+                if not (
+                    m5 is not None
+                    and field.source_module == "M5"
+                    and record.source_type == "m5_keyword_candidate"
+                    and record.evidence_id == field.source_reference
+                    and source.parent_audit_id == record.parent_audit_id == m5.audit_id
+                    and source.canonical_page_url in known
+                    and field.canonical_page_url in known
+                ):
+                    raise ValueError(
+                        "field provenance page conflicts with its trusted source"
+                    )
             if source.market_id != field.market_id:
                 raise ValueError(
                     "field provenance market conflicts with its trusted source"

@@ -7,6 +7,7 @@ from urllib.parse import parse_qsl, unquote, urlsplit
 from pydantic import (
     AliasChoices,
     Field,
+    PrivateAttr,
     SecretStr,
     ValidationInfo,
     field_validator,
@@ -32,6 +33,49 @@ class Settings(BaseSettings):
         validation_alias=AliasChoices("ANTHROPIC_API_KEY", "SGA_ANTHROPIC_API_KEY"),
         repr=False,
     )
+    dataforseo_login: SecretStr | None = Field(default=None, repr=False)
+    dataforseo_password: SecretStr | None = Field(default=None, repr=False)
+    dataforseo_paid_requests_enabled: bool = False
+    dataforseo_location_code: int | None = Field(default=None, ge=1)
+    dataforseo_location_codes: list[int] = Field(default_factory=list, max_length=4)
+    dataforseo_markets_by_host: dict[str, list[int]] = Field(default_factory=dict)
+
+    @field_validator("dataforseo_location_codes")
+    @classmethod
+    def validate_search_markets(cls, value):
+        if any(code < 1 for code in value) or len(set(value)) != len(value):
+            raise ValueError("Search locations must be unique positive codes")
+        return value
+
+    @field_validator("dataforseo_markets_by_host")
+    @classmethod
+    def validate_host_markets(cls, value):
+        for codes in value.values():
+            if not 1 <= len(codes) <= 50:
+                raise ValueError("Configure between one and 50 markets per host")
+            cls.validate_search_markets(codes)
+        return value
+
+    def dataforseo_markets_for_url(self, url: str) -> list[int]:
+        host = (urlsplit(url).hostname or "").removeprefix("www.")
+        return self.dataforseo_markets_by_host.get(host, self.dataforseo_location_codes)
+
+    lighthouse_node: Path | None = None
+    lighthouse_cli: Path | None = None
+    lighthouse_chrome: Path | None = None
+    lighthouse_diagnostics_root: Path = Path.home() / ".local/state/sga/lighthouse"
+
+    search_console_grants_file: Path | None = Field(
+        default=None, exclude=True, repr=False
+    )
+    _search_console_connections: dict = PrivateAttr(default_factory=dict)
+    search_console_access_token: SecretStr | None = Field(
+        default=None, repr=False, exclude=True
+    )
+    search_console_inspection_limit: int = Field(default=3, ge=0, le=20)
+    search_console_inspection_properties: dict[str, str] = Field(default_factory=dict)
+    pagespeed_api_key: SecretStr | None = Field(default=None, repr=False)
+
     database_url: SecretStr | None = Field(
         default=None,
         validation_alias=AliasChoices("SGA_DATABASE_URL", "DATABASE_URL"),
@@ -72,6 +116,11 @@ class Settings(BaseSettings):
     auth_global_login_window_seconds: int = Field(default=60, ge=10, le=600)
     auth_global_login_max_attempts: int = Field(default=120, ge=10, le=1000)
     report_output_root: Path | None = None
+    keyword_worker_lima_instance: str | None = Field(
+        default=None, pattern=r"^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+    )
+    keyword_worker_lima_executable: str = "/usr/local/bin/limactl"
+    keyword_worker_lima_python: str | None = None
     worker_count: Literal[1] = 1
     coordination_lock_file: Path = Path("/tmp/sga-agentic-seo.lock")
     claude_fast_model: str = Field(
@@ -157,6 +206,9 @@ class Settings(BaseSettings):
     claude_advanced_cache_write_1h_usd_per_million: float = Field(
         default=8.0, ge=0, le=1000
     )
+    seo_content_max_chars: int = Field(default=160_000, ge=256, le=1_000_000)
+    seo_content_max_blocks: int = Field(default=1200, ge=1, le=4096)
+    seo_content_chunk_chars: int = Field(default=2000, ge=64, le=8000)
     crawler_enabled: bool = False
     crawler_timeout_seconds: float = Field(default=10.0, gt=0, le=30)
     crawler_total_timeout_seconds: float = Field(default=60.0, gt=0, le=120)
@@ -170,7 +222,7 @@ class Settings(BaseSettings):
     backlink_approved_destination_hosts: list[str] = Field(
         default_factory=lambda: sorted(ALLOWED_HOSTS),
         min_length=1,
-        max_length=2,
+        max_length=len(ALLOWED_HOSTS),
     )
 
     @field_validator("backlink_approved_destination_hosts")

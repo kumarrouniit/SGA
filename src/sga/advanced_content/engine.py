@@ -854,9 +854,23 @@ def _analyze_marketing_claims(
     text = page.main_text.casefold()
     phrases = [phrase for phrase in MARKETING_PHRASES if phrase in text]
     claims = [marker for marker in CLAIM_MARKERS if marker in text]
-    if not phrases and not claims:
+    multipliers = list(
+        re.finditer(r"\b\d+(?:\.\d+)?\s*(?:x\b|×)", page.main_text, re.IGNORECASE)
+    )
+    if not phrases and not claims and not multipliers:
         return
     detected = (phrases + claims)[:8]
+    snippets = [
+        page.main_text[max(0, match.start() - 70) : match.end() + 130].strip()
+        for match in multipliers[:3]
+    ]
+    for marker in detected:
+        position = text.find(marker)
+        excerpt = page.main_text[
+            max(0, position - 70) : position + len(marker) + 130
+        ].strip()
+        if excerpt not in snippets and len(snippets) < 5:
+            snippets.append(excerpt)
     _add_finding(
         findings,
         rule_id="M6_CLAIM_REVIEW",
@@ -868,13 +882,18 @@ def _analyze_marketing_claims(
         evidence=[
             ContentEvidence(
                 reference="crawl.main_text",
-                observed="Matched language: " + ", ".join(detected),
+                observed=(
+                    "Matched language: "
+                    + ", ".join(detected)
+                    + "; observed claim excerpts: "
+                    + " | ".join(snippets)
+                )[:1000],
                 provenance=f"visible main-content extraction ({page.main_content_source})",
             )
         ],
         decision="NEEDS_HUMAN_REVIEW",
         rationale="Heuristic language markers identify statements that may require substantiation; they do not prove a claim is false.",
-        recommendation="Ask the content owner to verify each claim and add an approved source or qualifying context where appropriate.",
+        recommendation="Have the owner verify each claim by documenting its metric, baseline, period, scope and supporting source. Distinguish general claims from project-specific results; different figures under different conditions are not automatically contradictory.",
         limitations=[
             "Phrase matching is a review cue, not a factual verification or AI-authorship detector."
         ],

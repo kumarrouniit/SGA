@@ -1731,6 +1731,24 @@ def test_faq_and_howto_schema_validity_is_separate_from_google_availability() ->
         assert not _findings(audit, "PROPERTY_VALUE_SHAPE_MISMATCH")
 
 
+def test_common_pricing_and_contact_markup_does_not_raise_range_warnings() -> None:
+    audit = _audit_jsonld({
+        "@graph": [
+            {"@type": "Product", "name": "Plan", "offers": {
+                "@type": "AggregateOffer", "offers": {"@type": "Offer", "price": 10},
+            }},
+            {"@type": "ContactPoint", "areaServed": "India"},
+            {"@type": "HowToStep", "position": 1},
+        ],
+    })
+    assert not _findings(audit, "PROPERTY_VALUE_SHAPE_MISMATCH")
+    assert not any(
+        finding.category == "vocabulary_warning"
+        and any(term in finding.observed for term in ("areaServed", "position", "offers"))
+        for finding in audit.findings
+    )
+
+
 def test_outdated_google_policy_snapshot_fails_closed_and_is_testable() -> None:
     assert policy_is_stale(
         GOOGLE_POLICY_REVIEWED_AT,

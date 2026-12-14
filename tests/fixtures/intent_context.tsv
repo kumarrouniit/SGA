@@ -1,0 +1,13 @@
+query	intent	title_a	title_b	title_c	features
+sourdough starter	informational	Starter guide	How to feed a starter	Starter tutorial	people_also_ask
+claims help	informational	Claims guide	What documents are needed	Claims tutorial	video
+aula alumnos	navigational	Acceso alumnos	Iniciar sesión aula	Portal académico	sitelinks
+Nimbus employee	navigational	Nimbus login	Employee portal	Nimbus sign in	sitelinks
+café espresso	commercial	Mejor café espresso	Comparar café	Precio café espresso	shopping
+laptop models	commercial	Laptop comparison	Best laptops	Laptop reviews	shopping
+फोटो संपादक	transactional	ऐप डाउनलोड	संपादक डाउनलोड	फोटो ऐप डाउनलोड	app
+airport transfer	transactional	Book a transfer	Reserve your ride	Book shuttle	ads
+صيدلية	local	صيدلية بالقرب مني	صيدلية بالقرب مني	صيدلية بالقرب مني	local_pack
+bakery	local	Bakery near me	Bakery open now	Bakery directions	local_pack
+yoga classes	mixed	Best yoga classes	Book a class	Yoga guide	video
+crédit auto	mixed	Guide pratique du crédit	Prix du crédit	Réserver un rendez vous	people_also_ask

@@ -1,7 +1,7 @@
 import json
 import re
 import unicodedata
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 from uuid import UUID, uuid4
 
@@ -9,7 +9,9 @@ from sqlalchemy import (
     JSON,
     Boolean,
     CheckConstraint,
+    Date,
     DateTime,
+    Float,
     ForeignKey,
     Index,
     Integer,
@@ -451,6 +453,57 @@ class SecurityAuditEvent(Base):
         return validate_audit_metadata(value)
 
 
+class AuditRun(Base):
+    __tablename__ = "audit_runs"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('running','completed','partial','failed','interrupted')",
+            name="valid_status",
+        ),
+        CheckConstraint(
+            "octet_length(report_json::text) <= 25000000", name="bounded_report"
+        ),
+        CheckConstraint(
+            "run_kind IN ('website','audit','research_batch')", name="valid_run_kind"
+        ),
+        Index("ix_audit_runs_parent", "parent_run_id", "created_at"),
+        Index(
+            "ix_audit_runs_history",
+            "property_id",
+            "parent_run_id",
+            "run_kind",
+            "created_at",
+        ),
+        Index("ix_audit_runs_property_created", "property_id", "created_at", "run_id"),
+    )
+
+    run_kind: Mapped[str] = mapped_column(
+        String(24), nullable=False, default="audit", server_default="audit"
+    )
+    parent_run_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("audit_runs.run_id", ondelete="RESTRICT")
+    )
+    run_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True), primary_key=True, default=uuid4
+    )
+    property_id: Mapped[UUID] = mapped_column(
+        ForeignKey("properties.property_id", ondelete="RESTRICT"), nullable=False
+    )
+    account_id: Mapped[UUID] = mapped_column(
+        ForeignKey("accounts.account_id", ondelete="RESTRICT"), nullable=False
+    )
+    requested_url: Mapped[str] = mapped_column(String(2048), nullable=False)
+    status: Mapped[str] = mapped_column(String(16), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    error: Mapped[str | None] = mapped_column(String(500))
+    report_json: Mapped[dict[str, Any] | None] = mapped_column(
+        JSON().with_variant(JSONB, "postgresql")
+    )
+
+
 class BootstrapState(Base):
     __tablename__ = "bootstrap_state"
     __table_args__ = (
@@ -469,3 +522,34 @@ class BootstrapState(Base):
         ForeignKey("accounts.account_id", ondelete="RESTRICT"),
         unique=True,
     )
+
+
+class SearchConsoleDaily(Base):
+    __tablename__ = "search_console_daily"
+    __table_args__ = (
+        CheckConstraint("clicks >= 0 AND impressions >= clicks", name="valid_counts"),
+        CheckConstraint("average_position >= 1 AND average_position < 'Infinity'::float8", name="valid_position"),
+    )
+
+    property_id: Mapped[UUID] = mapped_column(ForeignKey("properties.property_id"), primary_key=True)
+    day: Mapped[date] = mapped_column(Date, primary_key=True)
+    row_key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    page_url: Mapped[str] = mapped_column(String(2048))
+    query: Mapped[str] = mapped_column(String(500))
+    clicks: Mapped[int] = mapped_column(Integer)
+    impressions: Mapped[int] = mapped_column(Integer)
+    average_position: Mapped[float] = mapped_column(Float)
+    country: Mapped[str | None] = mapped_column(String(32))
+    device: Mapped[str | None] = mapped_column(String(32))
+    ctr: Mapped[float | None] = mapped_column(Float)
+
+
+class SearchConsoleSync(Base):
+    __tablename__ = "search_console_sync"
+
+    property_id: Mapped[UUID] = mapped_column(ForeignKey("properties.property_id"), primary_key=True)
+    day: Mapped[date] = mapped_column(Date, primary_key=True)
+    site: Mapped[str] = mapped_column(String(2048))
+    count: Mapped[int] = mapped_column(Integer)
+    excluded: Mapped[int] = mapped_column(Integer)
+    limited: Mapped[bool] = mapped_column(Boolean)

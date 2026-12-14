@@ -1,0 +1,409 @@
+{
+  "run_id": "0459e5e8-d3ca-4b0d-a8d6-1d19b8309134",
+  "requested_url": "https://guavatrees.com/",
+  "status": "partial",
+  "created_at": "2026-11-04T18:52:45.192133+05:30",
+  "finished_at": "2026-11-04T18:54:56.396235+05:30",
+  "error": null,
+  "checks": {
+    "full_site_mode": true,
+    "six_crawl_specialists_cover_all_responses": true,
+    "all_four_markets_requested": true,
+    "competitors_returned_in_all_markets": false,
+    "backlink_check_completed": true,
+    "markdown_has_four_country_breakdown": true
+  },
+  "profile": {
+    "version": "2",
+    "website_type": "service_business",
+    "confidence": "high",
+    "selection_basis": "homepage_signals_supported_by_crawl",
+    "secondary_types": [
+      "ecommerce",
+      "saas"
+    ],
+    "evidence": [
+      {
+        "url": "https://guavatrees.com/",
+        "signal": "Service / case-study pages",
+        "observed": "/services/"
+      },
+      {
+        "url": "https://guavatrees.com/",
+        "signal": "Service / enquiry language",
+        "observed": "software development"
+      },
+      {
+        "url": "https://guavatrees.com/services/",
+        "signal": "Service markup",
+        "observed": "Service"
+      }
+    ],
+    "candidate_signals": [
+      {
+        "website_type": "ecommerce",
+        "signal_families": 3,
+        "homepage_signal_families": 1
+      },
+      {
+        "website_type": "service_business",
+        "signal_families": 3,
+        "homepage_signal_families": 2
+      },
+      {
+        "website_type": "saas",
+        "signal_families": 2,
+        "homepage_signal_families": 1
+      },
+      {
+        "website_type": "documentation",
+        "signal_families": 1,
+        "homepage_signal_families": 0
+      },
+      {
+        "website_type": "nonprofit",
+        "signal_families": 1,
+        "homepage_signal_families": 0
+      },
+      {
+        "website_type": "publisher",
+        "signal_families": 1,
+        "homepage_signal_families": 0
+      }
+    ],
+    "assumed_goal": "Relevant service enquiries",
+    "priority_paths": [
+      "services",
+      "solutions",
+      "case-studies",
+      "contact"
+    ],
+    "recommended_focus": [
+      "Service-page intent and internal links",
+      "Verifiable case studies, claims and trust evidence",
+      "Contact / enquiry paths and measurement readiness"
+    ],
+    "limitations": [
+      "Type and goal are inferred from collected public content, not confirmed business objectives.",
+      "Mixed-purpose and JavaScript-only websites may need owner review. These focus areas are not proof that a check succeeded.",
+      "Purchases, form submissions, rankings and conversions are not tested or inferred."
+    ]
+  },
+  "pages_collected": 203,
+  "coverage": [
+    {
+      "module": "technical",
+      "name": "Technical SEO",
+      "status": "completed",
+      "page_responses_checked": 203,
+      "successful_batches": 21,
+      "failed_batches": 0,
+      "reason": ""
+    },
+    {
+      "module": "onpage",
+      "name": "On-page",
+      "status": "completed",
+      "page_responses_checked": 203,
+      "successful_batches": 21,
+      "failed_batches": 0,
+      "reason": ""
+    },
+    {
+      "module": "links",
+      "name": "Internal links",
+      "status": "completed",
+      "page_responses_checked": 203,
+      "successful_batches": 21,
+      "failed_batches": 0,
+      "reason": ""
+    },
+    {
+      "module": "keywords",
+      "name": "Keywords",
+      "status": "completed",
+      "page_responses_checked": 203,
+      "successful_batches": 21,
+      "failed_batches": 0,
+      "reason": ""
+    },
+    {
+      "module": "content",
+      "name": "Advanced content",
+      "status": "completed",
+      "page_responses_checked": 203,
+      "successful_batches": 21,
+      "failed_batches": 0,
+      "reason": ""
+    },
+    {
+      "module": "structured",
+      "name": "Structured data",
+      "status": "completed",
+      "page_responses_checked": 203,
+      "successful_batches": 21,
+      "failed_batches": 0,
+      "reason": ""
+    },
+    {
+      "module": "research",
+      "name": "Advanced keyword research",
+      "status": "completed",
+      "page_responses_checked": 203,
+      "successful_batches": 21,
+      "failed_batches": 0,
+      "reason": ""
+    },
+    {
+      "module": "performance",
+      "name": "Performance",
+      "status": "completed",
+      "page_responses_checked": 1,
+      "successful_batches": 1,
+      "failed_batches": 0,
+      "reason": ""
+    },
+    {
+      "module": "competitors",
+      "name": "Competitors",
+      "status": "partial",
+      "page_responses_checked": null,
+      "successful_batches": 3,
+      "failed_batches": 1,
+      "reason": "1 of 4 search markets could not complete; inspect failed_markets for reasons."
+    },
+    {
+      "module": "backlinks",
+      "name": "Backlinks",
+      "status": "completed",
+      "page_responses_checked": null,
+      "successful_batches": 1,
+      "failed_batches": 0,
+      "reason": ""
+    }
+  ],
+  "global_comparisons": {
+    "pages_compared": 196,
+    "input_page_responses": 203,
+    "duplicate_successful_responses": 6,
+    "non_successful_responses": 1
+  },
+  "source_status": {
+    "research": {
+      "status": "completed",
+      "source": "SGA crawl \u2192 keyword/content specialists \u2192 protected Linux worker",
+      "completed_batches": 21,
+      "failed_batches": 0,
+      "failed_batch_details": []
+    },
+    "performance": {
+      "status": "completed",
+      "source": "Local Lighthouse mobile measurement",
+      "scope": "requested URL, mobile",
+      "measured_pages": 1
+    },
+    "backlinks": {
+      "status": "completed",
+      "source": "DataForSEO API",
+      "provider_records": 100,
+      "excluded_out_of_property_records": 38,
+      "accepted_records": 62,
+      "scope": "up to 3 competitor homepages / up to 100 referring-domain backlink observations; provider coverage is not exhaustive"
+    },
+    "competitors": {
+      "status": "partial",
+      "source": "DataForSEO API",
+      "requested_markets": [
+        2840,
+        2356,
+        2784,
+        2682
+      ],
+      "completed_markets": [
+        2840,
+        2356,
+        2784
+      ],
+      "failed_markets": [
+        {
+          "location_code": 2682,
+          "reason": "No candidate met all business qualification requirements in this market. Inspect rejected_candidates; no directory or homepage sample was promoted to a competitor.",
+          "homepage_collection": {
+            "comparison_mode": "business_service_pages",
+            "search_query": "software development company Saudi Arabia",
+            "location_code": 2682,
+            "first_party_service_urls": [
+              "https://guavatrees.com/services/custom-software-development/"
+            ],
+            "first_party_services": [
+              "custom software development",
+              "software development",
+              "enterprise application development",
+              "mobile application development",
+              "API development"
+            ],
+            "first_party_audiences": [
+              "businesses",
+              "enterprises",
+              "startups",
+              "companies",
+              "business",
+              "enterprise",
+              "startup"
+            ],
+            "qualified_businesses": [],
+            "rejected_candidates": [
+              {
+                "domain": "selleo.com",
+                "reason": "Homepage unavailable under public DNS, robots, TLS and response requirements."
+              },
+              {
+                "domain": "techbehemoths.com",
+                "reason": "Homepage unavailable under public DNS, robots, TLS and response requirements."
+              },
+              {
+                "domain": "suffescom.com",
+                "reason": "Insufficient cited service-page, customer, market or delivery evidence.",
+                "services_observed": [
+                  "software development",
+                  "API development"
+                ],
+                "audiences_observed": [
+                  "businesses",
+                  "enterprises",
+                  "companies",
+                  "business",
+                  "enterprise",
+                  "startup"
+                ],
+                "markets_observed": []
+              },
+              {
+                "domain": "gulftalent.com",
+                "reason": "Homepage unavailable under public DNS, robots, TLS and response requirements."
+              },
+              {
+                "domain": "concettolabs.com",
+                "reason": "Homepage unavailable under public DNS, robots, TLS and response requirements."
+              },
+              {
+                "domain": "nimapinfotech.com",
+                "reason": "Homepage unavailable under public DNS, robots, TLS and response requirements."
+              }
+            ],
+            "stage": "candidate_collection",
+            "serp_results": [
+              {
+                "type": "local_pack",
+                "domain": "google.com",
+                "url": "https://google.com/goto?url=CAESUwHrOzAVhA1LgKKFbsbc3lZZhC4zxccX7RprBJ3td0eXBt1YvRc9_50-6dN6FZooIdx9akvkpHfxWD0pxVthMsDDDQCL_tjsMaKB2DXgLgfpII4G",
+                "breadcrumb": null
+              },
+              {
+                "type": "local_pack",
+                "domain": "google.com",
+                "url": "https://google.com/goto?url=CAESWwHrOzAVEB7ZSAQxdild843cXhFrIiGE3EZcRmjbEoTBDRNTtHL0KwgpLKki_8XsgrOBGtNqfPeqZWgBb4TAXLWh3u7YKsUEkOpzjob6AqCkwRHo0_JuTV4xAC8",
+                "breadcrumb": null
+              },
+              {
+                "type": "local_pack",
+                "domain": "google.com",
+                "url": "https://google.com/goto?url=CAESgwEB6zswFZTQ8kc79sK914eMaiTbiJQDwJ3JP-rOhx1pK_mjwVRpHdgGV9pCIsMAzq92XIFAi6iDNBcBof0IK7QyHbK36zNVXZAQ3rjruKbIZ0RiXzyuJ3zwBqKev1RFa2EQc7RAQVaGXC2m7rCkNz0v0nUvRYrAEsZDB4nBwcG-uPPrqA",
+                "breadcrumb": null
+              },
+              {
+                "type": "organic",
+                "domain": "google.com",
+                "url": "https://google.com/goto?url=CAESfwHrOzAVgUwht6_C7YLHwe-HhYka40FQTp3zNvK7EnE8sh7LgXlpy7oldjJ7_f80GLNCbFcMsluqIfPhMx3InYvT1ChuzPpjHYA4SEz1o1XYR_Z5riMlFtDliHuX9bIqeBogic0Jz76qZYdnxGDmeW0dGmWzk8YmCcyYWfFVK3Q",
+                "breadcrumb": "https://selleo.com \u203a en-SA \u203a software-development-comp..."
+              },
+              {
+                "type": "organic",
+                "domain": "google.com",
+                "url": "https://google.com/goto?url=CAESZwHrOzAVX6GrOMk5l3ovTqsy9IXN8Au3vNmaeVbV8PhJCC083nooVAdO8K4fObVZ4FRHQANDUsRaLHoUptgi2yR9o7rlAd-VETIhWHKwIJltLSFOAy5GCqNTgEsmdsd35UYNF0jzRDg",
+                "breadcrumb": "https://techbehemoths.com \u203a companies \u203a riyadh"
+              },
+              {
+                "type": "organic",
+                "domain": "www.suffescom.com",
+                "url": "https://www.suffescom.com/blog/top-software-companies-in-saudi-arabia",
+                "breadcrumb": "https://www.suffescom.com \u203a ... \u203a Software Development"
+              },
+              {
+                "type": "organic",
+                "domain": "google.com",
+                "url": "https://google.com/goto?url=CAESiwEB6zswFePf_216HS_Hz5rBwS81wEy1-bnY6mghag420vLl73-vglPARztBmY4gAcbW1T65huKGuxOLvl3vOijnfopDxIK63KbuIb30VdnZwBMWwiCMDBdGj0S_XNhrDHLpkGc74czbeDBn8A5IWVz5Jc0aqZB_NcG_6cd0nVNg-mN60h8GqcDVr2MG",
+                "breadcrumb": "30+ answers  \u00b7  4 years ago"
+              },
+              {
+                "type": "organic",
+                "domain": "google.com",
+                "url": "https://google.com/goto?url=CAESegHrOzAV6qqxXoqFJRHymAo7N0Eb_izoodhPT6CTEu2Fb_Ga9LHyKWc3tQ2xGZf_6i5e6eSiLRfdlobUIy7Uys3gB8RpSFjp_F_Kk1opEy0AdnvuvFJSpFXI1XzGYoLkDQeUMy5tA5yRFf2aoxr__Cdj1de51VBdwV0n",
+                "breadcrumb": "https://www.gulftalent.com \u203a companies \u203a industry"
+              },
+              {
+                "type": "organic",
+                "domain": "google.com",
+                "url": "https://google.com/goto?url=CAESkAEB6zswFQXmjCkZOp4qAI6DOHfg4XafAt65WgFBSGkZKsNlY-SsOG_49s96BOxz8EU0OmlfAeS-_5T-ulSOXeZcrxCZHtMAV42rRwvEOgUQ83USf2dCNTjS9AkwQnE9p6p9WtRcYpKlumUEalGvc4-HwdLqPFyXEd36LXBem2wX95h1gTB4h8m-HC29NktpEaU",
+                "breadcrumb": "https://www.concettolabs.com \u203a services \u203a software-dev..."
+              },
+              {
+                "type": "organic",
+                "domain": "google.com",
+                "url": "https://google.com/goto?url=CAESowEB6zswFX0octKltjKam6EGtC_Etbb6BQWx9l5Wu1itNMI7BZFVlWvIOgG6s5Dcf2ZP6iNvTNUq9S8zCpBv9xJU8mKhvihE7VTGaFbTRrqoxH9VwKYL0teqUz6aSsur3mBIODhCm8b8L5yWdG7Y9G4TE53uj49e1g4KZ1paBfKgbY2cgFGeJtj71iASQ0dU1y0DgV1LK0DUVaeE9wwGvpNNqDH6",
+                "breadcrumb": "8 reactions  \u00b7  7 months ago"
+              },
+              {
+                "type": "organic",
+                "domain": "nimapinfotech.com",
+                "url": "https://nimapinfotech.com/software-development-company-riyadh/",
+                "breadcrumb": "https://nimapinfotech.com \u203a software-development-com..."
+              },
+              {
+                "type": "images",
+                "domain": null,
+                "url": "https://www.google.com/search?sca_esv=a41d93578e177fba&hl=en&gl=SA&sxsrf=AKL5yDhG6RKQJK6SVtyZwpbkCX0QJnys8A:1793798625913&q=software+development+company+Saudi+Arabia&udm=2&source=univ&fir=DVKPuctg4BqokM%252CT8ybbQRrtspnAM%252C_%253BKI7Mtge14bgDNM%252CILffVZYzmhryyM%252C_%253BXbvia0zxvz1NHM%252C25POkHNER6wg6M%252C_%253BUL2b7QozuWJ5AM%252CFP9g-R5xLy5EWM%252C_%253B0F5V1vzR2eihsM%252CpRbx1LwbJaTMfM%252C_%253B-7la-Vzot81LZM%252C6De4T88Ps-ktnM%252C_%253BE1jUK2o8TLXg-M%252C51t-adPrMuZ5PM%252C_%253BsyZNs2wi7hp9rM%252CTS-tw_2PuSulSM%252C_%253BxjdZ_D9oubMYEM%252COmdCNgwQO25OLM%252C_&usg=AI4_-kRvfs3MY3_aabkqmyoJLphVDFTrnw&sa=X&ved=2ahUKEwjp2pTPtO6XAxWcZ0EAHU3WMocQ7Al6BAhiEAU",
+                "breadcrumb": null
+              },
+              {
+                "type": "related_searches",
+                "domain": null,
+                "url": null,
+                "breadcrumb": null
+              }
+            ]
+          }
+        }
+      ],
+      "scope": "Evidence-qualified business service-page comparisons; English-language discovery.",
+      "reason": "1 of 4 search markets could not complete; inspect failed_markets for reasons."
+    }
+  },
+  "failures": [
+    {
+      "module": "competitors",
+      "status_code": 503,
+      "reason": "1 of 4 search markets could not complete; inspect failed_markets for reasons."
+    }
+  ],
+  "markdown_bytes": 133813,
+  "markdown_sha256": "9b3d92b556e2669b7af4f38761313b90a97c55848c9f87b5379489536357d3df",
+  "retry_context": {
+    "original_run_id": "4323d1a4-1f86-45a2-a09e-36224b41f1d9",
+    "source_run_id": "458d4e93-ecd6-4878-bb17-4ff765e71752",
+    "source_audit_created_at": "2026-11-04T13:25:45.643507+05:30",
+    "retry_started_at": "2026-11-04T13:22:45.244679+00:00",
+    "crawl_reused": true,
+    "research_reused_batches": 21,
+    "research_rerun_batches": [],
+    "performance_refreshed": false,
+    "providers_refreshed": true,
+    "provider_homepage_collected_at": "2026-11-04T13:22:45.244679+00:00",
+    "provider_modules_refreshed": [
+      "competitors"
+    ],
+    "backlinks_refreshed": false,
+    "business_competitors": false
+  },
+  "dashboard_url": "https://127.0.0.1:8000/#run=0459e5e8-d3ca-4b0d-a8d6-1d19b8309134"
+}

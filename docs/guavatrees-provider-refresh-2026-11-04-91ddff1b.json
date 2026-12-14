@@ -1,0 +1,267 @@
+{
+  "run_id": "91ddff1b-d882-407c-82fb-119e09803eba",
+  "requested_url": "https://guavatrees.com/",
+  "status": "partial",
+  "created_at": "2026-11-04T15:47:40.367536+05:30",
+  "finished_at": "2026-11-04T15:47:56.372573+05:30",
+  "error": null,
+  "checks": {
+    "full_site_mode": true,
+    "six_crawl_specialists_cover_all_responses": true,
+    "all_four_markets_requested": true,
+    "competitors_returned_in_all_markets": false,
+    "backlink_check_completed": true,
+    "markdown_has_four_country_breakdown": true
+  },
+  "profile": {
+    "version": "2",
+    "website_type": "service_business",
+    "confidence": "high",
+    "selection_basis": "homepage_signals_supported_by_crawl",
+    "secondary_types": [
+      "ecommerce",
+      "saas"
+    ],
+    "evidence": [
+      {
+        "url": "https://guavatrees.com/",
+        "signal": "Service / case-study pages",
+        "observed": "/services/"
+      },
+      {
+        "url": "https://guavatrees.com/",
+        "signal": "Service / enquiry language",
+        "observed": "software development"
+      },
+      {
+        "url": "https://guavatrees.com/services/",
+        "signal": "Service markup",
+        "observed": "Service"
+      }
+    ],
+    "candidate_signals": [
+      {
+        "website_type": "ecommerce",
+        "signal_families": 3,
+        "homepage_signal_families": 1
+      },
+      {
+        "website_type": "service_business",
+        "signal_families": 3,
+        "homepage_signal_families": 2
+      },
+      {
+        "website_type": "saas",
+        "signal_families": 2,
+        "homepage_signal_families": 1
+      },
+      {
+        "website_type": "documentation",
+        "signal_families": 1,
+        "homepage_signal_families": 0
+      },
+      {
+        "website_type": "nonprofit",
+        "signal_families": 1,
+        "homepage_signal_families": 0
+      },
+      {
+        "website_type": "publisher",
+        "signal_families": 1,
+        "homepage_signal_families": 0
+      }
+    ],
+    "assumed_goal": "Relevant service enquiries",
+    "priority_paths": [
+      "services",
+      "solutions",
+      "case-studies",
+      "contact"
+    ],
+    "recommended_focus": [
+      "Service-page intent and internal links",
+      "Verifiable case studies, claims and trust evidence",
+      "Contact / enquiry paths and measurement readiness"
+    ],
+    "limitations": [
+      "Type and goal are inferred from collected public content, not confirmed business objectives.",
+      "Mixed-purpose and JavaScript-only websites may need owner review. These focus areas are not proof that a check succeeded.",
+      "Purchases, form submissions, rankings and conversions are not tested or inferred."
+    ]
+  },
+  "pages_collected": 203,
+  "coverage": [
+    {
+      "module": "technical",
+      "name": "Technical SEO",
+      "status": "completed",
+      "page_responses_checked": 203,
+      "successful_batches": 21,
+      "failed_batches": 0,
+      "reason": ""
+    },
+    {
+      "module": "onpage",
+      "name": "On-page",
+      "status": "completed",
+      "page_responses_checked": 203,
+      "successful_batches": 21,
+      "failed_batches": 0,
+      "reason": ""
+    },
+    {
+      "module": "links",
+      "name": "Internal links",
+      "status": "completed",
+      "page_responses_checked": 203,
+      "successful_batches": 21,
+      "failed_batches": 0,
+      "reason": ""
+    },
+    {
+      "module": "keywords",
+      "name": "Keywords",
+      "status": "completed",
+      "page_responses_checked": 203,
+      "successful_batches": 21,
+      "failed_batches": 0,
+      "reason": ""
+    },
+    {
+      "module": "content",
+      "name": "Advanced content",
+      "status": "completed",
+      "page_responses_checked": 203,
+      "successful_batches": 21,
+      "failed_batches": 0,
+      "reason": ""
+    },
+    {
+      "module": "structured",
+      "name": "Structured data",
+      "status": "completed",
+      "page_responses_checked": 203,
+      "successful_batches": 21,
+      "failed_batches": 0,
+      "reason": ""
+    },
+    {
+      "module": "research",
+      "name": "Advanced keyword research",
+      "status": "completed",
+      "page_responses_checked": 203,
+      "successful_batches": 21,
+      "failed_batches": 0,
+      "reason": ""
+    },
+    {
+      "module": "performance",
+      "name": "Performance",
+      "status": "completed",
+      "page_responses_checked": 1,
+      "successful_batches": 1,
+      "failed_batches": 0,
+      "reason": ""
+    },
+    {
+      "module": "competitors",
+      "name": "Competitors",
+      "status": "unavailable",
+      "page_responses_checked": null,
+      "successful_batches": 0,
+      "failed_batches": 1,
+      "reason": "4 of 4 search markets could not complete; inspect failed_markets for reasons."
+    },
+    {
+      "module": "backlinks",
+      "name": "Backlinks",
+      "status": "completed",
+      "page_responses_checked": null,
+      "successful_batches": 1,
+      "failed_batches": 0,
+      "reason": ""
+    }
+  ],
+  "global_comparisons": {
+    "pages_compared": 196,
+    "input_page_responses": 203,
+    "duplicate_successful_responses": 6,
+    "non_successful_responses": 1
+  },
+  "source_status": {
+    "research": {
+      "status": "completed",
+      "source": "SGA crawl \u2192 keyword/content specialists \u2192 protected Linux worker",
+      "completed_batches": 21,
+      "failed_batches": 0,
+      "failed_batch_details": []
+    },
+    "performance": {
+      "status": "completed",
+      "source": "Local Lighthouse mobile measurement",
+      "scope": "requested URL, mobile",
+      "measured_pages": 1
+    },
+    "competitors": {
+      "status": "unavailable",
+      "source": "DataForSEO API",
+      "requested_markets": [
+        2840,
+        2356,
+        2784,
+        2682
+      ],
+      "completed_markets": [],
+      "failed_markets": [
+        {
+          "location_code": 2840,
+          "reason": "No discovered competitor homepage could be safely collected. Review provider coverage, robots rules and redirects."
+        },
+        {
+          "location_code": 2356,
+          "reason": "No discovered competitor homepage could be safely collected. Review provider coverage, robots rules and redirects."
+        },
+        {
+          "location_code": 2784,
+          "reason": "No discovered competitor homepage could be safely collected. Review provider coverage, robots rules and redirects."
+        },
+        {
+          "location_code": 2682,
+          "reason": "No discovered competitor homepage could be safely collected. Review provider coverage, robots rules and redirects."
+        }
+      ],
+      "scope": "Up to three competitor homepages per market; English-language discovery.",
+      "reason": "4 of 4 search markets could not complete; inspect failed_markets for reasons."
+    },
+    "backlinks": {
+      "status": "completed",
+      "source": "DataForSEO API",
+      "provider_records": 100,
+      "excluded_out_of_property_records": 38,
+      "accepted_records": 62,
+      "scope": "up to 3 competitor homepages / up to 100 referring-domain backlink observations; provider coverage is not exhaustive"
+    }
+  },
+  "failures": [
+    {
+      "module": "competitors",
+      "status_code": 503,
+      "reason": "4 of 4 search markets could not complete; inspect failed_markets for reasons."
+    }
+  ],
+  "markdown_bytes": 107156,
+  "markdown_sha256": "17567e4f407b8be35659092cb84023d3975a1fdaaa2d3e14872af4b86ebc01f9",
+  "retry_context": {
+    "original_run_id": "4323d1a4-1f86-45a2-a09e-36224b41f1d9",
+    "source_run_id": "4323d1a4-1f86-45a2-a09e-36224b41f1d9",
+    "source_audit_created_at": "2026-11-04T13:25:45.643507+05:30",
+    "retry_started_at": "2026-11-04T10:17:40.390111+00:00",
+    "crawl_reused": true,
+    "research_reused_batches": 21,
+    "research_rerun_batches": [],
+    "performance_refreshed": false,
+    "providers_refreshed": true,
+    "provider_homepage_collected_at": "2026-11-04T10:17:40.390111+00:00"
+  },
+  "dashboard_url": "https://127.0.0.1:8000/#run=91ddff1b-d882-407c-82fb-119e09803eba"
+}

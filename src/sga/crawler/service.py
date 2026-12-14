@@ -12,7 +12,6 @@ from datetime import UTC, datetime
 from threading import Lock
 from typing import Any
 from urllib.parse import urljoin, urlsplit
-from urllib.robotparser import RobotFileParser
 
 import httpx
 from pydantic import AnyHttpUrl, TypeAdapter, ValidationError
@@ -20,26 +19,36 @@ from selectolax.lexbor import LexborHTMLParser
 
 from sga.config import Settings
 from sga.crawler.errors import CrawlRequestError, DnsRejected, UrlRejected
+from sga.crawler.robots import RobotsPolicy
 from sga.crawler.schemas import (
+    ROBOTS_TIMEOUT_MESSAGE,
     ContentBlockEvidence,
     CrawlFailure,
     CrawlFailureCode,
     CrawlRequest,
     CrawlResponse,
+    FetchAttempt,
     HeadingEvidence,
     HeadingTag,
     ImageEvidence,
     LinkEvidence,
+    MetaRobotsDeclaration,
     PageEvidence,
+    PageFetchAttempt,
+    QuestionHeadingEvidence,
     RedirectEvidence,
+    RobotsFetchAttempt,
+    RobotsPolicyEvidence,
+    SitemapDocumentEvidence,
     StructuredMarkupEvidence,
     StructuredMarkupFormat,
 )
 from sga.crawler.transport import PinnedHttpxTransport
 from sga.crawler.urls import (
-    ALLOWED_HOSTS,
     AddressResolver,
+    active_hosts,
     canonicalize_url,
+    crawl_scope,
     parse_authorized_url,
     resolve_public_addresses,
     system_resolve,
@@ -65,6 +74,7 @@ MAX_SITEMAP_FILES = 5
 MAX_SITEMAP_URLS = 2_000
 MAX_CACHE_ENTRIES = 32
 ROBOTS_DIRECTIVES = {
+    "content-signal",
     "allow",
     "crawl-delay",
     "disallow",
@@ -74,6 +84,16 @@ ROBOTS_DIRECTIVES = {
 }
 HTML_CONTENT_TYPES = {"text/html", "application/xhtml+xml"}
 REDIRECT_STATUSES = {301, 302, 303, 307, 308}
+FETCH_TRACE_STAGES = frozenset(
+    {
+        "connection.connect_tcp",
+        "connection.start_tls",
+        "http11.send_request_headers",
+        "http11.send_request_body",
+        "http11.receive_response_headers",
+        "http11.receive_response_body",
+    }
+)
 HIDDEN_STYLE = re.compile(
     r"(?:display\s*:\s*none|visibility\s*:\s*hidden)",
     re.IGNORECASE,
@@ -101,19 +121,31 @@ class WebsiteCrawler:
         self.resolver = resolver
         self.transport = transport
         self._request_semaphore = asyncio.Semaphore(2)
-        self._cache: dict[tuple[str, int, int], tuple[float, CrawlResponse]] = {}
+        self._cache: dict[
+            tuple[str, int, int, bool, tuple[str, ...]], tuple[float, CrawlResponse]
+        ] = {}
         self._cache_lock = Lock()
 
     async def crawl(self, request: CrawlRequest) -> CrawlResponse:
+        with crawl_scope(request.url):
+            return await self._crawl_scoped(request)
+
+    async def _crawl_scoped(self, request: CrawlRequest) -> CrawlResponse:
         start_time = time.perf_counter()
         start_url = canonicalize_url(request.url)
-        cache_key = (start_url, request.max_pages, request.max_depth)
-        cached = self._get_cache(cache_key)
+        cache_key = (
+            start_url,
+            request.max_pages,
+            request.max_depth,
+            request.full_site,
+            tuple(sorted(active_hosts())),
+        )
+        cached = None if request.fresh else self._get_cache(cache_key)
         if cached is not None:
             return cached.model_copy(update={"cached": True})
 
         state = _CrawlState()
-        robots: dict[str, RobotFileParser] = {}
+        robots: dict[str, RobotsPolicy] = {}
         sitemap_sources: dict[str, list[str]] = {}
         visited: set[str] = set()
         pages: list[PageEvidence] = []
@@ -129,10 +161,35 @@ class WebsiteCrawler:
             headers={"User-Agent": self.settings.crawler_user_agent},
         )
 
+        queued = {start_url}
+        depth_limited = False
+        discovery_limited = False
+        timed_out = False
         async with client:
             try:
-                async with asyncio.timeout(self.settings.crawler_total_timeout_seconds):
-                    while queue and len(pages) < request.max_pages:
+                async with asyncio.timeout(
+                    900
+                    if request.full_site
+                    else self.settings.crawler_total_timeout_seconds
+                ):
+                    while (
+                        queue
+                        and len(pages) < request.max_pages
+                        and len(visited) < (1000 if request.full_site else 50)
+                    ):
+                        if pages and request.full_site:
+                            from sga.site_profile import crawl_priority, detect_site
+
+                            profile = detect_site(pages[:10])
+                            queue = deque(
+                                sorted(
+                                    queue,
+                                    key=lambda item: (
+                                        item[1],
+                                        crawl_priority(item[0], profile),
+                                    ),
+                                )
+                            )
                         frontier: list[tuple[str, int]] = []
                         while queue and len(frontier) < min(
                             2, request.max_pages - len(pages)
@@ -169,11 +226,17 @@ class WebsiteCrawler:
                                     *discovered,
                                 ]:
                                     if (
-                                        target not in visited
-                                        and len(visited) < request.max_pages
+                                        target not in queued
+                                        and len(queued) < MAX_SITEMAP_URLS
                                     ):
+                                        queued.add(target)
                                         queue.append((target, depth + 1))
+                                    elif target not in queued:
+                                        discovery_limited = True
+                            elif any(target not in visited for target in discovered):
+                                depth_limited = True
             except TimeoutError:
+                timed_out = True
                 failures.append(
                     CrawlFailure(
                         url=start_url,
@@ -196,6 +259,25 @@ class WebsiteCrawler:
                 HTTP_URL_ADAPTER.validate_python(url)
                 for url in sorted(state.site_discovery_urls)[:MAX_SITEMAP_URLS]
             ],
+            robots_evidence=list(state.robots_evidence.values()),
+            robots_attempts=state.robots_attempts,
+            page_attempts=state.page_attempts,
+            sitemap_documents=state.sitemap_documents,
+            stop_reason=(
+                "time_limit"
+                if timed_out
+                else "page_limit"
+                if queue and len(pages) >= request.max_pages
+                else "attempt_limit"
+                if queue
+                else "discovery_limit"
+                if discovery_limited
+                else "depth_limit"
+                if depth_limited
+                else "discovery_exhausted"
+            ),
+            discovered_count=len(state.site_discovery_urls),
+            attempted_count=len(visited),
             request_count=state.request_count,
             elapsed_ms=elapsed_ms,
             completed_at=datetime.now(UTC),
@@ -211,7 +293,7 @@ class WebsiteCrawler:
         semaphore: asyncio.Semaphore,
         state: "_CrawlState",
         url: str,
-        robots: dict[str, RobotFileParser],
+        robots: dict[str, RobotsPolicy],
         sitemap_sources: dict[str, list[str]],
         failures: list[CrawlFailure],
     ) -> tuple[PageEvidence, list[str]] | None:
@@ -246,26 +328,73 @@ class WebsiteCrawler:
                             failures,
                         )
                     )
-            fetched = await self._fetch(
-                client,
-                semaphore,
-                state,
-                url,
-                max_bytes=self.settings.crawler_max_response_bytes,
-            )
+            url_sha256 = hashlib.sha256(url.encode()).hexdigest()
+            for attempt in range(2):
+                started = time.monotonic()
+                diagnostic = PageFetchAttempt(
+                    url=url.split("?", 1)[0], retry_count=attempt
+                )
+                try:
+                    fetched = await self._fetch(
+                        client,
+                        semaphore,
+                        state,
+                        url,
+                        max_bytes=self.settings.crawler_max_response_bytes,
+                        diagnostic=diagnostic,
+                    )
+                    break
+                except (Exception, asyncio.CancelledError) as exc:
+                    diagnostic.exception_type = type(exc).__name__
+                    if not isinstance(exc, httpx.TimeoutException):
+                        raise
+                    logger.warning(
+                        "crawl_page_fetch_timeout",
+                        extra={
+                            "url_sha256": url_sha256,
+                            "retry_count": attempt,
+                            "error_category": type(exc).__name__,
+                            "elapsed_ms": round((time.monotonic() - started) * 1000, 2),
+                        },
+                    )
+                    if attempt:
+                        raise
+                finally:
+                    diagnostic.elapsed_ms = round(
+                        (time.monotonic() - started) * 1000, 2
+                    )
+                    state.page_attempts.append(diagnostic)
             content_type = fetched.headers.get("content-type", "").split(";", 1)[0]
             if content_type.lower() not in HTML_CONTENT_TYPES:
                 raise _KnownCrawlFailure(
                     "unsupported_content_type",
                     "Response is not HTML or XHTML.",
+                    http_status=fetched.status
+                    if 400 <= fetched.status <= 599
+                    else None,
+                    final_url=fetched.url,
                 )
             if fetched.status < 200 or fetched.status >= 500:
                 raise _KnownCrawlFailure(
                     "http_error",
                     f"Page returned HTTP {fetched.status}.",
                     http_status=fetched.status,
+                    final_url=fetched.url,
                 )
             page, links = self._extract(fetched)
+            if (
+                page.primary_content
+                and "possible JS shell" in page.primary_content.limits
+                and "restricted" not in page.primary_content.limits
+                and fetched.status == 200
+            ):
+                from sga.keyword_audit.dom import supplement
+
+                await supplement(page, fetched.body, settings=self.settings)
+            logger.info(
+                "crawl_page_collected",
+                extra={"url_sha256": url_sha256, "retry_count": attempt},
+            )
             return page, links
         except UrlRejected as exc:
             failures.append(_failure(url, "url_rejected", str(exc)))
@@ -275,10 +404,18 @@ class WebsiteCrawler:
             )
         except _KnownCrawlFailure as exc:
             failures.append(
-                _failure(url, exc.code, exc.message, http_status=exc.http_status)
+                _failure(
+                    url,
+                    exc.code,
+                    exc.message,
+                    http_status=exc.http_status,
+                    final_url=exc.final_url,
+                )
             )
         except httpx.TimeoutException:
-            failures.append(_failure(url, "timeout", "Request timed out."))
+            failures.append(
+                _failure(url, "timeout", "Request timed out after one retry.")
+            )
         except httpx.RequestError:
             failures.append(_failure(url, "request_failed", "HTTP request failed."))
         except CrawlRequestError as exc:
@@ -295,31 +432,63 @@ class WebsiteCrawler:
         semaphore: asyncio.Semaphore,
         state: "_CrawlState",
         hostname: str,
-        cache: dict[str, RobotFileParser],
+        cache: dict[str, RobotsPolicy],
         sitemap_sources: dict[str, list[str]],
-    ) -> RobotFileParser:
+    ) -> RobotsPolicy:
         existing = cache.get(hostname)
         if existing is not None:
             return existing
 
         robots_url = f"https://{hostname}/robots.txt"
         try:
-            fetched = await self._fetch(
-                client,
-                semaphore,
-                state,
-                robots_url,
-                max_bytes=ROBOTS_MAX_BYTES,
-            )
+            for attempt in range(2):
+                started = time.monotonic()
+                diagnostic = RobotsFetchAttempt(url=robots_url, retry_count=attempt)
+                try:
+                    fetched = await self._fetch(
+                        client,
+                        semaphore,
+                        state,
+                        robots_url,
+                        max_bytes=ROBOTS_MAX_BYTES,
+                        diagnostic=diagnostic,
+                    )
+                    break
+                except (Exception, asyncio.CancelledError) as exc:
+                    diagnostic.exception_type = type(exc).__name__
+                    if not isinstance(exc, httpx.TimeoutException):
+                        raise
+                    logger.warning(
+                        "crawl_robots_fetch_timeout",
+                        extra={
+                            "url_sha256": hashlib.sha256(
+                                robots_url.encode()
+                            ).hexdigest(),
+                            "retry_count": attempt,
+                            "error_category": type(exc).__name__,
+                            "elapsed_ms": round((time.monotonic() - started) * 1000, 2),
+                        },
+                    )
+                    if attempt:
+                        raise
+                finally:
+                    diagnostic.elapsed_ms = round(
+                        (time.monotonic() - started) * 1000, 2
+                    )
+                    state.robots_attempts.append(diagnostic)
+        except httpx.TimeoutException as exc:
+            raise _KnownCrawlFailure(
+                "robots_unavailable",
+                f"{ROBOTS_TIMEOUT_MESSAGE} ({type(exc).__name__})",
+            ) from exc
         except (httpx.RequestError, DnsRejected, UrlRejected, CrawlRequestError) as exc:
             raise _KnownCrawlFailure(
                 "robots_unavailable",
-                "robots.txt could not be verified; access is denied.",
+                f"robots.txt could not be verified ({type(exc).__name__}); access is denied.",
             ) from exc
 
-        parser = RobotFileParser(robots_url)
         if fetched.status == 404:
-            parser.parse([])
+            parser = RobotsPolicy()
             sitemap_sources[hostname] = []
         elif 200 <= fetched.status < 300:
             try:
@@ -335,14 +504,22 @@ class WebsiteCrawler:
                     "robots_unavailable",
                     "robots.txt could not be parsed; access is denied.",
                 ) from exc
-            parser.parse(content.splitlines())
-            _prefer_specific_robots_rules(parser)
+            parser = RobotsPolicy(content)
             sitemap_sources[hostname] = _robots_sitemap_locations(content)
         else:
             raise _KnownCrawlFailure(
                 "robots_unavailable",
-                "robots.txt could not be verified; access is denied.",
+                f"robots.txt returned HTTP {fetched.status}; access is denied.",
+                http_status=fetched.status,
             )
+        state.robots_evidence[hostname] = RobotsPolicyEvidence(
+            url=robots_url,
+            final_url=fetched.url,
+            http_status=fetched.status,
+            user_agent=self.settings.crawler_user_agent,
+            content=fetched.body.decode("utf-8") if fetched.status != 404 else "",
+            captured_at=datetime.now(UTC),
+        )
         cache[hostname] = parser
         return parser
 
@@ -352,7 +529,7 @@ class WebsiteCrawler:
         semaphore: asyncio.Semaphore,
         state: "_CrawlState",
         sitemap_sources: list[str],
-        robots: RobotFileParser,
+        robots: RobotsPolicy,
         failures: list[CrawlFailure],
     ) -> list[str]:
         pending = deque(dict.fromkeys(sitemap_sources))
@@ -388,6 +565,17 @@ class WebsiteCrawler:
                 if not 200 <= fetched.status < 300:
                     raise ValueError("Sitemap returned a non-success status")
                 locations, child_sitemaps = _parse_sitemap(fetched.body)
+                state.sitemap_documents.append(
+                    SitemapDocumentEvidence(
+                        url=sitemap_url,
+                        http_status=fetched.status,
+                        parsed=True,
+                        page_urls=locations,
+                        child_sitemaps=child_sitemaps,
+                        sha256=hashlib.sha256(fetched.body).hexdigest(),
+                        captured_at=datetime.now(UTC),
+                    )
+                )
                 total_urls = len(set(state.sitemap_urls + discovered_urls + locations))
                 if total_urls > MAX_SITEMAP_URLS:
                     raise ValueError("Sitemap URL limit exceeded")
@@ -428,12 +616,24 @@ class WebsiteCrawler:
         url: str,
         *,
         max_bytes: int,
+        diagnostic: FetchAttempt | None = None,
     ) -> FetchedPage:
+        async def trace(event, _info):
+            stage, _, outcome = event.rpartition(".")
+            if outcome == "complete" and stage in FETCH_TRACE_STAGES:
+                diagnostic.last_completed_stage = stage
+
+        extensions = {"trace": trace} if diagnostic is not None else None
         current = canonicalize_url(url)
         requested_url = current
         redirects: list[RedirectEvidence] = []
         redirect_targets = {current}
         for redirect_count in range(MAX_REDIRECTS + 1):
+            if diagnostic is not None:
+                diagnostic.last_completed_stage = None
+                diagnostic.http_status = None
+            if isinstance(diagnostic, PageFetchAttempt):
+                diagnostic.final_url = None
             parsed = parse_authorized_url(current)
             hostname = parsed.hostname
             if hostname is None:
@@ -450,7 +650,14 @@ class WebsiteCrawler:
                     "GET",
                     current,
                     headers={"Cookie": ""},
+                    extensions=extensions,
                 ) as response:
+                    if diagnostic is not None:
+                        diagnostic.http_status = response.status_code
+                    if isinstance(diagnostic, PageFetchAttempt):
+                        diagnostic.final_url = HTTP_URL_ADAPTER.validate_python(
+                            current.split("?", 1)[0]
+                        )
                     if response.status_code in REDIRECT_STATUSES:
                         if redirect_count == MAX_REDIRECTS:
                             raise _KnownCrawlFailure(
@@ -510,6 +717,12 @@ class WebsiteCrawler:
 
     def _extract(self, fetched: FetchedPage) -> tuple[PageEvidence, list[str]]:
         parser = LexborHTMLParser(fetched.body.decode("utf-8", errors="replace"))
+        has_scripts = bool(
+            parser.css_first("script[src],script:not([type]),script[type=module]")
+        )
+        restricted = bool(
+            parser.css_first("input[type=password]")
+        ) or fetched.status in {401, 403}
         structured_data_markup, structured_data_markup_truncated = (
             _extract_structured_markup(parser, fetched.url)
         )
@@ -529,10 +742,12 @@ class WebsiteCrawler:
         meta_description = (
             meta_description_declarations[0] if meta_description_declarations else None
         )
-        canonical_nodes = parser.css('link[rel~="canonical" i]')[:10]
-        canonical_declarations = [
-            (node.attributes.get("href") or "")[:2048] for node in canonical_nodes
+        canonical_nodes = parser.css('link[rel~="canonical" i]')
+        canonical_values = [
+            node.attributes.get("href") or "" for node in canonical_nodes
         ]
+        link_headers = fetched.headers.get_list("link")
+        robots_headers = fetched.headers.get_list("x-robots-tag")
         canonical_node = canonical_nodes[0] if canonical_nodes else None
         canonical_url = _optional_http_url(
             urljoin(
@@ -543,7 +758,8 @@ class WebsiteCrawler:
             else None
         )
         meta_robots: list[str] = []
-        for node in parser.css('meta[name="robots" i], meta[name="googlebot" i]'):
+        robots_nodes = parser.css('meta[name="robots" i], meta[name="googlebot" i]')
+        for node in robots_nodes[:40]:
             content = node.attributes.get("content") or ""
             for match in re.finditer(r"[^,]+", content):
                 cleaned = match.group().strip()
@@ -587,7 +803,7 @@ class WebsiteCrawler:
                 context = context_cache[context_key]
             destination = (
                 "internal"
-                if urlsplit(str(absolute)).hostname in ALLOWED_HOSTS
+                if urlsplit(str(absolute)).hostname in active_hosts()
                 else "outbound"
             )
             link = LinkEvidence(
@@ -638,6 +854,7 @@ class WebsiteCrawler:
             main_node = parser.body
             main_content_source = "body"
         content_blocks: list[ContentBlockEvidence] = []
+        question_headings = None
         if main_node is not None:
             for node in main_node.css("[hidden], [aria-hidden='true']"):
                 node.decompose()
@@ -647,6 +864,24 @@ class WebsiteCrawler:
             main_text = _compact_text(
                 main_node.text(separator=" ", strip=True), MAX_TEXT_CHARS
             )
+            question_headings = []
+            current_question = None
+            for node in main_node.css("h1, h2, h3, h4, h5, h6, p"):
+                if node.tag in HEADING_TAGS:
+                    current_question = None
+                    heading = _compact_text(node.text(separator=" "), MAX_TEXT_CHARS)
+                    if heading.endswith(("?", "？", "؟")):
+                        if len(question_headings) == 20:
+                            break
+                        current_question = QuestionHeadingEvidence(
+                            heading=heading[:500]
+                        )
+                        question_headings.append(current_question)
+                elif current_question is not None:
+                    excerpt = _compact_text(node.text(separator=" "), 240)
+                    if excerpt:
+                        current_question.paragraph_excerpt = excerpt
+                        current_question = None
             for node in main_node.css("p")[:30]:
                 text = _compact_text(node.text(), MAX_TEXT_CHARS)
                 if text:
@@ -667,7 +902,19 @@ class WebsiteCrawler:
             main_text = ""
             main_content_source = "body"
 
+        from sga.keyword_audit.landing import extract_primary
+
         page = PageEvidence(
+            primary_content=extract_primary(
+                main_node.html,
+                document=parser,
+                has_scripts=has_scripts,
+                restricted=restricted,
+                headers=fetched.headers,
+                settings=self.settings,
+            )
+            if main_node is not None
+            else None,
             final_url=HTTP_URL_ADAPTER.validate_python(fetched.url),
             http_status=fetched.status,
             requested_url=HTTP_URL_ADAPTER.validate_python(fetched.requested_url),
@@ -680,9 +927,34 @@ class WebsiteCrawler:
             headings=headings,
             heading_elements=heading_elements,
             heading_structure_available=True,
+            question_headings=question_headings,
             canonical_url=canonical_url,
-            canonical_declarations=canonical_declarations,
+            canonical_declarations=[value[:2048] for value in canonical_values[:10]],
+            canonical_link_headers=[
+                value for value in link_headers[:20] if len(value) <= 4096
+            ],
             meta_robots=meta_robots,
+            meta_robots_declarations=[
+                MetaRobotsDeclaration(
+                    name=node.attributes["name"],
+                    content=(node.attributes.get("content") or "")[:2048],
+                )
+                for node in robots_nodes[:40]
+            ],
+            indexability_declarations_complete=(
+                len(canonical_values) <= 10
+                and len(robots_nodes) <= 40
+                and all(len(value) <= 2048 for value in canonical_values)
+                and all(
+                    len(node.attributes.get("content") or "") <= 2048
+                    for node in robots_nodes
+                )
+                and len(link_headers) <= 20
+                and all(len(value) <= 4096 for value in link_headers)
+                and len(robots_headers) <= 20
+                and all(len(value) <= 500 for value in robots_headers)
+            ),
+            x_robots_tags=[value for value in robots_headers[:20] if len(value) <= 500],
             internal_links=[link for link in links if link.destination == "internal"],
             outbound_links=[link for link in links if link.destination == "outbound"],
             images=images,
@@ -702,7 +974,9 @@ class WebsiteCrawler:
         )
         return page, list(dict.fromkeys(discovered))
 
-    def _get_cache(self, key: tuple[str, int, int]) -> CrawlResponse | None:
+    def _get_cache(
+        self, key: tuple[str, int, int, bool, tuple[str, ...]]
+    ) -> CrawlResponse | None:
         if self.settings.crawler_cache_ttl_seconds <= 0:
             return None
         now = time.monotonic()
@@ -716,7 +990,9 @@ class WebsiteCrawler:
                 return None
             return deepcopy(response)
 
-    def _set_cache(self, key: tuple[str, int, int], response: CrawlResponse) -> None:
+    def _set_cache(
+        self, key: tuple[str, int, int, bool, tuple[str, ...]], response: CrawlResponse
+    ) -> None:
         if self.settings.crawler_cache_ttl_seconds <= 0:
             return
         with self._cache_lock:
@@ -760,11 +1036,13 @@ class _KnownCrawlFailure(Exception):
         message: str,
         *,
         http_status: int | None = None,
+        final_url: str | None = None,
     ) -> None:
         super().__init__(message)
         self.code: CrawlFailureCode = code
         self.message = message
         self.http_status = http_status
+        self.final_url = final_url
 
 
 class _CrawlState:
@@ -775,6 +1053,10 @@ class _CrawlState:
         self.sitemap_urls: list[str] = []
         self.site_discovery_urls: set[str] = set()
         self.sitemap_lock = asyncio.Lock()
+        self.robots_evidence = {}
+        self.page_attempts: list[PageFetchAttempt] = []
+        self.robots_attempts: list[RobotsFetchAttempt] = []
+        self.sitemap_documents = []
 
 
 def _failure(
@@ -783,12 +1065,14 @@ def _failure(
     message: str,
     *,
     http_status: int | None = None,
+    final_url: str | None = None,
 ) -> CrawlFailure:
     return CrawlFailure(
         url=url,
         code=code,
         message=message[:300],
         http_status=http_status,
+        final_url=final_url,
     )
 
 
@@ -910,20 +1194,6 @@ def _robots_sitemap_locations(content: str) -> list[str]:
         if separator and name.strip().lower() == "sitemap" and value.strip():
             locations.append(value.strip())
     return list(dict.fromkeys(locations))
-
-
-def _prefer_specific_robots_rules(parser: RobotFileParser) -> None:
-    entries = [*parser.entries]
-    if parser.default_entry is not None:
-        entries.append(parser.default_entry)
-    for entry in entries:
-        entry.rulelines.sort(
-            key=lambda rule: (
-                len((rule.path or "").replace("*", "").rstrip("$")),
-                rule.allowance,
-            ),
-            reverse=True,
-        )
 
 
 def _parse_sitemap(content: bytes) -> tuple[list[str], list[str]]:

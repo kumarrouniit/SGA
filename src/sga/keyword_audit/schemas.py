@@ -4,7 +4,9 @@ from urllib.parse import urlsplit
 
 from pydantic import AnyHttpUrl, Field, field_validator, model_validator
 
+from sga.crawler.errors import UrlRejected
 from sga.crawler.schemas import CrawlRequest, CrawlResponse
+from sga.crawler.urls import parse_public_url
 from sga.link_audit.schemas import PageTopicMapping
 from sga.schemas import StrictModel
 
@@ -123,6 +125,19 @@ class SearchQueryPageEvidence(StrictModel):
     provider_name: str = Field(min_length=1, max_length=100)
     observed_at: datetime
     evidence_status: Literal["provider_reported", "independently_verified"]
+    clicks: int | None = Field(default=None, ge=0)
+    impressions: int | None = Field(default=None, ge=0)
+    average_position: float | None = Field(default=None, ge=1, allow_inf_nan=False)
+
+    @model_validator(mode="after")
+    def validate_search_metrics(self):
+        if (
+            self.clicks is not None
+            and self.impressions is not None
+            and self.clicks > self.impressions
+        ):
+            raise ValueError("clicks cannot exceed impressions")
+        return self
 
     @field_validator("observed_at")
     @classmethod
@@ -451,19 +466,9 @@ def _crawl_urls(crawl: CrawlResponse) -> list[str]:
 
 def _require_approved_url(value: str) -> None:
     try:
-        parts = urlsplit(value)
-        port = parts.port
-    except ValueError as exc:
-        raise ValueError("evidence URL is malformed") from exc
-    if (
-        parts.scheme != "https"
-        or parts.hostname not in {"guavatrees.com", "www.guavatrees.com"}
-        or parts.username is not None
-        or parts.password is not None
-        or port not in (None, 443)
-        or parts.hostname.endswith(".")
-    ):
-        raise ValueError("evidence URL must use an approved HTTPS Guava Trees host")
+        parse_public_url(value)
+    except (ValueError, UrlRejected) as exc:
+        raise ValueError("evidence URL must use a public HTTPS hostname") from exc
 
 
 def _canonical_url(value: str) -> str:

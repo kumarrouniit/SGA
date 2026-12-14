@@ -1,0 +1,10 @@
+{
+  "stored_reports_unchanged": true,
+  "total_reports": 73,
+  "run_kind_counts": {
+    "website": 5,
+    "research_batch": 48,
+    "audit": 20
+  },
+  "fresh_guava_children": 21
+}

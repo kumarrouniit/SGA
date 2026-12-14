@@ -1,0 +1,22 @@
+[
+["SaaS","pricing","Compare subscription plans","Compare monthly prices and plan features.","Start trial","commercial","healthy"],
+["shop","product","Buy wool scarf","The wool scarf is available in red. Add to cart for delivery.","Buy now","transactional","missing title"],
+["local","location","Clinic locations","Find directions and opening hours for the clinic.","Book now","local","healthy"],
+["health","article","How to read nutrition labels","Learn how to compare nutrients and understand serving sizes.","Shop now","informational","healthy"],
+["education","guide","Study guide","Learn how to prepare for the exam.","Enroll today","informational","missing title"],
+["news","news","City council news","News report about today's city council meeting.","Subscribe","informational","healthy"],
+["services","services","Accounting services","Compare packages for small businesses. Our services include tax returns.","Request a quote","commercial","healthy"],
+["tool","calculator","Loan calculator","Calculate monthly repayments by entering the loan amount.","Calculate","transactional","duplicate title"],
+["Hindi","guide","खेल के नियम","जानें कैसे खेलें और नियम समझें।","खरीदें","informational","healthy"],
+["Hinglish","guide","Cricket kaise khele","Cricket ke niyam aur kaise khele guide.","Buy tickets","informational","healthy"],
+["Spanish","guide","Guía de zapatos","Cómo elegir zapatos para correr.","Comprar","informational","duplicate title"],
+["legal","privacy","Privacy policy","Our privacy policy explains how we collect information.","Contact us","informational","healthy"],
+["unknown","x","Welcome","Welcome.","Buy now","unknown","healthy"],
+["documentation","docs","API documentation","Learn how to configure authentication.","Sign up","informational","missing title"],
+["comparison","compare","Compare flights","Compare airline fares and baggage fees.","Reserve","commercial","healthy"],
+["store","contact","Contact us","Contact us for support by phone.","Get directions","navigational","healthy"],
+["shop","category","Browse running shoes","Compare models by size and brand.","View products","commercial","healthy"],
+["travel","guide","Travel guide and price comparison","Learn how to plan a journey. Compare ticket prices for each route.","Book","mixed","healthy"],
+["service","appointment","Book a consultation","Reserve a time for your consultation.","Book now","transactional","healthy"],
+["blog","blog","Our story","A personal essay on creativity.","Subscribe","informational","healthy"]
+]

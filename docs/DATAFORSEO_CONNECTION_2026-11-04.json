@@ -1,0 +1,14 @@
+{
+  "markets": [
+    2840,
+    2356,
+    2784,
+    2682
+  ],
+  "http_status": 200,
+  "provider_status": 20000,
+  "task_statuses": [
+    20000
+  ],
+  "authentication_verified": true
+}

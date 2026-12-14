@@ -1,0 +1,288 @@
+{
+  "run_id": "05b76b95-0364-4a79-9078-2a56b459b71d",
+  "property_id": "86ab15ba-ce61-444e-83cb-384f455f4ea7",
+  "requested_url": "https://guavatrees.com/",
+  "status": "partial",
+  "created_at": "2026-11-03T20:41:57.471465+05:30",
+  "finished_at": "2026-11-03T20:44:01.706706+05:30",
+  "error": null,
+  "checks": {
+    "original_audit_unchanged": true,
+    "original_six_specialists_preserved": true,
+    "crawl_profile_and_comparisons_preserved": true,
+    "only_failed_batch_rerun": true,
+    "all_research_batches_complete": true,
+    "all_203_responses_researched": true,
+    "source_batch_identifiers_match": true,
+    "lighthouse_completed": true,
+    "lighthouse_new_measurement": true,
+    "only_unconnected_provider_failures_remain": true,
+    "markdown_labels_retained_crawl_and_new_checks": true,
+    "markdown_has_complete_research_coverage": true,
+    "browser_markdown_matches_verified_report": true,
+    "unauthenticated_retry_denied": true
+  },
+  "retry_context": {
+    "original_run_id": "4d3a3f56-fdb1-4077-88a0-4778737775cc",
+    "source_run_id": "4d3a3f56-fdb1-4077-88a0-4778737775cc",
+    "source_audit_created_at": "2026-11-03T20:02:13.352113+05:30",
+    "retry_started_at": "2026-11-03T15:11:57.562156+00:00",
+    "crawl_reused": true,
+    "research_reused_batches": 20,
+    "research_rerun_batches": [
+      3
+    ],
+    "performance_refreshed": true
+  },
+  "source_status": {
+    "research": {
+      "status": "completed",
+      "source": "SGA saved keyword/content evidence \u2192 protected Linux worker",
+      "completed_batches": 21,
+      "failed_batches": 0,
+      "failed_batch_details": [],
+      "reused_batches": 20
+    },
+    "performance": {
+      "status": "completed",
+      "source": "Local Lighthouse mobile measurement",
+      "scope": "requested URL, mobile",
+      "measured_pages": 1
+    },
+    "competitors": {
+      "status": "unavailable",
+      "reason": "Choose the DataForSEO search location code before competitor discovery; the target market is not inferred from your Mac location."
+    },
+    "backlinks": {
+      "status": "unavailable",
+      "reason": "DataForSEO API credentials are not configured. Connect a provider in the private terminal."
+    }
+  },
+  "performance_metrics": [
+    {
+      "metric_name": "lcp",
+      "value": 4644.071499999998,
+      "unit": "ms",
+      "scope": "page",
+      "measurement_type": "lab",
+      "percentile": null,
+      "availability": "available",
+      "device_strategy": "mobile",
+      "source_id": "automatic-local-lighthouse-mobile",
+      "evidence_ref": "perf-evidence-e7ec3a4ac1b7744e22caed1a",
+      "captured_at": "2026-11-03T15:13:33.173466Z",
+      "reason": null
+    },
+    {
+      "metric_name": "inp",
+      "value": null,
+      "unit": "ms",
+      "scope": "page",
+      "measurement_type": "lab",
+      "percentile": null,
+      "availability": "unsupported",
+      "device_strategy": "mobile",
+      "source_id": "automatic-local-lighthouse-mobile",
+      "evidence_ref": "perf-evidence-e7ec3a4ac1b7744e22caed1a",
+      "captured_at": "2026-11-03T15:13:33.173466Z",
+      "reason": "Lighthouse does not provide an INP lab metric in this report."
+    },
+    {
+      "metric_name": "cls",
+      "value": 0.0,
+      "unit": "unitless",
+      "scope": "page",
+      "measurement_type": "lab",
+      "percentile": null,
+      "availability": "available",
+      "device_strategy": "mobile",
+      "source_id": "automatic-local-lighthouse-mobile",
+      "evidence_ref": "perf-evidence-e7ec3a4ac1b7744e22caed1a",
+      "captured_at": "2026-11-03T15:13:33.173466Z",
+      "reason": null
+    },
+    {
+      "metric_name": "ttfb",
+      "value": 100.0,
+      "unit": "ms",
+      "scope": "page",
+      "measurement_type": "lab",
+      "percentile": null,
+      "availability": "available",
+      "device_strategy": "mobile",
+      "source_id": "automatic-local-lighthouse-mobile",
+      "evidence_ref": "perf-evidence-e7ec3a4ac1b7744e22caed1a",
+      "captured_at": "2026-11-03T15:13:33.173466Z",
+      "reason": null
+    },
+    {
+      "metric_name": "fcp",
+      "value": 2947.5715,
+      "unit": "ms",
+      "scope": "page",
+      "measurement_type": "lab",
+      "percentile": null,
+      "availability": "available",
+      "device_strategy": "mobile",
+      "source_id": "automatic-local-lighthouse-mobile",
+      "evidence_ref": "perf-evidence-e7ec3a4ac1b7744e22caed1a",
+      "captured_at": "2026-11-03T15:13:33.173466Z",
+      "reason": null
+    },
+    {
+      "metric_name": "tbt",
+      "value": 4111.999999999999,
+      "unit": "ms",
+      "scope": "page",
+      "measurement_type": "lab",
+      "percentile": null,
+      "availability": "available",
+      "device_strategy": "mobile",
+      "source_id": "automatic-local-lighthouse-mobile",
+      "evidence_ref": "perf-evidence-e7ec3a4ac1b7744e22caed1a",
+      "captured_at": "2026-11-03T15:13:33.173466Z",
+      "reason": null
+    },
+    {
+      "metric_name": "speed_index",
+      "value": 6726.604362902519,
+      "unit": "ms",
+      "scope": "page",
+      "measurement_type": "lab",
+      "percentile": null,
+      "availability": "available",
+      "device_strategy": "mobile",
+      "source_id": "automatic-local-lighthouse-mobile",
+      "evidence_ref": "perf-evidence-e7ec3a4ac1b7744e22caed1a",
+      "captured_at": "2026-11-03T15:13:33.173466Z",
+      "reason": null
+    },
+    {
+      "metric_name": "performance_score",
+      "value": 43.0,
+      "unit": "score_0_to_100",
+      "scope": "page",
+      "measurement_type": "lab",
+      "percentile": null,
+      "availability": "available",
+      "device_strategy": "mobile",
+      "source_id": "automatic-local-lighthouse-mobile",
+      "evidence_ref": "perf-evidence-e7ec3a4ac1b7744e22caed1a",
+      "captured_at": "2026-11-03T15:13:33.173466Z",
+      "reason": null
+    }
+  ],
+  "coverage": [
+    {
+      "module": "technical",
+      "name": "Technical SEO",
+      "status": "completed",
+      "page_responses_checked": 203,
+      "successful_batches": 21,
+      "failed_batches": 0,
+      "reason": ""
+    },
+    {
+      "module": "onpage",
+      "name": "On-page",
+      "status": "completed",
+      "page_responses_checked": 203,
+      "successful_batches": 21,
+      "failed_batches": 0,
+      "reason": ""
+    },
+    {
+      "module": "links",
+      "name": "Internal links",
+      "status": "completed",
+      "page_responses_checked": 203,
+      "successful_batches": 21,
+      "failed_batches": 0,
+      "reason": ""
+    },
+    {
+      "module": "keywords",
+      "name": "Keywords",
+      "status": "completed",
+      "page_responses_checked": 203,
+      "successful_batches": 21,
+      "failed_batches": 0,
+      "reason": ""
+    },
+    {
+      "module": "content",
+      "name": "Advanced content",
+      "status": "completed",
+      "page_responses_checked": 203,
+      "successful_batches": 21,
+      "failed_batches": 0,
+      "reason": ""
+    },
+    {
+      "module": "structured",
+      "name": "Structured data",
+      "status": "completed",
+      "page_responses_checked": 203,
+      "successful_batches": 21,
+      "failed_batches": 0,
+      "reason": ""
+    },
+    {
+      "module": "research",
+      "name": "Advanced keyword research",
+      "status": "completed",
+      "page_responses_checked": 203,
+      "successful_batches": 21,
+      "failed_batches": 0,
+      "reason": ""
+    },
+    {
+      "module": "performance",
+      "name": "Performance",
+      "status": "completed",
+      "page_responses_checked": 1,
+      "successful_batches": 1,
+      "failed_batches": 0,
+      "reason": ""
+    },
+    {
+      "module": "competitors",
+      "name": "Competitors",
+      "status": "unavailable",
+      "page_responses_checked": null,
+      "successful_batches": 0,
+      "failed_batches": 1,
+      "reason": "Choose the DataForSEO search location code before competitor discovery; the target market is not inferred from your Mac location."
+    },
+    {
+      "module": "backlinks",
+      "name": "Backlinks",
+      "status": "unavailable",
+      "page_responses_checked": null,
+      "successful_batches": 0,
+      "failed_batches": 1,
+      "reason": "DataForSEO API credentials are not configured. Connect a provider in the private terminal."
+    }
+  ],
+  "remaining_failures": [
+    {
+      "module": "competitors",
+      "status_code": 503,
+      "reason": "Choose the DataForSEO search location code before competitor discovery; the target market is not inferred from your Mac location."
+    },
+    {
+      "module": "backlinks",
+      "status_code": 503,
+      "reason": "DataForSEO API credentials are not configured. Connect a provider in the private terminal."
+    }
+  ],
+  "markdown_bytes": 67654,
+  "markdown_sha256": "0863482b41f2632c3702fa05958bba474e81e86b419a17df3b8602b81a8031dc",
+  "dashboard_url": "https://127.0.0.1:8000/#run=05b76b95-0364-4a79-9078-2a56b459b71d",
+  "browser_download_path": "/Users/rouniitkumar/Downloads/sga-audit-05b76b95-0364-4a79-9078-2a56b459b71d.md",
+  "screenshot_path": "/Users/rouniitkumar/Desktop/SGA/docs/guavatrees-recovered-2026-11-03-05b76b95.png",
+  "regression_suite": {
+    "passed": 981,
+    "skipped": 3
+  }
+}

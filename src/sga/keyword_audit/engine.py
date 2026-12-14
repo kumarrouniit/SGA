@@ -15,7 +15,7 @@ from pydantic import ValidationError
 
 from sga.config import Settings
 from sga.crawler.schemas import CrawlResponse, PageEvidence
-from sga.crawler.urls import ALLOWED_HOSTS
+from sga.crawler.urls import active_hosts
 from sga.errors import (
     ClaudeConfigurationError,
     InferenceBusyError,
@@ -720,7 +720,25 @@ def _extract_body_phrases(
 
 
 def _phrase_is_useful(tokens: list[str]) -> bool:
-    if not tokens or all(token in STOPWORDS for token in tokens):
+    if not tokens or all(
+        token in STOPWORDS or not any(char.isalpha() for char in token)
+        for token in tokens
+    ):
+        return False
+    phrase = " ".join(tokens).casefold()
+    if phrase in {
+        "back",
+        "back to",
+        "read more",
+        "learn more",
+        "view all",
+        "next page",
+        "previous page",
+        "all rights reserved",
+        "checklist",
+    }:
+        return False
+    if len(tokens) > 1 and tokens[-1] in STOPWORDS:
         return False
     return len(tokens) > 1 or len(tokens[0]) >= 4
 
@@ -1557,7 +1575,7 @@ def _is_approved_url(value: str) -> bool:
         return False
     return (
         parsed.scheme == "https"
-        and parsed.hostname in ALLOWED_HOSTS
+        and parsed.hostname in active_hosts()
         and parsed.username is None
         and parsed.password is None
         and port in (None, 443)

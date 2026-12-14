@@ -660,12 +660,12 @@ def test_keyword_api_offline_contract_and_existing_health(
     assert client.get("/health").json() == {"status": "ok"}
 
 
-def test_request_page_must_be_approved() -> None:
+def test_request_page_must_have_public_https_syntax() -> None:
     with pytest.raises(ValidationError):
         KeywordAuditRequest(
             audited_at=NOW,
             crawl_evidence=CrawlResponse(
-                requested_url="https://attacker.example/",
+                requested_url="https://attacker.internal/",
                 pages=[],
                 failures=[],
                 request_count=0,

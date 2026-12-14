@@ -228,6 +228,8 @@ def test_m7_response_requires_typed_source_request() -> None:
         ("resource_enforcement_unavailable", 503),
         ("worker_timeout", 504),
         ("oversized_input", 413),
+        ("oversized_output", 413),
+        ("resource_limit_exceeded", 413),
         ("concurrent_job", 409),
         ("worker_cancelled", 503),
         ("worker_failed", 500),
@@ -299,7 +301,8 @@ def test_app_initializes_supervisor_once_without_probing_systemd(monkeypatch) ->
     instances = []
 
     class FakeSupervisor:
-        def __init__(self) -> None:
+        def __init__(self, **options) -> None:
+            self.options = options
             instances.append(self)
 
     monkeypatch.setattr("sga.api.IsolatedKeywordResearchSupervisor", FakeSupervisor)

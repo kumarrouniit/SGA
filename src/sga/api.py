@@ -1,12 +1,15 @@
+import asyncio
 import ipaddress
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime
 from pathlib import Path
 from threading import BoundedSemaphore
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request, status
-from pydantic import model_validator
+from fastapi.responses import JSONResponse
+from pydantic import ValidationError
 from starlette.concurrency import run_in_threadpool
 
 from sga.advanced_content.schemas import (
@@ -15,6 +18,11 @@ from sga.advanced_content.schemas import (
 )
 from sga.agents.main_agent import MainAgent
 from sga.agents.seo_agent import SeoAgent
+from sga.audit_workflow import (
+    AuditWorkflowRequest,
+    AuditWorkflowResponse,
+    ModuleFailure,
+)
 from sga.auth.cache_middleware import AuthNoStoreMiddleware
 from sga.auth.property_access import crawl_property_urls, require_property_assignment
 from sga.auth.router import (
@@ -34,8 +42,9 @@ from sga.config import Settings, get_settings
 from sga.crawler.errors import DnsRejected, UrlRejected
 from sga.crawler.schemas import CrawlRequest, CrawlResponse
 from sga.crawler.service import WebsiteCrawler
-from sga.crawler.urls import canonicalize_url
-from sga.database import Database
+from sga.crawler.urls import active_hosts, canonicalize_url
+from sga.dashboard import router as dashboard_router
+from sga.database import Database, DatabaseConfigurationError, DatabaseOperationError
 from sga.errors import (
     ClaudeAuthenticationError,
     ClaudeBudgetExceededError,
@@ -46,12 +55,13 @@ from sga.errors import (
     InferenceBusyError,
     ModelOutputError,
 )
+from sga.history import recover_interrupted
+from sga.history import router as history_router
 from sga.keyword_audit.engine import KeywordIntelligenceEngine
 from sga.keyword_audit.schemas import KeywordAuditRequest, KeywordAuditResponse
 from sga.keyword_research_v2.adapter import (
     validate_keyword_research_v2_source_references,
 )
-from sga.keyword_research_v2.schemas import KeywordResearchV2Request
 from sga.keyword_research_v2.topic_intelligence_schemas import (
     KeywordResearchV23Response,
 )
@@ -75,8 +85,13 @@ from sga.schemas import (
     ClaudeStatus,
     SeoAnalysisRequest,
     SeoAnalysisResponse,
-    StrictModel,
     SystemStatus,
+)
+from sga.search_console_history import router as search_console_router
+from sga.specialists import (
+    KeywordResearchV23RequestEnvelope,
+    SpecialistRunRequest,
+    submission_urls,
 )
 from sga.structured_data.engine import StructuredDataEngine
 from sga.structured_data.schemas import (
@@ -97,20 +112,6 @@ router = APIRouter(
         Depends(get_authenticated_account),
     ]
 )
-
-
-class KeywordResearchV23RequestEnvelope(StrictModel):
-    request: KeywordResearchV2Request
-    m5: KeywordAuditResponse | None = None
-    m6: AdvancedContentAuditResponse | None = None
-    m7: CompetitorAuditResponse | None = None
-    m7_request: CompetitorAuditRequest | None = None
-
-    @model_validator(mode="after")
-    def m7_requires_source_request(self) -> "KeywordResearchV23RequestEnvelope":
-        if self.m7 is not None and self.m7_request is None:
-            raise ValueError("M7 response requires its source request")
-        return self
 
 
 @public_router.get("/health", tags=["health"])
@@ -702,9 +703,7 @@ async def external_backlink_seo_audit(
             detail="An external-backlink audit is already running",
         )
     try:
-        engine: BacklinkIntelligenceEngine = (
-            request.app.state.backlink_intelligence_engine
-        )
+        engine = BacklinkIntelligenceEngine(active_hosts())
         return await run_in_threadpool(engine.analyze, payload)
     except ValueError as exc:
         raise HTTPException(
@@ -727,7 +726,8 @@ async def keyword_seo_audit(
 ) -> KeywordAuditResponse:
     await require_property_assignment(
         request,
-        _crawl_scope_urls(payload.crawl_evidence, payload.crawl_request),
+        _crawl_scope_urls(payload.crawl_evidence, payload.crawl_request)
+        + [str(row.page_url) for row in payload.search_query_page_evidence],
     )
     audit_slot: BoundedSemaphore = request.app.state.keyword_audit_slot
     if not audit_slot.acquire(blocking=False):
@@ -809,6 +809,192 @@ async def keyword_seo_audit(
 
 
 @router.post(
+    "/api/v1/seo/audit", response_model=AuditWorkflowResponse, tags=["SEO workflow"]
+)
+async def unified_seo_audit(
+    payload: AuditWorkflowRequest, request: Request
+) -> AuditWorkflowResponse:
+    if payload.automatic_specialists or (
+        payload.crawl_request and payload.crawl_request.full_site
+    ):
+        raise HTTPException(
+            422,
+            "Start full website audits through /api/v1/audit-runs so the report is saved durably",
+        )
+    await require_property_assignment(request, submission_urls(payload))
+    slot = request.app.state.audit_workflow_slot
+    if not slot.acquire(blocking=False):
+        raise HTTPException(
+            status_code=503, detail="An SEO workflow is already running"
+        )
+    try:
+        evidence = payload.crawl_evidence
+        if evidence is None:
+            evidence = await crawl_website(payload.crawl_request, request)
+        request.state.workflow_crawl_evidence = evidence
+        # Authorize the complete returned evidence before any engine runs.
+        await require_property_assignment(request, crawl_property_urls(evidence))
+        results = {}
+        failures = []
+        audited_urls = {str(page.final_url) for page in evidence.pages}
+        modules = [
+            ("technical", technical_seo_audit, TechnicalAuditRequest),
+            ("onpage", onpage_seo_audit, OnPageAuditRequest),
+            ("links", internal_link_seo_audit, LinkAuditRequest),
+            ("keywords", keyword_seo_audit, KeywordAuditRequest),
+            ("content", advanced_content_seo_audit, AdvancedContentAuditRequest),
+            ("structured", structured_data_seo_audit, StructuredDataAuditRequest),
+        ]
+        for name, handler, contract in modules:
+            if name not in payload.modules:
+                continue
+            try:
+                options = (
+                    {
+                        "audited_at": datetime.now(UTC),
+                        "search_query_page_evidence": [
+                            row
+                            for row in payload.search_query_page_evidence
+                            if str(row.page_url) in audited_urls
+                        ],
+                    }
+                    if name == "keywords"
+                    else {}
+                )
+                results[name] = await handler(
+                    contract(crawl_evidence=evidence, **options), request
+                )
+            except ValidationError:
+                failures.append(
+                    ModuleFailure(
+                        module=name,
+                        status_code=422,
+                        reason="Supplied evidence does not satisfy this module's input contract.",
+                    )
+                )
+            except HTTPException as exc:
+                # Authorization failures terminate the workflow, including a
+                # property revoked between module calls.
+                if exc.status_code in (401, 403):
+                    raise
+                failures.append(
+                    ModuleFailure(
+                        module=name,
+                        status_code=exc.status_code,
+                        reason="Module unavailable; retry its individual audit endpoint.",
+                    )
+                )
+        from sga.answer_readiness import assess_answer_readiness
+        from sga.site_profile import detect_site
+
+        result = AuditWorkflowResponse(
+            site_profile=detect_site(evidence.pages),
+            answer_readiness=assess_answer_readiness(evidence),
+            search_query_page_evidence=payload.search_query_page_evidence,
+            status="failed" if not results else "partial" if failures else "completed",
+            pages_collected=len(evidence.pages),
+            crawl_failures=len(evidence.failures),
+            coverage={
+                "robots_attempts": [
+                    item.model_dump(mode="json") for item in evidence.robots_attempts
+                ],
+                "page_attempts": [
+                    item.model_dump(mode="json") for item in evidence.page_attempts
+                ],
+                "crawl_failures": [
+                    item.model_dump(mode="json") for item in evidence.failures
+                ],
+            },
+            failures=failures,
+            **results,
+        )
+        if "keywords" in results and evidence.pages and not getattr(request.state, "defer_strategy", False):
+            from sga.keyword_audit.strategy import attach_strategy
+
+            await attach_strategy(result, payload, request)
+        return result
+    finally:
+        slot.release()
+
+
+async def dashboard_audit(payload, request):
+    automatic = (
+        isinstance(payload, AuditWorkflowRequest) and payload.automatic_specialists
+    )
+    base_payload = (
+        payload.model_copy(update={"automatic_specialists": False})
+        if automatic
+        else payload
+    )
+    if (
+        automatic
+        and base_payload.crawl_request
+        and base_payload.crawl_request.full_site
+    ):
+        base_payload = base_payload.model_copy(
+            update={
+                "crawl_request": base_payload.crawl_request.model_copy(
+                    update={"fresh": True}
+                )
+            }
+        )
+    request.state.defer_strategy = True
+    try:
+        result = await _dashboard_base_audit(base_payload, request)
+    finally:
+        request.state.defer_strategy = False
+    if automatic:
+        from sga.automatic_audit import enrich_automatic
+
+        result = await enrich_automatic(
+            result,
+            payload,
+            request,
+            performance_evidence_audit,
+            keyword_research_v23,
+            competitor_intelligence_audit,
+            external_backlink_seo_audit,
+        )
+    if isinstance(payload, AuditWorkflowRequest) and "keywords" in payload.modules and result.pages_collected:
+        from sga.keyword_audit.strategy import attach_strategy
+
+        await attach_strategy(result, payload, request)
+    return result
+
+
+async def _dashboard_base_audit(payload, request):
+    if not isinstance(payload, SpecialistRunRequest):
+        if payload.crawl_request and payload.crawl_request.full_site:
+            from sga.site_audit import audit_site
+
+            return await audit_site(payload, request, crawl_website, unified_seo_audit)
+        return await unified_seo_audit(payload, request)
+    await require_property_assignment(request, submission_urls(payload))
+    handlers = {
+        "competitors": competitor_intelligence_audit,
+        "backlinks": external_backlink_seo_audit,
+        "performance": performance_evidence_audit,
+        "research": keyword_research_v23,
+    }
+    result = await handlers[payload.module](payload.contract(), request)
+    return AuditWorkflowResponse(
+        status="completed",
+        source_run_id=payload._source_run_id,
+        pages_collected=len(payload.contract().request.authorized_target_pages)
+        if payload.module == "research"
+        else 0,
+        crawl_failures=0,
+        **{payload.module: result},
+        limitations=[
+            *([payload._coverage_note] if payload._coverage_note else []),
+            "This specialist report uses supplied evidence only; no live measurements or discovery were performed.",
+            "Missing evidence is not proof of absence. Review module coverage and unavailable checks.",
+            "No Claude inference is used by dashboard audits.",
+        ],
+    )
+
+
+@router.post(
     "/api/v1/seo/keyword-research/v2.3",
     response_model=KeywordResearchV23Response,
     tags=["keyword and semantic SEO"],
@@ -873,10 +1059,10 @@ async def keyword_research_v23(
                 status_code=status.HTTP_504_GATEWAY_TIMEOUT,
                 detail="Isolated keyword analysis timed out",
             ) from exc
-        if code == "oversized_input":
+        if code in {"oversized_input", "oversized_output", "resource_limit_exceeded"}:
             raise HTTPException(
                 status_code=status.HTTP_413_CONTENT_TOO_LARGE,
-                detail="Keyword analysis request exceeds the worker input limit",
+                detail="Keyword analysis exceeds a resource limit; reduce registered candidates or evidence",
             ) from exc
         if code == "concurrent_job":
             raise HTTPException(
@@ -939,7 +1125,24 @@ def create_app(
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         try:
             with single_worker_operation(configured_settings):
-                yield
+                app.state.history_ready = False
+                if database.configured:
+                    try:
+                        await recover_interrupted(database)
+                        app.state.history_ready = True
+                    except (DatabaseConfigurationError, DatabaseOperationError):
+                        logger.warning(
+                            "audit_history_unavailable",
+                            extra={"event": "audit_history_unavailable"},
+                        )
+                try:
+                    yield
+                finally:
+                    tasks = list(app.state.audit_tasks)
+                    for task in tasks:
+                        task.cancel()
+                    if tasks:
+                        await asyncio.gather(*tasks, return_exceptions=True)
         finally:
             await database.dispose()
 
@@ -955,6 +1158,26 @@ def create_app(
     )
     app.state.settings = configured_settings
     app.state.database = database
+    app.state.history_ready = False
+    app.state.audit_tasks = set()
+    app.state.durable_run_slot = BoundedSemaphore(value=1)
+    app.state.run_workflow = dashboard_audit
+
+    async def history_database_error(_request, _exc):
+        return JSONResponse(
+            status_code=503,
+            content={"detail": "Database temporarily unavailable"},
+            headers={"Cache-Control": "no-store"},
+        )
+
+    app.add_exception_handler(DatabaseConfigurationError, history_database_error)
+    app.add_exception_handler(DatabaseOperationError, history_database_error)
+    app.add_middleware(
+        LinkAuditBodyLimitMiddleware,
+        max_bytes=10_000_000,
+        path="/api/v1/audit-runs",
+        label="Durable audit",
+    )
     password_hash_slots = BoundedSemaphore(
         value=configured_settings.auth_hash_concurrency
     )
@@ -966,6 +1189,13 @@ def create_app(
     app.state.website_crawler = WebsiteCrawler(configured_settings)
     app.state.technical_audit_engine = TechnicalAuditEngine()
     app.state.technical_audit_slot = BoundedSemaphore(value=1)
+    app.state.audit_workflow_slot = BoundedSemaphore(value=1)
+    app.add_middleware(
+        LinkAuditBodyLimitMiddleware,
+        max_bytes=10_000_000,
+        path="/api/v1/seo/audit",
+        label="SEO workflow",
+    )
     app.state.performance_audit_slot = BoundedSemaphore(value=1)
     app.state.structured_data_engine = StructuredDataEngine()
     app.state.structured_data_audit_slot = BoundedSemaphore(value=1)
@@ -1006,7 +1236,11 @@ def create_app(
         budget_coordinator=budget_coordinator,
     )
     app.state.keyword_audit_slot = BoundedSemaphore(value=1)
-    app.state.keyword_research_v23_supervisor = IsolatedKeywordResearchSupervisor()
+    app.state.keyword_research_v23_supervisor = IsolatedKeywordResearchSupervisor(
+        lima_instance=configured_settings.keyword_worker_lima_instance,
+        lima_executable=configured_settings.keyword_worker_lima_executable,
+        lima_python=configured_settings.keyword_worker_lima_python,
+    )
     app.add_middleware(
         LinkAuditBodyLimitMiddleware,
         max_bytes=10_000_000,
@@ -1050,5 +1284,8 @@ def create_app(
         label="Competitor-audit",
     )
     app.include_router(router)
+    app.include_router(history_router)
+    app.include_router(search_console_router)
+    app.include_router(dashboard_router)
     app.add_middleware(AuthNoStoreMiddleware)
     return app

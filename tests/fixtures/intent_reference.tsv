@@ -1,0 +1,57 @@
+industry	lang	intent	query
+saas	en	informational	how to export payroll records
+shop	es	informational	cómo limpiar zapatos de cuero
+blog	fr	informational	pourquoi le ciel est bleu
+service	hi	informational	बीमा कैसे काम करता है
+local	ar	informational	كيفية تنظيف الأسنان
+marketplace	en	informational	return policy explained
+blog	de	informational	wie funktioniert solarenergie
+service	en	informational	what is probate
+saas	en	navigational	Northwind sign in
+shop	es	navigational	iniciar sesión en mi cuenta
+local	fr	navigational	adresse du musée du Louvre
+service	ar	navigational	تسجيل الدخول إلى حسابي
+marketplace	hi	navigational	विक्रेता लॉगिन
+blog	en	navigational	Wikipedia official site
+saas	de	navigational	Kundenportal Anmeldung
+marketplace	en	navigational	merchant dashboard login
+shop	en	commercial	best trail shoes
+saas	es	commercial	comparar software contable
+marketplace	fr	commercial	meilleur ordinateur portable
+local	ar	commercial	مقارنة أسعار الفنادق
+service	hi	commercial	कार बीमा की कीमत
+blog	en	commercial	oat milk vs almond milk
+service	de	commercial	Solaranlage Kosten
+saas	en	commercial	CRM alternatives
+shop	es	transactional	comprar flores frescas
+saas	en	transactional	start free trial
+service	fr	transactional	réserver une consultation
+marketplace	ar	transactional	شراء تذاكر القطار
+shop	hi	transactional	मोबाइल खरीदें
+local	en	transactional	book haircut tomorrow
+marketplace	de	transactional	Fahrrad bestellen
+service	en	transactional	request a quote for roofing
+local	en	local	dentist near me
+service	es	local	fontanero cerca de mí
+local	fr	local	boulangerie près de moi
+local	ar	local	صيدلية بالقرب مني
+service	hi	local	मेरे पास अस्पताल
+shop	en	local	hardware store open now
+marketplace	de	local	Blumenladen in der Nähe
+local	en	local	pizza nearby
+marketplace	en	mixed	compare and book hotels
+shop	es	mixed	mejor cámara para comprar
+service	fr	mixed	prix et réserver un massage
+local	en	mixed	best pizza near me
+saas	en	mixed	pricing and sign up
+shop	hi	mixed	कीमत तुलना और खरीदें
+local	ar	mixed	أفضل مطعم بالقرب مني
+service	en	mixed	how to choose and hire a lawyer
+blog	en	unknown	jaguar
+saas	en	unknown	workspace
+local	es	unknown	luna
+service	fr	unknown	orange
+marketplace	hi	unknown	कमल
+shop	ar	unknown	عين
+blog	de	unknown	bank
+shop	en	unknown	pixel

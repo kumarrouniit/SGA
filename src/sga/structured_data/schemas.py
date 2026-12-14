@@ -6,7 +6,7 @@ from pydantic import Field, JsonValue, model_validator
 from sga.advanced_content.schemas import AdvancedContentAuditResponse
 from sga.crawler.errors import UrlRejected
 from sga.crawler.schemas import CrawlRequest, CrawlResponse
-from sga.crawler.urls import canonicalize_url
+from sga.crawler.urls import canonical_public_url
 from sga.onpage_audit.schemas import OnPageAuditResponse
 from sga.schemas import StrictModel
 
@@ -66,8 +66,8 @@ def validate_related_audit_scope(
     advanced: AdvancedContentAuditResponse | None,
 ) -> None:
     try:
-        requested = canonicalize_url(crawl.requested_url)
-        page_urls = {canonicalize_url(str(page.final_url)) for page in crawl.pages}
+        requested = canonical_public_url(crawl.requested_url)
+        page_urls = {canonical_public_url(str(page.final_url)) for page in crawl.pages}
         latest_source = max(
             (page.fetched_at for page in crawl.pages),
             default=crawl.completed_at,
@@ -78,11 +78,11 @@ def validate_related_audit_scope(
             raise ValueError("crawl evidence timestamps must be timezone-aware")
 
         def validate_urls(audit_requested_url: str, urls: list[str]) -> None:
-            if canonicalize_url(audit_requested_url) != requested:
+            if canonical_public_url(audit_requested_url) != requested:
                 raise ValueError(
                     "related audit requested_url does not match crawl scope"
                 )
-            if any(canonicalize_url(url) not in page_urls for url in urls):
+            if any(canonical_public_url(url) not in page_urls for url in urls):
                 raise ValueError("related audit contains a URL outside crawl evidence")
 
         if onpage is not None:
@@ -105,12 +105,12 @@ def validate_related_audit_scope(
                     "M4A audit timestamp predates or lacks crawl provenance"
                 )
             page_times = {
-                canonicalize_url(str(page.final_url)): page.fetched_at
+                canonical_public_url(str(page.final_url)): page.fetched_at
                 for page in crawl.pages
             }
             for finding in onpage.findings:
                 finding_time = finding.timestamp
-                page_time = page_times[canonicalize_url(finding.affected_url)]
+                page_time = page_times[canonical_public_url(finding.affected_url)]
                 if (
                     finding_time.tzinfo is None
                     or finding_time.utcoffset() is None

@@ -28,6 +28,8 @@ class JsonLogFormatter(logging.Formatter):
         "page_count",
         "failure_count",
         "elapsed_ms",
+        "worker_error_code",
+        "url_sha256",
     )
 
     def format(self, record: logging.LogRecord) -> str:

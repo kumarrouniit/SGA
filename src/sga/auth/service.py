@@ -292,7 +292,12 @@ class AuthService:
                     identity.updated_at = now
                     await db.execute(
                         delete(LoginRateLimit).where(
-                            LoginRateLimit.bucket_key != GLOBAL_BUCKET_KEY,
+                            # The current identity may still have an old
+                            # database timestamp: this session deliberately
+                            # disables autoflush. Never prune its pending update.
+                            LoginRateLimit.bucket_key.not_in(
+                                (GLOBAL_BUCKET_KEY, identity_key)
+                            ),
                             LoginRateLimit.updated_at < now - timedelta(hours=24),
                         )
                     )
@@ -643,8 +648,17 @@ class AuthService:
         actor: AuthenticatedAccount,
         display_name: str,
         hostname: str,
+        *,
+        include_www_alias: bool = False,
     ) -> UUID:
         normalized_hostname = normalize_property_hostname(hostname)
+        hosts = {normalized_hostname}
+        if include_www_alias:
+            base = normalized_hostname.removeprefix("www.")
+            hosts = {
+                normalize_property_hostname(base),
+                normalize_property_hostname("www." + base),
+            }
         normalized_display_name = display_name.strip()
         if not 1 <= len(normalized_display_name) <= 160:
             raise ValueError("property display name must contain 1 to 160 characters")
@@ -697,7 +711,7 @@ class AuthService:
 
             existing_host = await db.scalar(
                 select(PropertyHost.property_host_id)
-                .where(PropertyHost.hostname == normalized_hostname)
+                .where(PropertyHost.hostname.in_(hosts))
                 .with_for_update()
             )
             if existing_host is not None:
@@ -728,13 +742,14 @@ class AuthService:
                 )
                 # Flush the parent before inserting dependent rows.
                 await db.flush()
-                db.add(
-                    PropertyHost(
-                        property_id=property_id,
-                        hostname=normalized_hostname,
-                        registered_by_account_id=account.account_id,
+                for registered_host in sorted(hosts):
+                    db.add(
+                        PropertyHost(
+                            property_id=property_id,
+                            hostname=registered_host,
+                            registered_by_account_id=account.account_id,
+                        )
                     )
-                )
                 db.add(
                     AccountPropertyAssignment(
                         account_id=account.account_id,
@@ -753,6 +768,7 @@ class AuthService:
                         metadata_json={
                             "hostname": normalized_hostname,
                             "assignment_scope": "administrator_self",
+                            **({"hosts": sorted(hosts)} if include_www_alias else {}),
                         },
                     )
                 )

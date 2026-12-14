@@ -1,0 +1,212 @@
+{
+  "status": "completed",
+  "market": "India",
+  "query": "custom software development services India",
+  "qualified_businesses": [
+    {
+      "candidate_id": "business-b71f196f3b969a45",
+      "name": "atyalgo.com",
+      "profile": {
+        "services": [
+          "custom software development",
+          "software development",
+          "API development"
+        ],
+        "audiences": [
+          "businesses",
+          "startups",
+          "business",
+          "enterprise"
+        ],
+        "markets": [
+          "India"
+        ],
+        "business_type": "service_provider",
+        "evidence_ids": [
+          "business-b07c7a9b50c0fafb",
+          "business-a199a44da342af58",
+          "business-c9beb8670ef694d5"
+        ],
+        "conflicting_claims": []
+      },
+      "facts": [
+        {
+          "attribute": "custom software development",
+          "url": "https://atyalgo.com/services/custom-software-development",
+          "evidence_id": "business-a199a44da342af58",
+          "observed_at": "2026-12-07T10:41:07.347077+00:00",
+          "excerpt": "Custom Software Development in Pune, Mumbai, India | Atyalgo - AI-Native Software Solutions Company. Custom Software Development Web & Mobile Applications SaaS Platforms & Dashb"
+        },
+        {
+          "attribute": "software development",
+          "url": "https://atyalgo.com/services/custom-software-development",
+          "evidence_id": "business-a199a44da342af58",
+          "observed_at": "2026-12-07T10:41:07.347077+00:00",
+          "excerpt": "Custom Software Development in Pune, Mumbai, India | Atyalgo - AI-Native Software Solutions Company. Custom Software Development Web & Mobile Applications SaaS Platforms & Dashb"
+        },
+        {
+          "attribute": "API development",
+          "url": "https://atyalgo.com/services/custom-software-development",
+          "evidence_id": "business-a199a44da342af58",
+          "observed_at": "2026-12-07T10:41:07.347077+00:00",
+          "excerpt": "oftware Development Web & Mobile Applications SaaS Platforms & Dashboards Enterprise Business Tools API Development & Integrations Cloud-Native Architecture Legacy System Modernization Why Businesses Choose Atyalgo for Custom Software Technologies We Use What Our S"
+        },
+        {
+          "attribute": "businesses",
+          "url": "https://atyalgo.com/",
+          "evidence_id": "business-b07c7a9b50c0fafb",
+          "observed_at": "2026-12-07T10:41:07.028075+00:00",
+          "excerpt": "hat does four things exceptionally well. No fluff, no buzzwords \u2014 just real software built for real businesses. Custom Websites Modern, fast, and SEO-optimized websites that represent your brand and convert visitors into customers. Built with cutting-edge fram"
+        },
+        {
+          "attribute": "startups",
+          "url": "https://atyalgo.com/services/custom-software-development",
+          "evidence_id": "business-a199a44da342af58",
+          "observed_at": "2026-12-07T10:41:07.347077+00:00",
+          "excerpt": "nt \u2014 so you get production-ready software in weeks, not months. Based in Pune, India , we work with startups building their first MVP and established businesses modernizing their operations. Whether you're in Mumbai, Nashik, or anywhere in India, we deliver "
+        },
+        {
+          "attribute": "business",
+          "url": "https://atyalgo.com/",
+          "evidence_id": "business-b07c7a9b50c0fafb",
+          "observed_at": "2026-12-07T10:41:07.028075+00:00",
+          "excerpt": "r \u2014 without compromising quality. From websites to enterprise platforms, we build exactly what your business needs. Explore Our Services Book a Consultation 37+ Custom Software & Websites Delivered 10x Faster Delivery with AI Tools 98% Client Satisfaction Te"
+        },
+        {
+          "attribute": "enterprise",
+          "url": "https://atyalgo.com/",
+          "evidence_id": "business-b07c7a9b50c0fafb",
+          "observed_at": "2026-12-07T10:41:07.028075+00:00",
+          "excerpt": "ur own workflow to deliver your project 10x faster \u2014 without compromising quality. From websites to enterprise platforms, we build exactly what your business needs. Explore Our Services Book a Consultation 37+ Custom Software & Websites Delivered 10x Faster De"
+        },
+        {
+          "attribute": "India",
+          "url": "https://atyalgo.com/",
+          "evidence_id": "business-b07c7a9b50c0fafb",
+          "observed_at": "2026-12-07T10:41:07.028075+00:00",
+          "excerpt": " Services Portfolio About Blog Contact Contact +918484881832 contact@atyalgo.com Atyalgo LLP, Pune, India \u00a9 2026 Atyalgo LLP. All rights reserved. Created with precision by Atyalgo"
+        }
+      ],
+      "service_pages": [
+        {
+          "url": "https://atyalgo.com/services/custom-software-development",
+          "title": "Custom Software Development in Pune, Mumbai, India | Atyalgo - AI-Native Software Solutions Company.",
+          "observed_at": "2026-12-07T10:41:07.347077+00:00",
+          "evidence_id": "business-a199a44da342af58"
+        },
+        {
+          "url": "https://atyalgo.com/services/custom-software-development/",
+          "title": "Custom Software Development in Pune, Mumbai, India | Atyalgo - AI-Native Software Solutions Company.",
+          "observed_at": "2026-12-07T10:41:07.977635+00:00",
+          "evidence_id": "business-c9beb8670ef694d5"
+        }
+      ],
+      "delivery_evidence": {
+        "url": "https://atyalgo.com/services/custom-software-development",
+        "evidence_id": "business-a199a44da342af58",
+        "observed_at": "2026-12-07T10:41:07.347077+00:00",
+        "excerpt": "business is unique \u2014 your software should be too. We build custom applications from scratch, designed around your exact requirements and delivered with unparalleled speed, agilit"
+      },
+      "qualification_basis": "Observed service offering, shared customer terms, and explicit market mention or operating presence. Website claims are not independently verified."
+    },
+    {
+      "candidate_id": "business-3dbfb5bf752d261e",
+      "name": "sunsolv.in",
+      "profile": {
+        "services": [
+          "custom software development",
+          "software development"
+        ],
+        "audiences": [
+          "businesses",
+          "enterprises",
+          "business",
+          "enterprise"
+        ],
+        "markets": [
+          "India"
+        ],
+        "business_type": "service_provider",
+        "evidence_ids": [
+          "business-85c1f5a90067e7ee",
+          "business-3e3634e06aa4e271",
+          "business-8a1c228e672c3903"
+        ],
+        "conflicting_claims": []
+      },
+      "facts": [
+        {
+          "attribute": "custom software development",
+          "url": "https://www.sunsolv.in/",
+          "evidence_id": "business-85c1f5a90067e7ee",
+          "observed_at": "2026-12-07T10:41:12.015946+00:00",
+          "excerpt": "your business forward IT Consulting Digital Transformation Cloud Solutions Web & Mobile Development Custom Software Development AI & Machine Learning Digital Marketing Built for outcomes. Committed for the long term Business and technology alignment Flexible, focused delivery "
+        },
+        {
+          "attribute": "software development",
+          "url": "https://www.sunsolv.in/",
+          "evidence_id": "business-85c1f5a90067e7ee",
+          "observed_at": "2026-12-07T10:41:12.015946+00:00",
+          "excerpt": "IT Services & Software Development Company India | SunSolv Technology that turns complexity into progress Clarity at every stage. Progress you can measure Business-first strategy Pract"
+        },
+        {
+          "attribute": "businesses",
+          "url": "https://www.sunsolv.in/",
+          "evidence_id": "business-85c1f5a90067e7ee",
+          "observed_at": "2026-12-07T10:41:12.015946+00:00",
+          "excerpt": "nSolv Technologies is a Hyderabad, India-based IT services and software development company helping businesses worldwide design, develop, modernize, integrate, and maintain technology solutions across industries. Discuss Your IT Project Explore Our Services Ho"
+        },
+        {
+          "attribute": "enterprises",
+          "url": "https://www.sunsolv.in/insights/software-engineering/outsourcing-software-development-to-india-a-buyers-guide/",
+          "evidence_id": "business-3e3634e06aa4e271",
+          "observed_at": "2026-12-07T10:41:12.209687+00:00",
+          "excerpt": "s thinking and disciplined technology execution closer together. Under his direction, SunSolv helps enterprises modernize operations, adopt cloud platforms responsibly, and build scalable digital software. Learn more about SunSolv leadership Connected Capabilit"
+        },
+        {
+          "attribute": "business",
+          "url": "https://www.sunsolv.in/",
+          "evidence_id": "business-85c1f5a90067e7ee",
+          "observed_at": "2026-12-07T10:41:12.015946+00:00",
+          "excerpt": "olv Technology that turns complexity into progress Clarity at every stage. Progress you can measure Business-first strategy Practical engineering Secure, scalable foundations Continuous improvement The expertise to move your business forward IT Consulting Di"
+        },
+        {
+          "attribute": "enterprise",
+          "url": "https://www.sunsolv.in/insights/software-engineering/outsourcing-software-development-to-india-a-buyers-guide/",
+          "evidence_id": "business-3e3634e06aa4e271",
+          "observed_at": "2026-12-07T10:41:12.209687+00:00",
+          "excerpt": " Software Development Engineer purpose-built business software, operational portals, and dependable enterprise web applications. Explore Custom Software Development IT Consulting & Strategy Conduct technology discovery workshops, clarify software requirements,"
+        },
+        {
+          "attribute": "India",
+          "url": "https://www.sunsolv.in/",
+          "evidence_id": "business-85c1f5a90067e7ee",
+          "observed_at": "2026-12-07T10:41:12.015946+00:00",
+          "excerpt": "IT Services & Software Development Company India | SunSolv Technology that turns complexity into progress Clarity at every stage. Progress you can measure Business-first strategy Practical engineeri"
+        }
+      ],
+      "service_pages": [
+        {
+          "url": "https://www.sunsolv.in/insights/software-engineering/outsourcing-software-development-to-india-a-buyers-guide/",
+          "title": "Outsourcing Software Development to India | SunSolv",
+          "observed_at": "2026-12-07T10:41:12.209687+00:00",
+          "evidence_id": "business-3e3634e06aa4e271"
+        },
+        {
+          "url": "https://www.sunsolv.in/services/custom-software-development/",
+          "title": "Custom Software Development Company in India | SunSolv",
+          "observed_at": "2026-12-07T10:41:12.416136+00:00",
+          "evidence_id": "business-8a1c228e672c3903"
+        }
+      ],
+      "delivery_evidence": {
+        "url": "https://www.sunsolv.in/services/custom-software-development/",
+        "evidence_id": "business-8a1c228e672c3903",
+        "observed_at": "2026-12-07T10:41:12.416136+00:00",
+        "excerpt": " and objectives that matter to your organization. We combine business discovery, experience design, engineering and integration to create practical applications that fit the current environment and can evolve with future requirements. When custom software make"
+      },
+      "qualification_basis": "Observed service offering, shared customer terms, and explicit market mention or operating presence. Website claims are not independently verified."
+    }
+  ],
+  "comparison_count": 88
+}

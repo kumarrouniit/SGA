@@ -11,7 +11,7 @@ from datetime import date
 
 SCHEMA_ORG_NAMESPACES = ("https://schema.org/", "http://schema.org/")
 SCHEMA_ORG_RELEASE_VERSION = "V30.1"
-VOCABULARY_VERSION = "schema.org-v30.1-supported-subset.2"
+VOCABULARY_VERSION = "schema.org-v30.1-supported-subset.3"
 VOCABULARY_REVIEWED_AT = date(2026, 10, 19)
 SCHEMA_ORG_RELEASES_URL = "https://schema.org/docs/releases.html"
 SCHEMA_ORG_CURRENT_DATA_URL = (
@@ -68,6 +68,8 @@ TYPE_REGISTRY: dict[str, TypeDefinition] = {
     "MediaObject": TypeDefinition(("CreativeWork",)),
     "Service": TypeDefinition(("Intangible",)),
     "Offer": TypeDefinition(("Intangible",)),
+    "AggregateOffer": TypeDefinition(("Offer",)),
+    "Demand": TypeDefinition(("Intangible",)),
     "Product": TypeDefinition(("Thing",)),
     "ItemList": TypeDefinition(("Intangible",)),
     "BreadcrumbList": TypeDefinition(("ItemList",)),
@@ -76,7 +78,7 @@ TYPE_REGISTRY: dict[str, TypeDefinition] = {
     "Question": TypeDefinition(("CreativeWork",)),
     "Answer": TypeDefinition(("CreativeWork",)),
     "HowTo": TypeDefinition(("CreativeWork",)),
-    "HowToStep": TypeDefinition(("CreativeWork",)),
+    "HowToStep": TypeDefinition(("CreativeWork", "ItemList", "ListItem")),
     "HowToSection": TypeDefinition(("CreativeWork",)),
     "HowToItem": TypeDefinition(("Intangible",)),
     "HowToSupply": TypeDefinition(("HowToItem",)),
@@ -139,9 +141,15 @@ PROPERTY_REGISTRY: dict[str, PropertyDefinition] = {
     "isPartOf": _property(("CreativeWork",), "CreativeWork"),
     "provider": _property(("Service", "CreativeWork"), "Person", "Organization"),
     "serviceType": _property(("Service",), "Text"),
-    "areaServed": _property(("Service", "Organization"), "Text", "Place"),
+    "areaServed": _property(
+        ("Service", "Organization", "ContactPoint", "Demand", "Offer"),
+        "Text", "Place", "GeoShape",
+    ),
     "serviceOutput": _property(("Service",), "Thing"),
-    "offers": _property(("Product", "Service"), "Offer"),
+    "offers": _property(
+        ("AggregateOffer", "CreativeWork", "Event", "MenuItem", "Product", "Service", "Trip"),
+        "Offer", "Demand",
+    ),
     "price": _property(("Offer",), "Text", "Number"),
     "priceCurrency": _property(("Offer",), "Text"),
     "itemListElement": _property(("ItemList",), "ListItem", "Text"),

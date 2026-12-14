@@ -23,7 +23,7 @@ from sga.backlink_audit.schemas import (
     ReferringDomainSummary,
     SnapshotChange,
 )
-from sga.crawler.urls import ALLOWED_HOSTS
+from sga.crawler.urls import ALLOWED_HOSTS, active_hosts
 from sga.link_audit.engine import (
     _classify_anchor,
     _destination_facts,
@@ -104,7 +104,7 @@ class BacklinkIntelligenceEngine:
         )
         if (
             not self.approved_destination_hosts
-            or not self.approved_destination_hosts.issubset(ALLOWED_HOSTS)
+            or not self.approved_destination_hosts.issubset(active_hosts())
         ):
             raise ValueError(
                 "approved backlink destination hosts must use the M2 allowlist"

@@ -1,0 +1,75 @@
+{
+  "run_id": "91ddff1b-d882-407c-82fb-119e09803eba",
+  "source_run_id": "4323d1a4-1f86-45a2-a09e-36224b41f1d9",
+  "retained_evidence_identical": {
+    "technical": true,
+    "onpage": true,
+    "links": true,
+    "keywords": true,
+    "content": true,
+    "structured": true,
+    "research": true,
+    "performance": true,
+    "coverage": true,
+    "global_comparisons": true,
+    "site_profile": true
+  },
+  "download_matches_generated_markdown": true,
+  "source_report_sha256": "24a1409bfdf70d836a8bf8f7df66f08934a4d07034f264b35d4ec319cd4517d4",
+  "provider_status": {
+    "research": {
+      "status": "completed",
+      "source": "SGA crawl \u2192 keyword/content specialists \u2192 protected Linux worker",
+      "completed_batches": 21,
+      "failed_batches": 0,
+      "failed_batch_details": []
+    },
+    "performance": {
+      "status": "completed",
+      "source": "Local Lighthouse mobile measurement",
+      "scope": "requested URL, mobile",
+      "measured_pages": 1
+    },
+    "competitors": {
+      "status": "unavailable",
+      "source": "DataForSEO API",
+      "requested_markets": [
+        2840,
+        2356,
+        2784,
+        2682
+      ],
+      "completed_markets": [],
+      "failed_markets": [
+        {
+          "location_code": 2840,
+          "reason": "No discovered competitor homepage could be safely collected. Review provider coverage, robots rules and redirects."
+        },
+        {
+          "location_code": 2356,
+          "reason": "No discovered competitor homepage could be safely collected. Review provider coverage, robots rules and redirects."
+        },
+        {
+          "location_code": 2784,
+          "reason": "No discovered competitor homepage could be safely collected. Review provider coverage, robots rules and redirects."
+        },
+        {
+          "location_code": 2682,
+          "reason": "No discovered competitor homepage could be safely collected. Review provider coverage, robots rules and redirects."
+        }
+      ],
+      "scope": "Up to three competitor homepages per market; English-language discovery.",
+      "reason": "4 of 4 search markets could not complete; inspect failed_markets for reasons."
+    },
+    "backlinks": {
+      "status": "completed",
+      "source": "DataForSEO API",
+      "provider_records": 100,
+      "excluded_out_of_property_records": 38,
+      "accepted_records": 62,
+      "scope": "up to 3 competitor homepages / up to 100 referring-domain backlink observations; provider coverage is not exhaustive"
+    }
+  },
+  "regression_tests": "991 passed, 3 skipped",
+  "status": "partial"
+}

@@ -1,0 +1,656 @@
+{
+  "checks": {
+    "unauthenticated_denied": "passed",
+    "login": "passed",
+    "secure_session_cookie": "passed",
+    "authenticated_session": "passed",
+    "missing_csrf_denied": "passed",
+    "synthetic_saved_evidence_audit": "passed",
+    "dashboard_page": "passed",
+    "dashboard_script": "passed",
+    "assigned_properties": "passed",
+    "durable_audit_accepted": "passed",
+    "durable_report_saved": "passed",
+    "compact_view_action_plan_csv": "passed",
+    "markdown_export": "passed",
+    "unassigned_markdown_export_denied": "passed",
+    "unassigned_operator_history_denied": "passed",
+    "ten_specialists_in_catalog": "passed",
+    "specialist_cross_property_denied": "passed",
+    "specialist_durable_accepted": "passed",
+    "specialist_report_saved": "passed",
+    "specialist_history_survives_restart": "passed",
+    "history_survives_restart": "passed",
+    "interrupted_run_recovered": "passed",
+    "unenrolled_public_host_denied": "passed",
+    "public_website_enrollment": "passed",
+    "duplicate_host_conflict": "passed",
+    "adaptive_audit_started": "passed",
+    "adaptive_public_website_audit_exports_and_isolation": "passed",
+    "revoked_report_denied": "passed",
+    "revoked_history_hidden": "passed",
+    "revoked_property_denied": "passed",
+    "logout": "passed",
+    "session_rejected_after_logout": "passed"
+  },
+  "synthetic_audit": {
+    "status": "completed",
+    "source_run_id": null,
+    "site_profile": {
+      "version": "1",
+      "website_type": "unknown",
+      "confidence": "low",
+      "secondary_types": [],
+      "evidence": [],
+      "candidate_signals": [],
+      "assumed_goal": "Needs owner confirmation",
+      "priority_paths": [],
+      "recommended_focus": [
+        "Crawl / indexing blockers",
+        "Page clarity and internal links",
+        "Collect more evidence before choosing a business strategy"
+      ],
+      "limitations": [
+        "Type and goal are inferred from collected public content, not confirmed business objectives.",
+        "Mixed-purpose and JavaScript-only websites may need owner review. These focus areas are not proof that a check succeeded.",
+        "Purchases, form submissions, rankings and conversions are not tested or inferred."
+      ]
+    },
+    "pages_collected": 1,
+    "crawl_failures": 0,
+    "technical": {
+      "audit_id": "AUDIT-54abf4bbaebac88c",
+      "audited_at": "2026-10-30T10:00:00Z",
+      "requested_url": "https://guavatrees.com/",
+      "pages_audited": 1,
+      "findings": [
+        {
+          "issue_id": "SEO-afc3b52cecd61590",
+          "rule_id": "CANONICAL_MISSING_ADVISORY",
+          "affected_url": "https://guavatrees.com/",
+          "status": "advisory",
+          "priority": "info",
+          "priority_justification": "No canonical declaration was present in the supplied evidence.",
+          "title": "Canonical declaration not observed",
+          "evidence": [
+            {
+              "source": "page.canonical_url",
+              "observed": "not supplied"
+            }
+          ],
+          "recommendation": "Review canonicalization needs for this page; an explicit canonical is not required in every case.",
+          "confidence": 1.0,
+          "timestamp": "2026-10-30T10:00:00Z",
+          "limitations": [
+            "The audit cannot infer the preferred canonical URL or Google's selected canonical."
+          ],
+          "suggested_acceptance_test": "Verify the intended canonical policy for this page and compare it with the rendered declaration."
+        },
+        {
+          "issue_id": "SEO-12ee6d5e2b338329",
+          "rule_id": "HTTP_404_OBSERVED",
+          "affected_url": "https://guavatrees.com/",
+          "status": "verified",
+          "priority": "medium",
+          "priority_justification": "A 404 is directly observed, but evidence does not establish whether the URL is intended to exist.",
+          "title": "Observed HTTP 404",
+          "evidence": [
+            {
+              "source": "page.http_status",
+              "observed": "404"
+            }
+          ],
+          "recommendation": "Verify the intended URL and content owner before deciding whether to restore, redirect, or retain this response.",
+          "confidence": 1.0,
+          "timestamp": "2026-10-30T10:00:00Z",
+          "limitations": [
+            "HTTP 404 alone does not establish URL intent or SEO severity."
+          ],
+          "suggested_acceptance_test": "Confirm the intended URL behavior and test the final HTTP response."
+        },
+        {
+          "issue_id": "SEO-e5041c5187d96e2c",
+          "rule_id": "META_DESCRIPTION_MISSING_OR_EMPTY",
+          "affected_url": "https://guavatrees.com/",
+          "status": "advisory",
+          "priority": "low",
+          "priority_justification": "No non-empty meta description value is present in the supplied page evidence.",
+          "title": "Missing or empty meta description",
+          "evidence": [
+            {
+              "source": "page.meta_description_declarations",
+              "observed": "[]"
+            }
+          ],
+          "recommendation": "Consider a unique, accurate summary if it would help describe this page to visitors.",
+          "confidence": 1.0,
+          "timestamp": "2026-10-30T10:00:00Z",
+          "limitations": [
+            "A description may be rewritten or omitted in search results and is not a ranking guarantee."
+          ],
+          "suggested_acceptance_test": "Verify the page has the approved description, or document why it is intentionally omitted."
+        },
+        {
+          "issue_id": "SEO-a87a65cb0b5e33d1",
+          "rule_id": "TITLE_MISSING_OR_EMPTY",
+          "affected_url": "https://guavatrees.com/",
+          "status": "verified",
+          "priority": "medium",
+          "priority_justification": "No non-empty title value is present in the page evidence.",
+          "title": "Missing or empty title",
+          "evidence": [
+            {
+              "source": "page.title_declarations",
+              "observed": "[]"
+            }
+          ],
+          "recommendation": "Review the page purpose and add one concise, descriptive title if appropriate.",
+          "confidence": 1.0,
+          "timestamp": "2026-10-30T10:00:00Z",
+          "limitations": [
+            "The audit does not prescribe a keyword or guarantee ranking impact."
+          ],
+          "suggested_acceptance_test": "Verify the rendered HTML has one non-empty title that accurately describes the page."
+        }
+      ],
+      "unavailable_checks": [
+        {
+          "check_id": "HEADING_STRUCTURE",
+          "reason": "Evidence does not include structured heading tags; H1 counts, empty headings, and level order are unverified."
+        },
+        {
+          "check_id": "MULTIPLE_METADATA_DECLARATIONS",
+          "reason": "Legacy page evidence exposes only one title/description value; duplicate declarations within a page cannot be checked."
+        },
+        {
+          "check_id": "ROBOTS_TXT_POLICY",
+          "reason": "The crawl response does not include robots.txt response content or parsed policy evidence."
+        },
+        {
+          "check_id": "SITEMAP_COVERAGE",
+          "reason": "No fetched, parsed sitemap documents are supplied; URL observations alone mean sitemap contents and consistency cannot be verified."
+        }
+      ],
+      "summary": "Analyzed 1 unique page(s); found 4 evidence-backed or advisory finding(s). 4 check(s) lack required evidence."
+    },
+    "onpage": {
+      "audit_id": "ONPAGE-AUDIT-7f61ff7823805b14",
+      "audited_at": "2026-10-30T10:00:00Z",
+      "requested_url": "https://guavatrees.com/",
+      "pages_audited": 1,
+      "findings": [
+        {
+          "finding_id": "ONPAGE-620480dc7702cf5d",
+          "rule_id": "ONPAGE_MAIN_CONTENT_EVIDENCE_INSUFFICIENT",
+          "affected_url": "https://guavatrees.com/",
+          "status": "unverified",
+          "priority": "info",
+          "priority_justification": "The evidence does not confirm a successfully extracted content region.",
+          "title": "Insufficient evidence for main-content analysis",
+          "evidence": [
+            {
+              "source": "page.main_content_available",
+              "observed": "false"
+            }
+          ],
+          "recommendation": "Collect a successful authorized page extraction that records the main-content region.",
+          "confidence": 1.0,
+          "rationale": "An empty text field without extraction provenance cannot establish that the page itself is empty.",
+          "limitations": [
+            "No page quality or content absence is inferred from missing extraction evidence."
+          ],
+          "suggested_acceptance_test": "Verify the crawler records a content region and its extracted text for this URL.",
+          "timestamp": "2026-10-30T10:00:00Z"
+        }
+      ],
+      "unavailable_checks": [
+        {
+          "check_id": "ONPAGE_CONTENT_BLOCKS",
+          "reason": "Paragraph-level evidence was not collected for every page; duplicated-block analysis may be incomplete."
+        },
+        {
+          "check_id": "ONPAGE_HEADING_EVIDENCE",
+          "reason": "Heading structure extraction was not marked available."
+        },
+        {
+          "check_id": "ONPAGE_LIVE_SERP_INTENT",
+          "reason": "No independently sourced search-result evidence was supplied; this audit does not infer live SERP intent."
+        },
+        {
+          "check_id": "ONPAGE_MAIN_CONTENT",
+          "reason": "Main content text and successful extraction provenance are unavailable."
+        },
+        {
+          "check_id": "ONPAGE_TITLE_EVIDENCE",
+          "reason": "Title metadata extraction was not marked available."
+        },
+        {
+          "check_id": "ONPAGE_VIEWPORT_EVIDENCE",
+          "reason": "The crawler does not collect viewport-specific rendering or above-the-fold evidence."
+        },
+        {
+          "check_id": "ONPAGE_VISIBLE_CONTENT_ALIGNMENT",
+          "reason": "Visible main content is unavailable for alignment comparisons."
+        }
+      ],
+      "page_statistics": [
+        {
+          "url": "https://guavatrees.com/",
+          "evidence_status": "unavailable",
+          "main_content_source": "legacy_or_unknown",
+          "word_count": 0,
+          "sentence_count": 0,
+          "average_sentence_words": 0.0,
+          "paragraph_count": 0,
+          "heading_count": 0,
+          "normalized_character_count": 0
+        }
+      ],
+      "keyword_assessments": [],
+      "intent_assessments": [
+        {
+          "url": "https://guavatrees.com/",
+          "target_intent": null,
+          "status": "not_assessed",
+          "indicator_counts": {
+            "informational": 0,
+            "navigational": 0,
+            "commercial": 0,
+            "transactional": 0
+          },
+          "explanation": "No target intent was supplied; actual search intent is not guessed."
+        }
+      ],
+      "summary": "Analyzed 1 unique page(s); produced 1 evidence-backed or advisory finding(s). 7 check(s) lack required evidence."
+    },
+    "links": {
+      "audit_id": "LINK-AUDIT-c24becab13e2cbc3",
+      "audited_at": "2026-10-30T10:00:00Z",
+      "requested_url": "https://guavatrees.com/",
+      "graph": {
+        "pages_analyzed": 1,
+        "verified_internal_links": 0,
+        "source_unverified_links": 0,
+        "duplicate_links": 0,
+        "self_referencing_links": 0,
+        "unverified_destinations": 0,
+        "confirmed_failure_destinations": 0,
+        "redirected_destinations": 0,
+        "ambiguous_anchors": 0,
+        "potentially_misleading_anchors": 0,
+        "anchors_not_assessed_for_relevance": 0,
+        "orphan_candidates": 0,
+        "confirmed_orphans": 0,
+        "page_statistics": [
+          {
+            "url": "https://guavatrees.com/",
+            "outgoing_internal_links": 0,
+            "source_unverified_outgoing_links": 0,
+            "observed_incoming_links": 0,
+            "unique_linking_source_pages": 0,
+            "receives_no_observed_internal_links": true,
+            "orphan_assessment": "not_candidate"
+          }
+        ],
+        "anchor_class_counts": {
+          "branded": 0,
+          "exact_match": 0,
+          "partial_match": 0,
+          "generic": 0,
+          "naked_url": 0,
+          "image_alt_text": 0,
+          "empty": 0,
+          "other_descriptive": 0
+        }
+      },
+      "observations": [],
+      "findings": [],
+      "unavailable_checks": [
+        {
+          "check_id": "LINK_EVIDENCE",
+          "reason": "No links came from pages with verified successful link extraction."
+        }
+      ],
+      "recommendations": [],
+      "summary": "Analyzed 1 unique page(s) and 0 verified internal link(s); produced 0 link recommendation finding(s). 1 check(s) lack sufficient evidence."
+    },
+    "keywords": {
+      "audit_id": "KEYWORD-AUDIT-ccfb44faf8a0a62d",
+      "audited_at": "2026-10-30T10:00:00Z",
+      "requested_url": "https://guavatrees.com/",
+      "pages_analyzed": 0,
+      "keywords": [],
+      "keyword_clusters": [],
+      "page_mappings": [],
+      "semantic_entities": [],
+      "model_inferred_entity_candidates": [],
+      "entity_relationships": [],
+      "topic_gaps": [],
+      "topic_cluster_plans": [],
+      "cannibalization_candidates": [],
+      "findings": [],
+      "unavailable_checks": [
+        {
+          "check_id": "M5_ENTITY_TAXONOMY",
+          "reason": "Entity categories are not inferred without an explicit taxonomy; provide one to classify observed terms."
+        },
+        {
+          "check_id": "M5_IMPORTED_KEYWORDS",
+          "reason": "No analyst-supplied keywords, search-query evidence, or explicit target topics were supplied."
+        },
+        {
+          "check_id": "M5_MODEL_ENTITY_INFERENCE",
+          "reason": "Model-inferred entity candidates are disabled; only taxonomy-matched phrases observed in crawl evidence are reported."
+        },
+        {
+          "check_id": "M5_PAGE_EVIDENCE",
+          "reason": "No successful authorized crawl pages were available for page mapping."
+        },
+        {
+          "check_id": "M5_SEARCH_QUERY_PAGE_DATA",
+          "reason": "No query-to-page evidence was supplied; actual search-performance cannibalization is unverified."
+        },
+        {
+          "check_id": "M5_TARGET_TOPICS",
+          "reason": "No explicit target topics were supplied; topic-gap suggestions are not assessed."
+        }
+      ],
+      "unavailable_metrics": [
+        "monthly_search_volume",
+        "cost_per_click",
+        "ranking_position",
+        "keyword_difficulty",
+        "user_demand"
+      ],
+      "summary": "Analyzed 0 authorized page(s) and 0 keyword candidate(s); generated 0 topic cluster(s), 0 topic-gap assessment(s), and 0 finding(s)."
+    },
+    "content": {
+      "audit_id": "M6-AUDIT-17a05d1e6bba478f",
+      "audited_at": "2026-10-30T10:00:00Z",
+      "requested_url": "https://guavatrees.com/",
+      "pages_analyzed": 1,
+      "profiles": [
+        {
+          "url": "https://guavatrees.com/",
+          "evidence_status": "unavailable",
+          "main_content_source": "legacy_or_unknown",
+          "word_count": 0,
+          "heading_count": 0,
+          "h1_count": 0,
+          "section_count": 0,
+          "paragraph_count": 0,
+          "sentence_count": 0,
+          "average_sentence_words": 0.0,
+          "estimated_reading_ease": null,
+          "long_sentence_count": 0,
+          "repeated_passage_groups": 0,
+          "topic_coverage_status": "not_assessed",
+          "covered_required_topics": [],
+          "missing_required_topics": [],
+          "inferred_page_type": "unclassified",
+          "inferred_intent": "unknown",
+          "intent_confidence": 0.0,
+          "provisional_decision": "NEEDS_HUMAN_REVIEW",
+          "decision_rationale": "Main-content extraction is unavailable, so no content change is justified."
+        }
+      ],
+      "findings": [],
+      "unavailable_checks": [
+        {
+          "check_id": "M6_ABOVE_FOLD",
+          "status": "unavailable",
+          "reason": "No viewport-specific first-screen evidence was provided."
+        },
+        {
+          "check_id": "M6_CROSS_PAGE_DUPLICATES",
+          "status": "unavailable",
+          "reason": "Cross-page passage comparison requires paragraph fingerprints for at least two pages."
+        },
+        {
+          "check_id": "M6_ENGAGEMENT",
+          "status": "unavailable",
+          "reason": "No explicitly supplied engagement evidence was provided."
+        },
+        {
+          "check_id": "M6_MAIN_CONTENT",
+          "status": "unavailable",
+          "reason": "Main text is absent or its extraction provenance is not confirmed."
+        },
+        {
+          "check_id": "M6_POGO_STICKING",
+          "status": "not_assessed",
+          "reason": "Return-to-search behavior is not directly measured; Google Search Console data alone is not direct pogo-sticking evidence."
+        },
+        {
+          "check_id": "M6_TOPIC_CONTEXT",
+          "status": "unavailable",
+          "reason": "No validated M5 keyword or topic context was provided."
+        },
+        {
+          "check_id": "M6_TRUST_EVIDENCE",
+          "status": "unavailable",
+          "reason": "No attributable first-party trust evidence was supplied; trust dimensions are not assessed."
+        }
+      ],
+      "interview_briefs": [],
+      "engagement_observations": [],
+      "snippet_assessments": [],
+      "trust_assessments": [],
+      "integrated_evidence": [
+        {
+          "module": "M2",
+          "reference": "content_fingerprint:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "url": "https://guavatrees.com/",
+          "observed_at": "2026-10-30T10:00:00Z",
+          "summary": "Read-only main-content extraction source: legacy_or_unknown; available=False."
+        }
+      ],
+      "semantic_advisories": [],
+      "semantic_analysis_status": "not_requested",
+      "summary": "Analyzed 1 supplied page(s); produced 0 evidence-grounded finding(s). 7 check(s) were unavailable or not assessed."
+    },
+    "structured": {
+      "audit_id": "SDAUDIT-5fe6fd357581867e",
+      "audited_at": "2026-10-30T10:00:00Z",
+      "requested_url": "https://guavatrees.com/",
+      "pages_audited": 1,
+      "evidence_sufficiency": {
+        "complete_for_captured_formats": false,
+        "pages_with_extraction": 0,
+        "pages_with_markup": 0,
+        "pages_with_truncated_markup": 0,
+        "pages_without_markup_source": 1,
+        "explanation": "Completeness describes only the bounded captured JSON-LD, Microdata, and RDFa formats; it is not a claim about all page semantics or Google feature eligibility."
+      },
+      "entities": [],
+      "claim_assessments": [],
+      "findings": [
+        {
+          "finding_id": "SD-1950feeb0ea83c2d",
+          "rule_id": "GOOGLE_FEATURE_CHECK_NOT_ASSESSED",
+          "rule_version": "google-search-central-snapshot-2026-10-19.1",
+          "rule_reference_url": null,
+          "category": "not_assessed",
+          "status": "unavailable",
+          "affected_url": "https://guavatrees.com/",
+          "entity_id": null,
+          "source_location": null,
+          "title": "Google feature check not assessed",
+          "observed": "No supported structured entity was available for feature-specific policy checks.",
+          "rationale": "No entity declaration was available to associate with a Google feature policy.",
+          "evidence_refs": [
+            "page.structured_data_extraction_available"
+          ],
+          "recommendation": "Supply complete structured-markup evidence before evaluating a feature-specific rule.",
+          "severity": "info",
+          "confidence": 1.0,
+          "acceptance_test": "Provide a typed entity in validated M2 evidence and confirm a feature policy is selected.",
+          "human_review_required": true,
+          "timestamp": "2026-10-30T10:00:00Z",
+          "limitations": [
+            "Deterministic M8.1 local snapshot; human review is required before changes."
+          ]
+        },
+        {
+          "finding_id": "SD-7f5c2f7969b384b6",
+          "rule_id": "STRUCTURED_MARKUP_UNAVAILABLE",
+          "rule_version": "m8.1-local-1",
+          "rule_reference_url": null,
+          "category": "unavailable",
+          "status": "unavailable",
+          "affected_url": "https://guavatrees.com/",
+          "entity_id": null,
+          "source_location": null,
+          "title": "Structured markup evidence unavailable",
+          "observed": "Saved M2 evidence predates structured-markup extraction or does not contain authenticated markup observations.",
+          "rationale": "Saved M2 evidence predates structured-markup extraction or does not contain authenticated markup observations.",
+          "evidence_refs": [
+            "page.structured_data_extraction_available"
+          ],
+          "recommendation": "Provide validated M2 evidence containing bounded structured-markup observations.",
+          "severity": "info",
+          "confidence": 0.8,
+          "acceptance_test": "Review the cited evidence and rule definition before acting.",
+          "human_review_required": true,
+          "timestamp": "2026-10-30T10:00:00Z",
+          "limitations": [
+            "Deterministic M8.1 local snapshot; human review is required before changes."
+          ]
+        }
+      ],
+      "unavailable_checks": [
+        {
+          "check_id": "MARKUP_ENTITY_ANALYSIS",
+          "affected_url": "https://guavatrees.com/",
+          "reason": "No structured entities were available from this page's supplied evidence."
+        }
+      ],
+      "semantic_analysis_status": "not_requested",
+      "semantic_model": null,
+      "semantic_findings": [],
+      "limitations": [],
+      "summary": "Analyzed 1 page(s), normalized 0 structured-data entity declaration(s), and recorded 2 finding(s)."
+    },
+    "competitors": null,
+    "backlinks": null,
+    "performance": null,
+    "research": null,
+    "failures": [],
+    "limitations": [
+      "Run history is saved only when started through the dashboard or audit-runs API. Interrupted runs require a new audit.",
+      "Crawl coverage is bounded; missing evidence is not proof of absence.",
+      "Competitor, backlink, performance and advanced keyword research require separate supplied evidence.",
+      "No Claude inference is used by this workflow."
+    ]
+  },
+  "live_audit": null,
+  "adaptive_website": {
+    "url": "https://books.toscrape.com/",
+    "pages_collected": 12,
+    "profile": {
+      "version": "1",
+      "evidence": [
+        {
+          "url": "https://books.toscrape.com/",
+          "signal": "Store URL structure",
+          "observed": "/catalogue/"
+        },
+        {
+          "url": "https://books.toscrape.com/",
+          "signal": "Purchase language",
+          "observed": "add to basket"
+        }
+      ],
+      "confidence": "medium",
+      "limitations": [
+        "Type and goal are inferred from collected public content, not confirmed business objectives.",
+        "Mixed-purpose and JavaScript-only websites may need owner review. These focus areas are not proof that a check succeeded.",
+        "Purchases, form submissions, rankings and conversions are not tested or inferred."
+      ],
+      "assumed_goal": "Product discovery and purchases",
+      "website_type": "ecommerce",
+      "priority_paths": [
+        "products",
+        "collections",
+        "categories",
+        "catalogue",
+        "shop"
+      ],
+      "secondary_types": [],
+      "candidate_signals": [
+        {
+          "website_type": "ecommerce",
+          "signal_families": 2
+        }
+      ],
+      "recommended_focus": [
+        "Product and category indexability / canonical URLs",
+        "Product information, offers and relevant structured data",
+        "Internal navigation and measured mobile performance"
+      ]
+    },
+    "coverage": {
+      "links": {
+        "failed_batches": 0,
+        "successful_batches": 2,
+        "processed_page_responses": 12,
+        "requested_page_responses": 12
+      },
+      "onpage": {
+        "failed_batches": 0,
+        "successful_batches": 2,
+        "processed_page_responses": 12,
+        "requested_page_responses": 12
+      },
+      "content": {
+        "failed_batches": 0,
+        "successful_batches": 2,
+        "processed_page_responses": 12,
+        "requested_page_responses": 12
+      },
+      "keywords": {
+        "failed_batches": 0,
+        "successful_batches": 2,
+        "processed_page_responses": 12,
+        "requested_page_responses": 12
+      },
+      "technical": {
+        "failed_batches": 0,
+        "successful_batches": 2,
+        "processed_page_responses": 12,
+        "requested_page_responses": 12
+      },
+      "structured": {
+        "failed_batches": 0,
+        "successful_batches": 2,
+        "processed_page_responses": 12,
+        "requested_page_responses": 12
+      }
+    },
+    "global_pages_compared": 12,
+    "source_status": {
+      "research": {
+        "source": "SGA crawl \u2192 keyword/content specialists \u2192 protected Linux worker",
+        "status": "completed",
+        "failed_batches": 0,
+        "completed_batches": 2
+      },
+      "backlinks": {
+        "reason": "DataForSEO API credentials are not configured. Connect a provider in the private terminal.",
+        "status": "unavailable"
+      },
+      "competitors": {
+        "reason": "Choose the DataForSEO search location code before competitor discovery; the target market is not inferred from your Mac location.",
+        "status": "unavailable"
+      },
+      "performance": {
+        "scope": "requested URL, mobile",
+        "source": "Local Lighthouse mobile measurement",
+        "status": "completed",
+        "measured_pages": 1
+      }
+    },
+    "markdown_bytes": 45843,
+    "grouped_actions": 79
+  }
+}

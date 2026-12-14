@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 from pydantic import Field, field_validator, model_validator
 
 from sga.crawler.errors import UrlRejected
-from sga.crawler.urls import ALLOWED_HOSTS, canonicalize_url
+from sga.crawler.urls import ALLOWED_HOSTS, canonical_public_url
 from sga.schemas import StrictModel
 
 CONTRACT_VERSION = "2.0"
@@ -120,7 +120,7 @@ def _aware(value: datetime) -> datetime:
 
 def canonical_first_party_url(value: str) -> str:
     try:
-        return canonicalize_url(value)
+        return canonical_public_url(value)
     except (UrlRejected, ValueError) as exc:
         raise ValueError("URL must use the existing authorized HTTPS policy") from exc
 

@@ -430,6 +430,36 @@ def test_property_provisioning_is_atomic_audited_and_self_assigned() -> None:
     }
 
 
+def test_property_provisioning_adds_aliases_atomically_and_records_them():
+    service, database, principal, _ = _provisioning_fixture()
+    property_id = asyncio.run(
+        service.provision_property(
+            principal,
+            "New site",
+            "example.com",
+            include_www_alias=True,
+        )
+    )
+    hosts = [row for row in database.session.added if isinstance(row, PropertyHost)]
+    assert {row.hostname for row in hosts} == {"example.com", "www.example.com"}
+    assert all(row.property_id == property_id for row in hosts)
+    audit = next(
+        row for row in database.session.added if isinstance(row, SecurityAuditEvent)
+    )
+    assert audit.metadata_json["hosts"] == ["example.com", "www.example.com"]
+    service, database, principal, _ = _provisioning_fixture(host_exists=True)
+    with pytest.raises(PropertyProvisioningConflict):
+        asyncio.run(
+            service.provision_property(
+                principal, "Conflict", "example.com", include_www_alias=True
+            )
+        )
+    assert not any(
+        isinstance(row, (PropertyHost, Property, AccountPropertyAssignment))
+        for row in database.session.added
+    )
+
+
 def test_property_provisioning_audits_duplicate_host_without_partial_writes() -> None:
     service, database, principal, _account_id = _provisioning_fixture(host_exists=True)
 
@@ -1290,7 +1320,7 @@ def test_assigned_property_can_use_deterministic_analysis() -> None:
     class FakeSession:
         async def execute(self, _statement):
             return SimpleNamespace(
-                all=lambda: [("example.com", property_id)],
+                all=lambda: [("example.com", property_id, "Example Company")],
             )
 
     class FakeDatabase:

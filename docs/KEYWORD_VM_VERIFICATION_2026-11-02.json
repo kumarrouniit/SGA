@@ -1,0 +1,42 @@
+{
+  "checks": {
+    "populated_research": "passed",
+    "private_temp_cleanup": "passed",
+    "memory_enforced": "passed",
+    "deadline_enforced": "passed",
+    "host_deadline_and_cleanup": "passed",
+    "cancellation_and_cleanup": "passed",
+    "missing_vm_fails_closed": "passed"
+  },
+  "controls": {
+    "memory": {
+      "LoadState": "loaded",
+      "ActiveState": "failed",
+      "TimeoutStartUSec": "30s",
+      "TimeoutStopUSec": "1s",
+      "RuntimeMaxUSec": "30s",
+      "Result": "oom-kill",
+      "ExecMainStatus": "9",
+      "MemoryMax": "1073741824",
+      "MemorySwapMax": "0",
+      "KillMode": "control-group",
+      "SendSIGKILL": "yes"
+    },
+    "deadline": {
+      "LoadState": "loaded",
+      "ActiveState": "failed",
+      "TimeoutStartUSec": "30s",
+      "TimeoutStopUSec": "1s",
+      "RuntimeMaxUSec": "30s",
+      "Result": "timeout",
+      "ExecMainStatus": "15",
+      "MemoryMax": "1073741824",
+      "MemorySwapMax": "0",
+      "KillMode": "control-group",
+      "SendSIGKILL": "yes"
+    }
+  },
+  "candidate_count": 100,
+  "cluster_count": 0,
+  "mapping_count": 100
+}

@@ -1,0 +1,76 @@
+[
+  {
+    "host": "youtube.com",
+    "pages": [
+      {
+        "status": 200,
+        "title": "YouTube",
+        "text_length": 0,
+        "headings": 0,
+        "url": "https://www.youtube.com/",
+        "main_source": "body"
+      }
+    ],
+    "failures": [
+      {
+        "url": "https://www.youtube.com/kids/sitemap.xml",
+        "code": "sitemap_unavailable",
+        "message": "Sitemap could not be safely fetched or parsed.",
+        "http_status": null
+      },
+      {
+        "url": "https://www.youtube.com/jobs/sitemap.xml",
+        "code": "sitemap_unavailable",
+        "message": "Sitemap file limit exceeded; discovery is incomplete.",
+        "http_status": null
+      }
+    ]
+  },
+  {
+    "host": "zaubacorp.com",
+    "pages": [
+      {
+        "status": 403,
+        "title": "Just a moment...",
+        "text_length": 0,
+        "headings": 0,
+        "url": "https://zaubacorp.com/",
+        "main_source": "role_main"
+      }
+    ],
+    "failures": [
+      {
+        "url": "https://www.zaubacorp.com/sitemap.xml",
+        "code": "sitemap_unavailable",
+        "message": "Sitemap could not be safely fetched or parsed.",
+        "http_status": null
+      }
+    ]
+  },
+  {
+    "host": "justdial.com",
+    "pages": [
+      {
+        "status": 403,
+        "title": "Access Denied",
+        "text_length": 192,
+        "headings": 1,
+        "url": "https://justdial.com/",
+        "main_source": "body"
+      }
+    ],
+    "failures": []
+  },
+  {
+    "host": "techasoft.com",
+    "pages": [],
+    "failures": [
+      {
+        "url": "https://techasoft.com/",
+        "code": "robots_unavailable",
+        "message": "robots.txt could not be verified; access is denied.",
+        "http_status": null
+      }
+    ]
+  }
+]

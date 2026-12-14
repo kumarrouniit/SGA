@@ -1,0 +1,122 @@
+{
+  "preserved_successful_markets": {
+    "2356": true,
+    "2784": true,
+    "2682": true
+  },
+  "run_id": "17369cc4-a615-47dc-a574-fd469d3c8040",
+  "source_run_id": "f9ce2bc3-89ef-4b3d-95c8-5ac8bfcdf618",
+  "status": "completed",
+  "retained_evidence_identical": {
+    "technical": true,
+    "onpage": true,
+    "links": true,
+    "keywords": true,
+    "content": true,
+    "structured": true,
+    "research": true,
+    "performance": true,
+    "backlinks": true,
+    "coverage": true,
+    "global_comparisons": true,
+    "site_profile": true
+  },
+  "markets": [
+    {
+      "location_code": 2356,
+      "candidates_assessed": 1,
+      "comparisons": 3,
+      "observed_comparisons": 2,
+      "homepages": [
+        {
+          "domain": "www.sw-xperts.com",
+          "status": "collected",
+          "url": "https://www.sw-xperts.com/",
+          "http_status": 200,
+          "auxiliary_failures": 1,
+          "extraction_complete": false
+        }
+      ],
+      "discovery_reused": true,
+      "search_query": "Software Experts"
+    },
+    {
+      "location_code": 2784,
+      "candidates_assessed": 1,
+      "comparisons": 3,
+      "observed_comparisons": 2,
+      "homepages": [
+        {
+          "domain": "www.einforma.com",
+          "status": "collected",
+          "url": "https://www.einforma.com/",
+          "http_status": 200,
+          "auxiliary_failures": 3,
+          "extraction_complete": false
+        }
+      ],
+      "discovery_reused": true,
+      "search_query": "Software Experts"
+    },
+    {
+      "location_code": 2682,
+      "candidates_assessed": 1,
+      "comparisons": 3,
+      "observed_comparisons": 2,
+      "homepages": [
+        {
+          "domain": "softwareexperts.pro",
+          "status": "collected",
+          "url": "https://softwareexperts.pro/",
+          "http_status": 200,
+          "auxiliary_failures": 0,
+          "extraction_complete": false
+        }
+      ],
+      "discovery_reused": true,
+      "search_query": "Software Experts"
+    },
+    {
+      "location_code": 2840,
+      "candidates_assessed": 1,
+      "comparisons": 3,
+      "observed_comparisons": 2,
+      "homepages": [
+        {
+          "domain": "www.websitemagazine.com",
+          "status": "collected",
+          "url": "https://www.websitemagazine.com/",
+          "http_status": 200,
+          "auxiliary_failures": 0,
+          "extraction_complete": false
+        }
+      ],
+      "discovery_reused": true,
+      "search_query": "Software Experts"
+    }
+  ],
+  "all_four_markets_have_real_comparisons": true,
+  "failures": [],
+  "retry_context": {
+    "original_run_id": "4323d1a4-1f86-45a2-a09e-36224b41f1d9",
+    "source_run_id": "f9ce2bc3-89ef-4b3d-95c8-5ac8bfcdf618",
+    "source_audit_created_at": "2026-11-04T13:25:45.643507+05:30",
+    "retry_started_at": "2026-11-04T12:18:49.917830+00:00",
+    "crawl_reused": true,
+    "research_reused_batches": 21,
+    "research_rerun_batches": [],
+    "performance_refreshed": false,
+    "providers_refreshed": true,
+    "provider_homepage_collected_at": "2026-11-04T12:18:49.917830+00:00",
+    "provider_modules_refreshed": [
+      "competitors"
+    ],
+    "backlinks_refreshed": false
+  },
+  "regression_tests": "1005 passed, 3 skipped",
+  "markdown_bytes": 112056,
+  "markdown_sha256": "5acc0f1ae27d649b7b014531b5dd1c3b7c53f65ed12a9c66b0e284c46fe0a516",
+  "browser_download_matches_report": true,
+  "observed_comparison_rows_in_markdown": 8,
+  "markets_with_comparison_rows_in_markdown": 4
+}

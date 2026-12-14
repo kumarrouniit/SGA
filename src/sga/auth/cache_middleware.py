@@ -4,7 +4,14 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 class AuthNoStoreMiddleware:
     """Prevent caching of authentication and account-administration responses."""
 
-    _PATH_PREFIXES = ("/api/v1/auth/", "/api/v1/admin/")
+    _PATH_PREFIXES = (
+        "/api/v1/auth/",
+        "/api/v1/admin/",
+        "/api/v1/audit-runs",
+        "/api/v1/properties",
+        "/api/v1/modules",
+    "/api/v1/data-sources",
+    )
 
     def __init__(self, app: ASGIApp) -> None:
         self.app = app

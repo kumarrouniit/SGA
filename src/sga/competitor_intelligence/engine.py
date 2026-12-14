@@ -65,6 +65,50 @@ class CompetitorIntelligenceEngine:
         gaps: dict[str, CompetitorGap] = {}
         opportunities: dict[str, CompetitorOpportunity] = {}
         for candidate in request.candidates:
+            if request.homepage_comparison_only:
+                # Observable homepage structure can be compared without asserting
+                # a direct business relationship or a service-page content gap.
+                for page in candidate.pages:
+                    refs = {
+                        "candidate_id": candidate.candidate_id,
+                        "competitor_page_url": page.url,
+                        "competitor_evidence_refs": [page.evidence_id],
+                        "guava_evidence_refs": [
+                            f"M2:{p.final_url}" for p in selected_pages
+                        ],
+                    }
+                    first_headings = [h for p in selected_pages for h in p.headings]
+                    common = sorted(
+                        set(map(_normalize, first_headings))
+                        & set(map(_normalize, page.headings))
+                    )
+                    comparisons.append(
+                        ComparisonObservation(
+                            **refs,
+                            dimension="heading_organization",
+                            status="observed",
+                            summary=(
+                                f"Selected first-party homepage(s): {len(first_headings)} extracted headings; candidate homepage: {len(page.headings)}. Exact shared heading labels: {', '.join(common[:3]) or 'none observed'}. Counts describe structure, not quality or search performance."
+                            )[:500],
+                        )
+                    )
+                    comparisons.append(
+                        ComparisonObservation(
+                            **refs,
+                            dimension="content_extent",
+                            status="observed",
+                            summary=f"Extracted text contains {sum(len(WORD_PATTERN.findall(p.main_text)) for p in selected_pages)} first-party words and {len(WORD_PATTERN.findall(page.main_text))} candidate words. Extraction is bounded and may be incomplete; word count is not a quality score.",
+                        )
+                    )
+                    comparisons.append(
+                        ComparisonObservation(
+                            **refs,
+                            dimension="service_coverage",
+                            status="not_assessed",
+                            summary="A homepage sample does not establish service-page gaps or direct business competition. Verify business services, audience and market before drawing those conclusions.",
+                        )
+                    )
+                continue
             if qualifications[candidate.candidate_id].classification not in {
                 "direct_competitor",
                 "adjacent_competitor",

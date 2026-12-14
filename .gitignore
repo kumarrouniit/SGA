@@ -13,3 +13,7 @@ wheels/
 .env
 .env.backup-*
 backups/*.dump
+
+.env.connecting
+
+.tools/lighthouse/node_modules/

@@ -304,6 +304,21 @@ def test_intentional_noindex_is_reported_as_review_not_error() -> None:
     assert "META_ROBOTS_NOFOLLOW_OBSERVED" not in finding_rules(audit)
 
 
+def test_google_robots_headers_check_scope_and_conflict_with_html() -> None:
+    page = make_page("/services", robots=["index"]).model_copy(
+        update={
+            "x_robots_tags": [
+                "AdsBot-Google: noindex, nofollow",
+                "Googlebot: max-snippet: 50, noindex",
+            ]
+        }
+    )
+    result = TechnicalAuditEngine().analyze(make_crawl([page]))
+    rules = finding_rules(result)
+    assert "META_ROBOTS_INDEX_CONFLICT" in rules
+    assert "META_ROBOTS_NOFOLLOW_OBSERVED" not in rules
+
+
 def test_only_fetched_4xx_link_destinations_are_confirmed_broken() -> None:
     source = make_page(
         "/",
