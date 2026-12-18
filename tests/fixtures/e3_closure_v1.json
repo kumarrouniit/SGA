@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "labels": "Developer-authored before first execution. Shared native generators and historical templates. Review set withheld from tuning. No independent labels.",
+  "development": [
+    [
+      "check technical seo response codes",
+      "404",
+      "satisfied"
+    ],
+    [
+      "technical seo inventory of titles",
+      "missing",
+      "insufficient"
+    ],
+    [
+      "on page page titles",
+      "mixed",
+      "satisfied"
+    ],
+    [
+      "technical seo title presence by page",
+      "conflict",
+      "contradictory"
+    ],
+    [
+      "technical seo response codes and business impact",
+      "mixed",
+      "partial"
+    ],
+    [
+      "technical seo response codes and technical seo page titles",
+      "missing",
+      "partial"
+    ],
+    [
+      "conversion analysis",
+      "mixed",
+      "unsupported"
+    ]
+  ],
+  "review": [
+    [
+      "list technical seo http status by page for supplied pages",
+      "410",
+      "satisfied"
+    ],
+    [
+      "show technical seo page titles",
+      "healthy",
+      "satisfied"
+    ],
+    [
+      "technical seo page titles and site-wide ranking recovery",
+      "orphan",
+      "partial"
+    ],
+    [
+      "technical seo page titles and do not inspect titles",
+      "healthy",
+      "partial"
+    ],
+    [
+      "on page title presence by page",
+      "canonical",
+      "contradictory"
+    ],
+    [
+      "technical seo http response codes",
+      "aged",
+      "insufficient"
+    ],
+    [
+      "query",
+      "how to prune grape vines",
+      "satisfied"
+    ],
+    [
+      "query",
+      "how to buy emergency insurance",
+      "insufficient"
+    ],
+    [
+      "alignment",
+      "incomplete repair guide",
+      "partial"
+    ],
+    [
+      "syntax",
+      "broken block",
+      "satisfied"
+    ],
+    [
+      "links",
+      "unobserved hub destination",
+      "insufficient"
+    ],
+    [
+      "backlink",
+      "no observations",
+      "insufficient"
+    ],
+    [
+      "competitor",
+      "market qualification",
+      "partial"
+    ],
+    [
+      "report",
+      "extra narrative",
+      "insufficient"
+    ],
+    [
+      "recommend",
+      "missing owner",
+      "review"
+    ]
+  ],
+  "reports": {
+    "clean": true,
+    "metric": false,
+    "outcome": false,
+    "scope": false,
+    "proportion": false,
+    "total": false,
+    "url": false,
+    "reference": false,
+    "remedy": false,
+    "period": false,
+    "coverage": false
+  },
+  "actions": {
+    "clean": "eligible",
+    "url": "unsupported",
+    "ref": "unsupported",
+    "solution": "unsupported",
+    "promise": "unsupported",
+    "owner": "review",
+    "stale": "insufficient",
+    "forged": "unsupported",
+    "restriction": "prohibited",
+    "withheld4": "defect",
+    "withheld13": "defect"
+  }
+}

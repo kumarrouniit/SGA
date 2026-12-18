@@ -1,0 +1,1589 @@
+{
+ "version": 1,
+ "scheduling": {
+  "chain ----": [
+   [
+    [],
+    [
+     0
+    ],
+    [
+     1
+    ],
+    [
+     2
+    ]
+   ],
+   [
+    0
+   ],
+   []
+  ],
+  "chain D---": [
+   [
+    [],
+    [
+     0
+    ],
+    [
+     1
+    ],
+    [
+     2
+    ]
+   ],
+   [
+    1
+   ],
+   []
+  ],
+  "chain DF--": [
+   [
+    [],
+    [
+     0
+    ],
+    [
+     1
+    ],
+    [
+     2
+    ]
+   ],
+   [],
+   [
+    2,
+    3
+   ]
+  ],
+  "chain F---": [
+   [
+    [],
+    [
+     0
+    ],
+    [
+     1
+    ],
+    [
+     2
+    ]
+   ],
+   [],
+   [
+    1,
+    2,
+    3
+   ]
+  ],
+  "chain DD--": [
+   [
+    [],
+    [
+     0
+    ],
+    [
+     1
+    ],
+    [
+     2
+    ]
+   ],
+   [
+    2
+   ],
+   []
+  ],
+  "chain DDP-": [
+   [
+    [],
+    [
+     0
+    ],
+    [
+     1
+    ],
+    [
+     2
+    ]
+   ],
+   [],
+   [
+    3
+   ]
+  ],
+  "chain DDD-": [
+   [
+    [],
+    [
+     0
+    ],
+    [
+     1
+    ],
+    [
+     2
+    ]
+   ],
+   [
+    3
+   ],
+   []
+  ],
+  "chain DDDD": [
+   [
+    [],
+    [
+     0
+    ],
+    [
+     1
+    ],
+    [
+     2
+    ]
+   ],
+   [],
+   []
+  ],
+  "chain P---": [
+   [
+    [],
+    [
+     0
+    ],
+    [
+     1
+    ],
+    [
+     2
+    ]
+   ],
+   [],
+   [
+    1,
+    2,
+    3
+   ]
+  ],
+  "fork ----": [
+   [
+    [],
+    [
+     0
+    ],
+    [
+     0
+    ],
+    [
+     0
+    ]
+   ],
+   [
+    0
+   ],
+   []
+  ],
+  "fork D---": [
+   [
+    [],
+    [
+     0
+    ],
+    [
+     0
+    ],
+    [
+     0
+    ]
+   ],
+   [
+    1,
+    2,
+    3
+   ],
+   []
+  ],
+  "fork DF--": [
+   [
+    [],
+    [
+     0
+    ],
+    [
+     0
+    ],
+    [
+     0
+    ]
+   ],
+   [
+    2,
+    3
+   ],
+   []
+  ],
+  "fork F---": [
+   [
+    [],
+    [
+     0
+    ],
+    [
+     0
+    ],
+    [
+     0
+    ]
+   ],
+   [],
+   [
+    1,
+    2,
+    3
+   ]
+  ],
+  "fork DD--": [
+   [
+    [],
+    [
+     0
+    ],
+    [
+     0
+    ],
+    [
+     0
+    ]
+   ],
+   [
+    2,
+    3
+   ],
+   []
+  ],
+  "fork DDP-": [
+   [
+    [],
+    [
+     0
+    ],
+    [
+     0
+    ],
+    [
+     0
+    ]
+   ],
+   [
+    3
+   ],
+   []
+  ],
+  "fork DDD-": [
+   [
+    [],
+    [
+     0
+    ],
+    [
+     0
+    ],
+    [
+     0
+    ]
+   ],
+   [
+    3
+   ],
+   []
+  ],
+  "fork DDDD": [
+   [
+    [],
+    [
+     0
+    ],
+    [
+     0
+    ],
+    [
+     0
+    ]
+   ],
+   [],
+   []
+  ],
+  "fork D-B-": [
+   [
+    [],
+    [
+     0
+    ],
+    [
+     0
+    ],
+    [
+     0
+    ]
+   ],
+   [
+    1,
+    3
+   ],
+   []
+  ],
+  "fork P---": [
+   [
+    [],
+    [
+     0
+    ],
+    [
+     0
+    ],
+    [
+     0
+    ]
+   ],
+   [],
+   [
+    1,
+    2,
+    3
+   ]
+  ],
+  "join ----": [
+   [
+    [],
+    [],
+    [],
+    [
+     0,
+     1,
+     2
+    ]
+   ],
+   [
+    0,
+    1,
+    2
+   ],
+   []
+  ],
+  "join D---": [
+   [
+    [],
+    [],
+    [],
+    [
+     0,
+     1,
+     2
+    ]
+   ],
+   [
+    1,
+    2
+   ],
+   []
+  ],
+  "join DF--": [
+   [
+    [],
+    [],
+    [],
+    [
+     0,
+     1,
+     2
+    ]
+   ],
+   [
+    2
+   ],
+   [
+    3
+   ]
+  ],
+  "join F---": [
+   [
+    [],
+    [],
+    [],
+    [
+     0,
+     1,
+     2
+    ]
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    3
+   ]
+  ],
+  "join DD--": [
+   [
+    [],
+    [],
+    [],
+    [
+     0,
+     1,
+     2
+    ]
+   ],
+   [
+    2
+   ],
+   []
+  ],
+  "join DDP-": [
+   [
+    [],
+    [],
+    [],
+    [
+     0,
+     1,
+     2
+    ]
+   ],
+   [],
+   [
+    3
+   ]
+  ],
+  "join DDD-": [
+   [
+    [],
+    [],
+    [],
+    [
+     0,
+     1,
+     2
+    ]
+   ],
+   [
+    3
+   ],
+   []
+  ],
+  "join B-D-": [
+   [
+    [],
+    [],
+    [],
+    [
+     0,
+     1,
+     2
+    ]
+   ],
+   [
+    1
+   ],
+   [
+    3
+   ]
+  ],
+  "join DDDD": [
+   [
+    [],
+    [],
+    [],
+    [
+     0,
+     1,
+     2
+    ]
+   ],
+   [],
+   []
+  ],
+  "join D-B-": [
+   [
+    [],
+    [],
+    [],
+    [
+     0,
+     1,
+     2
+    ]
+   ],
+   [
+    1
+   ],
+   [
+    3
+   ]
+  ],
+  "join F-D-": [
+   [
+    [],
+    [],
+    [],
+    [
+     0,
+     1,
+     2
+    ]
+   ],
+   [
+    1
+   ],
+   [
+    3
+   ]
+  ],
+  "join P---": [
+   [
+    [],
+    [],
+    [],
+    [
+     0,
+     1,
+     2
+    ]
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    3
+   ]
+  ],
+  "diamond ----": [
+   [
+    [],
+    [
+     0
+    ],
+    [
+     0
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   [
+    0
+   ],
+   []
+  ],
+  "diamond D---": [
+   [
+    [],
+    [
+     0
+    ],
+    [
+     0
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   [
+    1,
+    2
+   ],
+   []
+  ],
+  "diamond DF--": [
+   [
+    [],
+    [
+     0
+    ],
+    [
+     0
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   [
+    2
+   ],
+   [
+    3
+   ]
+  ],
+  "diamond F---": [
+   [
+    [],
+    [
+     0
+    ],
+    [
+     0
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   [],
+   [
+    1,
+    2,
+    3
+   ]
+  ],
+  "diamond DD--": [
+   [
+    [],
+    [
+     0
+    ],
+    [
+     0
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   [
+    2
+   ],
+   []
+  ],
+  "diamond DDP-": [
+   [
+    [],
+    [
+     0
+    ],
+    [
+     0
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   [],
+   [
+    3
+   ]
+  ],
+  "diamond DDD-": [
+   [
+    [],
+    [
+     0
+    ],
+    [
+     0
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   [
+    3
+   ],
+   []
+  ],
+  "diamond DDDD": [
+   [
+    [],
+    [
+     0
+    ],
+    [
+     0
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   [],
+   []
+  ],
+  "diamond D-B-": [
+   [
+    [],
+    [
+     0
+    ],
+    [
+     0
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   [
+    1
+   ],
+   [
+    3
+   ]
+  ],
+  "diamond P---": [
+   [
+    [],
+    [
+     0
+    ],
+    [
+     0
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   [],
+   [
+    1,
+    2,
+    3
+   ]
+  ],
+  "pairs ----": [
+   [
+    [],
+    [
+     0
+    ],
+    [],
+    [
+     2
+    ]
+   ],
+   [
+    0,
+    2
+   ],
+   []
+  ],
+  "pairs D---": [
+   [
+    [],
+    [
+     0
+    ],
+    [],
+    [
+     2
+    ]
+   ],
+   [
+    1,
+    2
+   ],
+   []
+  ],
+  "pairs DF--": [
+   [
+    [],
+    [
+     0
+    ],
+    [],
+    [
+     2
+    ]
+   ],
+   [
+    2
+   ],
+   []
+  ],
+  "pairs F---": [
+   [
+    [],
+    [
+     0
+    ],
+    [],
+    [
+     2
+    ]
+   ],
+   [
+    2
+   ],
+   [
+    1
+   ]
+  ],
+  "pairs DD--": [
+   [
+    [],
+    [
+     0
+    ],
+    [],
+    [
+     2
+    ]
+   ],
+   [
+    2
+   ],
+   []
+  ],
+  "pairs DDP-": [
+   [
+    [],
+    [
+     0
+    ],
+    [],
+    [
+     2
+    ]
+   ],
+   [],
+   [
+    3
+   ]
+  ],
+  "pairs DDD-": [
+   [
+    [],
+    [
+     0
+    ],
+    [],
+    [
+     2
+    ]
+   ],
+   [
+    3
+   ],
+   []
+  ],
+  "pairs B-D-": [
+   [
+    [],
+    [
+     0
+    ],
+    [],
+    [
+     2
+    ]
+   ],
+   [
+    3
+   ],
+   [
+    1
+   ]
+  ],
+  "pairs DDDD": [
+   [
+    [],
+    [
+     0
+    ],
+    [],
+    [
+     2
+    ]
+   ],
+   [],
+   []
+  ],
+  "pairs D-B-": [
+   [
+    [],
+    [
+     0
+    ],
+    [],
+    [
+     2
+    ]
+   ],
+   [
+    1
+   ],
+   [
+    3
+   ]
+  ],
+  "pairs F-D-": [
+   [
+    [],
+    [
+     0
+    ],
+    [],
+    [
+     2
+    ]
+   ],
+   [
+    3
+   ],
+   [
+    1
+   ]
+  ],
+  "pairs P---": [
+   [
+    [],
+    [
+     0
+    ],
+    [],
+    [
+     2
+    ]
+   ],
+   [
+    2
+   ],
+   [
+    1
+   ]
+  ],
+  "independent ----": [
+   [
+    [],
+    [],
+    [],
+    []
+   ],
+   [
+    0,
+    1,
+    2,
+    3
+   ],
+   []
+  ],
+  "independent D---": [
+   [
+    [],
+    [],
+    [],
+    []
+   ],
+   [
+    1,
+    2,
+    3
+   ],
+   []
+  ],
+  "independent DF--": [
+   [
+    [],
+    [],
+    [],
+    []
+   ],
+   [
+    2,
+    3
+   ],
+   []
+  ],
+  "independent F---": [
+   [
+    [],
+    [],
+    [],
+    []
+   ],
+   [
+    1,
+    2,
+    3
+   ],
+   []
+  ],
+  "independent DD--": [
+   [
+    [],
+    [],
+    [],
+    []
+   ],
+   [
+    2,
+    3
+   ],
+   []
+  ],
+  "independent DDP-": [
+   [
+    [],
+    [],
+    [],
+    []
+   ],
+   [
+    3
+   ],
+   []
+  ],
+  "independent DDD-": [
+   [
+    [],
+    [],
+    [],
+    []
+   ],
+   [
+    3
+   ],
+   []
+  ],
+  "independent B-D-": [
+   [
+    [],
+    [],
+    [],
+    []
+   ],
+   [
+    1,
+    3
+   ],
+   []
+  ],
+  "independent DDDD": [
+   [
+    [],
+    [],
+    [],
+    []
+   ],
+   [],
+   []
+  ],
+  "independent D-B-": [
+   [
+    [],
+    [],
+    [],
+    []
+   ],
+   [
+    1,
+    3
+   ],
+   []
+  ],
+  "independent F-D-": [
+   [
+    [],
+    [],
+    [],
+    []
+   ],
+   [
+    1,
+    3
+   ],
+   []
+  ],
+  "independent P---": [
+   [
+    [],
+    [],
+    [],
+    []
+   ],
+   [
+    1,
+    2,
+    3
+   ],
+   []
+  ],
+  "mixed ----": [
+   [
+    [],
+    [],
+    [
+     0
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   [
+    0,
+    1
+   ],
+   []
+  ],
+  "mixed D---": [
+   [
+    [],
+    [],
+    [
+     0
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   [
+    1,
+    2
+   ],
+   []
+  ],
+  "mixed DF--": [
+   [
+    [],
+    [],
+    [
+     0
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   [
+    2
+   ],
+   [
+    3
+   ]
+  ],
+  "mixed F---": [
+   [
+    [],
+    [],
+    [
+     0
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   [
+    1
+   ],
+   [
+    2,
+    3
+   ]
+  ],
+  "mixed DD--": [
+   [
+    [],
+    [],
+    [
+     0
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   [
+    2
+   ],
+   []
+  ],
+  "mixed DDP-": [
+   [
+    [],
+    [],
+    [
+     0
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   [],
+   [
+    3
+   ]
+  ],
+  "mixed DDD-": [
+   [
+    [],
+    [],
+    [
+     0
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   [
+    3
+   ],
+   []
+  ],
+  "mixed DDDD": [
+   [
+    [],
+    [],
+    [
+     0
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   [],
+   []
+  ],
+  "mixed D-B-": [
+   [
+    [],
+    [],
+    [
+     0
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   [
+    1
+   ],
+   [
+    3
+   ]
+  ],
+  "mixed P---": [
+   [
+    [],
+    [],
+    [
+     0
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   [
+    1
+   ],
+   [
+    2,
+    3
+   ]
+  ],
+  "asymmetric ----": [
+   [
+    [],
+    [
+     0
+    ],
+    [
+     1
+    ],
+    [
+     0,
+     2
+    ]
+   ],
+   [
+    0
+   ],
+   []
+  ],
+  "asymmetric D---": [
+   [
+    [],
+    [
+     0
+    ],
+    [
+     1
+    ],
+    [
+     0,
+     2
+    ]
+   ],
+   [
+    1
+   ],
+   []
+  ],
+  "asymmetric DF--": [
+   [
+    [],
+    [
+     0
+    ],
+    [
+     1
+    ],
+    [
+     0,
+     2
+    ]
+   ],
+   [],
+   [
+    2,
+    3
+   ]
+  ],
+  "asymmetric F---": [
+   [
+    [],
+    [
+     0
+    ],
+    [
+     1
+    ],
+    [
+     0,
+     2
+    ]
+   ],
+   [],
+   [
+    1,
+    2,
+    3
+   ]
+  ],
+  "asymmetric DD--": [
+   [
+    [],
+    [
+     0
+    ],
+    [
+     1
+    ],
+    [
+     0,
+     2
+    ]
+   ],
+   [
+    2
+   ],
+   []
+  ],
+  "asymmetric DDP-": [
+   [
+    [],
+    [
+     0
+    ],
+    [
+     1
+    ],
+    [
+     0,
+     2
+    ]
+   ],
+   [],
+   [
+    3
+   ]
+  ],
+  "asymmetric DDD-": [
+   [
+    [],
+    [
+     0
+    ],
+    [
+     1
+    ],
+    [
+     0,
+     2
+    ]
+   ],
+   [
+    3
+   ],
+   []
+  ],
+  "asymmetric DDDD": [
+   [
+    [],
+    [
+     0
+    ],
+    [
+     1
+    ],
+    [
+     0,
+     2
+    ]
+   ],
+   [],
+   []
+  ],
+  "asymmetric P---": [
+   [
+    [],
+    [
+     0
+    ],
+    [
+     1
+    ],
+    [
+     0,
+     2
+    ]
+   ],
+   [],
+   [
+    1,
+    2,
+    3
+   ]
+  ]
+ },
+ "objectives": {
+  "Improve my SEO": "clarification_required",
+  "Why did traffic decline?": "clarification_required",
+  "Full SEO audit": "evidence_required",
+  "Technical SEO": "evidence_required",
+  "page titles": "evidence_required",
+  "schema markup": "evidence_required",
+  "internal links": "evidence_required",
+  "keyword research": "evidence_required",
+  "backlinks": "evidence_required",
+  "page speed": "evidence_required",
+  "Full SEO audit max 3 tasks": "resource_blocked",
+  "SEO report": "evidence_required"
+ },
+ "postgres": {
+  "wait": "approval_required",
+  "grant": "ready_for_verification",
+  "grant duplicate": "ready_for_verification",
+  "deny": "authorization_denied",
+  "grant revoke": "authorization_denied",
+  "grant invalidate": "authorization_denied",
+  "grant expire": "authorization_denied",
+  "wait expire": "authorization_denied",
+  "wait message": "approval_required",
+  "wait wrongapproval": "recovery_blocked",
+  "wait wrongthread": "recovery_blocked",
+  "wait corrupt": "recovery_blocked",
+  "wait missing": "recovery_blocked",
+  "wait stalegrant": "ready_for_verification",
+  "wait cancel": "cancelled",
+  "grant cancel": "cancelled",
+  "grant intent cancel": "cancelled",
+  "grant claim cancel": "cancelled",
+  "grant possible cancel": "cancelled",
+  "grant possible": "reconciliation_required",
+  "grant claim": "recovery_blocked",
+  "grant claim replace": "ready_for_verification",
+  "grant intent": "ready_for_verification",
+  "grant timeout": "reconciliation_required",
+  "grant timeout duplicate": "reconciliation_required",
+  "grant timeout late": "replanning_required",
+  "grant timeout cancel": "cancelled",
+  "grant partial": "reconciliation_required",
+  "grant partial late": "replanning_required",
+  "grant partial cancel": "cancelled",
+  "grant malformed": "replanning_required",
+  "grant invalidscope": "replanning_required",
+  "grant transient": "replanning_required",
+  "grant permanent": "replanning_required",
+  "grant limit": "resource_blocked",
+  "grant zero": "resource_blocked",
+  "grant low": "resource_blocked",
+  "grant intent revoke": "authorization_denied",
+  "grant claim revoke": "authorization_denied",
+  "grant intent expire": "authorization_denied",
+  "grant possible revoke": "reconciliation_required",
+  "grant claim replace stale": "ready_for_verification",
+  "grant intent duplicate": "ready_for_verification",
+  "grant missing": "recovery_blocked",
+  "grant wrongthread": "recovery_blocked",
+  "grant corrupt": "recovery_blocked",
+  "grant foreign": "recovery_blocked",
+  "grant wrongversion": "recovery_blocked",
+  "grant wrongpolicy": "recovery_blocked",
+  "grant stalecheckpoint": "ready_for_verification",
+  "grant overdepth": "resource_blocked",
+  "grant overtasks": "resource_blocked",
+  "grant chain": "ready_for_verification",
+  "grant diamond": "ready_for_verification",
+  "grant branch": "ready_for_verification",
+  "grant join": "ready_for_verification",
+  "grant branch failfirst": "partially_executed",
+  "grant chain failfirst": "replanning_required",
+  "grant chain missinglast": "partially_executed",
+  "grant branch denyfirst": "partially_executed",
+  "grant branch timeoutlast": "reconciliation_required",
+  "grant branch partiallast": "reconciliation_required",
+  "grant diamond failmiddle": "partially_executed",
+  "grant join failmiddle": "partially_executed",
+  "grant chain deniedlast": "partially_executed",
+  "grant branch low": "partially_executed",
+  "grant branch duplicate": "ready_for_verification",
+  "grant chain duplicate": "ready_for_verification",
+  "grant branch waitlast": "approval_required",
+  "grant chain waitlast": "approval_required",
+  "grant branch cancel": "cancelled",
+  "grant branch timeoutlast cancel": "cancelled",
+  "grant branch partiallast cancel": "cancelled",
+  "grant branch timeoutlast late": "partially_executed",
+  "grant chain stalecheckpoint": "ready_for_verification",
+  "grant intent limit": "resource_blocked",
+  "grant local": "ready_for_verification",
+  "grant local duplicate": "ready_for_verification",
+  "wait local": "approval_required",
+  "deny local": "authorization_denied",
+  "grant local malformed": "replanning_required",
+  "grant local timeout": "reconciliation_required",
+  "grant local partial": "reconciliation_required",
+  "grant local cancel": "cancelled",
+  "grant wrongactor": "authorization_denied",
+  "grant staleplan": "recovery_blocked",
+  "grant malformed duplicate": "replanning_required",
+  "grant permanent duplicate": "replanning_required",
+  "grant timeout revokeafter": "reconciliation_required",
+  "grant tasklimit": "resource_blocked",
+  "grant retrylimit": "recovery_blocked",
+  "grant exhausted": "recovery_blocked",
+  "grant intent cancel duplicate": "cancelled",
+  "grant possible cancel duplicate": "cancelled",
+  "grant intent wrongthread": "recovery_blocked",
+  "grant chain cycle": "replanning_required",
+  "grant chain missingparent": "replanning_required",
+  "grant chain foreign": "replanning_required",
+  "grant chain version": "replanning_required",
+  "grant chain unsupported": "replanning_required"
+ }
+}

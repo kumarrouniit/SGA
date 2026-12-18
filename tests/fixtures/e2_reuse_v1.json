@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "labels": "Developer-authored synthetic. Prior fixture overlap. No independent labels.",
+  "cases": {
+    "mapping": [
+      "intent"
+    ],
+    "independent": [
+      "intent",
+      "purpose"
+    ],
+    "serp": [
+      "intent",
+      "purpose",
+      "alignment"
+    ],
+    "forged": "blocked",
+    "expired": "blocked"
+  }
+}

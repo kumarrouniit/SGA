@@ -1,0 +1,1465 @@
+{
+  "version": "1.0",
+  "cases": [
+    [
+      "Account",
+      {},
+      true
+    ],
+    [
+      "Account",
+      {
+        "omit": "account"
+      },
+      false
+    ],
+    [
+      "Account",
+      {
+        "account": null
+      },
+      false
+    ],
+    [
+      "Account",
+      {
+        "account": {}
+      },
+      false
+    ],
+    [
+      "Account",
+      {
+        "omit": "session_id"
+      },
+      false
+    ],
+    [
+      "Account",
+      {
+        "session_id": null
+      },
+      false
+    ],
+    [
+      "Account",
+      {
+        "session_id": {}
+      },
+      false
+    ],
+    [
+      "Account",
+      {
+        "omit": "roles"
+      },
+      false
+    ],
+    [
+      "Account",
+      {
+        "roles": null
+      },
+      false
+    ],
+    [
+      "Account",
+      {
+        "roles": {}
+      },
+      false
+    ],
+    [
+      "Account",
+      {
+        "omit": "expires_at"
+      },
+      false
+    ],
+    [
+      "Account",
+      {
+        "expires_at": null
+      },
+      false
+    ],
+    [
+      "Account",
+      {
+        "expires_at": {}
+      },
+      false
+    ],
+    [
+      "Account",
+      {
+        "omit": "scope"
+      },
+      false
+    ],
+    [
+      "Account",
+      {
+        "scope": null
+      },
+      false
+    ],
+    [
+      "Account",
+      {
+        "scope": {}
+      },
+      false
+    ],
+    [
+      "Account",
+      {
+        "omit": "owner"
+      },
+      false
+    ],
+    [
+      "Account",
+      {
+        "owner": null
+      },
+      false
+    ],
+    [
+      "Account",
+      {
+        "owner": {}
+      },
+      false
+    ],
+    [
+      "Account",
+      {
+        "omit": "policy"
+      },
+      false
+    ],
+    [
+      "Account",
+      {
+        "policy": null
+      },
+      false
+    ],
+    [
+      "Account",
+      {
+        "policy": {}
+      },
+      false
+    ],
+    [
+      "SourcePermit",
+      {},
+      true
+    ],
+    [
+      "SourcePermit",
+      {
+        "omit": "scope"
+      },
+      false
+    ],
+    [
+      "SourcePermit",
+      {
+        "scope": null
+      },
+      false
+    ],
+    [
+      "SourcePermit",
+      {
+        "scope": {}
+      },
+      false
+    ],
+    [
+      "SourcePermit",
+      {
+        "omit": "workflow"
+      },
+      false
+    ],
+    [
+      "SourcePermit",
+      {
+        "workflow": null
+      },
+      false
+    ],
+    [
+      "SourcePermit",
+      {
+        "workflow": {}
+      },
+      false
+    ],
+    [
+      "SourcePermit",
+      {
+        "omit": "provenance"
+      },
+      false
+    ],
+    [
+      "SourcePermit",
+      {
+        "provenance": null
+      },
+      false
+    ],
+    [
+      "SourcePermit",
+      {
+        "provenance": {}
+      },
+      false
+    ],
+    [
+      "SourcePermit",
+      {
+        "omit": "kind"
+      },
+      false
+    ],
+    [
+      "SourcePermit",
+      {
+        "kind": null
+      },
+      false
+    ],
+    [
+      "SourcePermit",
+      {
+        "kind": {}
+      },
+      false
+    ],
+    [
+      "SourcePermit",
+      {
+        "omit": "schema_version"
+      },
+      false
+    ],
+    [
+      "SourcePermit",
+      {
+        "schema_version": null
+      },
+      false
+    ],
+    [
+      "SourcePermit",
+      {
+        "schema_version": {}
+      },
+      false
+    ],
+    [
+      "SourcePermit",
+      {
+        "omit": "observed"
+      },
+      false
+    ],
+    [
+      "SourcePermit",
+      {
+        "observed": null
+      },
+      false
+    ],
+    [
+      "SourcePermit",
+      {
+        "observed": {}
+      },
+      false
+    ],
+    [
+      "SourcePermit",
+      {
+        "omit": "expires"
+      },
+      false
+    ],
+    [
+      "SourcePermit",
+      {
+        "expires": null
+      },
+      false
+    ],
+    [
+      "SourcePermit",
+      {
+        "expires": {}
+      },
+      false
+    ],
+    [
+      "SourcePermit",
+      {
+        "omit": "retention"
+      },
+      false
+    ],
+    [
+      "SourcePermit",
+      {
+        "retention": null
+      },
+      false
+    ],
+    [
+      "SourcePermit",
+      {
+        "retention": {}
+      },
+      false
+    ],
+    [
+      "SourcePermit",
+      {
+        "omit": "complete"
+      },
+      false
+    ],
+    [
+      "SourcePermit",
+      {
+        "complete": null
+      },
+      false
+    ],
+    [
+      "SourcePermit",
+      {
+        "complete": {}
+      },
+      false
+    ],
+    [
+      "SourcePermit",
+      {
+        "omit": "checksum"
+      },
+      false
+    ],
+    [
+      "SourcePermit",
+      {
+        "checksum": null
+      },
+      false
+    ],
+    [
+      "SourcePermit",
+      {
+        "checksum": {}
+      },
+      false
+    ],
+    [
+      "Provision",
+      {},
+      true
+    ],
+    [
+      "Provision",
+      {
+        "omit": "version"
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "version": null
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "version": {}
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "omit": "action"
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "action": null
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "action": {}
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "omit": "tenant"
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "tenant": null
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "tenant": {}
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "omit": "property"
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "property": null
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "property": {}
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "omit": "key"
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "key": null
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "key": {}
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "omit": "objective"
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "objective": null
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "objective": {}
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "omit": "inventory"
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "inventory": null
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "inventory": {}
+      },
+      false
+    ],
+    [
+      "Qualified",
+      {},
+      true
+    ],
+    [
+      "Qualified",
+      {
+        "omit": "identity"
+      },
+      false
+    ],
+    [
+      "Qualified",
+      {
+        "identity": null
+      },
+      false
+    ],
+    [
+      "Qualified",
+      {
+        "identity": {}
+      },
+      false
+    ],
+    [
+      "Qualified",
+      {
+        "omit": "capability"
+      },
+      false
+    ],
+    [
+      "Qualified",
+      {
+        "capability": null
+      },
+      false
+    ],
+    [
+      "Qualified",
+      {
+        "capability": {}
+      },
+      false
+    ],
+    [
+      "Qualified",
+      {
+        "omit": "artifact"
+      },
+      false
+    ],
+    [
+      "Qualified",
+      {
+        "artifact": null
+      },
+      false
+    ],
+    [
+      "Qualified",
+      {
+        "artifact": {}
+      },
+      false
+    ],
+    [
+      "Qualified",
+      {
+        "omit": "source"
+      },
+      false
+    ],
+    [
+      "Qualified",
+      {
+        "source": null
+      },
+      false
+    ],
+    [
+      "Qualified",
+      {
+        "source": {}
+      },
+      false
+    ],
+    [
+      "Qualified",
+      {
+        "omit": "subjects"
+      },
+      false
+    ],
+    [
+      "Qualified",
+      {
+        "subjects": null
+      },
+      false
+    ],
+    [
+      "Qualified",
+      {
+        "subjects": {}
+      },
+      false
+    ],
+    [
+      "Qualified",
+      {
+        "omit": "observed"
+      },
+      false
+    ],
+    [
+      "Qualified",
+      {
+        "observed": null
+      },
+      false
+    ],
+    [
+      "Qualified",
+      {
+        "observed": {}
+      },
+      false
+    ],
+    [
+      "Qualified",
+      {
+        "omit": "claim"
+      },
+      false
+    ],
+    [
+      "Qualified",
+      {
+        "claim": null
+      },
+      false
+    ],
+    [
+      "Qualified",
+      {
+        "claim": {}
+      },
+      false
+    ],
+    [
+      "Qualified",
+      {
+        "omit": "supported"
+      },
+      false
+    ],
+    [
+      "Qualified",
+      {
+        "supported": null
+      },
+      false
+    ],
+    [
+      "Qualified",
+      {
+        "supported": {}
+      },
+      false
+    ],
+    [
+      "Qualified",
+      {
+        "omit": "conflicts"
+      },
+      false
+    ],
+    [
+      "Qualified",
+      {
+        "conflicts": null
+      },
+      false
+    ],
+    [
+      "Qualified",
+      {
+        "conflicts": {}
+      },
+      false
+    ],
+    [
+      "Qualified",
+      {
+        "omit": "limitations"
+      },
+      false
+    ],
+    [
+      "Qualified",
+      {
+        "limitations": null
+      },
+      false
+    ],
+    [
+      "Qualified",
+      {
+        "limitations": {}
+      },
+      false
+    ],
+    [
+      "Qualified",
+      {
+        "omit": "complete"
+      },
+      false
+    ],
+    [
+      "Qualified",
+      {
+        "complete": null
+      },
+      false
+    ],
+    [
+      "Qualified",
+      {
+        "complete": {}
+      },
+      false
+    ],
+    [
+      "AdviceLink",
+      {},
+      true
+    ],
+    [
+      "AdviceLink",
+      {
+        "omit": "review"
+      },
+      false
+    ],
+    [
+      "AdviceLink",
+      {
+        "review": null
+      },
+      false
+    ],
+    [
+      "AdviceLink",
+      {
+        "review": {}
+      },
+      false
+    ],
+    [
+      "AdviceLink",
+      {
+        "omit": "related"
+      },
+      false
+    ],
+    [
+      "AdviceLink",
+      {
+        "related": null
+      },
+      false
+    ],
+    [
+      "AdviceLink",
+      {
+        "related": {}
+      },
+      false
+    ],
+    [
+      "AdviceLink",
+      {
+        "omit": "source"
+      },
+      false
+    ],
+    [
+      "AdviceLink",
+      {
+        "source": null
+      },
+      false
+    ],
+    [
+      "AdviceLink",
+      {
+        "source": {}
+      },
+      false
+    ],
+    [
+      "AdviceLink",
+      {
+        "omit": "prerequisite"
+      },
+      false
+    ],
+    [
+      "AdviceLink",
+      {
+        "prerequisite": null
+      },
+      false
+    ],
+    [
+      "AdviceLink",
+      {
+        "prerequisite": {}
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "principal": true
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "reviewer": true
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "actor": true
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "role": true
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "budget": true
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "session": true
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "authority": true
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "capability": true
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "policy": true
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "plan": true
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "executable": true
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "url": true
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "path": true
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "provider": true
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "callable": true
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "historical": true
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "mode": true
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "outcome": true
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "verified": true
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "contract": true
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "registry": true
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "workflow": true
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "evidence": true
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "dispatchable": true
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "objective": " "
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "objective": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "objective": "file:///a"
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "objective": "https://test.invalid"
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "objective": "../foo"
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "inventory": []
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "inventory": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "inventory": [
+          "e"
+        ]
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "inventory": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "1111111111111111111111111111111111111111111111111111111111111111",
+          "2222222222222222222222222222222222222222222222222222222222222222",
+          "3333333333333333333333333333333333333333333333333333333333333333"
+        ]
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "version": "1.0"
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "action": "advance"
+      },
+      false
+    ],
+    [
+      "Provision",
+      {
+        "action": "preview"
+      },
+      true
+    ],
+    [
+      "Provision",
+      {
+        "tenant": "00000000-0000-0000-0000-000000000000"
+      },
+      false
+    ],
+    [
+      "SourcePermit",
+      {
+        "complete": false
+      },
+      false
+    ],
+    [
+      "SourcePermit",
+      {
+        "kind": "provider"
+      },
+      false
+    ],
+    [
+      "SourcePermit",
+      {
+        "schema_version": "9"
+      },
+      false
+    ],
+    [
+      "SourcePermit",
+      {
+        "retention": "public"
+      },
+      false
+    ],
+    [
+      "SourcePermit",
+      {
+        "provenance": "untrusted"
+      },
+      false
+    ],
+    [
+      "SourcePermit",
+      {
+        "checksum": "0"
+      },
+      false
+    ],
+    [
+      "compatibility",
+      {
+        "omit": "verification"
+      },
+      "missing_metadata"
+    ],
+    [
+      "compatibility",
+      {
+        "verification": "changed"
+      },
+      "incompatible"
+    ],
+    [
+      "compatibility",
+      {
+        "omit": "interpretation"
+      },
+      "missing_metadata"
+    ],
+    [
+      "compatibility",
+      {
+        "interpretation": "changed"
+      },
+      "incompatible"
+    ],
+    [
+      "compatibility",
+      {
+        "omit": "deliverable"
+      },
+      "missing_metadata"
+    ],
+    [
+      "compatibility",
+      {
+        "deliverable": "changed"
+      },
+      "incompatible"
+    ],
+    [
+      "compatibility",
+      {
+        "omit": "capabilities"
+      },
+      "missing_metadata"
+    ],
+    [
+      "compatibility",
+      {
+        "capabilities": "changed"
+      },
+      "incompatible"
+    ],
+    [
+      "compatibility",
+      {
+        "omit": "registry"
+      },
+      "missing_metadata"
+    ],
+    [
+      "compatibility",
+      {
+        "registry": "changed"
+      },
+      "incompatible"
+    ],
+    [
+      "compatibility",
+      {
+        "omit": "policy"
+      },
+      "missing_metadata"
+    ],
+    [
+      "compatibility",
+      {
+        "policy": "changed"
+      },
+      "incompatible"
+    ],
+    [
+      "compatibility",
+      {
+        "omit": "evidence"
+      },
+      "missing_metadata"
+    ],
+    [
+      "compatibility",
+      {
+        "evidence": "changed"
+      },
+      "incompatible"
+    ],
+    [
+      "compatibility",
+      {
+        "omit": "report"
+      },
+      "missing_metadata"
+    ],
+    [
+      "compatibility",
+      {
+        "report": "changed"
+      },
+      "incompatible"
+    ],
+    [
+      "compatibility",
+      {
+        "omit": "revision"
+      },
+      "missing_metadata"
+    ],
+    [
+      "compatibility",
+      {
+        "revision": "changed"
+      },
+      "incompatible"
+    ],
+    [
+      "compatibility",
+      {
+        "omit": "observations"
+      },
+      "missing_metadata"
+    ],
+    [
+      "compatibility",
+      {
+        "observations": "changed"
+      },
+      "superseded"
+    ],
+    [
+      "history",
+      {
+        "missing": true
+      },
+      "missing_payload"
+    ],
+    [
+      "history",
+      {
+        "historical": true
+      },
+      "historical_only"
+    ],
+    [
+      "history",
+      {
+        "stale": true
+      },
+      "stale"
+    ],
+    [
+      "history",
+      {
+        "uncertain": true
+      },
+      "reconciliation_required"
+    ],
+    [
+      "history",
+      {
+        "replaced": true
+      },
+      "superseded"
+    ],
+    [
+      "history",
+      {},
+      "reusable"
+    ],
+    [
+      "upgrade",
+      {},
+      "reverify"
+    ],
+    [
+      "scenario",
+      "A",
+      "initialized"
+    ],
+    [
+      "scenario",
+      "B",
+      "forbidden_scope"
+    ],
+    [
+      "scenario",
+      "C",
+      "preview"
+    ],
+    [
+      "scenario",
+      "D",
+      "replayed"
+    ],
+    [
+      "scenario",
+      "E",
+      "granted"
+    ],
+    [
+      "scenario",
+      "F",
+      "unauthorized"
+    ],
+    [
+      "scenario",
+      "G",
+      "retained"
+    ],
+    [
+      "scenario",
+      "H",
+      "invalid_evidence"
+    ],
+    [
+      "scenario",
+      "I",
+      "recovery_blocked"
+    ],
+    [
+      "scenario",
+      "J",
+      "incompatible"
+    ],
+    [
+      "scenario",
+      "K",
+      "reusable"
+    ],
+    [
+      "scenario",
+      "L",
+      "superseded"
+    ],
+    [
+      "scenario",
+      "M",
+      "technical"
+    ],
+    [
+      "scenario",
+      "N",
+      "alignment"
+    ],
+    [
+      "scenario",
+      "O",
+      "review"
+    ],
+    [
+      "scenario",
+      "P",
+      "report"
+    ],
+    [
+      "scenario",
+      "Q",
+      "revision3"
+    ],
+    [
+      "scenario",
+      "R",
+      "approval_invalid"
+    ],
+    [
+      "scenario",
+      "S",
+      "reconciliation_required"
+    ],
+    [
+      "scenario",
+      "T",
+      "rollback"
+    ],
+    [
+      "scenario",
+      "U",
+      "bounded"
+    ],
+    [
+      "scenario",
+      "V",
+      "partial"
+    ],
+    [
+      "scenario",
+      "W",
+      "unauthorized"
+    ],
+    [
+      "scenario",
+      "X",
+      "unsupported_objective"
+    ]
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "labels": "Developer-authored synthetic. Prior fixture overlap. No independent labels.",
+  "cases": {
+    "legacy": "resource_blocked",
+    "compact": "ready_for_verification",
+    "multi": [
+      "partial",
+      "partial",
+      "satisfied"
+    ],
+    "max": 3,
+    "repeat": "blocked"
+  }
+}

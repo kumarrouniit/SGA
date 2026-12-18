@@ -1,0 +1,57 @@
+industry	lang	intent	query
+travel	en	informational	why was my hotel booking cancelled
+media	en	informational	audio book recording guide
+payments	en	informational	how do I dispute a card purchase
+saas	en	informational	troubleshooting a failed download
+retail	es	informational	cómo devolver una compra
+energy	de	informational	wie funktioniert eine Wärmepumpe
+insurance	hi	informational	दावा कैसे दर्ज करें
+transport	en	informational	bus timetable explained
+music	en	commercial	which guitar should a beginner buy
+insurance	en	commercial	compare health plans without signing up
+finance	en	commercial	mortgage rates versus rent
+computing	en	commercial	is a refurbished tablet worth buying
+saas	en	commercial	team chat alternatives
+travel	fr	commercial	meilleur hôtel familial
+retail	ar	commercial	مقارنة أسعار الهواتف
+education	en	commercial	course reviews before enrollment
+travel	en	transactional	reserve two seats for Friday
+retail	en	transactional	order replacement filters
+transport	en	transactional	get me a ride now
+media	en	transactional	subscribe to the quarterly journal
+health	en	transactional	schedule a checkup tomorrow
+retail	de	transactional	Kopfhörer online bestellen
+education	es	transactional	comprar curso de diseño
+saas	en	transactional	sign up for the beta
+finance	en	navigational	Bluevale account portal
+education	en	navigational	Westfield student dashboard
+media	en	navigational	Arctic Press official website
+logistics	en	navigational	sign in to SwiftParcel
+saas	en	navigational	Orchard support center
+travel	fr	navigational	connexion espace voyageur
+finance	de	navigational	Onlinebanking Anmeldung
+saas	en	navigational	Lumen billing settings
+health	en	local	emergency pharmacy in Cardiff
+repair	en	local	plumber near me
+pets	en	local	weekend vet Leeds
+food	en	local	vegan restaurant open now
+travel	en	local	nearby fuel station
+repair	fr	local	électricien à Nantes
+health	es	local	dentista cerca de mí
+retail	de	local	Bäckerei in der Nähe
+travel	en	mixed	compare flights and reserve tickets
+health	en	mixed	best clinic nearby
+saas	en	mixed	compare plans and subscribe
+repair	en	mixed	find a mechanic near me and book an appointment
+retail	en	mixed	read reviews and buy a camera
+education	en	mixed	course prices and registration
+travel	es	mixed	comparar y reservar vuelos
+food	ar	mixed	أفضل مقهى بالقرب مني
+media	en	unknown	volume
+finance	en	unknown	charge
+retail	en	unknown	not looking to buy
+technology	en	unknown	cloud
+travel	en	unknown	coach
+services	en	unknown	help
+retail	fr	unknown	carte
+finance	en	unknown	check

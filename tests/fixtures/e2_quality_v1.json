@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "labels": "Developer-authored synthetic. Prior fixture overlap. No independent labels.",
+  "cases": [
+    [
+      "report",
+      "exact parent",
+      "satisfied"
+    ],
+    [
+      "report",
+      "substituted parent",
+      "contradictory"
+    ],
+    [
+      "report",
+      "verified outcome injected",
+      "insufficient"
+    ],
+    [
+      "report",
+      "stale syntax",
+      "insufficient"
+    ],
+    [
+      "links",
+      "unfetched destination",
+      "insufficient"
+    ],
+    [
+      "performance",
+      "historic field",
+      "insufficient"
+    ],
+    [
+      "competitor",
+      "qualification only",
+      "partial"
+    ],
+    [
+      "backlink",
+      "empty export",
+      "insufficient"
+    ],
+    [
+      "intent",
+      "ambiguous purchase",
+      "insufficient"
+    ],
+    [
+      "recommend",
+      "owner restriction",
+      "clarify"
+    ],
+    [
+      "structured",
+      "invalid json",
+      "satisfied"
+    ],
+    [
+      "onpage",
+      "missing title",
+      "satisfied"
+    ],
+    [
+      "research",
+      "thin source",
+      "insufficient"
+    ]
+  ]
+}

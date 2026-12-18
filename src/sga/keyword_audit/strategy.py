@@ -1,20 +1,13 @@
 """Cross-batch keyword planning from retained evidence only. No network access."""
 
 import re
-import unicodedata
 from collections import defaultdict
 from itertools import combinations
 from urllib.parse import urlsplit
 
+from sga.keyword_audit.intent import contains, interpret, normalize
 from sga.site_profile import crawl_priority
 
-CUES = {
-    "local": "near me|nearby|open now|directions|cerca de mí|près de moi|بالقرب مني|मेरे पास|नज़दीक",
-    "informational": "how|what|why|explain|meaning|definition|kaise|kya|kaun|guide|tutorial|learn|rule|rules|tips|when|cómo|qué|guía|cómo hacer|comment|guide pratique|كيف|ما هو|كيفية|دليل|क्या|कैसे|नियम|जानकारी",
-    "navigational": "login|log in|sign in|official|contact|support|portal|iniciar sesión|acceso|connexion|تسجيل الدخول|الموقع الرسمي|लॉगिन|संपर्क",
-    "commercial": "best|review|reviews|vs|compare|comparison|alternatives|pricing|price|prices|cost|mejor|mejores|precio|comparar|prix|meilleur|أفضل|مقارنة|سعر|कीमत|सबसे अच्छा|तुलना",
-    "transactional": "buy|purchase|order|book|reserve|download|subscribe|hire|register|sign up|request a quote|free trial|comprar|reservar|descargar|acheter|réserver|شراء|احجز|تحميل|खरीदें|बुक करें|डाउनलोड",
-}
 # Group equivalent concepts, retaining modifiers and separating different intents.
 SYNONYMS = {
     "automobile": "car",
@@ -72,40 +65,10 @@ STOP = {
 }
 
 
-def normalize(value):
-    text = unicodedata.normalize("NFKC", value or "").casefold()
-    # Keep combining marks in Hindi and other scripts.
-    return " ".join(
-        "".join(
-            c if c.isalnum() or unicodedata.category(c).startswith("M") else " "
-            for c in text
-        ).split()
-    )
-
-
-def contains(text, phrase):
-    return bool(phrase) and f" {phrase} " in f" {text} "
-
-
 def classify(query, brands):
-    cues = {}
-    for intent, words in CUES.items():
-        for word in words.split("|"):
-            if contains(query, word):
-                cues[intent] = word
-                break
-    # A request to use a web tool or game differs from a question about using it.
-    if query.startswith(("can i ", "can we ", "where to ", "is there ")):
-        cues["informational"] = " ".join(query.split()[:2])
-    if "informational" not in cues and contains(query, "online"):
-        for verb in ("play", "convert", "calculate", "watch", "stream", "apply"):
-            if contains(query, verb):
-                cues.setdefault("transactional", verb + " + online")
-                break
-    if query in brands and not cues:
-        cues["navigational"] = query
-    intent = "mixed" if len(cues) > 1 else next(iter(cues), "unknown")
-    return intent, cues
+    """Compatibility projection for strategy and SERP consumers."""
+    result = interpret(query, brands)
+    return result.primary, dict(result.evidence)
 
 
 def concepts(text, aliases):

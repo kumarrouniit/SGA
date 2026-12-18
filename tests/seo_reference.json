@@ -1,0 +1,200 @@
+[
+  {
+    "id": "a",
+    "state": "eligible",
+    "canonical": "self",
+    "severity": "info",
+    "priority": 0,
+    "abstain": false,
+    "refs": [
+      "pages[0]",
+      "robots_evidence[0]"
+    ]
+  },
+  {
+    "id": "b",
+    "state": "eligible",
+    "canonical": "cross",
+    "severity": "medium",
+    "priority": 3,
+    "abstain": false,
+    "refs": [
+      "pages[0]",
+      "robots_evidence[0]",
+      "pages[1]"
+    ]
+  },
+  {
+    "id": "c",
+    "state": "eligible",
+    "canonical": "cycle",
+    "severity": "medium",
+    "priority": 2,
+    "abstain": true,
+    "refs": [
+      "pages[0]",
+      "robots_evidence[0]",
+      "pages[1]"
+    ]
+  },
+  {
+    "id": "d",
+    "state": "eligible",
+    "canonical": "chain",
+    "severity": "medium",
+    "priority": 2,
+    "abstain": true,
+    "refs": [
+      "pages[0]",
+      "robots_evidence[0]",
+      "pages[1]",
+      "pages[2]"
+    ]
+  },
+  {
+    "id": "e",
+    "state": "eligible",
+    "canonical": "cross",
+    "severity": "high",
+    "priority": 1,
+    "abstain": false,
+    "refs": [
+      "pages[0]",
+      "robots_evidence[0]",
+      "pages[1]"
+    ]
+  },
+  {
+    "id": "f",
+    "state": "eligible",
+    "canonical": "cross",
+    "severity": "high",
+    "priority": 1,
+    "abstain": false,
+    "refs": [
+      "pages[0]",
+      "robots_evidence[0]",
+      "pages[1]"
+    ]
+  },
+  {
+    "id": "g",
+    "state": "eligible",
+    "canonical": "cross",
+    "severity": "high",
+    "priority": 1,
+    "abstain": false,
+    "refs": [
+      "pages[0]",
+      "robots_evidence[0]",
+      "pages[1]"
+    ]
+  },
+  {
+    "id": "h",
+    "state": "eligible",
+    "canonical": "unobserved",
+    "severity": "medium",
+    "priority": 2,
+    "abstain": true,
+    "refs": [
+      "pages[0]",
+      "robots_evidence[0]"
+    ]
+  },
+  {
+    "id": "i",
+    "state": "restricted",
+    "canonical": "self",
+    "severity": "medium",
+    "priority": 2,
+    "abstain": true,
+    "refs": [
+      "pages[0]",
+      "robots_evidence[0]"
+    ]
+  },
+  {
+    "id": "j",
+    "state": "excluded",
+    "canonical": "self",
+    "severity": "high",
+    "priority": 1,
+    "abstain": false,
+    "refs": [
+      "pages[0]",
+      "robots_evidence[0]"
+    ]
+  },
+  {
+    "id": "k",
+    "state": "insufficient",
+    "canonical": "self",
+    "severity": "medium",
+    "priority": 2,
+    "abstain": true,
+    "refs": [
+      "pages[0]"
+    ]
+  },
+  {
+    "id": "l",
+    "state": "insufficient",
+    "canonical": "self",
+    "severity": "medium",
+    "priority": 2,
+    "abstain": true,
+    "refs": [
+      "pages[0]",
+      "robots_evidence[0]"
+    ]
+  },
+  {
+    "id": "m",
+    "state": "conflicting",
+    "canonical": "self",
+    "severity": "medium",
+    "priority": 2,
+    "abstain": true,
+    "refs": [
+      "pages[0]",
+      "robots_evidence[0]"
+    ]
+  },
+  {
+    "id": "n",
+    "state": "eligible",
+    "canonical": "conflict",
+    "severity": "medium",
+    "priority": 2,
+    "abstain": true,
+    "refs": [
+      "pages[0]",
+      "robots_evidence[0]"
+    ]
+  },
+  {
+    "id": "o",
+    "state": "insufficient",
+    "canonical": "self",
+    "severity": "medium",
+    "priority": 2,
+    "abstain": true,
+    "refs": [
+      "pages[0]",
+      "robots_evidence[0]"
+    ]
+  },
+  {
+    "id": "p",
+    "state": "insufficient",
+    "canonical": "self",
+    "severity": "medium",
+    "priority": 2,
+    "abstain": true,
+    "refs": [
+      "pages[0]",
+      "robots_evidence[0]"
+    ]
+  }
+]

@@ -135,6 +135,13 @@ def source_rows(snapshot, review):
     return sources
 
 
+CAUSAL = re.compile(
+    r"\b(?:guarantee[sd]?|causes?|caused|drives?|driven|leads? to|results? in|will (?:improve|increase|boost|raise|grow)|boosts?|doubles?)\b"
+    r".{0,85}\b(?:rankings?|visibility|traffic|purchases?|sales|leads?|conversions?|revenue|profit|clicks?|engagement|growth)\b",
+    re.IGNORECASE,
+)
+
+
 def check_claim(text, sources, kind="interpretation", target=None):
     """Match a single clause to a single source. Do not assemble facts across sites."""
 
@@ -142,6 +149,13 @@ def check_claim(text, sources, kind="interpretation", target=None):
         return {
             "text": text,
             "kind": kind,
+            "evidence_status": "unverified causal claim"
+            if CAUSAL.search(text)
+            else "source-supported wording"
+            if status == "Supported"
+            else "hypothesis"
+            if kind == "hypothesis"
+            else "unverified interpretation",
             "validation": status,
             "reason": reason,
             "confidence": "limited" if status == "Supported" else "insufficient",
@@ -188,6 +202,11 @@ def check_claim(text, sources, kind="interpretation", target=None):
         )
     from sga.keyword_audit.semantics import passage, phrase_match
 
+    if CAUSAL.search(text):
+        return outcome(
+            "Unsupported",
+            "Quoted wording cannot establish causal impact or guarantee a business outcome.",
+        )
     if kind == "public statement":
         if not target or not any(
             s.get("type") == "public main copy"
@@ -306,6 +325,11 @@ def structured_claim(text, field, value, source, kind):
         "kind": kind,
         "sources": [source],
         "validation": result,
+        "evidence_status": "direct observation"
+        if result == "Supported" and kind == "crawl observation"
+        else "recorded measure"
+        if result == "Supported"
+        else "unverified",
         "reason": "Compared typed value only. Free text cannot override it.",
         "confidence": "direct" if result == "Supported" else "insufficient",
         "actionable": False,

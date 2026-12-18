@@ -191,12 +191,21 @@ def annotate(m, page, journey, cache, history, context):
         "no heading topic match": not set(m["matched"]) & page["head"],
         "no H1": not page["structure"],
         "uncertain primary purpose": page["intent"]["confidence"] != "medium",
-        "transactional task untested": task == "transactional",
+        "transactional task untested": task == "transactional"
+        and not m.get("fit", {}).get("answer_refs"),
         "single concept threshold": len(m["matched"]) < 2,
         "no single supporting passage": not any(
             need <= words and ref in page["copy_refs"] for ref, _, words in page["rows"]
         ),
     }
+    # An action can be supported without a literal repetition of every query verb.
+    if m.get("fit", {}).get("answer_refs"):
+        for key in (
+            "no single supporting passage",
+            "single concept threshold",
+            "unmatched vocabulary",
+        ):
+            checks[key] = False
     blockers = [k for k, v in checks.items() if v]
     first = next(iter(blockers), "none")
     if m["classification"] != "Partial alignment":
@@ -297,8 +306,12 @@ def attach(result, plan, pages, ids, index, history, cache=None):
             diagnostic = m["diagnostic"] = annotate(
                 m, index[u], routes[u], trusted, history, business
             )
-            if m["classification"] == "Strong alignment" and any(
-                not a["passage_refs"] for a in diagnostic["task_support"].values()
+            if (
+                m["classification"] == "Strong alignment"
+                and not m.get("fit", {}).get("answer_refs")
+                and any(
+                    not a["passage_refs"] for a in diagnostic["task_support"].values()
+                )
             ):
                 m.update(
                     classification="Partial alignment",

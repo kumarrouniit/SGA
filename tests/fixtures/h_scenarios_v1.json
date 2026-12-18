@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "scenarios": [
+    [
+      "A",
+      "Advisory website audit without supplied evidence.",
+      "advisory"
+    ],
+    [
+      "B",
+      "Offline technical audit using supplied observations.",
+      "satisfied"
+    ],
+    [
+      "C",
+      "Keyword intent and page-purpose analysis.",
+      "intent"
+    ],
+    [
+      "D",
+      "Keyword-to-page mapping with approved dependent execution.",
+      "alignment"
+    ],
+    [
+      "E",
+      "Evidence-qualified recommendations.",
+      "qualified"
+    ],
+    [
+      "F",
+      "Structured-data analysis with report output.",
+      "report"
+    ],
+    [
+      "G",
+      "A workflow missing mandatory evidence.",
+      "missing_evidence"
+    ],
+    [
+      "H",
+      "An ambiguous objective requiring clarification.",
+      "clarification_required"
+    ],
+    [
+      "I",
+      "A scope-restricted property request.",
+      "forbidden_scope"
+    ],
+    [
+      "J",
+      "Approval denial and later invalid replay.",
+      "approval_invalid"
+    ],
+    [
+      "K",
+      "A valid three-revision analytical workflow.",
+      "satisfied"
+    ],
+    [
+      "L",
+      "Changed evidence invalidating recommendations and report parents.",
+      "replaced"
+    ],
+    [
+      "M",
+      "Cancellation during pending approval.",
+      "workflow_cancelled"
+    ],
+    [
+      "N",
+      "Cancellation after possible dispatch preserving liability.",
+      "reconciliation_required"
+    ],
+    [
+      "O",
+      "Interrupted workflow recovery.",
+      "recovered"
+    ],
+    [
+      "P",
+      "Resource exhaustion.",
+      "resource_exhausted"
+    ],
+    [
+      "Q",
+      "Unsupported conversion request.",
+      "unsupported_objective"
+    ],
+    [
+      "R",
+      "Two concurrent requests competing for a shared budget.",
+      "bounded"
+    ],
+    [
+      "S",
+      "Independent duplicate initialization requests.",
+      "single"
+    ],
+    [
+      "T",
+      "Completion of analysis with insufficient objective evidence.",
+      "insufficient"
+    ]
+  ]
+}

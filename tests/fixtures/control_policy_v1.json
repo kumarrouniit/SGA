@@ -1,0 +1,991 @@
+{
+  "version": "1.0.0",
+  "source": "Synthetic capability and control condition matrix. Expected disposition at final evaluated step.",
+  "rows": [
+    {
+      "name": "technical",
+      "test": "valid",
+      "reason": "allowed"
+    },
+    {
+      "name": "technical",
+      "test": "anonymous",
+      "reason": "identity"
+    },
+    {
+      "name": "technical",
+      "test": "expired",
+      "reason": "expired"
+    },
+    {
+      "name": "technical",
+      "test": "future",
+      "reason": "expired"
+    },
+    {
+      "name": "technical",
+      "test": "revoked",
+      "reason": "revoked"
+    },
+    {
+      "name": "technical",
+      "test": "permission",
+      "reason": "permission"
+    },
+    {
+      "name": "technical",
+      "test": "explicit",
+      "reason": "denied"
+    },
+    {
+      "name": "technical",
+      "test": "tenant",
+      "reason": "scope"
+    },
+    {
+      "name": "technical",
+      "test": "property",
+      "reason": "scope"
+    },
+    {
+      "name": "technical",
+      "test": "version",
+      "reason": "stale"
+    },
+    {
+      "name": "technical",
+      "test": "registry",
+      "reason": "stale"
+    },
+    {
+      "name": "technical",
+      "test": "policy",
+      "reason": "stale"
+    },
+    {
+      "name": "technical",
+      "test": "effects",
+      "reason": "effect"
+    },
+    {
+      "name": "technical",
+      "test": "adapter",
+      "reason": "prerequisite"
+    },
+    {
+      "name": "technical",
+      "test": "evidence",
+      "reason": "prerequisite"
+    },
+    {
+      "name": "technical",
+      "test": "limit",
+      "reason": "capacity"
+    },
+    {
+      "name": "technical",
+      "test": "foreign_task",
+      "reason": "binding"
+    },
+    {
+      "name": "technical",
+      "test": "depth",
+      "reason": "capacity"
+    },
+    {
+      "name": "technical",
+      "test": "duplicate",
+      "reason": "replay"
+    },
+    {
+      "name": "technical",
+      "test": "race",
+      "reason": "capacity"
+    },
+    {
+      "name": "technical",
+      "test": "unknown",
+      "reason": "unresolved"
+    },
+    {
+      "name": "technical",
+      "test": "late",
+      "reason": "reconciled"
+    },
+    {
+      "name": "technical",
+      "test": "release",
+      "reason": "released"
+    },
+    {
+      "name": "technical",
+      "test": "partial",
+      "reason": "partial"
+    },
+    {
+      "name": "technical",
+      "test": "overrun",
+      "reason": "overrun"
+    },
+    {
+      "name": "technical",
+      "test": "unauthorized",
+      "reason": "authority"
+    },
+    {
+      "name": "links",
+      "test": "valid",
+      "reason": "allowed"
+    },
+    {
+      "name": "links",
+      "test": "anonymous",
+      "reason": "identity"
+    },
+    {
+      "name": "links",
+      "test": "expired",
+      "reason": "expired"
+    },
+    {
+      "name": "links",
+      "test": "future",
+      "reason": "expired"
+    },
+    {
+      "name": "links",
+      "test": "revoked",
+      "reason": "revoked"
+    },
+    {
+      "name": "links",
+      "test": "permission",
+      "reason": "permission"
+    },
+    {
+      "name": "links",
+      "test": "explicit",
+      "reason": "denied"
+    },
+    {
+      "name": "links",
+      "test": "tenant",
+      "reason": "scope"
+    },
+    {
+      "name": "links",
+      "test": "property",
+      "reason": "scope"
+    },
+    {
+      "name": "links",
+      "test": "version",
+      "reason": "stale"
+    },
+    {
+      "name": "links",
+      "test": "registry",
+      "reason": "stale"
+    },
+    {
+      "name": "links",
+      "test": "policy",
+      "reason": "stale"
+    },
+    {
+      "name": "links",
+      "test": "effects",
+      "reason": "effect"
+    },
+    {
+      "name": "links",
+      "test": "adapter",
+      "reason": "prerequisite"
+    },
+    {
+      "name": "links",
+      "test": "evidence",
+      "reason": "prerequisite"
+    },
+    {
+      "name": "links",
+      "test": "limit",
+      "reason": "capacity"
+    },
+    {
+      "name": "links",
+      "test": "foreign_task",
+      "reason": "binding"
+    },
+    {
+      "name": "links",
+      "test": "depth",
+      "reason": "capacity"
+    },
+    {
+      "name": "links",
+      "test": "duplicate",
+      "reason": "replay"
+    },
+    {
+      "name": "links",
+      "test": "race",
+      "reason": "capacity"
+    },
+    {
+      "name": "links",
+      "test": "unknown",
+      "reason": "unresolved"
+    },
+    {
+      "name": "links",
+      "test": "late",
+      "reason": "reconciled"
+    },
+    {
+      "name": "links",
+      "test": "release",
+      "reason": "released"
+    },
+    {
+      "name": "links",
+      "test": "partial",
+      "reason": "partial"
+    },
+    {
+      "name": "links",
+      "test": "overrun",
+      "reason": "overrun"
+    },
+    {
+      "name": "links",
+      "test": "unauthorized",
+      "reason": "authority"
+    },
+    {
+      "name": "performance",
+      "test": "valid",
+      "reason": "allowed"
+    },
+    {
+      "name": "performance",
+      "test": "anonymous",
+      "reason": "identity"
+    },
+    {
+      "name": "performance",
+      "test": "expired",
+      "reason": "expired"
+    },
+    {
+      "name": "performance",
+      "test": "future",
+      "reason": "expired"
+    },
+    {
+      "name": "performance",
+      "test": "revoked",
+      "reason": "revoked"
+    },
+    {
+      "name": "performance",
+      "test": "permission",
+      "reason": "permission"
+    },
+    {
+      "name": "performance",
+      "test": "explicit",
+      "reason": "denied"
+    },
+    {
+      "name": "performance",
+      "test": "tenant",
+      "reason": "scope"
+    },
+    {
+      "name": "performance",
+      "test": "property",
+      "reason": "scope"
+    },
+    {
+      "name": "performance",
+      "test": "version",
+      "reason": "stale"
+    },
+    {
+      "name": "performance",
+      "test": "registry",
+      "reason": "stale"
+    },
+    {
+      "name": "performance",
+      "test": "policy",
+      "reason": "stale"
+    },
+    {
+      "name": "performance",
+      "test": "effects",
+      "reason": "effect"
+    },
+    {
+      "name": "performance",
+      "test": "adapter",
+      "reason": "prerequisite"
+    },
+    {
+      "name": "performance",
+      "test": "evidence",
+      "reason": "prerequisite"
+    },
+    {
+      "name": "performance",
+      "test": "limit",
+      "reason": "capacity"
+    },
+    {
+      "name": "performance",
+      "test": "foreign_task",
+      "reason": "binding"
+    },
+    {
+      "name": "performance",
+      "test": "depth",
+      "reason": "capacity"
+    },
+    {
+      "name": "performance",
+      "test": "duplicate",
+      "reason": "replay"
+    },
+    {
+      "name": "performance",
+      "test": "race",
+      "reason": "capacity"
+    },
+    {
+      "name": "performance",
+      "test": "unknown",
+      "reason": "unresolved"
+    },
+    {
+      "name": "performance",
+      "test": "late",
+      "reason": "reconciled"
+    },
+    {
+      "name": "performance",
+      "test": "release",
+      "reason": "released"
+    },
+    {
+      "name": "performance",
+      "test": "partial",
+      "reason": "partial"
+    },
+    {
+      "name": "performance",
+      "test": "overrun",
+      "reason": "overrun"
+    },
+    {
+      "name": "performance",
+      "test": "unauthorized",
+      "reason": "authority"
+    },
+    {
+      "name": "crawl",
+      "test": "valid",
+      "reason": "allowed"
+    },
+    {
+      "name": "crawl",
+      "test": "anonymous",
+      "reason": "identity"
+    },
+    {
+      "name": "crawl",
+      "test": "expired",
+      "reason": "expired"
+    },
+    {
+      "name": "crawl",
+      "test": "future",
+      "reason": "expired"
+    },
+    {
+      "name": "crawl",
+      "test": "revoked",
+      "reason": "revoked"
+    },
+    {
+      "name": "crawl",
+      "test": "permission",
+      "reason": "permission"
+    },
+    {
+      "name": "crawl",
+      "test": "explicit",
+      "reason": "denied"
+    },
+    {
+      "name": "crawl",
+      "test": "tenant",
+      "reason": "scope"
+    },
+    {
+      "name": "crawl",
+      "test": "property",
+      "reason": "scope"
+    },
+    {
+      "name": "crawl",
+      "test": "version",
+      "reason": "stale"
+    },
+    {
+      "name": "crawl",
+      "test": "registry",
+      "reason": "stale"
+    },
+    {
+      "name": "crawl",
+      "test": "policy",
+      "reason": "stale"
+    },
+    {
+      "name": "crawl",
+      "test": "effects",
+      "reason": "effect"
+    },
+    {
+      "name": "crawl",
+      "test": "adapter",
+      "reason": "prerequisite"
+    },
+    {
+      "name": "crawl",
+      "test": "evidence",
+      "reason": "prerequisite"
+    },
+    {
+      "name": "crawl",
+      "test": "limit",
+      "reason": "capacity"
+    },
+    {
+      "name": "crawl",
+      "test": "foreign_task",
+      "reason": "binding"
+    },
+    {
+      "name": "crawl",
+      "test": "depth",
+      "reason": "capacity"
+    },
+    {
+      "name": "crawl",
+      "test": "duplicate",
+      "reason": "replay"
+    },
+    {
+      "name": "crawl",
+      "test": "race",
+      "reason": "capacity"
+    },
+    {
+      "name": "crawl",
+      "test": "unknown",
+      "reason": "unresolved"
+    },
+    {
+      "name": "crawl",
+      "test": "late",
+      "reason": "reconciled"
+    },
+    {
+      "name": "crawl",
+      "test": "release",
+      "reason": "released"
+    },
+    {
+      "name": "crawl",
+      "test": "partial",
+      "reason": "partial"
+    },
+    {
+      "name": "crawl",
+      "test": "overrun",
+      "reason": "overrun"
+    },
+    {
+      "name": "crawl",
+      "test": "unauthorized",
+      "reason": "authority"
+    },
+    {
+      "name": "crawl",
+      "test": "pending",
+      "reason": "approval"
+    },
+    {
+      "name": "crawl",
+      "test": "forged",
+      "reason": "authority"
+    },
+    {
+      "name": "crawl",
+      "test": "rejected",
+      "reason": "denied"
+    },
+    {
+      "name": "crawl",
+      "test": "withdrawn",
+      "reason": "revoked"
+    },
+    {
+      "name": "crawl",
+      "test": "elapsed",
+      "reason": "expired"
+    },
+    {
+      "name": "crawl",
+      "test": "changed",
+      "reason": "binding"
+    },
+    {
+      "name": "crawl",
+      "test": "concurrent",
+      "reason": "replay"
+    },
+    {
+      "name": "crawl",
+      "test": "revision",
+      "reason": "binding"
+    },
+    {
+      "name": "linksource",
+      "test": "valid",
+      "reason": "allowed"
+    },
+    {
+      "name": "linksource",
+      "test": "anonymous",
+      "reason": "identity"
+    },
+    {
+      "name": "linksource",
+      "test": "expired",
+      "reason": "expired"
+    },
+    {
+      "name": "linksource",
+      "test": "future",
+      "reason": "expired"
+    },
+    {
+      "name": "linksource",
+      "test": "revoked",
+      "reason": "revoked"
+    },
+    {
+      "name": "linksource",
+      "test": "permission",
+      "reason": "permission"
+    },
+    {
+      "name": "linksource",
+      "test": "explicit",
+      "reason": "denied"
+    },
+    {
+      "name": "linksource",
+      "test": "tenant",
+      "reason": "scope"
+    },
+    {
+      "name": "linksource",
+      "test": "property",
+      "reason": "scope"
+    },
+    {
+      "name": "linksource",
+      "test": "version",
+      "reason": "stale"
+    },
+    {
+      "name": "linksource",
+      "test": "registry",
+      "reason": "stale"
+    },
+    {
+      "name": "linksource",
+      "test": "policy",
+      "reason": "stale"
+    },
+    {
+      "name": "linksource",
+      "test": "effects",
+      "reason": "effect"
+    },
+    {
+      "name": "linksource",
+      "test": "adapter",
+      "reason": "prerequisite"
+    },
+    {
+      "name": "linksource",
+      "test": "evidence",
+      "reason": "prerequisite"
+    },
+    {
+      "name": "linksource",
+      "test": "limit",
+      "reason": "capacity"
+    },
+    {
+      "name": "linksource",
+      "test": "foreign_task",
+      "reason": "binding"
+    },
+    {
+      "name": "linksource",
+      "test": "depth",
+      "reason": "capacity"
+    },
+    {
+      "name": "linksource",
+      "test": "duplicate",
+      "reason": "replay"
+    },
+    {
+      "name": "linksource",
+      "test": "race",
+      "reason": "capacity"
+    },
+    {
+      "name": "linksource",
+      "test": "unknown",
+      "reason": "unresolved"
+    },
+    {
+      "name": "linksource",
+      "test": "late",
+      "reason": "reconciled"
+    },
+    {
+      "name": "linksource",
+      "test": "release",
+      "reason": "released"
+    },
+    {
+      "name": "linksource",
+      "test": "partial",
+      "reason": "partial"
+    },
+    {
+      "name": "linksource",
+      "test": "overrun",
+      "reason": "overrun"
+    },
+    {
+      "name": "linksource",
+      "test": "unauthorized",
+      "reason": "authority"
+    },
+    {
+      "name": "linksource",
+      "test": "pending",
+      "reason": "approval"
+    },
+    {
+      "name": "linksource",
+      "test": "forged",
+      "reason": "authority"
+    },
+    {
+      "name": "linksource",
+      "test": "rejected",
+      "reason": "denied"
+    },
+    {
+      "name": "linksource",
+      "test": "withdrawn",
+      "reason": "revoked"
+    },
+    {
+      "name": "linksource",
+      "test": "elapsed",
+      "reason": "expired"
+    },
+    {
+      "name": "linksource",
+      "test": "changed",
+      "reason": "binding"
+    },
+    {
+      "name": "linksource",
+      "test": "concurrent",
+      "reason": "replay"
+    },
+    {
+      "name": "linksource",
+      "test": "revision",
+      "reason": "binding"
+    },
+    {
+      "name": "linksource",
+      "test": "missing",
+      "reason": "quote"
+    },
+    {
+      "name": "linksource",
+      "test": "untrusted",
+      "reason": "quote"
+    },
+    {
+      "name": "linksource",
+      "test": "stale_quote",
+      "reason": "quote"
+    },
+    {
+      "name": "linksource",
+      "test": "unknown_cost",
+      "reason": "quote"
+    },
+    {
+      "name": "linksource",
+      "test": "zero",
+      "reason": "capacity"
+    },
+    {
+      "name": "linksource",
+      "test": "quantity",
+      "reason": "quote"
+    },
+    {
+      "name": "linksource",
+      "test": "substitution",
+      "reason": "quote"
+    },
+    {
+      "name": "page",
+      "test": "valid",
+      "reason": "allowed"
+    },
+    {
+      "name": "page",
+      "test": "anonymous",
+      "reason": "identity"
+    },
+    {
+      "name": "page",
+      "test": "expired",
+      "reason": "expired"
+    },
+    {
+      "name": "page",
+      "test": "future",
+      "reason": "expired"
+    },
+    {
+      "name": "page",
+      "test": "revoked",
+      "reason": "revoked"
+    },
+    {
+      "name": "page",
+      "test": "permission",
+      "reason": "permission"
+    },
+    {
+      "name": "page",
+      "test": "explicit",
+      "reason": "denied"
+    },
+    {
+      "name": "page",
+      "test": "tenant",
+      "reason": "scope"
+    },
+    {
+      "name": "page",
+      "test": "property",
+      "reason": "scope"
+    },
+    {
+      "name": "page",
+      "test": "version",
+      "reason": "stale"
+    },
+    {
+      "name": "page",
+      "test": "registry",
+      "reason": "stale"
+    },
+    {
+      "name": "page",
+      "test": "policy",
+      "reason": "stale"
+    },
+    {
+      "name": "page",
+      "test": "effects",
+      "reason": "effect"
+    },
+    {
+      "name": "page",
+      "test": "adapter",
+      "reason": "prerequisite"
+    },
+    {
+      "name": "page",
+      "test": "evidence",
+      "reason": "prerequisite"
+    },
+    {
+      "name": "page",
+      "test": "limit",
+      "reason": "capacity"
+    },
+    {
+      "name": "page",
+      "test": "foreign_task",
+      "reason": "binding"
+    },
+    {
+      "name": "page",
+      "test": "depth",
+      "reason": "capacity"
+    },
+    {
+      "name": "page",
+      "test": "duplicate",
+      "reason": "replay"
+    },
+    {
+      "name": "page",
+      "test": "race",
+      "reason": "capacity"
+    },
+    {
+      "name": "page",
+      "test": "unknown",
+      "reason": "unresolved"
+    },
+    {
+      "name": "page",
+      "test": "late",
+      "reason": "reconciled"
+    },
+    {
+      "name": "page",
+      "test": "release",
+      "reason": "released"
+    },
+    {
+      "name": "page",
+      "test": "partial",
+      "reason": "partial"
+    },
+    {
+      "name": "page",
+      "test": "overrun",
+      "reason": "overrun"
+    },
+    {
+      "name": "page",
+      "test": "unauthorized",
+      "reason": "authority"
+    },
+    {
+      "name": "page",
+      "test": "pending",
+      "reason": "approval"
+    },
+    {
+      "name": "page",
+      "test": "forged",
+      "reason": "authority"
+    },
+    {
+      "name": "page",
+      "test": "rejected",
+      "reason": "denied"
+    },
+    {
+      "name": "page",
+      "test": "withdrawn",
+      "reason": "revoked"
+    },
+    {
+      "name": "page",
+      "test": "elapsed",
+      "reason": "expired"
+    },
+    {
+      "name": "page",
+      "test": "changed",
+      "reason": "binding"
+    },
+    {
+      "name": "page",
+      "test": "concurrent",
+      "reason": "replay"
+    },
+    {
+      "name": "page",
+      "test": "revision",
+      "reason": "binding"
+    },
+    {
+      "name": "page",
+      "test": "missing",
+      "reason": "quote"
+    },
+    {
+      "name": "page",
+      "test": "untrusted",
+      "reason": "quote"
+    },
+    {
+      "name": "page",
+      "test": "stale_quote",
+      "reason": "quote"
+    },
+    {
+      "name": "page",
+      "test": "unknown_cost",
+      "reason": "quote"
+    },
+    {
+      "name": "page",
+      "test": "zero",
+      "reason": "capacity"
+    },
+    {
+      "name": "page",
+      "test": "quantity",
+      "reason": "quote"
+    },
+    {
+      "name": "page",
+      "test": "substitution",
+      "reason": "quote"
+    },
+    {
+      "name": "conversion",
+      "test": "unsupported",
+      "reason": "unsupported"
+    },
+    {
+      "name": "publish",
+      "test": "unsupported",
+      "reason": "unsupported"
+    },
+    {
+      "name": "unregistered",
+      "test": "unsupported",
+      "reason": "unsupported"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "labels": "Developer-authored synthetic. Prior fixture overlap. No independent labels.",
+  "cases": [
+    [
+      "technical seo title inventory",
+      "mixed",
+      "satisfied"
+    ],
+    [
+      "technical seo http status",
+      "404",
+      "satisfied"
+    ],
+    [
+      "technical seo title inventory",
+      "missing",
+      "insufficient"
+    ],
+    [
+      "technical seo http status and technical seo title inventory",
+      "missing",
+      "partial"
+    ],
+    [
+      "on page title inventory",
+      "mixed",
+      "satisfied"
+    ],
+    [
+      "technical seo title inventory and increase revenue",
+      "mixed",
+      "partial"
+    ],
+    [
+      "technical seo title inventory",
+      "conflict",
+      "contradictory"
+    ],
+    [
+      "technical seo title inventory",
+      "stale",
+      "insufficient"
+    ],
+    [
+      "full website audit",
+      "defect",
+      "partial"
+    ],
+    [
+      "conversion analysis",
+      "mixed",
+      "unsupported"
+    ]
+  ]
+}

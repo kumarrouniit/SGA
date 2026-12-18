@@ -1,0 +1,271 @@
+[
+  {
+    "id": "a",
+    "host": "study-a.invalid",
+    "policy": "allow",
+    "age_days": 1,
+    "pages": [
+      [
+        "/catalog/x",
+        200,
+        "",
+        "/catalog/x"
+      ]
+    ]
+  },
+  {
+    "id": "b",
+    "host": "study-b.invalid",
+    "policy": "allow",
+    "age_days": 1,
+    "pages": [
+      [
+        "/guides/sun",
+        200,
+        "",
+        "/guides/light"
+      ],
+      [
+        "/guides/light",
+        200,
+        "",
+        "/guides/light"
+      ]
+    ]
+  },
+  {
+    "id": "c",
+    "host": "study-c.invalid",
+    "policy": "allow",
+    "age_days": 1,
+    "pages": [
+      [
+        "/au/north",
+        200,
+        "",
+        "/au/south"
+      ],
+      [
+        "/au/south",
+        200,
+        "",
+        "/au/north"
+      ]
+    ]
+  },
+  {
+    "id": "d",
+    "host": "study-d.invalid",
+    "policy": "allow",
+    "age_days": 1,
+    "pages": [
+      [
+        "/book/1",
+        200,
+        "",
+        "/book/2"
+      ],
+      [
+        "/book/2",
+        200,
+        "",
+        "/book/3"
+      ],
+      [
+        "/book/3",
+        200,
+        "",
+        "/book/3"
+      ]
+    ]
+  },
+  {
+    "id": "e",
+    "host": "study-e.invalid",
+    "policy": "allow",
+    "age_days": 1,
+    "pages": [
+      [
+        "/home/kit",
+        200,
+        "",
+        "/sold/out"
+      ],
+      [
+        "/sold/out",
+        404,
+        "",
+        "/sold/out"
+      ]
+    ]
+  },
+  {
+    "id": "f",
+    "host": "study-f.invalid",
+    "policy": "allow",
+    "age_days": 1,
+    "pages": [
+      [
+        "/manual/new",
+        200,
+        "",
+        "/manual/end"
+      ],
+      [
+        "/manual/end",
+        410,
+        "",
+        "/manual/end"
+      ]
+    ]
+  },
+  {
+    "id": "g",
+    "host": "study-g.invalid",
+    "policy": "allow",
+    "age_days": 1,
+    "pages": [
+      [
+        "/flora/z",
+        200,
+        "",
+        "/flora/u"
+      ],
+      [
+        "/flora/u",
+        200,
+        "noindex",
+        "/flora/u"
+      ]
+    ]
+  },
+  {
+    "id": "h",
+    "host": "study-h.invalid",
+    "policy": "allow",
+    "age_days": 1,
+    "pages": [
+      [
+        "/rates/daily",
+        200,
+        "",
+        "/rates/annual"
+      ]
+    ]
+  },
+  {
+    "id": "i",
+    "host": "study-i.invalid",
+    "policy": "deny",
+    "age_days": 1,
+    "pages": [
+      [
+        "/hidden/notes",
+        200,
+        "",
+        "/hidden/notes"
+      ]
+    ]
+  },
+  {
+    "id": "j",
+    "host": "study-j.invalid",
+    "policy": "allow",
+    "age_days": 1,
+    "pages": [
+      [
+        "/draft/proof",
+        200,
+        "noindex",
+        "/draft/proof"
+      ]
+    ]
+  },
+  {
+    "id": "k",
+    "host": "study-k.invalid",
+    "policy": "missing",
+    "age_days": 1,
+    "pages": [
+      [
+        "/field/entry",
+        200,
+        "",
+        "/field/entry"
+      ]
+    ]
+  },
+  {
+    "id": "l",
+    "host": "study-l.invalid",
+    "policy": "stale",
+    "age_days": 1,
+    "pages": [
+      [
+        "/weather/west",
+        200,
+        "",
+        "/weather/west"
+      ]
+    ]
+  },
+  {
+    "id": "m",
+    "host": "study-m.invalid",
+    "policy": "allow",
+    "age_days": 1,
+    "pages": [
+      [
+        "/data/board",
+        200,
+        "index, noindex",
+        "/data/board"
+      ]
+    ]
+  },
+  {
+    "id": "n",
+    "host": "study-n.invalid",
+    "policy": "allow",
+    "age_days": 1,
+    "pages": [
+      [
+        "/hub/switch",
+        200,
+        "",
+        [
+          "/hub/switch",
+          "/hub/next"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": "o",
+    "host": "study-o.invalid",
+    "policy": "allow",
+    "age_days": 1,
+    "pages": [
+      [
+        "/tools/east",
+        503,
+        "",
+        "/tools/east"
+      ]
+    ]
+  },
+  {
+    "id": "p",
+    "host": "study-p.invalid",
+    "policy": "allow",
+    "age_days": 9,
+    "pages": [
+      [
+        "/local/now",
+        200,
+        "",
+        "/local/now"
+      ]
+    ]
+  }
+]

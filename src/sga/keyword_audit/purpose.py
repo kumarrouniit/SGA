@@ -4,7 +4,10 @@ import re
 from collections import Counter
 from urllib.parse import urlsplit
 
-from sga.keyword_audit.strategy import CUES, STOP, SYNONYMS, contains, normalize
+from sga.keyword_audit.alignment import assess, supporting_sources
+from sga.keyword_audit.intent import CUES, interpret
+from sga.keyword_audit.recommendations import canonical_state
+from sga.keyword_audit.strategy import STOP, SYNONYMS, contains, normalize
 from sga.keyword_audit.validation import EQUIV, INJECTION
 
 TYPES = {
@@ -65,18 +68,12 @@ def signals(text):
 
 
 def query_task(query, fallback="unknown"):
-    s = normalize(query)
-    cues = signals(s)
-    if re.search(
-        r"(^| )(how to|kaise|क्या|kya|कैसे|meaning|what is|matlab|cómo|नियम|rules|niyam)( |$)",
-        s,
-    ):
-        return "informational"
-    if "local" in cues:
-        return "local"
-    if (contains(s, "online") or contains(s, "ऑनलाइन")) and contains(s, "play"):
-        cues.add("transactional")
-    return next(iter(cues)) if len(cues) == 1 else "mixed" if cues else fallback
+    result = interpret(query)
+    if result.primary != "unknown" or result.abstention != "no task evidence":
+        return result.primary
+    # Preserve specialized tool and page-task vocabulary for landing fit.
+    tasks = signals(query)
+    return next(iter(tasks)) if len(tasks) == 1 else "mixed" if tasks else fallback
 
 
 def profile(page, index, repeated=frozenset()):
@@ -379,6 +376,8 @@ def index_page(page, info, index, aliases, repeated):
         title = ""
     fields = [("page_title", title)]
     copy_refs = set()
+    headings = set()
+    subheadings = set()
     related = None
     for j, (tag, text) in enumerate(c.sections):
         if tag.startswith("h"):
@@ -388,6 +387,10 @@ def index_page(page, info, index, aliases, repeated):
                 related = tag
         if related or text in repeated or INJECTION.search(text):
             continue
+        if tag == "h1":
+            headings.update(concepts(text, aliases))
+        elif tag in {"h2", "h3", "h4", "h5", "h6"}:
+            subheadings.add(f"crawl.pages[{index}].primary_content.sections[{j}]")
         fields.append((f"primary_content.sections[{j}]", text))
         if tag in {"p", "li", "dd", "tr", "blockquote", "article", "section", "div"}:
             copy_refs.add(f"crawl.pages[{index}].primary_content.sections[{j}]")
@@ -397,8 +400,10 @@ def index_page(page, info, index, aliases, repeated):
     ]
     return {
         "copy_refs": copy_refs,
-        "head": concepts(title, aliases)
-        | set().union(*(concepts(t, aliases) for tag, t in c.sections if tag == "h1")),
+        **supporting_sources(page, index),
+        "head": concepts(title, aliases) | headings,
+        "h1": headings,
+        "subheadings": subheadings,
         "rows": rows,
         "body": set().union(*(x[2] for x in rows[1:])),
         "cta": concepts(" ".join(c.ctas), aliases),
@@ -407,7 +412,7 @@ def index_page(page, info, index, aliases, repeated):
         "complete": bool(
             c.method != "legacy" and not c.incomplete and page.http_status == 200
         ),
-        "structure": any(tag == "h1" for tag, t in c.sections),
+        "structure": bool(headings),
     }
 
 
@@ -417,6 +422,11 @@ def align(record, page, markets, aliases):
     out = {
         "query_task": task,
         "primary": "unknown",
+        "fit": {
+            "confidence": "insufficient",
+            "complete": False,
+            "completion_verified": False,
+        },
         "secondary": [],
         "market_refs": [],
         "evidence": [],
@@ -494,70 +504,14 @@ def align(record, page, markets, aliases):
         ],
         market_evidence=scope,
     )
-    if not page["complete"] or not need or primary == "unknown":
-        return decide(
-            "Insufficient evidence",
-            "Incomplete public content, no distinctive topic or unconfirmed page task",
+    entities = set().union(
+        *(
+            concepts(e, aliases)
+            for e in record.get("entities", [])
+            if concepts(e, aliases) <= concepts(q, aliases)
         )
-    if not topic:
-        if (
-            task != "unknown"
-            and record.get("gsc_total")
-            and len(need) >= 2
-            and any(s["intent"] == task for s in scope)
-        ):
-            return decide(
-                "Missing content opportunity",
-                "No topic support found despite observed demand and agreeing market task. Confirm synonyms and alternative pages first.",
-            )
-        return decide(
-            "Insufficient evidence" if task == "unknown" else "Weak alignment",
-            "No verified topic match. Check spelling, locale and alternate terms.",
-        )
-    if task == "unknown":
-        return decide(
-            "Partial alignment",
-            "Topic evidence only. Wording does not resolve the task and market snapshots cannot establish global intent.",
-        )
-    if (
-        task == "mixed"
-        or primary == "mixed"
-        or task in info["secondary"]
-        or any(s["intent"] != task for s in scope)
-    ):
-        return decide(
-            "Partial alignment", "Secondary, mixed or conflicting tasks require review"
-        )
-    if task != primary:
-        if task in {x for item in info["cta"] for x in item["purpose"]}:
-            return decide(
-                "Partial alignment",
-                "CTA mentions the task but ability to complete it is unverified",
-            )
-        return decide(
-            "Intent mismatch" if matches and not remaining else "Weak alignment",
-            f"Query suggests {task}, while the main content suggests {primary}. Confirm task expectations.",
-        )
-    if (
-        hints
-        or remaining
-        or not (matches & page["head"])
-        or not page["structure"]
-        or info["confidence"] != "medium"
-        or task == "transactional"
-        or len(matches) < 2
-        or not any(
-            need <= row[2] and row[0] in page["copy_refs"] for row in page["rows"][1:]
-        )
-    ):
-        return decide(
-            "Partial alignment",
-            "Compatible task with incomplete topic, structural, language or functional corroboration",
-        )
-    return decide(
-        "Strong alignment",
-        "Concordant primary task, heading structure and same-passage topic evidence",
     )
+    return decide(*assess(out, page, need, entities))
 
 
 def protocol_aliases(pages, proof):
@@ -601,8 +555,7 @@ def protocol_aliases(pages, proof):
         if (
             pg.http_status != 200
             or str(pg.final_url) != dst
-            or pg.canonical_declarations != [dst]
-            or pg.canonical_link_headers
+            or canonical_state(pg) != "self"
             or proof.get(dst) != [dst]
         ):
             continue

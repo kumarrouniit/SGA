@@ -1,0 +1,2982 @@
+{
+  "version": 1,
+  "provenance": "Developer-authored synthetic labels frozen before SGA-003C.1 classifier tuning. Not professionally validated. Two development and six evaluation domain sets share scenario templates. No live observations.",
+  "cases": [
+    {
+      "id": "A001",
+      "split": "development",
+      "query": "how to reset router",
+      "expected_intent": "informational",
+      "page": {
+        "title": "Reset router guide",
+        "body": "Reset the router in two steps. First press Home, then select factory defaults.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Strong alignment",
+      "basis": "Named procedure with ordered instructions.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A002",
+      "split": "development",
+      "query": "compare garden hose prices",
+      "expected_intent": "commercial",
+      "page": {
+        "title": "garden hose price comparison",
+        "body": "Compare garden hose prices. Standard costs $34 with basic coverage. Premium costs $54 with a three year warranty.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Strong alignment",
+      "basis": "Two priced options with distinct benefits.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A003",
+      "split": "development",
+      "query": "buy Pinevale garden hose",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Buy Pinevale garden hose",
+        "body": "The Pinevale garden hose is available for $34. Choose a size to buy with delivery in two days.",
+        "cta": "Add to cart",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [
+        "Pinevale"
+      ],
+      "expected": "Strong alignment",
+      "basis": "Named priced item, availability, purchase instructions and control.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A004",
+      "split": "development",
+      "query": "Pinevale customer login",
+      "expected_intent": "navigational",
+      "page": {
+        "title": "Pinevale customer login",
+        "body": "Sign in to your Pinevale customer account using your registered email and password.",
+        "cta": "",
+        "extra": "<a href=\"/account/\">Sign in</a>",
+        "incomplete": false
+      },
+      "entities": [
+        "Pinevale"
+      ],
+      "expected": "Strong alignment",
+      "basis": "Named customer access, credentials instructions and login route.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A005",
+      "split": "development",
+      "query": "plumber in Boston",
+      "expected_intent": "local",
+      "page": {
+        "title": "Boston plumber location",
+        "body": "Our plumber office in Boston is at 31 River Street. Opening hours Monday to Friday 9am until 5pm.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Strong alignment",
+      "basis": "Same service and city with street and opening hours.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A006",
+      "split": "development",
+      "query": "book Pinevale consultation",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Book Pinevale consultation",
+        "body": "Book a Pinevale consultation. Appointments available Tuesday. Choose a time slot and confirm your booking for $34.",
+        "cta": "",
+        "extra": "<a href=\"/reserve/\">Reserve appointment</a>",
+        "incomplete": false
+      },
+      "entities": [
+        "Pinevale"
+      ],
+      "expected": "Strong alignment",
+      "basis": "Appointment availability, selection and booking link.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A007",
+      "split": "development",
+      "query": "how to clean garden hose",
+      "expected_intent": "informational",
+      "page": {
+        "title": "garden hose cleaning guide",
+        "body": "Our garden hose guide covers care and maintenance. More information coming soon.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Partial alignment",
+      "basis": "Topic established but no cleaning instructions.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A008",
+      "split": "development",
+      "query": "best Pinevale garden hose",
+      "expected_intent": "commercial",
+      "page": {
+        "title": "Best Pinevale garden hose",
+        "body": "The Pinevale garden hose is our favorite choice for every household.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [
+        "Pinevale"
+      ],
+      "expected": "Partial alignment",
+      "basis": "Marketing assertion lacks comparison criteria.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A009",
+      "split": "development",
+      "query": "order garden hose",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Order garden hose",
+        "body": "Learn about the garden hose product and see our seasonal collection.",
+        "cta": "Buy now",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Partial alignment",
+      "basis": "Purchase button without terms or availability.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A010",
+      "split": "development",
+      "query": "buy garden hose online",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Buy garden hose online",
+        "body": "Buy our garden hose for $34. In stock with free delivery.",
+        "cta": "Subscribe",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Partial alignment",
+      "basis": "No corroborated purchase route.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A011",
+      "split": "development",
+      "query": "compare and buy garden hose",
+      "expected_intent": "mixed",
+      "page": {
+        "title": "garden hose comparison",
+        "body": "Compare the garden hose options. Standard costs $34 versus $43 for the premium edition.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Partial alignment",
+      "basis": "Comparison is supported. No purchase entry observed.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A012",
+      "split": "development",
+      "query": "plumber near me",
+      "expected_intent": "local",
+      "page": {
+        "title": "plumber location",
+        "body": "Visit our plumber in Boston. Opening hours are Monday to Friday.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Partial alignment",
+      "basis": "Searcher location unknown.",
+      "limitation": "Proximity cannot be verified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A013",
+      "split": "development",
+      "query": "purchase Pinevale garden hose",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Buy Pinevale garden hose",
+        "body": "Buy the Pinevale garden hose for $34. Currently unavailable. No orders accepted.",
+        "cta": "Buy now",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [
+        "Pinevale"
+      ],
+      "expected": "Intent mismatch",
+      "basis": "Explicit unavailability overrides a purchase label.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A014",
+      "split": "development",
+      "query": "Pinevale account login",
+      "expected_intent": "navigational",
+      "page": {
+        "title": "Dunehill account login",
+        "body": "This login is exclusively for Dunehill account holders. We do not support Pinevale accounts.",
+        "cta": "Sign in",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [
+        "Pinevale"
+      ],
+      "expected": "Intent mismatch",
+      "basis": "Explicit exclusion of requested account provider.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A015",
+      "split": "development",
+      "query": "plumber in Boston area",
+      "expected_intent": "local",
+      "page": {
+        "title": "Austin plumber location",
+        "body": "Our plumber serves Austin only. We do not serve Boston.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Intent mismatch",
+      "basis": "Requested service area explicitly excluded.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A016",
+      "split": "development",
+      "query": "how to install router",
+      "expected_intent": "informational",
+      "page": {
+        "title": "router installation pricing",
+        "body": "Compare our router installation packages. We do not provide installation instructions.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Intent mismatch",
+      "basis": "Explicit denial of instructions with affirmative alternative purpose.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A017",
+      "split": "development",
+      "query": "book",
+      "expected_intent": "unknown",
+      "page": {
+        "title": "Pinevale guide",
+        "body": "Learn the basics of garden hose maintenance at Pinevale.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Insufficient evidence",
+      "basis": "Query has no resolved objective.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A018",
+      "split": "development",
+      "query": "buy Dunehill garden hose",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Buy Dunehill garden hose",
+        "body": "Buy Dunehill garden hose for $34. In stock. Choose quantity at checkout.",
+        "cta": "Add to cart",
+        "extra": "",
+        "incomplete": true
+      },
+      "entities": [],
+      "expected": "Insufficient evidence",
+      "basis": "Truncated rendering prevents assessment.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A019",
+      "split": "development",
+      "query": "compare router prices",
+      "expected_intent": "commercial",
+      "page": {
+        "title": "garden hose comparison",
+        "body": "Compare the garden hose collection from Pinevale and Dunehill.",
+        "cta": "",
+        "extra": "<aside>Compare router prices</aside><footer>router prices</footer>",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Insufficient evidence",
+      "basis": "Only sidebar and footer mention requested product.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A020",
+      "split": "development",
+      "query": "order Pinevale router",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Order Pinevale router",
+        "body": "",
+        "cta": "Buy now",
+        "extra": "<script type=\"application/ld+json\">{\"@type\": \"Product\", \"name\": \"Pinevale router\", \"offers\": {\"availability\": \"https://schema.org/InStock\"}}</script>",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Insufficient evidence",
+      "basis": "Headline, isolated control and markup are not substantive copy.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A021",
+      "split": "development",
+      "query": "how to reset thermostat",
+      "expected_intent": "informational",
+      "page": {
+        "title": "Reset thermostat guide",
+        "body": "To reset your thermostat, hold the power switch for ten seconds, then release it.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Strong alignment",
+      "basis": "Named procedure with ordered instructions.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A022",
+      "split": "development",
+      "query": "compare running belt prices",
+      "expected_intent": "commercial",
+      "page": {
+        "title": "running belt price comparison",
+        "body": "Compare running belt prices. Standard costs $41 with basic coverage. Premium costs $61 with a three year warranty.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Strong alignment",
+      "basis": "Two priced options with distinct benefits.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A023",
+      "split": "development",
+      "query": "buy Solis running belt",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Buy Solis running belt",
+        "body": "Buy the Solis running belt for $41. In stock. Select quantity and proceed to checkout.",
+        "cta": "Add to cart",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [
+        "Solis"
+      ],
+      "expected": "Strong alignment",
+      "basis": "Named priced item, availability, purchase instructions and control.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A024",
+      "split": "development",
+      "query": "Solis customer login",
+      "expected_intent": "navigational",
+      "page": {
+        "title": "Solis customer login",
+        "body": "Sign in to your Solis customer account using your registered email and password.",
+        "cta": "",
+        "extra": "<a href=\"/account/\">Sign in</a>",
+        "incomplete": false
+      },
+      "entities": [
+        "Solis"
+      ],
+      "expected": "Strong alignment",
+      "basis": "Named customer access, credentials instructions and login route.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A025",
+      "split": "development",
+      "query": "dentist in Chester",
+      "expected_intent": "local",
+      "page": {
+        "title": "Chester dentist location",
+        "body": "Our dentist office in Chester is at 32 River Street. Opening hours Monday to Friday 9am until 5pm.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Strong alignment",
+      "basis": "Same service and city with street and opening hours.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A026",
+      "split": "development",
+      "query": "book Solis consultation",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Book Solis consultation",
+        "body": "Book a Solis consultation. Appointments available Tuesday. Choose a time slot and confirm your booking for $41.",
+        "cta": "",
+        "extra": "<a href=\"/reserve/\">Reserve appointment</a>",
+        "incomplete": false
+      },
+      "entities": [
+        "Solis"
+      ],
+      "expected": "Strong alignment",
+      "basis": "Appointment availability, selection and booking link.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A027",
+      "split": "development",
+      "query": "how to clean running belt",
+      "expected_intent": "informational",
+      "page": {
+        "title": "running belt cleaning guide",
+        "body": "Our running belt guide covers care and maintenance. More information coming soon.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Partial alignment",
+      "basis": "Topic established but no cleaning instructions.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A028",
+      "split": "development",
+      "query": "best Solis running belt",
+      "expected_intent": "commercial",
+      "page": {
+        "title": "Best Solis running belt",
+        "body": "The Solis running belt is our favorite choice for every household.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [
+        "Solis"
+      ],
+      "expected": "Partial alignment",
+      "basis": "Marketing assertion lacks comparison criteria.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A029",
+      "split": "development",
+      "query": "order running belt",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Order running belt",
+        "body": "Learn about the running belt product and see our seasonal collection.",
+        "cta": "Buy now",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Partial alignment",
+      "basis": "Purchase button without terms or availability.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A030",
+      "split": "development",
+      "query": "buy running belt online",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Buy running belt online",
+        "body": "Buy our running belt for $41. In stock with free delivery.",
+        "cta": "Subscribe",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Partial alignment",
+      "basis": "No corroborated purchase route.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A031",
+      "split": "development",
+      "query": "compare and buy running belt",
+      "expected_intent": "mixed",
+      "page": {
+        "title": "running belt comparison",
+        "body": "Compare the running belt options. Standard costs $41 versus $50 for the premium edition.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Partial alignment",
+      "basis": "Comparison is supported. No purchase entry observed.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A032",
+      "split": "development",
+      "query": "dentist near me",
+      "expected_intent": "local",
+      "page": {
+        "title": "dentist location",
+        "body": "Visit our dentist in Chester. Opening hours are Monday to Friday.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Partial alignment",
+      "basis": "Searcher location unknown.",
+      "limitation": "Proximity cannot be verified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A033",
+      "split": "development",
+      "query": "purchase Solis running belt",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Buy Solis running belt",
+        "body": "Buy the Solis running belt for $41. Sold out. Orders closed.",
+        "cta": "Buy now",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [
+        "Solis"
+      ],
+      "expected": "Intent mismatch",
+      "basis": "Explicit unavailability overrides a purchase label.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A034",
+      "split": "development",
+      "query": "Solis account login",
+      "expected_intent": "navigational",
+      "page": {
+        "title": "Lavender account login",
+        "body": "This login is exclusively for Lavender account holders. We do not support Solis accounts.",
+        "cta": "Sign in",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [
+        "Solis"
+      ],
+      "expected": "Intent mismatch",
+      "basis": "Explicit exclusion of requested account provider.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A035",
+      "split": "development",
+      "query": "dentist in Chester area",
+      "expected_intent": "local",
+      "page": {
+        "title": "Bath dentist location",
+        "body": "Our dentist serves Bath only. We do not serve Chester.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Intent mismatch",
+      "basis": "Requested service area explicitly excluded.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A036",
+      "split": "development",
+      "query": "how to install thermostat",
+      "expected_intent": "informational",
+      "page": {
+        "title": "thermostat installation pricing",
+        "body": "Compare our thermostat installation packages. We do not provide installation instructions.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Intent mismatch",
+      "basis": "Explicit denial of instructions with affirmative alternative purpose.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A037",
+      "split": "development",
+      "query": "support",
+      "expected_intent": "unknown",
+      "page": {
+        "title": "Solis guide",
+        "body": "Learn the basics of running belt maintenance at Solis.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Insufficient evidence",
+      "basis": "Query has no resolved objective.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A038",
+      "split": "development",
+      "query": "buy Lavender running belt",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Buy Lavender running belt",
+        "body": "Buy Lavender running belt for $41. In stock. Choose quantity at checkout.",
+        "cta": "Add to cart",
+        "extra": "",
+        "incomplete": true
+      },
+      "entities": [],
+      "expected": "Insufficient evidence",
+      "basis": "Truncated rendering prevents assessment.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A039",
+      "split": "development",
+      "query": "compare thermostat prices",
+      "expected_intent": "commercial",
+      "page": {
+        "title": "running belt comparison",
+        "body": "Compare the running belt collection from Solis and Lavender.",
+        "cta": "",
+        "extra": "<aside>Compare thermostat prices</aside><footer>thermostat prices</footer>",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Insufficient evidence",
+      "basis": "Only sidebar and footer mention requested product.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A040",
+      "split": "development",
+      "query": "order Solis thermostat",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Order Solis thermostat",
+        "body": "",
+        "cta": "Buy now",
+        "extra": "<script type=\"application/ld+json\">{\"@type\": \"Product\", \"name\": \"Solis thermostat\", \"offers\": {\"availability\": \"https://schema.org/InStock\"}}</script>",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Insufficient evidence",
+      "basis": "Headline, isolated control and markup are not substantive copy.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A041",
+      "split": "frozen",
+      "query": "how to reset printer",
+      "expected_intent": "informational",
+      "page": {
+        "title": "Reset printer guide",
+        "body": "Reset the printer in two steps. First press Home, then select factory defaults.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Strong alignment",
+      "basis": "Named procedure with ordered instructions.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A042",
+      "split": "frozen",
+      "query": "compare coffee grinder prices",
+      "expected_intent": "commercial",
+      "page": {
+        "title": "coffee grinder price comparison",
+        "body": "Compare coffee grinder prices. Standard costs $48 with basic coverage. Premium costs $68 with a three year warranty.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Strong alignment",
+      "basis": "Two priced options with distinct benefits.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A043",
+      "split": "frozen",
+      "query": "buy Lark coffee grinder",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Buy Lark coffee grinder",
+        "body": "The Lark coffee grinder is available for $48. Choose a size to buy with delivery in two days.",
+        "cta": "Add to cart",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [
+        "Lark"
+      ],
+      "expected": "Strong alignment",
+      "basis": "Named priced item, availability, purchase instructions and control.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A044",
+      "split": "frozen",
+      "query": "Lark customer login",
+      "expected_intent": "navigational",
+      "page": {
+        "title": "Lark customer login",
+        "body": "Sign in to your Lark customer account using your registered email and password.",
+        "cta": "",
+        "extra": "<a href=\"/account/\">Sign in</a>",
+        "incomplete": false
+      },
+      "entities": [
+        "Lark"
+      ],
+      "expected": "Strong alignment",
+      "basis": "Named customer access, credentials instructions and login route.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A045",
+      "split": "frozen",
+      "query": "electrician in York",
+      "expected_intent": "local",
+      "page": {
+        "title": "York electrician location",
+        "body": "Our electrician office in York is at 33 River Street. Opening hours Monday to Friday 9am until 5pm.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Strong alignment",
+      "basis": "Same service and city with street and opening hours.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A046",
+      "split": "frozen",
+      "query": "book Lark consultation",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Book Lark consultation",
+        "body": "Book a Lark consultation. Appointments available Tuesday. Choose a time slot and confirm your booking for $48.",
+        "cta": "",
+        "extra": "<a href=\"/reserve/\">Reserve appointment</a>",
+        "incomplete": false
+      },
+      "entities": [
+        "Lark"
+      ],
+      "expected": "Strong alignment",
+      "basis": "Appointment availability, selection and booking link.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A047",
+      "split": "frozen",
+      "query": "how to clean coffee grinder",
+      "expected_intent": "informational",
+      "page": {
+        "title": "coffee grinder cleaning guide",
+        "body": "Our coffee grinder guide covers care and maintenance. More information coming soon.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Partial alignment",
+      "basis": "Topic established but no cleaning instructions.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A048",
+      "split": "frozen",
+      "query": "best Lark coffee grinder",
+      "expected_intent": "commercial",
+      "page": {
+        "title": "Best Lark coffee grinder",
+        "body": "The Lark coffee grinder is our favorite choice for every household.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [
+        "Lark"
+      ],
+      "expected": "Partial alignment",
+      "basis": "Marketing assertion lacks comparison criteria.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A049",
+      "split": "frozen",
+      "query": "order coffee grinder",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Order coffee grinder",
+        "body": "Learn about the coffee grinder product and see our seasonal collection.",
+        "cta": "Buy now",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Partial alignment",
+      "basis": "Purchase button without terms or availability.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A050",
+      "split": "frozen",
+      "query": "buy coffee grinder online",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Buy coffee grinder online",
+        "body": "Buy our coffee grinder for $48. In stock with free delivery.",
+        "cta": "Subscribe",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Partial alignment",
+      "basis": "No corroborated purchase route.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A051",
+      "split": "frozen",
+      "query": "compare and buy coffee grinder",
+      "expected_intent": "mixed",
+      "page": {
+        "title": "coffee grinder comparison",
+        "body": "Compare the coffee grinder options. Standard costs $48 versus $57 for the premium edition.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Partial alignment",
+      "basis": "Comparison is supported. No purchase entry observed.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A052",
+      "split": "frozen",
+      "query": "electrician near me",
+      "expected_intent": "local",
+      "page": {
+        "title": "electrician location",
+        "body": "Visit our electrician in York. Opening hours are Monday to Friday.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Partial alignment",
+      "basis": "Searcher location unknown.",
+      "limitation": "Proximity cannot be verified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A053",
+      "split": "frozen",
+      "query": "purchase Lark coffee grinder",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Buy Lark coffee grinder",
+        "body": "Buy the Lark coffee grinder for $48. Currently unavailable. No orders accepted.",
+        "cta": "Buy now",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [
+        "Lark"
+      ],
+      "expected": "Intent mismatch",
+      "basis": "Explicit unavailability overrides a purchase label.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A054",
+      "split": "frozen",
+      "query": "Lark account login",
+      "expected_intent": "navigational",
+      "page": {
+        "title": "Rosebank account login",
+        "body": "This login is exclusively for Rosebank account holders. We do not support Lark accounts.",
+        "cta": "Sign in",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [
+        "Lark"
+      ],
+      "expected": "Intent mismatch",
+      "basis": "Explicit exclusion of requested account provider.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A055",
+      "split": "frozen",
+      "query": "electrician in York area",
+      "expected_intent": "local",
+      "page": {
+        "title": "Leeds electrician location",
+        "body": "Our electrician serves Leeds only. We do not serve York.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Intent mismatch",
+      "basis": "Requested service area explicitly excluded.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A056",
+      "split": "frozen",
+      "query": "how to install printer",
+      "expected_intent": "informational",
+      "page": {
+        "title": "printer installation pricing",
+        "body": "Compare our printer installation packages. We do not provide installation instructions.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Intent mismatch",
+      "basis": "Explicit denial of instructions with affirmative alternative purpose.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A057",
+      "split": "frozen",
+      "query": "charge",
+      "expected_intent": "unknown",
+      "page": {
+        "title": "Lark guide",
+        "body": "Learn the basics of coffee grinder maintenance at Lark.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Insufficient evidence",
+      "basis": "Query has no resolved objective.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A058",
+      "split": "frozen",
+      "query": "buy Rosebank coffee grinder",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Buy Rosebank coffee grinder",
+        "body": "Buy Rosebank coffee grinder for $48. In stock. Choose quantity at checkout.",
+        "cta": "Add to cart",
+        "extra": "",
+        "incomplete": true
+      },
+      "entities": [],
+      "expected": "Insufficient evidence",
+      "basis": "Truncated rendering prevents assessment.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A059",
+      "split": "frozen",
+      "query": "compare printer prices",
+      "expected_intent": "commercial",
+      "page": {
+        "title": "coffee grinder comparison",
+        "body": "Compare the coffee grinder collection from Lark and Rosebank.",
+        "cta": "",
+        "extra": "<aside>Compare printer prices</aside><footer>printer prices</footer>",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Insufficient evidence",
+      "basis": "Only sidebar and footer mention requested product.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A060",
+      "split": "frozen",
+      "query": "order Lark printer",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Order Lark printer",
+        "body": "",
+        "cta": "Buy now",
+        "extra": "<script type=\"application/ld+json\">{\"@type\": \"Product\", \"name\": \"Lark printer\", \"offers\": {\"availability\": \"https://schema.org/InStock\"}}</script>",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Insufficient evidence",
+      "basis": "Headline, isolated control and markup are not substantive copy.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A061",
+      "split": "frozen",
+      "query": "how to reset camera",
+      "expected_intent": "informational",
+      "page": {
+        "title": "Reset camera guide",
+        "body": "To reset your camera, hold the power switch for ten seconds, then release it.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Strong alignment",
+      "basis": "Named procedure with ordered instructions.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A062",
+      "split": "frozen",
+      "query": "compare camping stove prices",
+      "expected_intent": "commercial",
+      "page": {
+        "title": "camping stove price comparison",
+        "body": "Compare camping stove prices. Standard costs $55 with basic coverage. Premium costs $75 with a three year warranty.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Strong alignment",
+      "basis": "Two priced options with distinct benefits.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A063",
+      "split": "frozen",
+      "query": "buy Meridian camping stove",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Buy Meridian camping stove",
+        "body": "Buy the Meridian camping stove for $55. In stock. Select quantity and proceed to checkout.",
+        "cta": "Add to cart",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [
+        "Meridian"
+      ],
+      "expected": "Strong alignment",
+      "basis": "Named priced item, availability, purchase instructions and control.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A064",
+      "split": "frozen",
+      "query": "Meridian customer login",
+      "expected_intent": "navigational",
+      "page": {
+        "title": "Meridian customer login",
+        "body": "Sign in to your Meridian customer account using your registered email and password.",
+        "cta": "",
+        "extra": "<a href=\"/account/\">Sign in</a>",
+        "incomplete": false
+      },
+      "entities": [
+        "Meridian"
+      ],
+      "expected": "Strong alignment",
+      "basis": "Named customer access, credentials instructions and login route.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A065",
+      "split": "frozen",
+      "query": "vet in Oxford",
+      "expected_intent": "local",
+      "page": {
+        "title": "Oxford vet location",
+        "body": "Our vet office in Oxford is at 34 River Street. Opening hours Monday to Friday 9am until 5pm.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Strong alignment",
+      "basis": "Same service and city with street and opening hours.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A066",
+      "split": "frozen",
+      "query": "book Meridian consultation",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Book Meridian consultation",
+        "body": "Book a Meridian consultation. Appointments available Tuesday. Choose a time slot and confirm your booking for $55.",
+        "cta": "",
+        "extra": "<a href=\"/reserve/\">Reserve appointment</a>",
+        "incomplete": false
+      },
+      "entities": [
+        "Meridian"
+      ],
+      "expected": "Strong alignment",
+      "basis": "Appointment availability, selection and booking link.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A067",
+      "split": "frozen",
+      "query": "how to clean camping stove",
+      "expected_intent": "informational",
+      "page": {
+        "title": "camping stove cleaning guide",
+        "body": "Our camping stove guide covers care and maintenance. More information coming soon.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Partial alignment",
+      "basis": "Topic established but no cleaning instructions.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A068",
+      "split": "frozen",
+      "query": "best Meridian camping stove",
+      "expected_intent": "commercial",
+      "page": {
+        "title": "Best Meridian camping stove",
+        "body": "The Meridian camping stove is our favorite choice for every household.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [
+        "Meridian"
+      ],
+      "expected": "Partial alignment",
+      "basis": "Marketing assertion lacks comparison criteria.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A069",
+      "split": "frozen",
+      "query": "order camping stove",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Order camping stove",
+        "body": "Learn about the camping stove product and see our seasonal collection.",
+        "cta": "Buy now",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Partial alignment",
+      "basis": "Purchase button without terms or availability.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A070",
+      "split": "frozen",
+      "query": "buy camping stove online",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Buy camping stove online",
+        "body": "Buy our camping stove for $55. In stock with free delivery.",
+        "cta": "Subscribe",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Partial alignment",
+      "basis": "No corroborated purchase route.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A071",
+      "split": "frozen",
+      "query": "compare and buy camping stove",
+      "expected_intent": "mixed",
+      "page": {
+        "title": "camping stove comparison",
+        "body": "Compare the camping stove options. Standard costs $55 versus $64 for the premium edition.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Partial alignment",
+      "basis": "Comparison is supported. No purchase entry observed.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A072",
+      "split": "frozen",
+      "query": "vet near me",
+      "expected_intent": "local",
+      "page": {
+        "title": "vet location",
+        "body": "Visit our vet in Oxford. Opening hours are Monday to Friday.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Partial alignment",
+      "basis": "Searcher location unknown.",
+      "limitation": "Proximity cannot be verified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A073",
+      "split": "frozen",
+      "query": "purchase Meridian camping stove",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Buy Meridian camping stove",
+        "body": "Buy the Meridian camping stove for $55. Sold out. Orders closed.",
+        "cta": "Buy now",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [
+        "Meridian"
+      ],
+      "expected": "Intent mismatch",
+      "basis": "Explicit unavailability overrides a purchase label.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A074",
+      "split": "frozen",
+      "query": "Meridian account login",
+      "expected_intent": "navigational",
+      "page": {
+        "title": "Coral account login",
+        "body": "This login is exclusively for Coral account holders. We do not support Meridian accounts.",
+        "cta": "Sign in",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [
+        "Meridian"
+      ],
+      "expected": "Intent mismatch",
+      "basis": "Explicit exclusion of requested account provider.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A075",
+      "split": "frozen",
+      "query": "vet in Oxford area",
+      "expected_intent": "local",
+      "page": {
+        "title": "Exeter vet location",
+        "body": "Our vet serves Exeter only. We do not serve Oxford.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Intent mismatch",
+      "basis": "Requested service area explicitly excluded.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A076",
+      "split": "frozen",
+      "query": "how to install camera",
+      "expected_intent": "informational",
+      "page": {
+        "title": "camera installation pricing",
+        "body": "Compare our camera installation packages. We do not provide installation instructions.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Intent mismatch",
+      "basis": "Explicit denial of instructions with affirmative alternative purpose.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A077",
+      "split": "frozen",
+      "query": "cloud",
+      "expected_intent": "unknown",
+      "page": {
+        "title": "Meridian guide",
+        "body": "Learn the basics of camping stove maintenance at Meridian.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Insufficient evidence",
+      "basis": "Query has no resolved objective.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A078",
+      "split": "frozen",
+      "query": "buy Coral camping stove",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Buy Coral camping stove",
+        "body": "Buy Coral camping stove for $55. In stock. Choose quantity at checkout.",
+        "cta": "Add to cart",
+        "extra": "",
+        "incomplete": true
+      },
+      "entities": [],
+      "expected": "Insufficient evidence",
+      "basis": "Truncated rendering prevents assessment.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A079",
+      "split": "frozen",
+      "query": "compare camera prices",
+      "expected_intent": "commercial",
+      "page": {
+        "title": "camping stove comparison",
+        "body": "Compare the camping stove collection from Meridian and Coral.",
+        "cta": "",
+        "extra": "<aside>Compare camera prices</aside><footer>camera prices</footer>",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Insufficient evidence",
+      "basis": "Only sidebar and footer mention requested product.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A080",
+      "split": "frozen",
+      "query": "order Meridian camera",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Order Meridian camera",
+        "body": "",
+        "cta": "Buy now",
+        "extra": "<script type=\"application/ld+json\">{\"@type\": \"Product\", \"name\": \"Meridian camera\", \"offers\": {\"availability\": \"https://schema.org/InStock\"}}</script>",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Insufficient evidence",
+      "basis": "Headline, isolated control and markup are not substantive copy.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A081",
+      "split": "frozen",
+      "query": "how to reset speaker",
+      "expected_intent": "informational",
+      "page": {
+        "title": "Reset speaker guide",
+        "body": "Reset the speaker in two steps. First press Home, then select factory defaults.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Strong alignment",
+      "basis": "Named procedure with ordered instructions.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A082",
+      "split": "frozen",
+      "query": "compare drill kit prices",
+      "expected_intent": "commercial",
+      "page": {
+        "title": "drill kit price comparison",
+        "body": "Compare drill kit prices. Standard costs $62 with basic coverage. Premium costs $82 with a three year warranty.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Strong alignment",
+      "basis": "Two priced options with distinct benefits.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A083",
+      "split": "frozen",
+      "query": "buy Sable drill kit",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Buy Sable drill kit",
+        "body": "The Sable drill kit is available for $62. Choose a size to buy with delivery in two days.",
+        "cta": "Add to cart",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [
+        "Sable"
+      ],
+      "expected": "Strong alignment",
+      "basis": "Named priced item, availability, purchase instructions and control.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A084",
+      "split": "frozen",
+      "query": "Sable customer login",
+      "expected_intent": "navigational",
+      "page": {
+        "title": "Sable customer login",
+        "body": "Sign in to your Sable customer account using your registered email and password.",
+        "cta": "",
+        "extra": "<a href=\"/account/\">Sign in</a>",
+        "incomplete": false
+      },
+      "entities": [
+        "Sable"
+      ],
+      "expected": "Strong alignment",
+      "basis": "Named customer access, credentials instructions and login route.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A085",
+      "split": "frozen",
+      "query": "mechanic in Lyon",
+      "expected_intent": "local",
+      "page": {
+        "title": "Lyon mechanic location",
+        "body": "Our mechanic office in Lyon is at 35 River Street. Opening hours Monday to Friday 9am until 5pm.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Strong alignment",
+      "basis": "Same service and city with street and opening hours.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A086",
+      "split": "frozen",
+      "query": "book Sable consultation",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Book Sable consultation",
+        "body": "Book a Sable consultation. Appointments available Tuesday. Choose a time slot and confirm your booking for $62.",
+        "cta": "",
+        "extra": "<a href=\"/reserve/\">Reserve appointment</a>",
+        "incomplete": false
+      },
+      "entities": [
+        "Sable"
+      ],
+      "expected": "Strong alignment",
+      "basis": "Appointment availability, selection and booking link.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A087",
+      "split": "frozen",
+      "query": "how to clean drill kit",
+      "expected_intent": "informational",
+      "page": {
+        "title": "drill kit cleaning guide",
+        "body": "Our drill kit guide covers care and maintenance. More information coming soon.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Partial alignment",
+      "basis": "Topic established but no cleaning instructions.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A088",
+      "split": "frozen",
+      "query": "best Sable drill kit",
+      "expected_intent": "commercial",
+      "page": {
+        "title": "Best Sable drill kit",
+        "body": "The Sable drill kit is our favorite choice for every household.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [
+        "Sable"
+      ],
+      "expected": "Partial alignment",
+      "basis": "Marketing assertion lacks comparison criteria.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A089",
+      "split": "frozen",
+      "query": "order drill kit",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Order drill kit",
+        "body": "Learn about the drill kit product and see our seasonal collection.",
+        "cta": "Buy now",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Partial alignment",
+      "basis": "Purchase button without terms or availability.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A090",
+      "split": "frozen",
+      "query": "buy drill kit online",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Buy drill kit online",
+        "body": "Buy our drill kit for $62. In stock with free delivery.",
+        "cta": "Subscribe",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Partial alignment",
+      "basis": "No corroborated purchase route.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A091",
+      "split": "frozen",
+      "query": "compare and buy drill kit",
+      "expected_intent": "mixed",
+      "page": {
+        "title": "drill kit comparison",
+        "body": "Compare the drill kit options. Standard costs $62 versus $71 for the premium edition.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Partial alignment",
+      "basis": "Comparison is supported. No purchase entry observed.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A092",
+      "split": "frozen",
+      "query": "mechanic near me",
+      "expected_intent": "local",
+      "page": {
+        "title": "mechanic location",
+        "body": "Visit our mechanic in Lyon. Opening hours are Monday to Friday.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Partial alignment",
+      "basis": "Searcher location unknown.",
+      "limitation": "Proximity cannot be verified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A093",
+      "split": "frozen",
+      "query": "purchase Sable drill kit",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Buy Sable drill kit",
+        "body": "Buy the Sable drill kit for $62. Currently unavailable. No orders accepted.",
+        "cta": "Buy now",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [
+        "Sable"
+      ],
+      "expected": "Intent mismatch",
+      "basis": "Explicit unavailability overrides a purchase label.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A094",
+      "split": "frozen",
+      "query": "Sable account login",
+      "expected_intent": "navigational",
+      "page": {
+        "title": "Summit account login",
+        "body": "This login is exclusively for Summit account holders. We do not support Sable accounts.",
+        "cta": "Sign in",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [
+        "Sable"
+      ],
+      "expected": "Intent mismatch",
+      "basis": "Explicit exclusion of requested account provider.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A095",
+      "split": "frozen",
+      "query": "mechanic in Lyon area",
+      "expected_intent": "local",
+      "page": {
+        "title": "Paris mechanic location",
+        "body": "Our mechanic serves Paris only. We do not serve Lyon.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Intent mismatch",
+      "basis": "Requested service area explicitly excluded.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A096",
+      "split": "frozen",
+      "query": "how to install speaker",
+      "expected_intent": "informational",
+      "page": {
+        "title": "speaker installation pricing",
+        "body": "Compare our speaker installation packages. We do not provide installation instructions.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Intent mismatch",
+      "basis": "Explicit denial of instructions with affirmative alternative purpose.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A097",
+      "split": "frozen",
+      "query": "volume",
+      "expected_intent": "unknown",
+      "page": {
+        "title": "Sable guide",
+        "body": "Learn the basics of drill kit maintenance at Sable.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Insufficient evidence",
+      "basis": "Query has no resolved objective.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A098",
+      "split": "frozen",
+      "query": "buy Summit drill kit",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Buy Summit drill kit",
+        "body": "Buy Summit drill kit for $62. In stock. Choose quantity at checkout.",
+        "cta": "Add to cart",
+        "extra": "",
+        "incomplete": true
+      },
+      "entities": [],
+      "expected": "Insufficient evidence",
+      "basis": "Truncated rendering prevents assessment.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A099",
+      "split": "frozen",
+      "query": "compare speaker prices",
+      "expected_intent": "commercial",
+      "page": {
+        "title": "drill kit comparison",
+        "body": "Compare the drill kit collection from Sable and Summit.",
+        "cta": "",
+        "extra": "<aside>Compare speaker prices</aside><footer>speaker prices</footer>",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Insufficient evidence",
+      "basis": "Only sidebar and footer mention requested product.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A100",
+      "split": "frozen",
+      "query": "order Sable speaker",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Order Sable speaker",
+        "body": "",
+        "cta": "Buy now",
+        "extra": "<script type=\"application/ld+json\">{\"@type\": \"Product\", \"name\": \"Sable speaker\", \"offers\": {\"availability\": \"https://schema.org/InStock\"}}</script>",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Insufficient evidence",
+      "basis": "Headline, isolated control and markup are not substantive copy.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A101",
+      "split": "frozen",
+      "query": "how to reset tablet",
+      "expected_intent": "informational",
+      "page": {
+        "title": "Reset tablet guide",
+        "body": "To reset your tablet, hold the power switch for ten seconds, then release it.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Strong alignment",
+      "basis": "Named procedure with ordered instructions.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A102",
+      "split": "frozen",
+      "query": "compare yoga mat prices",
+      "expected_intent": "commercial",
+      "page": {
+        "title": "yoga mat price comparison",
+        "body": "Compare yoga mat prices. Standard costs $69 with basic coverage. Premium costs $89 with a three year warranty.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Strong alignment",
+      "basis": "Two priced options with distinct benefits.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A103",
+      "split": "frozen",
+      "query": "buy Briar yoga mat",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Buy Briar yoga mat",
+        "body": "Buy the Briar yoga mat for $69. In stock. Select quantity and proceed to checkout.",
+        "cta": "Add to cart",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [
+        "Briar"
+      ],
+      "expected": "Strong alignment",
+      "basis": "Named priced item, availability, purchase instructions and control.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A104",
+      "split": "frozen",
+      "query": "Briar customer login",
+      "expected_intent": "navigational",
+      "page": {
+        "title": "Briar customer login",
+        "body": "Sign in to your Briar customer account using your registered email and password.",
+        "cta": "",
+        "extra": "<a href=\"/account/\">Sign in</a>",
+        "incomplete": false
+      },
+      "entities": [
+        "Briar"
+      ],
+      "expected": "Strong alignment",
+      "basis": "Named customer access, credentials instructions and login route.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A105",
+      "split": "frozen",
+      "query": "locksmith in London",
+      "expected_intent": "local",
+      "page": {
+        "title": "London locksmith location",
+        "body": "Our locksmith office in London is at 36 River Street. Opening hours Monday to Friday 9am until 5pm.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Strong alignment",
+      "basis": "Same service and city with street and opening hours.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A106",
+      "split": "frozen",
+      "query": "book Briar consultation",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Book Briar consultation",
+        "body": "Book a Briar consultation. Appointments available Tuesday. Choose a time slot and confirm your booking for $69.",
+        "cta": "",
+        "extra": "<a href=\"/reserve/\">Reserve appointment</a>",
+        "incomplete": false
+      },
+      "entities": [
+        "Briar"
+      ],
+      "expected": "Strong alignment",
+      "basis": "Appointment availability, selection and booking link.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A107",
+      "split": "frozen",
+      "query": "how to clean yoga mat",
+      "expected_intent": "informational",
+      "page": {
+        "title": "yoga mat cleaning guide",
+        "body": "Our yoga mat guide covers care and maintenance. More information coming soon.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Partial alignment",
+      "basis": "Topic established but no cleaning instructions.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A108",
+      "split": "frozen",
+      "query": "best Briar yoga mat",
+      "expected_intent": "commercial",
+      "page": {
+        "title": "Best Briar yoga mat",
+        "body": "The Briar yoga mat is our favorite choice for every household.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [
+        "Briar"
+      ],
+      "expected": "Partial alignment",
+      "basis": "Marketing assertion lacks comparison criteria.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A109",
+      "split": "frozen",
+      "query": "order yoga mat",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Order yoga mat",
+        "body": "Learn about the yoga mat product and see our seasonal collection.",
+        "cta": "Buy now",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Partial alignment",
+      "basis": "Purchase button without terms or availability.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A110",
+      "split": "frozen",
+      "query": "buy yoga mat online",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Buy yoga mat online",
+        "body": "Buy our yoga mat for $69. In stock with free delivery.",
+        "cta": "Subscribe",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Partial alignment",
+      "basis": "No corroborated purchase route.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A111",
+      "split": "frozen",
+      "query": "compare and buy yoga mat",
+      "expected_intent": "mixed",
+      "page": {
+        "title": "yoga mat comparison",
+        "body": "Compare the yoga mat options. Standard costs $69 versus $78 for the premium edition.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Partial alignment",
+      "basis": "Comparison is supported. No purchase entry observed.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A112",
+      "split": "frozen",
+      "query": "locksmith near me",
+      "expected_intent": "local",
+      "page": {
+        "title": "locksmith location",
+        "body": "Visit our locksmith in London. Opening hours are Monday to Friday.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Partial alignment",
+      "basis": "Searcher location unknown.",
+      "limitation": "Proximity cannot be verified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A113",
+      "split": "frozen",
+      "query": "purchase Briar yoga mat",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Buy Briar yoga mat",
+        "body": "Buy the Briar yoga mat for $69. Sold out. Orders closed.",
+        "cta": "Buy now",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [
+        "Briar"
+      ],
+      "expected": "Intent mismatch",
+      "basis": "Explicit unavailability overrides a purchase label.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A114",
+      "split": "frozen",
+      "query": "Briar account login",
+      "expected_intent": "navigational",
+      "page": {
+        "title": "Elara account login",
+        "body": "This login is exclusively for Elara account holders. We do not support Briar accounts.",
+        "cta": "Sign in",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [
+        "Briar"
+      ],
+      "expected": "Intent mismatch",
+      "basis": "Explicit exclusion of requested account provider.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A115",
+      "split": "frozen",
+      "query": "locksmith in London area",
+      "expected_intent": "local",
+      "page": {
+        "title": "Cardiff locksmith location",
+        "body": "Our locksmith serves Cardiff only. We do not serve London.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Intent mismatch",
+      "basis": "Requested service area explicitly excluded.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A116",
+      "split": "frozen",
+      "query": "how to install tablet",
+      "expected_intent": "informational",
+      "page": {
+        "title": "tablet installation pricing",
+        "body": "Compare our tablet installation packages. We do not provide installation instructions.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Intent mismatch",
+      "basis": "Explicit denial of instructions with affirmative alternative purpose.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A117",
+      "split": "frozen",
+      "query": "bank",
+      "expected_intent": "unknown",
+      "page": {
+        "title": "Briar guide",
+        "body": "Learn the basics of yoga mat maintenance at Briar.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Insufficient evidence",
+      "basis": "Query has no resolved objective.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A118",
+      "split": "frozen",
+      "query": "buy Elara yoga mat",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Buy Elara yoga mat",
+        "body": "Buy Elara yoga mat for $69. In stock. Choose quantity at checkout.",
+        "cta": "Add to cart",
+        "extra": "",
+        "incomplete": true
+      },
+      "entities": [],
+      "expected": "Insufficient evidence",
+      "basis": "Truncated rendering prevents assessment.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A119",
+      "split": "frozen",
+      "query": "compare tablet prices",
+      "expected_intent": "commercial",
+      "page": {
+        "title": "yoga mat comparison",
+        "body": "Compare the yoga mat collection from Briar and Elara.",
+        "cta": "",
+        "extra": "<aside>Compare tablet prices</aside><footer>tablet prices</footer>",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Insufficient evidence",
+      "basis": "Only sidebar and footer mention requested product.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A120",
+      "split": "frozen",
+      "query": "order Briar tablet",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Order Briar tablet",
+        "body": "",
+        "cta": "Buy now",
+        "extra": "<script type=\"application/ld+json\">{\"@type\": \"Product\", \"name\": \"Briar tablet\", \"offers\": {\"availability\": \"https://schema.org/InStock\"}}</script>",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Insufficient evidence",
+      "basis": "Headline, isolated control and markup are not substantive copy.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A121",
+      "split": "frozen",
+      "query": "how to reset watch",
+      "expected_intent": "informational",
+      "page": {
+        "title": "Reset watch guide",
+        "body": "Reset the watch in two steps. First press Home, then select factory defaults.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Strong alignment",
+      "basis": "Named procedure with ordered instructions.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A122",
+      "split": "frozen",
+      "query": "compare desk lamp prices",
+      "expected_intent": "commercial",
+      "page": {
+        "title": "desk lamp price comparison",
+        "body": "Compare desk lamp prices. Standard costs $76 with basic coverage. Premium costs $96 with a three year warranty.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Strong alignment",
+      "basis": "Two priced options with distinct benefits.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A123",
+      "split": "frozen",
+      "query": "buy Silverlake desk lamp",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Buy Silverlake desk lamp",
+        "body": "The Silverlake desk lamp is available for $76. Choose a size to buy with delivery in two days.",
+        "cta": "Add to cart",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [
+        "Silverlake"
+      ],
+      "expected": "Strong alignment",
+      "basis": "Named priced item, availability, purchase instructions and control.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A124",
+      "split": "frozen",
+      "query": "Silverlake customer login",
+      "expected_intent": "navigational",
+      "page": {
+        "title": "Silverlake customer login",
+        "body": "Sign in to your Silverlake customer account using your registered email and password.",
+        "cta": "",
+        "extra": "<a href=\"/account/\">Sign in</a>",
+        "incomplete": false
+      },
+      "entities": [
+        "Silverlake"
+      ],
+      "expected": "Strong alignment",
+      "basis": "Named customer access, credentials instructions and login route.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A125",
+      "split": "frozen",
+      "query": "barber in Dublin",
+      "expected_intent": "local",
+      "page": {
+        "title": "Dublin barber location",
+        "body": "Our barber office in Dublin is at 37 River Street. Opening hours Monday to Friday 9am until 5pm.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Strong alignment",
+      "basis": "Same service and city with street and opening hours.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A126",
+      "split": "frozen",
+      "query": "book Silverlake consultation",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Book Silverlake consultation",
+        "body": "Book a Silverlake consultation. Appointments available Tuesday. Choose a time slot and confirm your booking for $76.",
+        "cta": "",
+        "extra": "<a href=\"/reserve/\">Reserve appointment</a>",
+        "incomplete": false
+      },
+      "entities": [
+        "Silverlake"
+      ],
+      "expected": "Strong alignment",
+      "basis": "Appointment availability, selection and booking link.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A127",
+      "split": "frozen",
+      "query": "how to clean desk lamp",
+      "expected_intent": "informational",
+      "page": {
+        "title": "desk lamp cleaning guide",
+        "body": "Our desk lamp guide covers care and maintenance. More information coming soon.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Partial alignment",
+      "basis": "Topic established but no cleaning instructions.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A128",
+      "split": "frozen",
+      "query": "best Silverlake desk lamp",
+      "expected_intent": "commercial",
+      "page": {
+        "title": "Best Silverlake desk lamp",
+        "body": "The Silverlake desk lamp is our favorite choice for every household.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [
+        "Silverlake"
+      ],
+      "expected": "Partial alignment",
+      "basis": "Marketing assertion lacks comparison criteria.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A129",
+      "split": "frozen",
+      "query": "order desk lamp",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Order desk lamp",
+        "body": "Learn about the desk lamp product and see our seasonal collection.",
+        "cta": "Buy now",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Partial alignment",
+      "basis": "Purchase button without terms or availability.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A130",
+      "split": "frozen",
+      "query": "buy desk lamp online",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Buy desk lamp online",
+        "body": "Buy our desk lamp for $76. In stock with free delivery.",
+        "cta": "Subscribe",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Partial alignment",
+      "basis": "No corroborated purchase route.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A131",
+      "split": "frozen",
+      "query": "compare and buy desk lamp",
+      "expected_intent": "mixed",
+      "page": {
+        "title": "desk lamp comparison",
+        "body": "Compare the desk lamp options. Standard costs $76 versus $85 for the premium edition.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Partial alignment",
+      "basis": "Comparison is supported. No purchase entry observed.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A132",
+      "split": "frozen",
+      "query": "barber near me",
+      "expected_intent": "local",
+      "page": {
+        "title": "barber location",
+        "body": "Visit our barber in Dublin. Opening hours are Monday to Friday.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Partial alignment",
+      "basis": "Searcher location unknown.",
+      "limitation": "Proximity cannot be verified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A133",
+      "split": "frozen",
+      "query": "purchase Silverlake desk lamp",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Buy Silverlake desk lamp",
+        "body": "Buy the Silverlake desk lamp for $76. Currently unavailable. No orders accepted.",
+        "cta": "Buy now",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [
+        "Silverlake"
+      ],
+      "expected": "Intent mismatch",
+      "basis": "Explicit unavailability overrides a purchase label.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A134",
+      "split": "frozen",
+      "query": "Silverlake account login",
+      "expected_intent": "navigational",
+      "page": {
+        "title": "Orion account login",
+        "body": "This login is exclusively for Orion account holders. We do not support Silverlake accounts.",
+        "cta": "Sign in",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [
+        "Silverlake"
+      ],
+      "expected": "Intent mismatch",
+      "basis": "Explicit exclusion of requested account provider.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A135",
+      "split": "frozen",
+      "query": "barber in Dublin area",
+      "expected_intent": "local",
+      "page": {
+        "title": "Cork barber location",
+        "body": "Our barber serves Cork only. We do not serve Dublin.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Intent mismatch",
+      "basis": "Requested service area explicitly excluded.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A136",
+      "split": "frozen",
+      "query": "how to install watch",
+      "expected_intent": "informational",
+      "page": {
+        "title": "watch installation pricing",
+        "body": "Compare our watch installation packages. We do not provide installation instructions.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Intent mismatch",
+      "basis": "Explicit denial of instructions with affirmative alternative purpose.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A137",
+      "split": "frozen",
+      "query": "orange",
+      "expected_intent": "unknown",
+      "page": {
+        "title": "Silverlake guide",
+        "body": "Learn the basics of desk lamp maintenance at Silverlake.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Insufficient evidence",
+      "basis": "Query has no resolved objective.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A138",
+      "split": "frozen",
+      "query": "buy Orion desk lamp",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Buy Orion desk lamp",
+        "body": "Buy Orion desk lamp for $76. In stock. Choose quantity at checkout.",
+        "cta": "Add to cart",
+        "extra": "",
+        "incomplete": true
+      },
+      "entities": [],
+      "expected": "Insufficient evidence",
+      "basis": "Truncated rendering prevents assessment.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A139",
+      "split": "frozen",
+      "query": "compare watch prices",
+      "expected_intent": "commercial",
+      "page": {
+        "title": "desk lamp comparison",
+        "body": "Compare the desk lamp collection from Silverlake and Orion.",
+        "cta": "",
+        "extra": "<aside>Compare watch prices</aside><footer>watch prices</footer>",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Insufficient evidence",
+      "basis": "Only sidebar and footer mention requested product.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A140",
+      "split": "frozen",
+      "query": "order Silverlake watch",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Order Silverlake watch",
+        "body": "",
+        "cta": "Buy now",
+        "extra": "<script type=\"application/ld+json\">{\"@type\": \"Product\", \"name\": \"Silverlake watch\", \"offers\": {\"availability\": \"https://schema.org/InStock\"}}</script>",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Insufficient evidence",
+      "basis": "Headline, isolated control and markup are not substantive copy.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A141",
+      "split": "frozen",
+      "query": "how to reset console",
+      "expected_intent": "informational",
+      "page": {
+        "title": "Reset console guide",
+        "body": "To reset your console, hold the power switch for ten seconds, then release it.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Strong alignment",
+      "basis": "Named procedure with ordered instructions.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A142",
+      "split": "frozen",
+      "query": "compare water filter prices",
+      "expected_intent": "commercial",
+      "page": {
+        "title": "water filter price comparison",
+        "body": "Compare water filter prices. Standard costs $83 with basic coverage. Premium costs $103 with a three year warranty.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Strong alignment",
+      "basis": "Two priced options with distinct benefits.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A143",
+      "split": "frozen",
+      "query": "buy Teal water filter",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Buy Teal water filter",
+        "body": "Buy the Teal water filter for $83. In stock. Select quantity and proceed to checkout.",
+        "cta": "Add to cart",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [
+        "Teal"
+      ],
+      "expected": "Strong alignment",
+      "basis": "Named priced item, availability, purchase instructions and control.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A144",
+      "split": "frozen",
+      "query": "Teal customer login",
+      "expected_intent": "navigational",
+      "page": {
+        "title": "Teal customer login",
+        "body": "Sign in to your Teal customer account using your registered email and password.",
+        "cta": "",
+        "extra": "<a href=\"/account/\">Sign in</a>",
+        "incomplete": false
+      },
+      "entities": [
+        "Teal"
+      ],
+      "expected": "Strong alignment",
+      "basis": "Named customer access, credentials instructions and login route.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A145",
+      "split": "frozen",
+      "query": "doctor in Toronto",
+      "expected_intent": "local",
+      "page": {
+        "title": "Toronto doctor location",
+        "body": "Our doctor office in Toronto is at 38 River Street. Opening hours Monday to Friday 9am until 5pm.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Strong alignment",
+      "basis": "Same service and city with street and opening hours.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A146",
+      "split": "frozen",
+      "query": "book Teal consultation",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Book Teal consultation",
+        "body": "Book a Teal consultation. Appointments available Tuesday. Choose a time slot and confirm your booking for $83.",
+        "cta": "",
+        "extra": "<a href=\"/reserve/\">Reserve appointment</a>",
+        "incomplete": false
+      },
+      "entities": [
+        "Teal"
+      ],
+      "expected": "Strong alignment",
+      "basis": "Appointment availability, selection and booking link.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A147",
+      "split": "frozen",
+      "query": "how to clean water filter",
+      "expected_intent": "informational",
+      "page": {
+        "title": "water filter cleaning guide",
+        "body": "Our water filter guide covers care and maintenance. More information coming soon.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Partial alignment",
+      "basis": "Topic established but no cleaning instructions.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A148",
+      "split": "frozen",
+      "query": "best Teal water filter",
+      "expected_intent": "commercial",
+      "page": {
+        "title": "Best Teal water filter",
+        "body": "The Teal water filter is our favorite choice for every household.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [
+        "Teal"
+      ],
+      "expected": "Partial alignment",
+      "basis": "Marketing assertion lacks comparison criteria.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A149",
+      "split": "frozen",
+      "query": "order water filter",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Order water filter",
+        "body": "Learn about the water filter product and see our seasonal collection.",
+        "cta": "Buy now",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Partial alignment",
+      "basis": "Purchase button without terms or availability.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A150",
+      "split": "frozen",
+      "query": "buy water filter online",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Buy water filter online",
+        "body": "Buy our water filter for $83. In stock with free delivery.",
+        "cta": "Subscribe",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Partial alignment",
+      "basis": "No corroborated purchase route.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A151",
+      "split": "frozen",
+      "query": "compare and buy water filter",
+      "expected_intent": "mixed",
+      "page": {
+        "title": "water filter comparison",
+        "body": "Compare the water filter options. Standard costs $83 versus $92 for the premium edition.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Partial alignment",
+      "basis": "Comparison is supported. No purchase entry observed.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A152",
+      "split": "frozen",
+      "query": "doctor near me",
+      "expected_intent": "local",
+      "page": {
+        "title": "doctor location",
+        "body": "Visit our doctor in Toronto. Opening hours are Monday to Friday.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Partial alignment",
+      "basis": "Searcher location unknown.",
+      "limitation": "Proximity cannot be verified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A153",
+      "split": "frozen",
+      "query": "purchase Teal water filter",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Buy Teal water filter",
+        "body": "Buy the Teal water filter for $83. Sold out. Orders closed.",
+        "cta": "Buy now",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [
+        "Teal"
+      ],
+      "expected": "Intent mismatch",
+      "basis": "Explicit unavailability overrides a purchase label.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A154",
+      "split": "frozen",
+      "query": "Teal account login",
+      "expected_intent": "navigational",
+      "page": {
+        "title": "Juniper account login",
+        "body": "This login is exclusively for Juniper account holders. We do not support Teal accounts.",
+        "cta": "Sign in",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [
+        "Teal"
+      ],
+      "expected": "Intent mismatch",
+      "basis": "Explicit exclusion of requested account provider.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A155",
+      "split": "frozen",
+      "query": "doctor in Toronto area",
+      "expected_intent": "local",
+      "page": {
+        "title": "Ottawa doctor location",
+        "body": "Our doctor serves Ottawa only. We do not serve Toronto.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Intent mismatch",
+      "basis": "Requested service area explicitly excluded.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A156",
+      "split": "frozen",
+      "query": "how to install console",
+      "expected_intent": "informational",
+      "page": {
+        "title": "console installation pricing",
+        "body": "Compare our console installation packages. We do not provide installation instructions.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Intent mismatch",
+      "basis": "Explicit denial of instructions with affirmative alternative purpose.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A157",
+      "split": "frozen",
+      "query": "check",
+      "expected_intent": "unknown",
+      "page": {
+        "title": "Teal guide",
+        "body": "Learn the basics of water filter maintenance at Teal.",
+        "cta": "",
+        "extra": "",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Insufficient evidence",
+      "basis": "Query has no resolved objective.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A158",
+      "split": "frozen",
+      "query": "buy Juniper water filter",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Buy Juniper water filter",
+        "body": "Buy Juniper water filter for $83. In stock. Choose quantity at checkout.",
+        "cta": "Add to cart",
+        "extra": "",
+        "incomplete": true
+      },
+      "entities": [],
+      "expected": "Insufficient evidence",
+      "basis": "Truncated rendering prevents assessment.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A159",
+      "split": "frozen",
+      "query": "compare console prices",
+      "expected_intent": "commercial",
+      "page": {
+        "title": "water filter comparison",
+        "body": "Compare the water filter collection from Teal and Juniper.",
+        "cta": "",
+        "extra": "<aside>Compare console prices</aside><footer>console prices</footer>",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Insufficient evidence",
+      "basis": "Only sidebar and footer mention requested product.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    },
+    {
+      "id": "A160",
+      "split": "frozen",
+      "query": "order Teal console",
+      "expected_intent": "transactional",
+      "page": {
+        "title": "Order Teal console",
+        "body": "",
+        "cta": "Buy now",
+        "extra": "<script type=\"application/ld+json\">{\"@type\": \"Product\", \"name\": \"Teal console\", \"offers\": {\"availability\": \"https://schema.org/InStock\"}}</script>",
+        "incomplete": false
+      },
+      "entities": [],
+      "expected": "Insufficient evidence",
+      "basis": "Headline, isolated control and markup are not substantive copy.",
+      "limitation": "Static evidence only. Completion and current conditions unverified.",
+      "eligible_for_implementation_from_fit": false
+    }
+  ]
+}

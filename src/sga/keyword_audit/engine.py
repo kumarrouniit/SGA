@@ -21,6 +21,7 @@ from sga.errors import (
     InferenceBusyError,
     ModelOutputError,
 )
+from sga.keyword_audit.intent import interpret
 from sga.keyword_audit.schemas import (
     CannibalizationCandidate,
     EntityRelationship,
@@ -92,50 +93,6 @@ STOPWORDS = frozenset(
         "with",
         "your",
     }
-)
-INTENT_CUES: dict[SearchIntent, tuple[str, ...]] = {
-    "informational": (
-        "how to",
-        "what is",
-        "why",
-        "guide",
-        "tips",
-        "learn",
-        "explained",
-    ),
-    "navigational": (
-        "contact",
-        "about us",
-        "locations",
-        "login",
-        "directions",
-        "hours",
-    ),
-    "commercial_investigation": (
-        "best",
-        "compare",
-        "comparison",
-        "review",
-        "reviews",
-        "top rated",
-        "versus",
-    ),
-    "transactional": (
-        "buy",
-        "book",
-        "schedule",
-        "pricing",
-        "quote",
-        "hire",
-        "order",
-        "near me",
-    ),
-}
-INTENT_ORDER: tuple[SearchIntent, ...] = (
-    "informational",
-    "navigational",
-    "commercial_investigation",
-    "transactional",
 )
 MAX_CANDIDATES = 500
 MAX_BODY_WORDS_PER_PAGE = 12_000
@@ -823,18 +780,13 @@ def _infer_intent(
         return "mixed", "high"
     if explicit_intents:
         return next(iter(explicit_intents)), "high"
-    detected: list[SearchIntent] = [
-        intent
-        for intent in INTENT_ORDER
-        if any(cue in text for cue in INTENT_CUES[intent])
-    ]
-    if len(detected) > 1:
-        return "mixed", "medium"
-    if detected:
-        return detected[0], "medium"
-    if any(_normalize_phrase(brand) == text for brand in brand_names):
-        return "navigational", "low"
-    return "unknown", "insufficient"
+    result = interpret(text, brand_names)
+    # This older contract cannot express a standalone local intent.
+    if result.primary in {"local", "unknown"}:
+        return "unknown", "insufficient"
+    if result.primary == "commercial":
+        return "commercial_investigation", result.confidence
+    return result.primary, result.confidence
 
 
 def _cluster_keywords(

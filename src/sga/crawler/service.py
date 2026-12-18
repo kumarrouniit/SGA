@@ -145,8 +145,6 @@ class WebsiteCrawler:
             return cached.model_copy(update={"cached": True})
 
         state = _CrawlState()
-        robots: dict[str, RobotsPolicy] = {}
-        sitemap_sources: dict[str, list[str]] = {}
         visited: set[str] = set()
         pages: list[PageEvidence] = []
         failures: list[CrawlFailure] = []
@@ -206,8 +204,6 @@ class WebsiteCrawler:
                                     self._request_semaphore,
                                     state,
                                     url,
-                                    robots,
-                                    sitemap_sources,
                                     failures,
                                 )
                                 for url, _ in frontier
@@ -293,8 +289,6 @@ class WebsiteCrawler:
         semaphore: asyncio.Semaphore,
         state: "_CrawlState",
         url: str,
-        robots: dict[str, RobotsPolicy],
-        sitemap_sources: dict[str, list[str]],
         failures: list[CrawlFailure],
     ) -> tuple[PageEvidence, list[str]] | None:
         try:
@@ -302,19 +296,8 @@ class WebsiteCrawler:
             host = page_url.hostname
             if host is None:
                 raise UrlRejected("URL has no hostname")
-            parser = await self._robots_parser(
-                client,
-                semaphore,
-                state,
-                host,
-                robots,
-                sitemap_sources,
-            )
-            if not parser.can_fetch(self.settings.crawler_user_agent, url):
-                raise _KnownCrawlFailure(
-                    "robots_disallowed",
-                    "Access is disallowed by robots.txt.",
-                )
+            # A denied seed must not trigger sitemap discovery.
+            await self._require_allowed(client, semaphore, state, host, url)
             async with state.sitemap_lock:
                 if host not in state.sitemap_hosts_processed:
                     state.sitemap_hosts_processed.add(host)
@@ -323,8 +306,7 @@ class WebsiteCrawler:
                             client,
                             semaphore,
                             state,
-                            sitemap_sources.get(host, []),
-                            parser,
+                            state.sitemap_sources.get(host, []),
                             failures,
                         )
                     )
@@ -426,19 +408,41 @@ class WebsiteCrawler:
             )
         return None
 
+    async def _require_allowed(
+        self,
+        client: httpx.AsyncClient,
+        semaphore: asyncio.Semaphore,
+        state: "_CrawlState",
+        hostname: str,
+        url: str,
+    ) -> None:
+        async with state.robots_locks.setdefault(hostname, asyncio.Lock()):
+            parser = state.robots.get(hostname)
+            if parser is None:
+                parser = await self._robots_parser(client, semaphore, state, hostname)
+                state.robots[hostname] = parser
+        # HTTPX resolves dot segments even in absolute redirect locations.
+        # Keep the original restriction and check the actual request path too.
+        try:
+            wire_url = str(httpx.URL(url))
+        except httpx.InvalidURL as exc:
+            raise UrlRejected("Invalid collection URL") from exc
+        agent = self.settings.crawler_user_agent
+        if not parser.can_fetch(agent, url) or (
+            wire_url != url and not parser.can_fetch(agent, wire_url)
+        ):
+            raise _KnownCrawlFailure(
+                "robots_disallowed",
+                "Access is disallowed by robots.txt.",
+            )
+
     async def _robots_parser(
         self,
         client: httpx.AsyncClient,
         semaphore: asyncio.Semaphore,
         state: "_CrawlState",
         hostname: str,
-        cache: dict[str, RobotsPolicy],
-        sitemap_sources: dict[str, list[str]],
     ) -> RobotsPolicy:
-        existing = cache.get(hostname)
-        if existing is not None:
-            return existing
-
         robots_url = f"https://{hostname}/robots.txt"
         try:
             for attempt in range(2):
@@ -450,6 +454,7 @@ class WebsiteCrawler:
                         semaphore,
                         state,
                         robots_url,
+                        fetching_robots=True,
                         max_bytes=ROBOTS_MAX_BYTES,
                         diagnostic=diagnostic,
                     )
@@ -481,7 +486,13 @@ class WebsiteCrawler:
                 "robots_unavailable",
                 f"{ROBOTS_TIMEOUT_MESSAGE} ({type(exc).__name__})",
             ) from exc
-        except (httpx.RequestError, DnsRejected, UrlRejected, CrawlRequestError) as exc:
+        except (
+            httpx.RequestError,
+            DnsRejected,
+            UrlRejected,
+            CrawlRequestError,
+            _KnownCrawlFailure,
+        ) as exc:
             raise _KnownCrawlFailure(
                 "robots_unavailable",
                 f"robots.txt could not be verified ({type(exc).__name__}); access is denied.",
@@ -489,7 +500,7 @@ class WebsiteCrawler:
 
         if fetched.status == 404:
             parser = RobotsPolicy()
-            sitemap_sources[hostname] = []
+            state.sitemap_sources[hostname] = []
         elif 200 <= fetched.status < 300:
             try:
                 content = fetched.body.decode("utf-8")
@@ -505,7 +516,7 @@ class WebsiteCrawler:
                     "robots.txt could not be parsed; access is denied.",
                 ) from exc
             parser = RobotsPolicy(content)
-            sitemap_sources[hostname] = _robots_sitemap_locations(content)
+            state.sitemap_sources[hostname] = _robots_sitemap_locations(content)
         else:
             raise _KnownCrawlFailure(
                 "robots_unavailable",
@@ -520,7 +531,6 @@ class WebsiteCrawler:
             content=fetched.body.decode("utf-8") if fetched.status != 404 else "",
             captured_at=datetime.now(UTC),
         )
-        cache[hostname] = parser
         return parser
 
     async def _read_sitemaps(
@@ -529,7 +539,6 @@ class WebsiteCrawler:
         semaphore: asyncio.Semaphore,
         state: "_CrawlState",
         sitemap_sources: list[str],
-        robots: RobotsPolicy,
         failures: list[CrawlFailure],
     ) -> list[str]:
         pending = deque(dict.fromkeys(sitemap_sources))
@@ -542,18 +551,14 @@ class WebsiteCrawler:
                 sitemap_url = canonicalize_url(source)
                 if sitemap_url in visited_sitemaps:
                     continue
-                if not robots.can_fetch(self.settings.crawler_user_agent, sitemap_url):
-                    failures.append(
-                        _failure(
-                            sitemap_url,
-                            "sitemap_unavailable",
-                            "Sitemap access is disallowed by robots.txt.",
-                        )
-                    )
-                    continue
                 if len(visited_sitemaps) >= MAX_SITEMAP_FILES:
                     file_limit_source = source
                     break
+                # Denied sitemap entries must not consume the file budget.
+                host = parse_authorized_url(sitemap_url).hostname
+                if host is None:
+                    raise UrlRejected("URL has no hostname")
+                await self._require_allowed(client, semaphore, state, host, sitemap_url)
                 visited_sitemaps.add(sitemap_url)
                 fetched = await self._fetch(
                     client,
@@ -583,6 +588,8 @@ class WebsiteCrawler:
                 for child in child_sitemaps:
                     if child not in visited_sitemaps and child not in pending:
                         pending.append(child)
+            except _KnownCrawlFailure as exc:
+                failures.append(_failure(source, "sitemap_unavailable", exc.message))
             except (
                 ValueError,
                 ET.ParseError,
@@ -616,6 +623,7 @@ class WebsiteCrawler:
         url: str,
         *,
         max_bytes: int,
+        fetching_robots: bool = False,
         diagnostic: FetchAttempt | None = None,
     ) -> FetchedPage:
         async def trace(event, _info):
@@ -638,6 +646,10 @@ class WebsiteCrawler:
             hostname = parsed.hostname
             if hostname is None:
                 raise UrlRejected("URL has no hostname")
+            # Only policy retrieval itself can run before a policy is known.
+            # Check each hop outside the semaphore so a single slot is sufficient.
+            if not fetching_robots:
+                await self._require_allowed(client, semaphore, state, hostname, current)
             addresses = await resolve_public_addresses(hostname, self.resolver)
             transport = client._transport
             pinned_backend = getattr(transport, "pinned_backend", None)
@@ -1053,6 +1065,9 @@ class _CrawlState:
         self.sitemap_urls: list[str] = []
         self.site_discovery_urls: set[str] = set()
         self.sitemap_lock = asyncio.Lock()
+        self.robots: dict[str, RobotsPolicy] = {}
+        self.robots_locks: dict[str, asyncio.Lock] = {}
+        self.sitemap_sources: dict[str, list[str]] = {}
         self.robots_evidence = {}
         self.page_attempts: list[PageFetchAttempt] = []
         self.robots_attempts: list[RobotsFetchAttempt] = []

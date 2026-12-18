@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "labels": "Developer-authored synthetic. Prior fixture overlap. No independent labels.",
+  "cases": [
+    [
+      "HTTP_5XX_OBSERVED",
+      "server_recheck"
+    ],
+    [
+      "CANONICAL_INVALID_DECLARATION",
+      "canonical_policy"
+    ],
+    [
+      "META_ROBOTS_NOINDEX_OBSERVED",
+      "index_policy"
+    ],
+    [
+      "META_ROBOTS_INDEX_CONFLICT",
+      "directive_conflict"
+    ],
+    [
+      "H1_MULTIPLE_REVIEW",
+      "heading_context"
+    ],
+    [
+      "HEADING_HIERARCHY_GAP",
+      "outline_context"
+    ],
+    [
+      "ONPAGE_H1_MISSING",
+      "heading_policy"
+    ],
+    [
+      "ONPAGE_THIN_CONTENT_REVIEW_CANDIDATE",
+      "purpose_needed"
+    ],
+    [
+      "JSONLD_TOP_LEVEL_SHAPE",
+      "entity_needed"
+    ],
+    [
+      "JSONLD_EMPTY_BLOCK",
+      "markup_needed"
+    ]
+  ]
+}

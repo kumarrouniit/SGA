@@ -1,0 +1,1389 @@
+{
+ "version": 1,
+ "description": "Transport validation, field boundaries, prohibited controls and independent scenario assertions. Not analytical accuracy.",
+ "cases": [
+  [
+   "interpret",
+   {},
+   true
+  ],
+  [
+   "plan",
+   {},
+   true
+  ],
+  [
+   "requirements",
+   {},
+   true
+  ],
+  [
+   "capabilities",
+   {},
+   true
+  ],
+  [
+   "preview",
+   {},
+   true
+  ],
+  [
+   "status",
+   {},
+   true
+  ],
+  [
+   "approvals",
+   {},
+   true
+  ],
+  [
+   "result",
+   {},
+   true
+  ],
+  [
+   "verification",
+   {},
+   true
+  ],
+  [
+   "revision_preview",
+   {},
+   true
+  ],
+  [
+   "recovery",
+   {},
+   true
+  ],
+  [
+   "audit",
+   {},
+   true
+  ],
+  [
+   "initialize",
+   {},
+   true
+  ],
+  [
+   "advance",
+   {},
+   true
+  ],
+  [
+   "cancel",
+   {},
+   true
+  ],
+  [
+   "install",
+   {},
+   true
+  ],
+  [
+   "grant",
+   {},
+   true
+  ],
+  [
+   "deny",
+   {},
+   true
+  ],
+  [
+   "revoke",
+   {},
+   true
+  ],
+  [
+   "status",
+   {
+    "version": 0
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "version": "2.0"
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "version": true
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "version": null
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "omit": "version"
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "tenant": null
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "tenant": "malformed"
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "tenant": 0
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "omit": "tenant"
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "property": false
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "property": {}
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "property": null
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "omit": "property"
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "workflow": null
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "workflow": ""
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "workflow": 123
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "omit": "workflow"
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "revision": 0
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "revision": 4
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "revision": "1"
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "revision": false
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "revision": 1.2
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "revision": null
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "omit": "revision"
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "plan": 1
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "plan": null
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "plan": "no"
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "omit": "plan"
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "policy": ""
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "policy": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "policy": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "policy": null
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "omit": "policy"
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "evidence": {}
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "evidence": null
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "evidence": "../../evidence"
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "evidence": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "omit": "evidence"
+   },
+   false
+  ],
+  [
+   "preview",
+   {
+    "objective": ""
+   },
+   false
+  ],
+  [
+   "preview",
+   {
+    "objective": " "
+   },
+   false
+  ],
+  [
+   "preview",
+   {
+    "objective": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   false
+  ],
+  [
+   "preview",
+   {
+    "objective": false
+   },
+   false
+  ],
+  [
+   "preview",
+   {
+    "objective": null
+   },
+   false
+  ],
+  [
+   "preview",
+   {
+    "objective": {}
+   },
+   false
+  ],
+  [
+   "preview",
+   {
+    "omit": "objective"
+   },
+   false
+  ],
+  [
+   "interpret",
+   {
+    "supplied": 1
+   },
+   false
+  ],
+  [
+   "interpret",
+   {
+    "supplied": "yes"
+   },
+   false
+  ],
+  [
+   "interpret",
+   {
+    "supplied": null
+   },
+   false
+  ],
+  [
+   "advance",
+   {
+    "sequence": 0
+   },
+   false
+  ],
+  [
+   "advance",
+   {
+    "sequence": -1
+   },
+   false
+  ],
+  [
+   "advance",
+   {
+    "sequence": 1.5
+   },
+   false
+  ],
+  [
+   "advance",
+   {
+    "sequence": "2"
+   },
+   false
+  ],
+  [
+   "advance",
+   {
+    "sequence": true
+   },
+   false
+  ],
+  [
+   "advance",
+   {
+    "sequence": null
+   },
+   false
+  ],
+  [
+   "advance",
+   {
+    "sequence": 100000000000000000000
+   },
+   false
+  ],
+  [
+   "advance",
+   {
+    "omit": "sequence"
+   },
+   false
+  ],
+  [
+   "install",
+   {
+    "successor": null
+   },
+   false
+  ],
+  [
+   "install",
+   {
+    "successor": "unbound"
+   },
+   false
+  ],
+  [
+   "install",
+   {
+    "successor": {}
+   },
+   false
+  ],
+  [
+   "install",
+   {
+    "successor": 0
+   },
+   false
+  ],
+  [
+   "install",
+   {
+    "omit": "successor"
+   },
+   false
+  ],
+  [
+   "grant",
+   {
+    "approval": 1
+   },
+   false
+  ],
+  [
+   "grant",
+   {
+    "approval": null
+   },
+   false
+  ],
+  [
+   "grant",
+   {
+    "approval": "fake"
+   },
+   false
+  ],
+  [
+   "grant",
+   {
+    "omit": "approval"
+   },
+   false
+  ],
+  [
+   "deny",
+   {
+    "operation": "00"
+   },
+   false
+  ],
+  [
+   "deny",
+   {
+    "operation": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   false
+  ],
+  [
+   "deny",
+   {
+    "operation": false
+   },
+   false
+  ],
+  [
+   "deny",
+   {
+    "operation": null
+   },
+   false
+  ],
+  [
+   "deny",
+   {
+    "omit": "operation"
+   },
+   false
+  ],
+  [
+   "revoke",
+   {
+    "capability": {}
+   },
+   false
+  ],
+  [
+   "revoke",
+   {
+    "capability": null
+   },
+   false
+  ],
+  [
+   "revoke",
+   {
+    "capability": "seo.intent"
+   },
+   false
+  ],
+  [
+   "revoke",
+   {
+    "capability": {
+     "id": "seo.publish"
+    }
+   },
+   false
+  ],
+  [
+   "revoke",
+   {
+    "capability": {
+     "id": "abc",
+     "version": "1.0.0"
+    }
+   },
+   false
+  ],
+  [
+   "revoke",
+   {
+    "capability": {
+     "id": "seo.intent",
+     "version": "latest"
+    }
+   },
+   false
+  ],
+  [
+   "revoke",
+   {
+    "capability": {
+     "id": "seo.intent",
+     "version": "1.0.0",
+     "callback": "x"
+    }
+   },
+   false
+  ],
+  [
+   "revoke",
+   {
+    "omit": "capability"
+   },
+   false
+  ],
+  [
+   "initialize",
+   {
+    "idempotency_key": null
+   },
+   false
+  ],
+  [
+   "initialize",
+   {
+    "idempotency_key": 1
+   },
+   false
+  ],
+  [
+   "initialize",
+   {
+    "idempotency_key": "{}"
+   },
+   false
+  ],
+  [
+   "initialize",
+   {
+    "omit": "idempotency_key"
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "action": "invoke"
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "action": "publish"
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "action": "run"
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "action": "execute"
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "action": "approve"
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "action": "resume"
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "action": "force"
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "action": "verify"
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "action": ""
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "action": null
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "action": false
+   },
+   false
+  ],
+  [
+   "status",
+   {
+    "omit": "action"
+   },
+   false
+  ],
+  [
+   "advance",
+   {
+    "mode": true
+   },
+   false
+  ],
+  [
+   "advance",
+   {
+    "compact": true
+   },
+   false
+  ],
+  [
+   "advance",
+   {
+    "grant": true
+   },
+   false
+  ],
+  [
+   "advance",
+   {
+    "dispatchable": true
+   },
+   false
+  ],
+  [
+   "advance",
+   {
+    "provider": true
+   },
+   false
+  ],
+  [
+   "advance",
+   {
+    "client": true
+   },
+   false
+  ],
+  [
+   "advance",
+   {
+    "url": true
+   },
+   false
+  ],
+  [
+   "advance",
+   {
+    "callback": true
+   },
+   false
+  ],
+  [
+   "advance",
+   {
+    "capability": true
+   },
+   false
+  ],
+  [
+   "advance",
+   {
+    "execution_mode": true
+   },
+   false
+  ],
+  [
+   "advance",
+   {
+    "limits": true
+   },
+   false
+  ],
+  [
+   "advance",
+   {
+    "task": true
+   },
+   false
+  ],
+  [
+   "advance",
+   {
+    "ceiling": true
+   },
+   false
+  ],
+  [
+   "advance",
+   {
+    "worker": true
+   },
+   false
+  ],
+  [
+   "advance",
+   {
+    "fence": true
+   },
+   false
+  ],
+  [
+   "advance",
+   {
+    "force": true
+   },
+   false
+  ],
+  [
+   "advance",
+   {
+    "budget": true
+   },
+   false
+  ],
+  [
+   "advance",
+   {
+    "transition_limit": true
+   },
+   false
+  ],
+  [
+   "advance",
+   {
+    "principal": true
+   },
+   false
+  ],
+  [
+   "initialize",
+   {
+    "actor": true
+   },
+   false
+  ],
+  [
+   "initialize",
+   {
+    "role": true
+   },
+   false
+  ],
+  [
+   "initialize",
+   {
+    "session": true
+   },
+   false
+  ],
+  [
+   "initialize",
+   {
+    "owner": true
+   },
+   false
+  ],
+  [
+   "initialize",
+   {
+    "authorization": true
+   },
+   false
+  ],
+  [
+   "initialize",
+   {
+    "approval": true
+   },
+   false
+  ],
+  [
+   "initialize",
+   {
+    "database_url": true
+   },
+   false
+  ],
+  [
+   "initialize",
+   {
+    "password": true
+   },
+   false
+  ],
+  [
+   "initialize",
+   {
+    "evidence_path": true
+   },
+   false
+  ],
+  [
+   "initialize",
+   {
+    "payload": true
+   },
+   false
+  ],
+  [
+   "initialize",
+   {
+    "vault": true
+   },
+   false
+  ],
+  [
+   "initialize",
+   {
+    "trusted": true
+   },
+   false
+  ],
+  [
+   "initialize",
+   {
+    "verified": true
+   },
+   false
+  ],
+  [
+   "initialize",
+   {
+    "tenant_id": true
+   },
+   false
+  ],
+  [
+   "initialize",
+   {
+    "checkpoint": true
+   },
+   false
+  ],
+  [
+   "initialize",
+   {
+    "created_at": true
+   },
+   false
+  ],
+  [
+   "initialize",
+   {
+    "original": true
+   },
+   false
+  ],
+  [
+   "initialize",
+   {
+    "normalized": true
+   },
+   false
+  ],
+  [
+   "initialize",
+   {
+    "engine": true
+   },
+   false
+  ],
+  [
+   "grant",
+   {
+    "approver": true
+   },
+   false
+  ],
+  [
+   "grant",
+   {
+    "permissions": true
+   },
+   false
+  ],
+  [
+   "grant",
+   {
+    "authenticated": true
+   },
+   false
+  ],
+  [
+   "grant",
+   {
+    "reviewer": true
+   },
+   false
+  ],
+  [
+   "grant",
+   {
+    "signed": true
+   },
+   false
+  ],
+  [
+   "grant",
+   {
+    "expires": true
+   },
+   false
+  ],
+  [
+   "grant",
+   {
+    "cost": true
+   },
+   false
+  ],
+  [
+   "grant",
+   {
+    "scope": true
+   },
+   false
+  ],
+  [
+   "grant",
+   {
+    "quote": true
+   },
+   false
+  ],
+  [
+   "grant",
+   {
+    "decision": true
+   },
+   false
+  ],
+  [
+   "install",
+   {
+    "retained": true
+   },
+   false
+  ],
+  [
+   "install",
+   {
+    "reused": true
+   },
+   false
+  ],
+  [
+   "install",
+   {
+    "invalidated": true
+   },
+   false
+  ],
+  [
+   "install",
+   {
+    "bindings": true
+   },
+   false
+  ],
+  [
+   "install",
+   {
+    "proposed_plan": true
+   },
+   false
+  ],
+  [
+   "install",
+   {
+    "parent_revision": true
+   },
+   false
+  ],
+  [
+   "install",
+   {
+    "resource_override": true
+   },
+   false
+  ],
+  [
+   "install",
+   {
+    "previous_revision": true
+   },
+   false
+  ],
+  [
+   "install",
+   {
+    "new_tasks": true
+   },
+   false
+  ],
+  [
+   "result",
+   {
+    "satisfied": true
+   },
+   false
+  ],
+  [
+   "result",
+   {
+    "implementation_verified": true
+   },
+   false
+  ],
+  [
+   "result",
+   {
+    "business_verified": true
+   },
+   false
+  ],
+  [
+   "result",
+   {
+    "causal_outcome": true
+   },
+   false
+  ],
+  [
+   "result",
+   {
+    "raw": true
+   },
+   false
+  ],
+  [
+   "result",
+   {
+    "sql": true
+   },
+   false
+  ],
+  [
+   "cancel",
+   {
+    "reason_override": true
+   },
+   false
+  ],
+  [
+   "cancel",
+   {
+    "refund": true
+   },
+   false
+  ],
+  [
+   "cancel",
+   {
+    "release": true
+   },
+   false
+  ],
+  [
+   "cancel",
+   {
+    "reconcile": true
+   },
+   false
+  ],
+  [
+   "preview",
+   {
+    "publish": true
+   },
+   false
+  ],
+  [
+   "preview",
+   {
+    "live": true
+   },
+   false
+  ],
+  [
+   "preview",
+   {
+    "acquire": true
+   },
+   false
+  ],
+  [
+   "preview",
+   {
+    "adapters": true
+   },
+   false
+  ],
+  [
+   "preview",
+   {
+    "model": true
+   },
+   false
+  ],
+  [
+   "preview",
+   {
+    "headers": true
+   },
+   false
+  ],
+  [
+   "preview",
+   {
+    "credentials": true
+   },
+   false
+  ],
+  [
+   "scenario",
+   "A",
+   "advisory"
+  ],
+  [
+   "scenario",
+   "B",
+   "satisfied"
+  ],
+  [
+   "scenario",
+   "C",
+   "intent"
+  ],
+  [
+   "scenario",
+   "D",
+   "alignment"
+  ],
+  [
+   "scenario",
+   "E",
+   "qualified"
+  ],
+  [
+   "scenario",
+   "F",
+   "report"
+  ],
+  [
+   "scenario",
+   "G",
+   "missing_evidence"
+  ],
+  [
+   "scenario",
+   "H",
+   "clarification_required"
+  ],
+  [
+   "scenario",
+   "I",
+   "forbidden_scope"
+  ],
+  [
+   "scenario",
+   "J",
+   "approval_invalid"
+  ],
+  [
+   "scenario",
+   "K",
+   "satisfied"
+  ],
+  [
+   "scenario",
+   "L",
+   "replaced"
+  ],
+  [
+   "scenario",
+   "M",
+   "workflow_cancelled"
+  ],
+  [
+   "scenario",
+   "N",
+   "reconciliation_required"
+  ],
+  [
+   "scenario",
+   "O",
+   "recovered"
+  ],
+  [
+   "scenario",
+   "P",
+   "resource_exhausted"
+  ],
+  [
+   "scenario",
+   "Q",
+   "unsupported_objective"
+  ],
+  [
+   "scenario",
+   "R",
+   "bounded"
+  ],
+  [
+   "scenario",
+   "S",
+   "single"
+  ],
+  [
+   "scenario",
+   "T",
+   "insufficient"
+  ]
+ ]
+}

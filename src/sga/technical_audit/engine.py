@@ -701,20 +701,16 @@ class TechnicalAuditEngine:
         findings: dict[str, TechnicalFinding],
         timestamp: datetime,
     ) -> None:
-        declarations = page.canonical_declarations
-        resolved: list[str] = []
-        invalid: list[str] = []
-        for value in declarations:
-            try:
-                absolute = _resolve_canonical(value, str(page.final_url))
-            except (ValueError, ValidationError):
-                invalid.append(value)
-            else:
-                resolved.append(absolute)
-        unique = list(dict.fromkeys(resolved))
-        if not declarations and page.canonical_url is not None:
-            unique = [str(page.canonical_url)]
-        if not declarations and page.canonical_url is None:
+        from sga.technical_audit.indexability import _canonical_declarations
+
+        declarations = _canonical_declarations(page)
+        unique = list(
+            dict.fromkeys(
+                row["resolved_target"] for row in declarations if row["resolved_target"]
+            )
+        )
+        invalid = [row["href"] for row in declarations if not row["resolved_target"]]
+        if not declarations and page.indexability_declarations_complete:
             _add_finding(
                 findings,
                 rule_id="CANONICAL_MISSING_ADVISORY",

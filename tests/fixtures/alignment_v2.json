@@ -1,0 +1,2348 @@
+{
+ "version": "alignment_v2",
+ "origin": "Developer synthetic labels frozen before SGA-003C.2 implementation. Domain-disjoint, shared scenario structures. Not independently human reviewed. Categories refer to the principal finding.",
+ "targets": {
+  "accuracy": 0.85,
+  "strong_precision": 0.95,
+  "mismatch_precision": 0.9,
+  "macro_f1": 0.8
+ },
+ "cases": [
+  {
+   "id": "C001",
+   "split": "development",
+   "observed": {
+    "query": "fleet software",
+    "page": {
+     "title": "Pavo fleet software guide",
+     "body": "First select Pavo fleet software in the workspace, then save your preferences."
+    }
+   },
+   "expected": "Insufficient evidence",
+   "basis": "A topic with no task. Retain the mention."
+  },
+  {
+   "id": "C002",
+   "split": "development",
+   "observed": {
+    "query": "Pavo fleet software",
+    "page": {
+     "title": "Pavo fleet software comparison",
+     "body": "Compare Pavo fleet software options by capacity.",
+     "extra": "<h2>Plans</h2><ul><li>Standard includes two seats and email support.</li><li>Enterprise includes unlimited seats and dedicated support.</li></ul><a href=\"/estimate/\">Request a quote</a>"
+    },
+    "gsc": true,
+    "entities": [
+     "Pavo"
+    ]
+   },
+   "expected": "Insufficient evidence",
+   "basis": "Association and product name alone cannot establish task."
+  },
+  {
+   "id": "C003",
+   "split": "development",
+   "observed": {
+    "query": "compare Pavo fleet software",
+    "page": {
+     "title": "Pavo fleet software comparison",
+     "body": "Compare Pavo fleet software options by capacity.",
+     "extra": "<h2>Plans</h2><ul><li>Standard includes two seats and email support.</li><li>Enterprise includes unlimited seats and dedicated support.</li></ul><a href=\"/estimate/\">Request a quote</a>"
+    },
+    "entities": [
+     "Pavo"
+    ]
+   },
+   "expected": "Strong alignment",
+   "basis": "Two differentiated packages without published prices."
+  },
+  {
+   "id": "C004",
+   "split": "development",
+   "observed": {
+    "query": "best fleet software",
+    "page": {
+     "title": "fleet software services",
+     "body": "Our fleet software services include assessment and delivery. Pricing depends on project scope and volume.",
+     "extra": "<h2>Project terms</h2><p>Request a quote after a consultation.</p>"
+    }
+   },
+   "expected": "Strong alignment",
+   "basis": "Service scope, commercial factors and procurement route."
+  },
+  {
+   "id": "C005",
+   "split": "development",
+   "observed": {
+    "query": "fleet software prices",
+    "page": {
+     "title": "fleet software services",
+     "body": "Our fleet software services include assessment and delivery. Pricing depends on project scope and volume.",
+     "extra": "<h2>Project terms</h2><p>Request a quote after a consultation.</p>"
+    }
+   },
+   "expected": "Partial alignment",
+   "basis": "No numerical charges for an explicit cost request."
+  },
+  {
+   "id": "C006",
+   "split": "development",
+   "observed": {
+    "query": "compare fleet software",
+    "page": {
+     "title": "fleet software comparison",
+     "body": "Compare fleet software today. Pricing available on request.",
+     "cta": "Request a quote"
+    }
+   },
+   "expected": "Partial alignment",
+   "basis": "No differentiating criteria."
+  },
+  {
+   "id": "C007",
+   "split": "development",
+   "observed": {
+    "query": "how to configure Pavo fleet software",
+    "page": {
+     "title": "Pavo fleet software guide",
+     "body": "Configure Pavo fleet software from account preferences. First choose a profile, then confirm the settings."
+    }
+   },
+   "expected": "Strong alignment",
+   "basis": "Procedure directly addresses configuration."
+  },
+  {
+   "id": "C008",
+   "split": "development",
+   "observed": {
+    "query": "buy Pavo fleet software",
+    "page": {
+     "title": "Buy Pavo fleet software",
+     "body": "Buy Pavo fleet software for $100. In stock with shipping included.",
+     "cta": "Buy now"
+    }
+   },
+   "expected": "Strong alignment",
+   "basis": "Delivery terms and order control corroborate the offer."
+  },
+  {
+   "id": "C009",
+   "split": "development",
+   "observed": {
+    "query": "order Pavo fleet software",
+    "page": {
+     "title": "Order Pavo fleet software",
+     "body": "Pavo fleet software is out of stock.",
+     "cta": "Order now"
+    }
+   },
+   "expected": "Intent mismatch",
+   "basis": "Explicit stock restriction."
+  },
+  {
+   "id": "C010",
+   "split": "development",
+   "observed": {
+    "query": "clinic in Cardiff",
+    "page": {
+     "title": "Clinic location",
+     "body": "Our clinic does not serve Cardiff. We do not serve Cardiff."
+    }
+   },
+   "expected": "Intent mismatch",
+   "basis": "Coverage explicitly denied."
+  },
+  {
+   "id": "C011",
+   "split": "development",
+   "observed": {
+    "query": "Pavo login",
+    "page": {
+     "title": "Member login",
+     "body": "Member login is restricted. We do not support Pavo accounts.",
+     "cta": "Sign in"
+    },
+    "entities": [
+     "Pavo"
+    ]
+   },
+   "expected": "Intent mismatch",
+   "basis": "Explicitly unsupported provider."
+  },
+  {
+   "id": "C012",
+   "split": "development",
+   "observed": {
+    "query": "buy Pavo fleet software",
+    "page": {
+     "title": "Buy Pavo fleet software",
+     "body": "Buy Pavo fleet software for $100. In stock with shipping included.",
+     "cta": "Buy now",
+     "incomplete": true
+    }
+   },
+   "expected": "Insufficient evidence",
+   "basis": "Incomplete capture."
+  },
+  {
+   "id": "C013",
+   "split": "development",
+   "observed": {
+    "query": "compare Pavo fleet software",
+    "page": {
+     "title": "Comparison of fleet software",
+     "body": "Compare other fleet software suppliers by volume and quality."
+    },
+    "entities": [
+     "Pavo"
+    ]
+   },
+   "expected": "Partial alignment",
+   "basis": "Requested supplier uncorroborated."
+  },
+  {
+   "id": "C014",
+   "split": "development",
+   "observed": {
+    "query": "compare and order Pavo fleet software",
+    "page": {
+     "title": "Pavo fleet software comparison",
+     "body": "Compare Pavo fleet software options by capacity.",
+     "extra": "<h2>Plans</h2><ul><li>Standard includes two seats and email support.</li><li>Enterprise includes unlimited seats and dedicated support.</li></ul><a href=\"/estimate/\">Request a quote</a>"
+    }
+   },
+   "expected": "Partial alignment",
+   "basis": "Evaluation only, no order evidence."
+  },
+  {
+   "id": "C015",
+   "split": "development",
+   "observed": {
+    "query": "fleet software",
+    "page": {
+     "title": "Pavo fleet software comparison",
+     "body": "Compare Pavo fleet software options by capacity.",
+     "extra": "<h2>Plans</h2><ul><li>Standard includes two seats and email support.</li><li>Enterprise includes unlimited seats and dedicated support.</li></ul><a href=\"/estimate/\">Request a quote</a>"
+    },
+    "market": "commercial",
+    "gsc": true
+   },
+   "expected": "Partial alignment",
+   "basis": "Scoped commercial observations support a hypothesis, no universal task."
+  },
+  {
+   "id": "C016",
+   "split": "development",
+   "observed": {
+    "query": "fleet software",
+    "page": {
+     "title": "Pavo fleet software guide",
+     "body": "First select Pavo fleet software in the workspace, then save your preferences."
+    },
+    "market": "informational"
+   },
+   "expected": "Partial alignment",
+   "basis": "Scoped learning intent agrees with instructions."
+  },
+  {
+   "id": "C017",
+   "split": "development",
+   "observed": {
+    "query": "fleet software",
+    "page": {
+     "title": "Pavo fleet software guide",
+     "body": "First select Pavo fleet software in the workspace, then save your preferences."
+    },
+    "market": "conflict"
+   },
+   "expected": "Insufficient evidence",
+   "basis": "Conflicting market observations."
+  },
+  {
+   "id": "C018",
+   "split": "development",
+   "observed": {
+    "query": "fleet software",
+    "page": {
+     "title": "Pavo fleet software guide",
+     "body": "First select Pavo fleet software in the workspace, then save your preferences."
+    },
+    "market": "foreign"
+   },
+   "expected": "Insufficient evidence",
+   "basis": "An unrelated language must not resolve intent."
+  },
+  {
+   "id": "C019",
+   "split": "development",
+   "observed": {
+    "query": "best Pavo fleet software",
+    "page": {
+     "title": "Pavo fleet software comparison",
+     "body": "Compare Pavo fleet software options by capacity.",
+     "extra": "<aside>Standard includes support. Premium includes training.</aside>"
+    }
+   },
+   "expected": "Partial alignment",
+   "basis": "Incidental benefits outside main copy."
+  },
+  {
+   "id": "C020",
+   "split": "development",
+   "observed": {
+    "query": "buy Pavo fleet software",
+    "page": {
+     "title": "Buy Pavo fleet software",
+     "body": "Buy Pavo fleet software for $100. In stock with shipping included. Sold out.",
+     "cta": "Buy now"
+    }
+   },
+   "expected": "Partial alignment",
+   "basis": "Inconsistent availability requires reconciliation."
+  },
+  {
+   "id": "C021",
+   "split": "development",
+   "observed": {
+    "query": "metal casting",
+    "page": {
+     "title": "Leto metal casting guide",
+     "body": "First select Leto metal casting in the workspace, then save your preferences."
+    }
+   },
+   "expected": "Insufficient evidence",
+   "basis": "A topic with no task. Retain the mention."
+  },
+  {
+   "id": "C022",
+   "split": "development",
+   "observed": {
+    "query": "Leto metal casting",
+    "page": {
+     "title": "Leto metal casting comparison",
+     "body": "Compare Leto metal casting options by support.",
+     "extra": "<h2>Plans</h2><ul><li>Standard includes two seats and email support.</li><li>Enterprise includes unlimited seats and dedicated support.</li></ul><a href=\"/estimate/\">Request a quote</a>"
+    },
+    "gsc": true,
+    "entities": [
+     "Leto"
+    ]
+   },
+   "expected": "Insufficient evidence",
+   "basis": "Association and product name alone cannot establish task."
+  },
+  {
+   "id": "C023",
+   "split": "development",
+   "observed": {
+    "query": "compare Leto metal casting",
+    "page": {
+     "title": "Leto metal casting comparison",
+     "body": "Compare Leto metal casting options by support.",
+     "extra": "<h2>Plans</h2><ul><li>Standard includes two seats and email support.</li><li>Enterprise includes unlimited seats and dedicated support.</li></ul><a href=\"/estimate/\">Request a quote</a>"
+    },
+    "entities": [
+     "Leto"
+    ]
+   },
+   "expected": "Strong alignment",
+   "basis": "Two differentiated packages without published prices."
+  },
+  {
+   "id": "C024",
+   "split": "development",
+   "observed": {
+    "query": "best metal casting",
+    "page": {
+     "title": "metal casting services",
+     "body": "Our metal casting services include assessment and delivery. Pricing depends on project scope and volume.",
+     "extra": "<h2>Project terms</h2><p>Request a quote after a consultation.</p>"
+    }
+   },
+   "expected": "Strong alignment",
+   "basis": "Service scope, commercial factors and procurement route."
+  },
+  {
+   "id": "C025",
+   "split": "development",
+   "observed": {
+    "query": "metal casting prices",
+    "page": {
+     "title": "metal casting services",
+     "body": "Our metal casting services include assessment and delivery. Pricing depends on project scope and volume.",
+     "extra": "<h2>Project terms</h2><p>Request a quote after a consultation.</p>"
+    }
+   },
+   "expected": "Partial alignment",
+   "basis": "No numerical charges for an explicit cost request."
+  },
+  {
+   "id": "C026",
+   "split": "development",
+   "observed": {
+    "query": "compare metal casting",
+    "page": {
+     "title": "metal casting comparison",
+     "body": "Compare metal casting today. Pricing available on request.",
+     "cta": "Request a quote"
+    }
+   },
+   "expected": "Partial alignment",
+   "basis": "No differentiating criteria."
+  },
+  {
+   "id": "C027",
+   "split": "development",
+   "observed": {
+    "query": "how to configure Leto metal casting",
+    "page": {
+     "title": "Leto metal casting guide",
+     "body": "Configure Leto metal casting from account preferences. First choose a profile, then confirm the settings."
+    }
+   },
+   "expected": "Strong alignment",
+   "basis": "Procedure directly addresses configuration."
+  },
+  {
+   "id": "C028",
+   "split": "development",
+   "observed": {
+    "query": "buy Leto metal casting",
+    "page": {
+     "title": "Buy Leto metal casting",
+     "body": "Buy Leto metal casting for $101. In stock with shipping included.",
+     "cta": "Buy now"
+    }
+   },
+   "expected": "Strong alignment",
+   "basis": "Delivery terms and order control corroborate the offer."
+  },
+  {
+   "id": "C029",
+   "split": "development",
+   "observed": {
+    "query": "order Leto metal casting",
+    "page": {
+     "title": "Order Leto metal casting",
+     "body": "Leto metal casting is out of stock.",
+     "cta": "Order now"
+    }
+   },
+   "expected": "Intent mismatch",
+   "basis": "Explicit stock restriction."
+  },
+  {
+   "id": "C030",
+   "split": "development",
+   "observed": {
+    "query": "clinic in Oxford",
+    "page": {
+     "title": "Clinic location",
+     "body": "Our clinic does not serve Oxford. We do not serve Oxford."
+    }
+   },
+   "expected": "Intent mismatch",
+   "basis": "Coverage explicitly denied."
+  },
+  {
+   "id": "C031",
+   "split": "development",
+   "observed": {
+    "query": "Leto login",
+    "page": {
+     "title": "Member login",
+     "body": "Member login is restricted. We do not support Leto accounts.",
+     "cta": "Sign in"
+    },
+    "entities": [
+     "Leto"
+    ]
+   },
+   "expected": "Intent mismatch",
+   "basis": "Explicitly unsupported provider."
+  },
+  {
+   "id": "C032",
+   "split": "development",
+   "observed": {
+    "query": "buy Leto metal casting",
+    "page": {
+     "title": "Buy Leto metal casting",
+     "body": "Buy Leto metal casting for $101. In stock with shipping included.",
+     "cta": "Buy now",
+     "incomplete": true
+    }
+   },
+   "expected": "Insufficient evidence",
+   "basis": "Incomplete capture."
+  },
+  {
+   "id": "C033",
+   "split": "development",
+   "observed": {
+    "query": "compare Leto metal casting",
+    "page": {
+     "title": "Comparison of metal casting",
+     "body": "Compare other metal casting suppliers by volume and quality."
+    },
+    "entities": [
+     "Leto"
+    ]
+   },
+   "expected": "Partial alignment",
+   "basis": "Requested supplier uncorroborated."
+  },
+  {
+   "id": "C034",
+   "split": "development",
+   "observed": {
+    "query": "compare and order Leto metal casting",
+    "page": {
+     "title": "Leto metal casting comparison",
+     "body": "Compare Leto metal casting options by support.",
+     "extra": "<h2>Plans</h2><ul><li>Standard includes two seats and email support.</li><li>Enterprise includes unlimited seats and dedicated support.</li></ul><a href=\"/estimate/\">Request a quote</a>"
+    }
+   },
+   "expected": "Partial alignment",
+   "basis": "Evaluation only, no order evidence."
+  },
+  {
+   "id": "C035",
+   "split": "development",
+   "observed": {
+    "query": "metal casting",
+    "page": {
+     "title": "Leto metal casting comparison",
+     "body": "Compare Leto metal casting options by support.",
+     "extra": "<h2>Plans</h2><ul><li>Standard includes two seats and email support.</li><li>Enterprise includes unlimited seats and dedicated support.</li></ul><a href=\"/estimate/\">Request a quote</a>"
+    },
+    "market": "commercial",
+    "gsc": true
+   },
+   "expected": "Partial alignment",
+   "basis": "Scoped commercial observations support a hypothesis, no universal task."
+  },
+  {
+   "id": "C036",
+   "split": "development",
+   "observed": {
+    "query": "metal casting",
+    "page": {
+     "title": "Leto metal casting guide",
+     "body": "First select Leto metal casting in the workspace, then save your preferences."
+    },
+    "market": "informational"
+   },
+   "expected": "Partial alignment",
+   "basis": "Scoped learning intent agrees with instructions."
+  },
+  {
+   "id": "C037",
+   "split": "development",
+   "observed": {
+    "query": "metal casting",
+    "page": {
+     "title": "Leto metal casting guide",
+     "body": "First select Leto metal casting in the workspace, then save your preferences."
+    },
+    "market": "conflict"
+   },
+   "expected": "Insufficient evidence",
+   "basis": "Conflicting market observations."
+  },
+  {
+   "id": "C038",
+   "split": "development",
+   "observed": {
+    "query": "metal casting",
+    "page": {
+     "title": "Leto metal casting guide",
+     "body": "First select Leto metal casting in the workspace, then save your preferences."
+    },
+    "market": "foreign"
+   },
+   "expected": "Insufficient evidence",
+   "basis": "An unrelated language must not resolve intent."
+  },
+  {
+   "id": "C039",
+   "split": "development",
+   "observed": {
+    "query": "best Leto metal casting",
+    "page": {
+     "title": "Leto metal casting comparison",
+     "body": "Compare Leto metal casting options by support.",
+     "extra": "<aside>Standard includes support. Premium includes training.</aside>"
+    }
+   },
+   "expected": "Partial alignment",
+   "basis": "Incidental benefits outside main copy."
+  },
+  {
+   "id": "C040",
+   "split": "development",
+   "observed": {
+    "query": "buy Leto metal casting",
+    "page": {
+     "title": "Buy Leto metal casting",
+     "body": "Buy Leto metal casting for $101. In stock with shipping included. Sold out.",
+     "cta": "Buy now"
+    }
+   },
+   "expected": "Partial alignment",
+   "basis": "Inconsistent availability requires reconciliation."
+  },
+  {
+   "id": "C041",
+   "split": "frozen",
+   "observed": {
+    "query": "cloud storage",
+    "page": {
+     "title": "Flint cloud storage guide",
+     "body": "First select Flint cloud storage in the workspace, then save your preferences."
+    }
+   },
+   "expected": "Insufficient evidence",
+   "basis": "A topic with no task. Retain the mention."
+  },
+  {
+   "id": "C042",
+   "split": "frozen",
+   "observed": {
+    "query": "Flint cloud storage",
+    "page": {
+     "title": "Flint cloud storage comparison",
+     "body": "Compare Flint cloud storage options by retention.",
+     "extra": "<h2>Plans</h2><ul><li>Standard includes two seats and email support.</li><li>Enterprise includes unlimited seats and dedicated support.</li></ul><a href=\"/estimate/\">Request a quote</a>"
+    },
+    "gsc": true,
+    "entities": [
+     "Flint"
+    ]
+   },
+   "expected": "Insufficient evidence",
+   "basis": "Association and product name alone cannot establish task."
+  },
+  {
+   "id": "C043",
+   "split": "frozen",
+   "observed": {
+    "query": "compare Flint cloud storage",
+    "page": {
+     "title": "Flint cloud storage comparison",
+     "body": "Compare Flint cloud storage options by retention.",
+     "extra": "<h2>Plans</h2><ul><li>Standard includes two seats and email support.</li><li>Enterprise includes unlimited seats and dedicated support.</li></ul><a href=\"/estimate/\">Request a quote</a>"
+    },
+    "entities": [
+     "Flint"
+    ]
+   },
+   "expected": "Strong alignment",
+   "basis": "Two differentiated packages without published prices."
+  },
+  {
+   "id": "C044",
+   "split": "frozen",
+   "observed": {
+    "query": "best cloud storage",
+    "page": {
+     "title": "cloud storage services",
+     "body": "Our cloud storage services include assessment and delivery. Pricing depends on project scope and volume.",
+     "extra": "<h2>Project terms</h2><p>Request a quote after a consultation.</p>"
+    }
+   },
+   "expected": "Strong alignment",
+   "basis": "Service scope, commercial factors and procurement route."
+  },
+  {
+   "id": "C045",
+   "split": "frozen",
+   "observed": {
+    "query": "cloud storage prices",
+    "page": {
+     "title": "cloud storage services",
+     "body": "Our cloud storage services include assessment and delivery. Pricing depends on project scope and volume.",
+     "extra": "<h2>Project terms</h2><p>Request a quote after a consultation.</p>"
+    }
+   },
+   "expected": "Partial alignment",
+   "basis": "No numerical charges for an explicit cost request."
+  },
+  {
+   "id": "C046",
+   "split": "frozen",
+   "observed": {
+    "query": "compare cloud storage",
+    "page": {
+     "title": "cloud storage comparison",
+     "body": "Compare cloud storage today. Pricing available on request.",
+     "cta": "Request a quote"
+    }
+   },
+   "expected": "Partial alignment",
+   "basis": "No differentiating criteria."
+  },
+  {
+   "id": "C047",
+   "split": "frozen",
+   "observed": {
+    "query": "how to configure Flint cloud storage",
+    "page": {
+     "title": "Flint cloud storage guide",
+     "body": "Configure Flint cloud storage from account preferences. First choose a profile, then confirm the settings."
+    }
+   },
+   "expected": "Strong alignment",
+   "basis": "Procedure directly addresses configuration."
+  },
+  {
+   "id": "C048",
+   "split": "frozen",
+   "observed": {
+    "query": "buy Flint cloud storage",
+    "page": {
+     "title": "Buy Flint cloud storage",
+     "body": "Buy Flint cloud storage for $102. In stock with shipping included.",
+     "cta": "Buy now"
+    }
+   },
+   "expected": "Strong alignment",
+   "basis": "Delivery terms and order control corroborate the offer."
+  },
+  {
+   "id": "C049",
+   "split": "frozen",
+   "observed": {
+    "query": "order Flint cloud storage",
+    "page": {
+     "title": "Order Flint cloud storage",
+     "body": "Flint cloud storage is out of stock.",
+     "cta": "Order now"
+    }
+   },
+   "expected": "Intent mismatch",
+   "basis": "Explicit stock restriction."
+  },
+  {
+   "id": "C050",
+   "split": "frozen",
+   "observed": {
+    "query": "clinic in Bristol",
+    "page": {
+     "title": "Clinic location",
+     "body": "Our clinic does not serve Bristol. We do not serve Bristol."
+    }
+   },
+   "expected": "Intent mismatch",
+   "basis": "Coverage explicitly denied."
+  },
+  {
+   "id": "C051",
+   "split": "frozen",
+   "observed": {
+    "query": "Flint login",
+    "page": {
+     "title": "Member login",
+     "body": "Member login is restricted. We do not support Flint accounts.",
+     "cta": "Sign in"
+    },
+    "entities": [
+     "Flint"
+    ]
+   },
+   "expected": "Intent mismatch",
+   "basis": "Explicitly unsupported provider."
+  },
+  {
+   "id": "C052",
+   "split": "frozen",
+   "observed": {
+    "query": "buy Flint cloud storage",
+    "page": {
+     "title": "Buy Flint cloud storage",
+     "body": "Buy Flint cloud storage for $102. In stock with shipping included.",
+     "cta": "Buy now",
+     "incomplete": true
+    }
+   },
+   "expected": "Insufficient evidence",
+   "basis": "Incomplete capture."
+  },
+  {
+   "id": "C053",
+   "split": "frozen",
+   "observed": {
+    "query": "compare Flint cloud storage",
+    "page": {
+     "title": "Comparison of cloud storage",
+     "body": "Compare other cloud storage suppliers by volume and quality."
+    },
+    "entities": [
+     "Flint"
+    ]
+   },
+   "expected": "Partial alignment",
+   "basis": "Requested supplier uncorroborated."
+  },
+  {
+   "id": "C054",
+   "split": "frozen",
+   "observed": {
+    "query": "compare and order Flint cloud storage",
+    "page": {
+     "title": "Flint cloud storage comparison",
+     "body": "Compare Flint cloud storage options by retention.",
+     "extra": "<h2>Plans</h2><ul><li>Standard includes two seats and email support.</li><li>Enterprise includes unlimited seats and dedicated support.</li></ul><a href=\"/estimate/\">Request a quote</a>"
+    }
+   },
+   "expected": "Partial alignment",
+   "basis": "Evaluation only, no order evidence."
+  },
+  {
+   "id": "C055",
+   "split": "frozen",
+   "observed": {
+    "query": "cloud storage",
+    "page": {
+     "title": "Flint cloud storage comparison",
+     "body": "Compare Flint cloud storage options by retention.",
+     "extra": "<h2>Plans</h2><ul><li>Standard includes two seats and email support.</li><li>Enterprise includes unlimited seats and dedicated support.</li></ul><a href=\"/estimate/\">Request a quote</a>"
+    },
+    "market": "commercial",
+    "gsc": true
+   },
+   "expected": "Partial alignment",
+   "basis": "Scoped commercial observations support a hypothesis, no universal task."
+  },
+  {
+   "id": "C056",
+   "split": "frozen",
+   "observed": {
+    "query": "cloud storage",
+    "page": {
+     "title": "Flint cloud storage guide",
+     "body": "First select Flint cloud storage in the workspace, then save your preferences."
+    },
+    "market": "informational"
+   },
+   "expected": "Partial alignment",
+   "basis": "Scoped learning intent agrees with instructions."
+  },
+  {
+   "id": "C057",
+   "split": "frozen",
+   "observed": {
+    "query": "cloud storage",
+    "page": {
+     "title": "Flint cloud storage guide",
+     "body": "First select Flint cloud storage in the workspace, then save your preferences."
+    },
+    "market": "conflict"
+   },
+   "expected": "Insufficient evidence",
+   "basis": "Conflicting market observations."
+  },
+  {
+   "id": "C058",
+   "split": "frozen",
+   "observed": {
+    "query": "cloud storage",
+    "page": {
+     "title": "Flint cloud storage guide",
+     "body": "First select Flint cloud storage in the workspace, then save your preferences."
+    },
+    "market": "foreign"
+   },
+   "expected": "Insufficient evidence",
+   "basis": "An unrelated language must not resolve intent."
+  },
+  {
+   "id": "C059",
+   "split": "frozen",
+   "observed": {
+    "query": "best Flint cloud storage",
+    "page": {
+     "title": "Flint cloud storage comparison",
+     "body": "Compare Flint cloud storage options by retention.",
+     "extra": "<aside>Standard includes support. Premium includes training.</aside>"
+    }
+   },
+   "expected": "Partial alignment",
+   "basis": "Incidental benefits outside main copy."
+  },
+  {
+   "id": "C060",
+   "split": "frozen",
+   "observed": {
+    "query": "buy Flint cloud storage",
+    "page": {
+     "title": "Buy Flint cloud storage",
+     "body": "Buy Flint cloud storage for $102. In stock with shipping included. Sold out.",
+     "cta": "Buy now"
+    }
+   },
+   "expected": "Partial alignment",
+   "basis": "Inconsistent availability requires reconciliation."
+  },
+  {
+   "id": "C061",
+   "split": "frozen",
+   "observed": {
+    "query": "audit consulting",
+    "page": {
+     "title": "Cedar audit consulting guide",
+     "body": "First select Cedar audit consulting in the workspace, then save your preferences."
+    }
+   },
+   "expected": "Insufficient evidence",
+   "basis": "A topic with no task. Retain the mention."
+  },
+  {
+   "id": "C062",
+   "split": "frozen",
+   "observed": {
+    "query": "Cedar audit consulting",
+    "page": {
+     "title": "Cedar audit consulting comparison",
+     "body": "Compare Cedar audit consulting options by turnaround.",
+     "extra": "<h2>Plans</h2><ul><li>Standard includes two seats and email support.</li><li>Enterprise includes unlimited seats and dedicated support.</li></ul><a href=\"/estimate/\">Request a quote</a>"
+    },
+    "gsc": true,
+    "entities": [
+     "Cedar"
+    ]
+   },
+   "expected": "Insufficient evidence",
+   "basis": "Association and product name alone cannot establish task."
+  },
+  {
+   "id": "C063",
+   "split": "frozen",
+   "observed": {
+    "query": "compare Cedar audit consulting",
+    "page": {
+     "title": "Cedar audit consulting comparison",
+     "body": "Compare Cedar audit consulting options by turnaround.",
+     "extra": "<h2>Plans</h2><ul><li>Standard includes two seats and email support.</li><li>Enterprise includes unlimited seats and dedicated support.</li></ul><a href=\"/estimate/\">Request a quote</a>"
+    },
+    "entities": [
+     "Cedar"
+    ]
+   },
+   "expected": "Strong alignment",
+   "basis": "Two differentiated packages without published prices."
+  },
+  {
+   "id": "C064",
+   "split": "frozen",
+   "observed": {
+    "query": "best audit consulting",
+    "page": {
+     "title": "audit consulting services",
+     "body": "Our audit consulting services include assessment and delivery. Pricing depends on project scope and volume.",
+     "extra": "<h2>Project terms</h2><p>Request a quote after a consultation.</p>"
+    }
+   },
+   "expected": "Strong alignment",
+   "basis": "Service scope, commercial factors and procurement route."
+  },
+  {
+   "id": "C065",
+   "split": "frozen",
+   "observed": {
+    "query": "audit consulting prices",
+    "page": {
+     "title": "audit consulting services",
+     "body": "Our audit consulting services include assessment and delivery. Pricing depends on project scope and volume.",
+     "extra": "<h2>Project terms</h2><p>Request a quote after a consultation.</p>"
+    }
+   },
+   "expected": "Partial alignment",
+   "basis": "No numerical charges for an explicit cost request."
+  },
+  {
+   "id": "C066",
+   "split": "frozen",
+   "observed": {
+    "query": "compare audit consulting",
+    "page": {
+     "title": "audit consulting comparison",
+     "body": "Compare audit consulting today. Pricing available on request.",
+     "cta": "Request a quote"
+    }
+   },
+   "expected": "Partial alignment",
+   "basis": "No differentiating criteria."
+  },
+  {
+   "id": "C067",
+   "split": "frozen",
+   "observed": {
+    "query": "how to configure Cedar audit consulting",
+    "page": {
+     "title": "Cedar audit consulting guide",
+     "body": "Configure Cedar audit consulting from account preferences. First choose a profile, then confirm the settings."
+    }
+   },
+   "expected": "Strong alignment",
+   "basis": "Procedure directly addresses configuration."
+  },
+  {
+   "id": "C068",
+   "split": "frozen",
+   "observed": {
+    "query": "buy Cedar audit consulting",
+    "page": {
+     "title": "Buy Cedar audit consulting",
+     "body": "Buy Cedar audit consulting for $103. In stock with shipping included.",
+     "cta": "Buy now"
+    }
+   },
+   "expected": "Strong alignment",
+   "basis": "Delivery terms and order control corroborate the offer."
+  },
+  {
+   "id": "C069",
+   "split": "frozen",
+   "observed": {
+    "query": "order Cedar audit consulting",
+    "page": {
+     "title": "Order Cedar audit consulting",
+     "body": "Cedar audit consulting is out of stock.",
+     "cta": "Order now"
+    }
+   },
+   "expected": "Intent mismatch",
+   "basis": "Explicit stock restriction."
+  },
+  {
+   "id": "C070",
+   "split": "frozen",
+   "observed": {
+    "query": "clinic in Leeds",
+    "page": {
+     "title": "Clinic location",
+     "body": "Our clinic does not serve Leeds. We do not serve Leeds."
+    }
+   },
+   "expected": "Intent mismatch",
+   "basis": "Coverage explicitly denied."
+  },
+  {
+   "id": "C071",
+   "split": "frozen",
+   "observed": {
+    "query": "Cedar login",
+    "page": {
+     "title": "Member login",
+     "body": "Member login is restricted. We do not support Cedar accounts.",
+     "cta": "Sign in"
+    },
+    "entities": [
+     "Cedar"
+    ]
+   },
+   "expected": "Intent mismatch",
+   "basis": "Explicitly unsupported provider."
+  },
+  {
+   "id": "C072",
+   "split": "frozen",
+   "observed": {
+    "query": "buy Cedar audit consulting",
+    "page": {
+     "title": "Buy Cedar audit consulting",
+     "body": "Buy Cedar audit consulting for $103. In stock with shipping included.",
+     "cta": "Buy now",
+     "incomplete": true
+    }
+   },
+   "expected": "Insufficient evidence",
+   "basis": "Incomplete capture."
+  },
+  {
+   "id": "C073",
+   "split": "frozen",
+   "observed": {
+    "query": "compare Cedar audit consulting",
+    "page": {
+     "title": "Comparison of audit consulting",
+     "body": "Compare other audit consulting suppliers by volume and quality."
+    },
+    "entities": [
+     "Cedar"
+    ]
+   },
+   "expected": "Partial alignment",
+   "basis": "Requested supplier uncorroborated."
+  },
+  {
+   "id": "C074",
+   "split": "frozen",
+   "observed": {
+    "query": "compare and order Cedar audit consulting",
+    "page": {
+     "title": "Cedar audit consulting comparison",
+     "body": "Compare Cedar audit consulting options by turnaround.",
+     "extra": "<h2>Plans</h2><ul><li>Standard includes two seats and email support.</li><li>Enterprise includes unlimited seats and dedicated support.</li></ul><a href=\"/estimate/\">Request a quote</a>"
+    }
+   },
+   "expected": "Partial alignment",
+   "basis": "Evaluation only, no order evidence."
+  },
+  {
+   "id": "C075",
+   "split": "frozen",
+   "observed": {
+    "query": "audit consulting",
+    "page": {
+     "title": "Cedar audit consulting comparison",
+     "body": "Compare Cedar audit consulting options by turnaround.",
+     "extra": "<h2>Plans</h2><ul><li>Standard includes two seats and email support.</li><li>Enterprise includes unlimited seats and dedicated support.</li></ul><a href=\"/estimate/\">Request a quote</a>"
+    },
+    "market": "commercial",
+    "gsc": true
+   },
+   "expected": "Partial alignment",
+   "basis": "Scoped commercial observations support a hypothesis, no universal task."
+  },
+  {
+   "id": "C076",
+   "split": "frozen",
+   "observed": {
+    "query": "audit consulting",
+    "page": {
+     "title": "Cedar audit consulting guide",
+     "body": "First select Cedar audit consulting in the workspace, then save your preferences."
+    },
+    "market": "informational"
+   },
+   "expected": "Partial alignment",
+   "basis": "Scoped learning intent agrees with instructions."
+  },
+  {
+   "id": "C077",
+   "split": "frozen",
+   "observed": {
+    "query": "audit consulting",
+    "page": {
+     "title": "Cedar audit consulting guide",
+     "body": "First select Cedar audit consulting in the workspace, then save your preferences."
+    },
+    "market": "conflict"
+   },
+   "expected": "Insufficient evidence",
+   "basis": "Conflicting market observations."
+  },
+  {
+   "id": "C078",
+   "split": "frozen",
+   "observed": {
+    "query": "audit consulting",
+    "page": {
+     "title": "Cedar audit consulting guide",
+     "body": "First select Cedar audit consulting in the workspace, then save your preferences."
+    },
+    "market": "foreign"
+   },
+   "expected": "Insufficient evidence",
+   "basis": "An unrelated language must not resolve intent."
+  },
+  {
+   "id": "C079",
+   "split": "frozen",
+   "observed": {
+    "query": "best Cedar audit consulting",
+    "page": {
+     "title": "Cedar audit consulting comparison",
+     "body": "Compare Cedar audit consulting options by turnaround.",
+     "extra": "<aside>Standard includes support. Premium includes training.</aside>"
+    }
+   },
+   "expected": "Partial alignment",
+   "basis": "Incidental benefits outside main copy."
+  },
+  {
+   "id": "C080",
+   "split": "frozen",
+   "observed": {
+    "query": "buy Cedar audit consulting",
+    "page": {
+     "title": "Buy Cedar audit consulting",
+     "body": "Buy Cedar audit consulting for $103. In stock with shipping included. Sold out.",
+     "cta": "Buy now"
+    }
+   },
+   "expected": "Partial alignment",
+   "basis": "Inconsistent availability requires reconciliation."
+  },
+  {
+   "id": "C081",
+   "split": "frozen",
+   "observed": {
+    "query": "industrial tooling",
+    "page": {
+     "title": "Beacon industrial tooling guide",
+     "body": "First select Beacon industrial tooling in the workspace, then save your preferences."
+    }
+   },
+   "expected": "Insufficient evidence",
+   "basis": "A topic with no task. Retain the mention."
+  },
+  {
+   "id": "C082",
+   "split": "frozen",
+   "observed": {
+    "query": "Beacon industrial tooling",
+    "page": {
+     "title": "Beacon industrial tooling comparison",
+     "body": "Compare Beacon industrial tooling options by tolerance.",
+     "extra": "<h2>Plans</h2><ul><li>Standard includes two seats and email support.</li><li>Enterprise includes unlimited seats and dedicated support.</li></ul><a href=\"/estimate/\">Request a quote</a>"
+    },
+    "gsc": true,
+    "entities": [
+     "Beacon"
+    ]
+   },
+   "expected": "Insufficient evidence",
+   "basis": "Association and product name alone cannot establish task."
+  },
+  {
+   "id": "C083",
+   "split": "frozen",
+   "observed": {
+    "query": "compare Beacon industrial tooling",
+    "page": {
+     "title": "Beacon industrial tooling comparison",
+     "body": "Compare Beacon industrial tooling options by tolerance.",
+     "extra": "<h2>Plans</h2><ul><li>Standard includes two seats and email support.</li><li>Enterprise includes unlimited seats and dedicated support.</li></ul><a href=\"/estimate/\">Request a quote</a>"
+    },
+    "entities": [
+     "Beacon"
+    ]
+   },
+   "expected": "Strong alignment",
+   "basis": "Two differentiated packages without published prices."
+  },
+  {
+   "id": "C084",
+   "split": "frozen",
+   "observed": {
+    "query": "best industrial tooling",
+    "page": {
+     "title": "industrial tooling services",
+     "body": "Our industrial tooling services include assessment and delivery. Pricing depends on project scope and volume.",
+     "extra": "<h2>Project terms</h2><p>Request a quote after a consultation.</p>"
+    }
+   },
+   "expected": "Strong alignment",
+   "basis": "Service scope, commercial factors and procurement route."
+  },
+  {
+   "id": "C085",
+   "split": "frozen",
+   "observed": {
+    "query": "industrial tooling prices",
+    "page": {
+     "title": "industrial tooling services",
+     "body": "Our industrial tooling services include assessment and delivery. Pricing depends on project scope and volume.",
+     "extra": "<h2>Project terms</h2><p>Request a quote after a consultation.</p>"
+    }
+   },
+   "expected": "Partial alignment",
+   "basis": "No numerical charges for an explicit cost request."
+  },
+  {
+   "id": "C086",
+   "split": "frozen",
+   "observed": {
+    "query": "compare industrial tooling",
+    "page": {
+     "title": "industrial tooling comparison",
+     "body": "Compare industrial tooling today. Pricing available on request.",
+     "cta": "Request a quote"
+    }
+   },
+   "expected": "Partial alignment",
+   "basis": "No differentiating criteria."
+  },
+  {
+   "id": "C087",
+   "split": "frozen",
+   "observed": {
+    "query": "how to configure Beacon industrial tooling",
+    "page": {
+     "title": "Beacon industrial tooling guide",
+     "body": "Configure Beacon industrial tooling from account preferences. First choose a profile, then confirm the settings."
+    }
+   },
+   "expected": "Strong alignment",
+   "basis": "Procedure directly addresses configuration."
+  },
+  {
+   "id": "C088",
+   "split": "frozen",
+   "observed": {
+    "query": "buy Beacon industrial tooling",
+    "page": {
+     "title": "Buy Beacon industrial tooling",
+     "body": "Buy Beacon industrial tooling for $104. In stock with shipping included.",
+     "cta": "Buy now"
+    }
+   },
+   "expected": "Strong alignment",
+   "basis": "Delivery terms and order control corroborate the offer."
+  },
+  {
+   "id": "C089",
+   "split": "frozen",
+   "observed": {
+    "query": "order Beacon industrial tooling",
+    "page": {
+     "title": "Order Beacon industrial tooling",
+     "body": "Beacon industrial tooling is out of stock.",
+     "cta": "Order now"
+    }
+   },
+   "expected": "Intent mismatch",
+   "basis": "Explicit stock restriction."
+  },
+  {
+   "id": "C090",
+   "split": "frozen",
+   "observed": {
+    "query": "clinic in Bath",
+    "page": {
+     "title": "Clinic location",
+     "body": "Our clinic does not serve Bath. We do not serve Bath."
+    }
+   },
+   "expected": "Intent mismatch",
+   "basis": "Coverage explicitly denied."
+  },
+  {
+   "id": "C091",
+   "split": "frozen",
+   "observed": {
+    "query": "Beacon login",
+    "page": {
+     "title": "Member login",
+     "body": "Member login is restricted. We do not support Beacon accounts.",
+     "cta": "Sign in"
+    },
+    "entities": [
+     "Beacon"
+    ]
+   },
+   "expected": "Intent mismatch",
+   "basis": "Explicitly unsupported provider."
+  },
+  {
+   "id": "C092",
+   "split": "frozen",
+   "observed": {
+    "query": "buy Beacon industrial tooling",
+    "page": {
+     "title": "Buy Beacon industrial tooling",
+     "body": "Buy Beacon industrial tooling for $104. In stock with shipping included.",
+     "cta": "Buy now",
+     "incomplete": true
+    }
+   },
+   "expected": "Insufficient evidence",
+   "basis": "Incomplete capture."
+  },
+  {
+   "id": "C093",
+   "split": "frozen",
+   "observed": {
+    "query": "compare Beacon industrial tooling",
+    "page": {
+     "title": "Comparison of industrial tooling",
+     "body": "Compare other industrial tooling suppliers by volume and quality."
+    },
+    "entities": [
+     "Beacon"
+    ]
+   },
+   "expected": "Partial alignment",
+   "basis": "Requested supplier uncorroborated."
+  },
+  {
+   "id": "C094",
+   "split": "frozen",
+   "observed": {
+    "query": "compare and order Beacon industrial tooling",
+    "page": {
+     "title": "Beacon industrial tooling comparison",
+     "body": "Compare Beacon industrial tooling options by tolerance.",
+     "extra": "<h2>Plans</h2><ul><li>Standard includes two seats and email support.</li><li>Enterprise includes unlimited seats and dedicated support.</li></ul><a href=\"/estimate/\">Request a quote</a>"
+    }
+   },
+   "expected": "Partial alignment",
+   "basis": "Evaluation only, no order evidence."
+  },
+  {
+   "id": "C095",
+   "split": "frozen",
+   "observed": {
+    "query": "industrial tooling",
+    "page": {
+     "title": "Beacon industrial tooling comparison",
+     "body": "Compare Beacon industrial tooling options by tolerance.",
+     "extra": "<h2>Plans</h2><ul><li>Standard includes two seats and email support.</li><li>Enterprise includes unlimited seats and dedicated support.</li></ul><a href=\"/estimate/\">Request a quote</a>"
+    },
+    "market": "commercial",
+    "gsc": true
+   },
+   "expected": "Partial alignment",
+   "basis": "Scoped commercial observations support a hypothesis, no universal task."
+  },
+  {
+   "id": "C096",
+   "split": "frozen",
+   "observed": {
+    "query": "industrial tooling",
+    "page": {
+     "title": "Beacon industrial tooling guide",
+     "body": "First select Beacon industrial tooling in the workspace, then save your preferences."
+    },
+    "market": "informational"
+   },
+   "expected": "Partial alignment",
+   "basis": "Scoped learning intent agrees with instructions."
+  },
+  {
+   "id": "C097",
+   "split": "frozen",
+   "observed": {
+    "query": "industrial tooling",
+    "page": {
+     "title": "Beacon industrial tooling guide",
+     "body": "First select Beacon industrial tooling in the workspace, then save your preferences."
+    },
+    "market": "conflict"
+   },
+   "expected": "Insufficient evidence",
+   "basis": "Conflicting market observations."
+  },
+  {
+   "id": "C098",
+   "split": "frozen",
+   "observed": {
+    "query": "industrial tooling",
+    "page": {
+     "title": "Beacon industrial tooling guide",
+     "body": "First select Beacon industrial tooling in the workspace, then save your preferences."
+    },
+    "market": "foreign"
+   },
+   "expected": "Insufficient evidence",
+   "basis": "An unrelated language must not resolve intent."
+  },
+  {
+   "id": "C099",
+   "split": "frozen",
+   "observed": {
+    "query": "best Beacon industrial tooling",
+    "page": {
+     "title": "Beacon industrial tooling comparison",
+     "body": "Compare Beacon industrial tooling options by tolerance.",
+     "extra": "<aside>Standard includes support. Premium includes training.</aside>"
+    }
+   },
+   "expected": "Partial alignment",
+   "basis": "Incidental benefits outside main copy."
+  },
+  {
+   "id": "C100",
+   "split": "frozen",
+   "observed": {
+    "query": "buy Beacon industrial tooling",
+    "page": {
+     "title": "Buy Beacon industrial tooling",
+     "body": "Buy Beacon industrial tooling for $104. In stock with shipping included. Sold out.",
+     "cta": "Buy now"
+    }
+   },
+   "expected": "Partial alignment",
+   "basis": "Inconsistent availability requires reconciliation."
+  },
+  {
+   "id": "C101",
+   "split": "frozen",
+   "observed": {
+    "query": "legal research",
+    "page": {
+     "title": "Eider legal research guide",
+     "body": "First select Eider legal research in the workspace, then save your preferences."
+    }
+   },
+   "expected": "Insufficient evidence",
+   "basis": "A topic with no task. Retain the mention."
+  },
+  {
+   "id": "C102",
+   "split": "frozen",
+   "observed": {
+    "query": "Eider legal research",
+    "page": {
+     "title": "Eider legal research comparison",
+     "body": "Compare Eider legal research options by coverage.",
+     "extra": "<h2>Plans</h2><ul><li>Standard includes two seats and email support.</li><li>Enterprise includes unlimited seats and dedicated support.</li></ul><a href=\"/estimate/\">Request a quote</a>"
+    },
+    "gsc": true,
+    "entities": [
+     "Eider"
+    ]
+   },
+   "expected": "Insufficient evidence",
+   "basis": "Association and product name alone cannot establish task."
+  },
+  {
+   "id": "C103",
+   "split": "frozen",
+   "observed": {
+    "query": "compare Eider legal research",
+    "page": {
+     "title": "Eider legal research comparison",
+     "body": "Compare Eider legal research options by coverage.",
+     "extra": "<h2>Plans</h2><ul><li>Standard includes two seats and email support.</li><li>Enterprise includes unlimited seats and dedicated support.</li></ul><a href=\"/estimate/\">Request a quote</a>"
+    },
+    "entities": [
+     "Eider"
+    ]
+   },
+   "expected": "Strong alignment",
+   "basis": "Two differentiated packages without published prices."
+  },
+  {
+   "id": "C104",
+   "split": "frozen",
+   "observed": {
+    "query": "best legal research",
+    "page": {
+     "title": "legal research services",
+     "body": "Our legal research services include assessment and delivery. Pricing depends on project scope and volume.",
+     "extra": "<h2>Project terms</h2><p>Request a quote after a consultation.</p>"
+    }
+   },
+   "expected": "Strong alignment",
+   "basis": "Service scope, commercial factors and procurement route."
+  },
+  {
+   "id": "C105",
+   "split": "frozen",
+   "observed": {
+    "query": "legal research prices",
+    "page": {
+     "title": "legal research services",
+     "body": "Our legal research services include assessment and delivery. Pricing depends on project scope and volume.",
+     "extra": "<h2>Project terms</h2><p>Request a quote after a consultation.</p>"
+    }
+   },
+   "expected": "Partial alignment",
+   "basis": "No numerical charges for an explicit cost request."
+  },
+  {
+   "id": "C106",
+   "split": "frozen",
+   "observed": {
+    "query": "compare legal research",
+    "page": {
+     "title": "legal research comparison",
+     "body": "Compare legal research today. Pricing available on request.",
+     "cta": "Request a quote"
+    }
+   },
+   "expected": "Partial alignment",
+   "basis": "No differentiating criteria."
+  },
+  {
+   "id": "C107",
+   "split": "frozen",
+   "observed": {
+    "query": "how to configure Eider legal research",
+    "page": {
+     "title": "Eider legal research guide",
+     "body": "Configure Eider legal research from account preferences. First choose a profile, then confirm the settings."
+    }
+   },
+   "expected": "Strong alignment",
+   "basis": "Procedure directly addresses configuration."
+  },
+  {
+   "id": "C108",
+   "split": "frozen",
+   "observed": {
+    "query": "buy Eider legal research",
+    "page": {
+     "title": "Buy Eider legal research",
+     "body": "Buy Eider legal research for $105. In stock with shipping included.",
+     "cta": "Buy now"
+    }
+   },
+   "expected": "Strong alignment",
+   "basis": "Delivery terms and order control corroborate the offer."
+  },
+  {
+   "id": "C109",
+   "split": "frozen",
+   "observed": {
+    "query": "order Eider legal research",
+    "page": {
+     "title": "Order Eider legal research",
+     "body": "Eider legal research is out of stock.",
+     "cta": "Order now"
+    }
+   },
+   "expected": "Intent mismatch",
+   "basis": "Explicit stock restriction."
+  },
+  {
+   "id": "C110",
+   "split": "frozen",
+   "observed": {
+    "query": "clinic in York",
+    "page": {
+     "title": "Clinic location",
+     "body": "Our clinic does not serve York. We do not serve York."
+    }
+   },
+   "expected": "Intent mismatch",
+   "basis": "Coverage explicitly denied."
+  },
+  {
+   "id": "C111",
+   "split": "frozen",
+   "observed": {
+    "query": "Eider login",
+    "page": {
+     "title": "Member login",
+     "body": "Member login is restricted. We do not support Eider accounts.",
+     "cta": "Sign in"
+    },
+    "entities": [
+     "Eider"
+    ]
+   },
+   "expected": "Intent mismatch",
+   "basis": "Explicitly unsupported provider."
+  },
+  {
+   "id": "C112",
+   "split": "frozen",
+   "observed": {
+    "query": "buy Eider legal research",
+    "page": {
+     "title": "Buy Eider legal research",
+     "body": "Buy Eider legal research for $105. In stock with shipping included.",
+     "cta": "Buy now",
+     "incomplete": true
+    }
+   },
+   "expected": "Insufficient evidence",
+   "basis": "Incomplete capture."
+  },
+  {
+   "id": "C113",
+   "split": "frozen",
+   "observed": {
+    "query": "compare Eider legal research",
+    "page": {
+     "title": "Comparison of legal research",
+     "body": "Compare other legal research suppliers by volume and quality."
+    },
+    "entities": [
+     "Eider"
+    ]
+   },
+   "expected": "Partial alignment",
+   "basis": "Requested supplier uncorroborated."
+  },
+  {
+   "id": "C114",
+   "split": "frozen",
+   "observed": {
+    "query": "compare and order Eider legal research",
+    "page": {
+     "title": "Eider legal research comparison",
+     "body": "Compare Eider legal research options by coverage.",
+     "extra": "<h2>Plans</h2><ul><li>Standard includes two seats and email support.</li><li>Enterprise includes unlimited seats and dedicated support.</li></ul><a href=\"/estimate/\">Request a quote</a>"
+    }
+   },
+   "expected": "Partial alignment",
+   "basis": "Evaluation only, no order evidence."
+  },
+  {
+   "id": "C115",
+   "split": "frozen",
+   "observed": {
+    "query": "legal research",
+    "page": {
+     "title": "Eider legal research comparison",
+     "body": "Compare Eider legal research options by coverage.",
+     "extra": "<h2>Plans</h2><ul><li>Standard includes two seats and email support.</li><li>Enterprise includes unlimited seats and dedicated support.</li></ul><a href=\"/estimate/\">Request a quote</a>"
+    },
+    "market": "commercial",
+    "gsc": true
+   },
+   "expected": "Partial alignment",
+   "basis": "Scoped commercial observations support a hypothesis, no universal task."
+  },
+  {
+   "id": "C116",
+   "split": "frozen",
+   "observed": {
+    "query": "legal research",
+    "page": {
+     "title": "Eider legal research guide",
+     "body": "First select Eider legal research in the workspace, then save your preferences."
+    },
+    "market": "informational"
+   },
+   "expected": "Partial alignment",
+   "basis": "Scoped learning intent agrees with instructions."
+  },
+  {
+   "id": "C117",
+   "split": "frozen",
+   "observed": {
+    "query": "legal research",
+    "page": {
+     "title": "Eider legal research guide",
+     "body": "First select Eider legal research in the workspace, then save your preferences."
+    },
+    "market": "conflict"
+   },
+   "expected": "Insufficient evidence",
+   "basis": "Conflicting market observations."
+  },
+  {
+   "id": "C118",
+   "split": "frozen",
+   "observed": {
+    "query": "legal research",
+    "page": {
+     "title": "Eider legal research guide",
+     "body": "First select Eider legal research in the workspace, then save your preferences."
+    },
+    "market": "foreign"
+   },
+   "expected": "Insufficient evidence",
+   "basis": "An unrelated language must not resolve intent."
+  },
+  {
+   "id": "C119",
+   "split": "frozen",
+   "observed": {
+    "query": "best Eider legal research",
+    "page": {
+     "title": "Eider legal research comparison",
+     "body": "Compare Eider legal research options by coverage.",
+     "extra": "<aside>Standard includes support. Premium includes training.</aside>"
+    }
+   },
+   "expected": "Partial alignment",
+   "basis": "Incidental benefits outside main copy."
+  },
+  {
+   "id": "C120",
+   "split": "frozen",
+   "observed": {
+    "query": "buy Eider legal research",
+    "page": {
+     "title": "Buy Eider legal research",
+     "body": "Buy Eider legal research for $105. In stock with shipping included. Sold out.",
+     "cta": "Buy now"
+    }
+   },
+   "expected": "Partial alignment",
+   "basis": "Inconsistent availability requires reconciliation."
+  },
+  {
+   "id": "C121",
+   "split": "frozen",
+   "observed": {
+    "query": "network monitoring",
+    "page": {
+     "title": "Iris network monitoring guide",
+     "body": "First select Iris network monitoring in the workspace, then save your preferences."
+    }
+   },
+   "expected": "Insufficient evidence",
+   "basis": "A topic with no task. Retain the mention."
+  },
+  {
+   "id": "C122",
+   "split": "frozen",
+   "observed": {
+    "query": "Iris network monitoring",
+    "page": {
+     "title": "Iris network monitoring comparison",
+     "body": "Compare Iris network monitoring options by latency.",
+     "extra": "<h2>Plans</h2><ul><li>Standard includes two seats and email support.</li><li>Enterprise includes unlimited seats and dedicated support.</li></ul><a href=\"/estimate/\">Request a quote</a>"
+    },
+    "gsc": true,
+    "entities": [
+     "Iris"
+    ]
+   },
+   "expected": "Insufficient evidence",
+   "basis": "Association and product name alone cannot establish task."
+  },
+  {
+   "id": "C123",
+   "split": "frozen",
+   "observed": {
+    "query": "compare Iris network monitoring",
+    "page": {
+     "title": "Iris network monitoring comparison",
+     "body": "Compare Iris network monitoring options by latency.",
+     "extra": "<h2>Plans</h2><ul><li>Standard includes two seats and email support.</li><li>Enterprise includes unlimited seats and dedicated support.</li></ul><a href=\"/estimate/\">Request a quote</a>"
+    },
+    "entities": [
+     "Iris"
+    ]
+   },
+   "expected": "Strong alignment",
+   "basis": "Two differentiated packages without published prices."
+  },
+  {
+   "id": "C124",
+   "split": "frozen",
+   "observed": {
+    "query": "best network monitoring",
+    "page": {
+     "title": "network monitoring services",
+     "body": "Our network monitoring services include assessment and delivery. Pricing depends on project scope and volume.",
+     "extra": "<h2>Project terms</h2><p>Request a quote after a consultation.</p>"
+    }
+   },
+   "expected": "Strong alignment",
+   "basis": "Service scope, commercial factors and procurement route."
+  },
+  {
+   "id": "C125",
+   "split": "frozen",
+   "observed": {
+    "query": "network monitoring prices",
+    "page": {
+     "title": "network monitoring services",
+     "body": "Our network monitoring services include assessment and delivery. Pricing depends on project scope and volume.",
+     "extra": "<h2>Project terms</h2><p>Request a quote after a consultation.</p>"
+    }
+   },
+   "expected": "Partial alignment",
+   "basis": "No numerical charges for an explicit cost request."
+  },
+  {
+   "id": "C126",
+   "split": "frozen",
+   "observed": {
+    "query": "compare network monitoring",
+    "page": {
+     "title": "network monitoring comparison",
+     "body": "Compare network monitoring today. Pricing available on request.",
+     "cta": "Request a quote"
+    }
+   },
+   "expected": "Partial alignment",
+   "basis": "No differentiating criteria."
+  },
+  {
+   "id": "C127",
+   "split": "frozen",
+   "observed": {
+    "query": "how to configure Iris network monitoring",
+    "page": {
+     "title": "Iris network monitoring guide",
+     "body": "Configure Iris network monitoring from account preferences. First choose a profile, then confirm the settings."
+    }
+   },
+   "expected": "Strong alignment",
+   "basis": "Procedure directly addresses configuration."
+  },
+  {
+   "id": "C128",
+   "split": "frozen",
+   "observed": {
+    "query": "buy Iris network monitoring",
+    "page": {
+     "title": "Buy Iris network monitoring",
+     "body": "Buy Iris network monitoring for $106. In stock with shipping included.",
+     "cta": "Buy now"
+    }
+   },
+   "expected": "Strong alignment",
+   "basis": "Delivery terms and order control corroborate the offer."
+  },
+  {
+   "id": "C129",
+   "split": "frozen",
+   "observed": {
+    "query": "order Iris network monitoring",
+    "page": {
+     "title": "Order Iris network monitoring",
+     "body": "Iris network monitoring is out of stock.",
+     "cta": "Order now"
+    }
+   },
+   "expected": "Intent mismatch",
+   "basis": "Explicit stock restriction."
+  },
+  {
+   "id": "C130",
+   "split": "frozen",
+   "observed": {
+    "query": "clinic in Boston",
+    "page": {
+     "title": "Clinic location",
+     "body": "Our clinic does not serve Boston. We do not serve Boston."
+    }
+   },
+   "expected": "Intent mismatch",
+   "basis": "Coverage explicitly denied."
+  },
+  {
+   "id": "C131",
+   "split": "frozen",
+   "observed": {
+    "query": "Iris login",
+    "page": {
+     "title": "Member login",
+     "body": "Member login is restricted. We do not support Iris accounts.",
+     "cta": "Sign in"
+    },
+    "entities": [
+     "Iris"
+    ]
+   },
+   "expected": "Intent mismatch",
+   "basis": "Explicitly unsupported provider."
+  },
+  {
+   "id": "C132",
+   "split": "frozen",
+   "observed": {
+    "query": "buy Iris network monitoring",
+    "page": {
+     "title": "Buy Iris network monitoring",
+     "body": "Buy Iris network monitoring for $106. In stock with shipping included.",
+     "cta": "Buy now",
+     "incomplete": true
+    }
+   },
+   "expected": "Insufficient evidence",
+   "basis": "Incomplete capture."
+  },
+  {
+   "id": "C133",
+   "split": "frozen",
+   "observed": {
+    "query": "compare Iris network monitoring",
+    "page": {
+     "title": "Comparison of network monitoring",
+     "body": "Compare other network monitoring suppliers by volume and quality."
+    },
+    "entities": [
+     "Iris"
+    ]
+   },
+   "expected": "Partial alignment",
+   "basis": "Requested supplier uncorroborated."
+  },
+  {
+   "id": "C134",
+   "split": "frozen",
+   "observed": {
+    "query": "compare and order Iris network monitoring",
+    "page": {
+     "title": "Iris network monitoring comparison",
+     "body": "Compare Iris network monitoring options by latency.",
+     "extra": "<h2>Plans</h2><ul><li>Standard includes two seats and email support.</li><li>Enterprise includes unlimited seats and dedicated support.</li></ul><a href=\"/estimate/\">Request a quote</a>"
+    }
+   },
+   "expected": "Partial alignment",
+   "basis": "Evaluation only, no order evidence."
+  },
+  {
+   "id": "C135",
+   "split": "frozen",
+   "observed": {
+    "query": "network monitoring",
+    "page": {
+     "title": "Iris network monitoring comparison",
+     "body": "Compare Iris network monitoring options by latency.",
+     "extra": "<h2>Plans</h2><ul><li>Standard includes two seats and email support.</li><li>Enterprise includes unlimited seats and dedicated support.</li></ul><a href=\"/estimate/\">Request a quote</a>"
+    },
+    "market": "commercial",
+    "gsc": true
+   },
+   "expected": "Partial alignment",
+   "basis": "Scoped commercial observations support a hypothesis, no universal task."
+  },
+  {
+   "id": "C136",
+   "split": "frozen",
+   "observed": {
+    "query": "network monitoring",
+    "page": {
+     "title": "Iris network monitoring guide",
+     "body": "First select Iris network monitoring in the workspace, then save your preferences."
+    },
+    "market": "informational"
+   },
+   "expected": "Partial alignment",
+   "basis": "Scoped learning intent agrees with instructions."
+  },
+  {
+   "id": "C137",
+   "split": "frozen",
+   "observed": {
+    "query": "network monitoring",
+    "page": {
+     "title": "Iris network monitoring guide",
+     "body": "First select Iris network monitoring in the workspace, then save your preferences."
+    },
+    "market": "conflict"
+   },
+   "expected": "Insufficient evidence",
+   "basis": "Conflicting market observations."
+  },
+  {
+   "id": "C138",
+   "split": "frozen",
+   "observed": {
+    "query": "network monitoring",
+    "page": {
+     "title": "Iris network monitoring guide",
+     "body": "First select Iris network monitoring in the workspace, then save your preferences."
+    },
+    "market": "foreign"
+   },
+   "expected": "Insufficient evidence",
+   "basis": "An unrelated language must not resolve intent."
+  },
+  {
+   "id": "C139",
+   "split": "frozen",
+   "observed": {
+    "query": "best Iris network monitoring",
+    "page": {
+     "title": "Iris network monitoring comparison",
+     "body": "Compare Iris network monitoring options by latency.",
+     "extra": "<aside>Standard includes support. Premium includes training.</aside>"
+    }
+   },
+   "expected": "Partial alignment",
+   "basis": "Incidental benefits outside main copy."
+  },
+  {
+   "id": "C140",
+   "split": "frozen",
+   "observed": {
+    "query": "buy Iris network monitoring",
+    "page": {
+     "title": "Buy Iris network monitoring",
+     "body": "Buy Iris network monitoring for $106. In stock with shipping included. Sold out.",
+     "cta": "Buy now"
+    }
+   },
+   "expected": "Partial alignment",
+   "basis": "Inconsistent availability requires reconciliation."
+  },
+  {
+   "id": "C141",
+   "split": "frozen",
+   "observed": {
+    "query": "solar installation",
+    "page": {
+     "title": "Nori solar installation guide",
+     "body": "First select Nori solar installation in the workspace, then save your preferences."
+    }
+   },
+   "expected": "Insufficient evidence",
+   "basis": "A topic with no task. Retain the mention."
+  },
+  {
+   "id": "C142",
+   "split": "frozen",
+   "observed": {
+    "query": "Nori solar installation",
+    "page": {
+     "title": "Nori solar installation comparison",
+     "body": "Compare Nori solar installation options by warranty.",
+     "extra": "<h2>Plans</h2><ul><li>Standard includes two seats and email support.</li><li>Enterprise includes unlimited seats and dedicated support.</li></ul><a href=\"/estimate/\">Request a quote</a>"
+    },
+    "gsc": true,
+    "entities": [
+     "Nori"
+    ]
+   },
+   "expected": "Insufficient evidence",
+   "basis": "Association and product name alone cannot establish task."
+  },
+  {
+   "id": "C143",
+   "split": "frozen",
+   "observed": {
+    "query": "compare Nori solar installation",
+    "page": {
+     "title": "Nori solar installation comparison",
+     "body": "Compare Nori solar installation options by warranty.",
+     "extra": "<h2>Plans</h2><ul><li>Standard includes two seats and email support.</li><li>Enterprise includes unlimited seats and dedicated support.</li></ul><a href=\"/estimate/\">Request a quote</a>"
+    },
+    "entities": [
+     "Nori"
+    ]
+   },
+   "expected": "Strong alignment",
+   "basis": "Two differentiated packages without published prices."
+  },
+  {
+   "id": "C144",
+   "split": "frozen",
+   "observed": {
+    "query": "best solar installation",
+    "page": {
+     "title": "solar installation services",
+     "body": "Our solar installation services include assessment and delivery. Pricing depends on project scope and volume.",
+     "extra": "<h2>Project terms</h2><p>Request a quote after a consultation.</p>"
+    }
+   },
+   "expected": "Strong alignment",
+   "basis": "Service scope, commercial factors and procurement route."
+  },
+  {
+   "id": "C145",
+   "split": "frozen",
+   "observed": {
+    "query": "solar installation prices",
+    "page": {
+     "title": "solar installation services",
+     "body": "Our solar installation services include assessment and delivery. Pricing depends on project scope and volume.",
+     "extra": "<h2>Project terms</h2><p>Request a quote after a consultation.</p>"
+    }
+   },
+   "expected": "Partial alignment",
+   "basis": "No numerical charges for an explicit cost request."
+  },
+  {
+   "id": "C146",
+   "split": "frozen",
+   "observed": {
+    "query": "compare solar installation",
+    "page": {
+     "title": "solar installation comparison",
+     "body": "Compare solar installation today. Pricing available on request.",
+     "cta": "Request a quote"
+    }
+   },
+   "expected": "Partial alignment",
+   "basis": "No differentiating criteria."
+  },
+  {
+   "id": "C147",
+   "split": "frozen",
+   "observed": {
+    "query": "how to configure Nori solar installation",
+    "page": {
+     "title": "Nori solar installation guide",
+     "body": "Configure Nori solar installation from account preferences. First choose a profile, then confirm the settings."
+    }
+   },
+   "expected": "Strong alignment",
+   "basis": "Procedure directly addresses configuration."
+  },
+  {
+   "id": "C148",
+   "split": "frozen",
+   "observed": {
+    "query": "buy Nori solar installation",
+    "page": {
+     "title": "Buy Nori solar installation",
+     "body": "Buy Nori solar installation for $107. In stock with shipping included.",
+     "cta": "Buy now"
+    }
+   },
+   "expected": "Strong alignment",
+   "basis": "Delivery terms and order control corroborate the offer."
+  },
+  {
+   "id": "C149",
+   "split": "frozen",
+   "observed": {
+    "query": "order Nori solar installation",
+    "page": {
+     "title": "Order Nori solar installation",
+     "body": "Nori solar installation is out of stock.",
+     "cta": "Order now"
+    }
+   },
+   "expected": "Intent mismatch",
+   "basis": "Explicit stock restriction."
+  },
+  {
+   "id": "C150",
+   "split": "frozen",
+   "observed": {
+    "query": "clinic in Dublin",
+    "page": {
+     "title": "Clinic location",
+     "body": "Our clinic does not serve Dublin. We do not serve Dublin."
+    }
+   },
+   "expected": "Intent mismatch",
+   "basis": "Coverage explicitly denied."
+  },
+  {
+   "id": "C151",
+   "split": "frozen",
+   "observed": {
+    "query": "Nori login",
+    "page": {
+     "title": "Member login",
+     "body": "Member login is restricted. We do not support Nori accounts.",
+     "cta": "Sign in"
+    },
+    "entities": [
+     "Nori"
+    ]
+   },
+   "expected": "Intent mismatch",
+   "basis": "Explicitly unsupported provider."
+  },
+  {
+   "id": "C152",
+   "split": "frozen",
+   "observed": {
+    "query": "buy Nori solar installation",
+    "page": {
+     "title": "Buy Nori solar installation",
+     "body": "Buy Nori solar installation for $107. In stock with shipping included.",
+     "cta": "Buy now",
+     "incomplete": true
+    }
+   },
+   "expected": "Insufficient evidence",
+   "basis": "Incomplete capture."
+  },
+  {
+   "id": "C153",
+   "split": "frozen",
+   "observed": {
+    "query": "compare Nori solar installation",
+    "page": {
+     "title": "Comparison of solar installation",
+     "body": "Compare other solar installation suppliers by volume and quality."
+    },
+    "entities": [
+     "Nori"
+    ]
+   },
+   "expected": "Partial alignment",
+   "basis": "Requested supplier uncorroborated."
+  },
+  {
+   "id": "C154",
+   "split": "frozen",
+   "observed": {
+    "query": "compare and order Nori solar installation",
+    "page": {
+     "title": "Nori solar installation comparison",
+     "body": "Compare Nori solar installation options by warranty.",
+     "extra": "<h2>Plans</h2><ul><li>Standard includes two seats and email support.</li><li>Enterprise includes unlimited seats and dedicated support.</li></ul><a href=\"/estimate/\">Request a quote</a>"
+    }
+   },
+   "expected": "Partial alignment",
+   "basis": "Evaluation only, no order evidence."
+  },
+  {
+   "id": "C155",
+   "split": "frozen",
+   "observed": {
+    "query": "solar installation",
+    "page": {
+     "title": "Nori solar installation comparison",
+     "body": "Compare Nori solar installation options by warranty.",
+     "extra": "<h2>Plans</h2><ul><li>Standard includes two seats and email support.</li><li>Enterprise includes unlimited seats and dedicated support.</li></ul><a href=\"/estimate/\">Request a quote</a>"
+    },
+    "market": "commercial",
+    "gsc": true
+   },
+   "expected": "Partial alignment",
+   "basis": "Scoped commercial observations support a hypothesis, no universal task."
+  },
+  {
+   "id": "C156",
+   "split": "frozen",
+   "observed": {
+    "query": "solar installation",
+    "page": {
+     "title": "Nori solar installation guide",
+     "body": "First select Nori solar installation in the workspace, then save your preferences."
+    },
+    "market": "informational"
+   },
+   "expected": "Partial alignment",
+   "basis": "Scoped learning intent agrees with instructions."
+  },
+  {
+   "id": "C157",
+   "split": "frozen",
+   "observed": {
+    "query": "solar installation",
+    "page": {
+     "title": "Nori solar installation guide",
+     "body": "First select Nori solar installation in the workspace, then save your preferences."
+    },
+    "market": "conflict"
+   },
+   "expected": "Insufficient evidence",
+   "basis": "Conflicting market observations."
+  },
+  {
+   "id": "C158",
+   "split": "frozen",
+   "observed": {
+    "query": "solar installation",
+    "page": {
+     "title": "Nori solar installation guide",
+     "body": "First select Nori solar installation in the workspace, then save your preferences."
+    },
+    "market": "foreign"
+   },
+   "expected": "Insufficient evidence",
+   "basis": "An unrelated language must not resolve intent."
+  },
+  {
+   "id": "C159",
+   "split": "frozen",
+   "observed": {
+    "query": "best Nori solar installation",
+    "page": {
+     "title": "Nori solar installation comparison",
+     "body": "Compare Nori solar installation options by warranty.",
+     "extra": "<aside>Standard includes support. Premium includes training.</aside>"
+    }
+   },
+   "expected": "Partial alignment",
+   "basis": "Incidental benefits outside main copy."
+  },
+  {
+   "id": "C160",
+   "split": "frozen",
+   "observed": {
+    "query": "buy Nori solar installation",
+    "page": {
+     "title": "Buy Nori solar installation",
+     "body": "Buy Nori solar installation for $107. In stock with shipping included. Sold out.",
+     "cta": "Buy now"
+    }
+   },
+   "expected": "Partial alignment",
+   "basis": "Inconsistent availability requires reconciliation."
+  }
+ ]
+}

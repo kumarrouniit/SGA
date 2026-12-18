@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "labels": "Developer-authored synthetic checks, overlapping prior fixtures. No independent review.",
+  "native": [
+    [
+      1,
+      "title",
+      "eligible"
+    ],
+    [
+      4,
+      "title",
+      "defect"
+    ],
+    [
+      7,
+      "duplicate",
+      "eligible"
+    ],
+    [
+      10,
+      "duplicate",
+      "eligible"
+    ],
+    [
+      13,
+      "title",
+      "defect"
+    ]
+  ],
+  "groups": [
+    [
+      "technical",
+      "TITLE_MISSING_OR_EMPTY",
+      "review"
+    ],
+    [
+      "technical",
+      "META_DESCRIPTION_MISSING_OR_EMPTY",
+      "review"
+    ],
+    [
+      "technical",
+      "HTTP_404_OBSERVED",
+      "review"
+    ],
+    [
+      "technical",
+      "H1_MISSING",
+      "review"
+    ],
+    [
+      "onpage",
+      "ONPAGE_TITLE_MISSING",
+      "review"
+    ],
+    [
+      "structured",
+      "JSONLD_PARSE_ERROR",
+      "review"
+    ]
+  ],
+  "plans": [
+    [
+      "full website audit",
+      "coverage"
+    ],
+    [
+      "traffic decline",
+      "history"
+    ],
+    [
+      "map keyword",
+      "query"
+    ],
+    [
+      "internal links",
+      "graph"
+    ],
+    [
+      "compare competitors",
+      "market"
+    ],
+    [
+      "conversion analysis",
+      "unsupported"
+    ]
+  ],
+  "objectives": [
+    [
+      "technical",
+      "TITLE_MISSING_OR_EMPTY",
+      "satisfied"
+    ],
+    [
+      "technical",
+      "healthy",
+      "insufficient"
+    ],
+    [
+      "onpage",
+      "ONPAGE_TITLE_MISSING",
+      "satisfied"
+    ],
+    [
+      "onpage",
+      "ONPAGE_H1_MISSING",
+      "insufficient"
+    ],
+    [
+      "structured",
+      "JSONLD_PARSE_ERROR",
+      "satisfied"
+    ],
+    [
+      "structured",
+      "healthy",
+      "insufficient"
+    ],
+    [
+      "technical",
+      "CANONICAL_CONFLICT",
+      "contradictory"
+    ],
+    [
+      "internal",
+      "unverified",
+      "insufficient"
+    ],
+    [
+      "audit",
+      "TITLE_MISSING_OR_EMPTY",
+      "partial"
+    ],
+    [
+      "conversion",
+      "healthy",
+      "unsupported"
+    ]
+  ]
+}

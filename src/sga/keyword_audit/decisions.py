@@ -1,7 +1,7 @@
 """Human review register derived exclusively from recorded first-party evidence."""
 
 from collections import Counter, defaultdict
-from urllib.parse import urldefrag, urljoin
+from urllib.parse import urldefrag
 
 from sga.keyword_audit.purpose import (
     align,
@@ -10,6 +10,7 @@ from sga.keyword_audit.purpose import (
     profile,
     protocol_aliases,
 )
+from sga.keyword_audit.recommendations import apply_boundary, canonical_state, document
 from sga.keyword_audit.search_review import unique_history
 from sga.keyword_audit.strategy import normalize
 from sga.keyword_audit.validation import INJECTION
@@ -220,6 +221,12 @@ def evaluate(crawl, plan, history, proof=None, *, cached_reviews=None):
     }
     mappings = []
     groups = defaultdict(list)
+    clusters = {
+        key: i
+        for i, c in enumerate(plan.get("clusters", []))
+        for key in c.get("ids", [])
+    }
+    owner = plan.get("brief", {}).get("business_context") or {}
     for r in plan["records"]:
         url = r.get("url")
         dest = aliases.get(url, {}).get("target", url)
@@ -229,6 +236,24 @@ def evaluate(crawl, plan, history, proof=None, *, cached_reviews=None):
             .get("markets", [])
         )
         m = align(r, index.get(dest), scopes, dictionary)
+        # Preserve topic-only associations in the index, but abstain in the
+        # decision register when no user objective can be established.
+        fit = m["fit"]
+        fit["cluster_ref"] = (
+            f"clusters[{clusters[r['id']]}]" if r["id"] in clusters else None
+        )
+        fit["owner_context_refs"] = [
+            "brief.business_context." + k for k, v in owner.items() if v
+        ]
+        if (
+            m["query_task"] == "unknown"
+            and m["classification"] == "Partial alignment"
+            and not fit.get("scoped_hypothesis")
+        ):
+            m.update(
+                classification="Insufficient evidence",
+                reason="Topic overlap alone cannot establish the search objective.",
+            )
         m["url"] = dest
         mappings.append(m)
         groups[dest].append(m)
@@ -266,7 +291,7 @@ def evaluate(crawl, plan, history, proof=None, *, cached_reviews=None):
     )
     actions = []
 
-    def add(u, rule, ref, value, category=REVIEW, proposal=None):
+    def add(u, rule, ref, value, category=REVIEW, proposal=None, *, boundary=None):
         obs, exception, action, verify, role, severity = RULES[rule]
         info = profiles[u]
         certain = category in {READY, DEFECT}
@@ -303,11 +328,30 @@ def evaluate(crawl, plan, history, proof=None, *, cached_reviews=None):
             }
         )
 
+        item = actions[-1]
+        kind = (
+            boundary
+            or {
+                READY: "technical defect",
+                DEFECT: "technical defect",
+                CONTENT: "optimization",
+                STRATEGY: "optimization",
+                EXPERIMENT: "experiment",
+                REVIEW: "review",
+                UNKNOWN: "insufficient",
+                NONE: "no action",
+            }[category]
+        )
+        if boundary:
+            apply_boundary(item, kind)
+        item["decision"] = document(item, kind, owner)
+        item["decision"]["implementation_ready"] = category == READY
+
     for u, pg in pages.items():
         ref = f"crawl.pages[{ids[u]}]"
         row = plan.get("onpage", {}).get(u, {})
         hp = [t for tag, t in pg.primary_content.sections if tag == "h1"]
-        canon = {urljoin(u, s) for s in pg.canonical_declarations if s.strip()}
+        canonical = canonical_state(pg, errors.keys() | failed_pages.keys())
         directives = pg.meta_robots + list(pg.x_robots_tags or [])
         blocked = any(
             "noindex" in d.lower() or d.lower().strip() == "none" for d in directives
@@ -316,56 +360,81 @@ def evaluate(crawl, plan, history, proof=None, *, cached_reviews=None):
             pg.metadata_declarations_available
             and pg.indexability_declarations_complete
             and not blocked
-            and canon == {u}
-            and not pg.canonical_link_headers
+            and canonical == "self"
             and not pg.primary_content.incomplete
         )
+        absent = not pg.title_declarations and not pg.page_title
+        confirmed = absent and pg.metadata_declarations_available
         eligible = (
-            safe
-            and not pg.title_declarations
-            and not pg.page_title
+            confirmed
+            and safe
             and len(hp) == 1
             and h1s[normalize(hp[0])] == 1
             and not titles[normalize(hp[0])]
-            and len(hp[0]) < 150
+            and 0 < len(hp[0]) < 150
             and not INJECTION.search(hp[0])
             and profiles[u]["intent"] not in {"unknown", "mixed"}
         )
-        passages = [
-            t
-            for tag, t in pg.primary_content.sections
-            if tag in {"p", "li", "dd", "td", "tr"} and not INJECTION.search(t)
-        ]
-        support = next(
-            (t for t in passages if eligible and concepts(hp[0]) & concepts(t)), None
-        )
-        missing = eligible and bool(support)
-        if eligible and not missing:
-            add(
-                u,
-                "title",
-                ref + ".title_declarations",
-                {
-                    "titles": [],
-                    "h1": hp[0],
-                    "wording": "No independent passage corroborates the proposed wording",
-                },
-                DEFECT,
+        if absent:
+            subject = (
+                concepts(hp[0])
+                - {
+                    "guide",
+                    "tutorial",
+                    "buy",
+                    "order",
+                    "booking",
+                    "product",
+                    "service",
+                    "news",
+                    "how",
+                    "contact",
+                    "home",
+                    "welcome",
+                    "page",
+                    "best",
+                    "compare",
+                    "price",
+                }
+                if eligible
+                else set()
             )
-            actions[-1].update(
-                instructions="Confirm page subject before drafting a unique title.",
-                solution="Editorial wording required",
-                reason="No title declaration observed in the response.",
+            support = next(
+                (
+                    (key, text)
+                    for key, text, terms in index[u]["rows"]
+                    if key in index[u]["copy_refs"] and subject and subject <= terms
+                ),
+                None,
             )
-        if missing:
-            add(
-                u,
-                "title",
-                ref + ".title_declarations",
-                {"titles": [], "h1": hp[0], "support": support},
-                READY,
-                hp[0],
-            )
+            observed = {
+                "titles": [] if confirmed else "not captured",
+                "h1": hp[0] if len(hp) == 1 else None,
+            }
+            if support:
+                observed.update(
+                    support=support[1],
+                    support_refs=[support[0], ref + ".primary_content.sections"],
+                )
+                add(u, "title", ref + ".title_declarations", observed, READY, hp[0])
+            else:
+                add(
+                    u,
+                    "title",
+                    ref + ".title_declarations",
+                    observed,
+                    DEFECT if confirmed else UNKNOWN,
+                )
+                actions[-1].update(
+                    reason="No title declaration observed in the captured response."
+                    if confirmed
+                    else "Title extraction is incomplete.",
+                    instructions="Confirm indexability, preferred URL, subject and unique editorial wording before proposing a title."
+                    if confirmed
+                    else "Recapture the complete document head before assessing the title.",
+                    solution="No replacement proposed",
+                    verification="Check raw and rendered title declarations and the intended page policy.",
+                )
         desc = pg.meta_description_declarations
         if (
             safe
@@ -384,7 +453,7 @@ def evaluate(crawl, plan, history, proof=None, *, cached_reviews=None):
             )
         for f in row.get("issues", []):
             field = f["ref"].split("].")[-1]
-            if field == "page_title" and eligible:
+            if field == "page_title" and absent:
                 continue
             rule = {
                 "primary_content.limits": "capture",
@@ -398,9 +467,17 @@ def evaluate(crawl, plan, history, proof=None, *, cached_reviews=None):
                 u,
                 rule,
                 f["ref"],
-                f["observed"],
+                {"incomplete": True, "limits": f["observed"]}
+                if rule == "capture"
+                else f["observed"],
                 READY
-                if f["status"] == "Ready" and safe
+                if f["status"] == "Ready"
+                and safe
+                and rule == "duplicate"
+                and 1 < len(pg.title_declarations) < 10
+                and len(set(pg.title_declarations)) == 1
+                and pg.title_declarations[0].strip()
+                and not INJECTION.search(pg.title_declarations[0])
                 else UNKNOWN
                 if rule == "capture"
                 else REVIEW,
@@ -419,11 +496,7 @@ def evaluate(crawl, plan, history, proof=None, *, cached_reviews=None):
             add(u, "heading", ref, {"title": pg.page_title, "heading": hp[0]})
         if blocked:
             add(u, "indexability", ref, directives)
-        if (
-            len(canon) > 1
-            or canon & (errors.keys() | failed_pages.keys())
-            or pg.canonical_link_headers
-        ):
+        if canonical not in {"self", "cross-page"}:
             add(
                 u,
                 "canonical",
@@ -431,7 +504,19 @@ def evaluate(crawl, plan, history, proof=None, *, cached_reviews=None):
                 {
                     "html": pg.canonical_declarations,
                     "headers": pg.canonical_link_headers,
+                    "state": canonical,
+                    "support_refs": [
+                        ref + ".canonical_declarations",
+                        ref + ".canonical_link_headers",
+                    ],
                 },
+                UNKNOWN if canonical == "incomplete" else REVIEW,
+            )
+            actions[-1].update(
+                reason=f"Canonical evidence is {canonical}. Search engine selection is unknown.",
+                instructions="Verify complete HTML and HTTP declarations against the approved destination before any change.",
+                solution="No replacement proposed",
+                exception="A missing declaration may be intentional. An incomplete capture cannot establish absence.",
             )
         if len(pg.redirects) > 1:
             add(
@@ -489,13 +574,33 @@ def evaluate(crawl, plan, history, proof=None, *, cached_reviews=None):
                 link,
                 NONE if "policy" in profiles[u]["types"] else REVIEW,
             )
+        for m in groups[u]:
+            boundary = m["fit"].get("boundary")
+            if boundary:
+                add(
+                    u,
+                    "mismatch",
+                    m["id"],
+                    {
+                        "query": m["query"],
+                        "metrics": m["metrics"],
+                        "passages": m["evidence"],
+                        "reason": m["reason"],
+                    },
+                    REVIEW,
+                    boundary=boundary,
+                )
         for label, rule, category in [
             ("Intent mismatch", "mismatch", CONTENT),
             ("Missing content opportunity", "gap", CONTENT),
             ("Weak alignment", "language", REVIEW),
         ]:
             candidates = [
-                m for m in groups[u] if m["classification"] == label and m["metrics"]
+                m
+                for m in groups[u]
+                if m["classification"] == label
+                and m["metrics"]
+                and not m["fit"].get("boundary")
             ]
             if candidates:
                 m = max(candidates, key=lambda x: x["metrics"].get("impressions") or 0)
@@ -514,7 +619,8 @@ def evaluate(crawl, plan, history, proof=None, *, cached_reviews=None):
         trial = [
             m
             for m in groups[u]
-            if not m["unmatched"]
+            if not m["fit"].get("boundary")
+            and not m["unmatched"]
             and m["query_task"] == "transactional"
             and m["classification"] == "Partial alignment"
             and m["metrics"]
@@ -669,11 +775,21 @@ def render(review, prose):
             "measurement",
         ):
             rows.append(f"  - {k.title()} · {prose(str(a[k]))}")
+        if a.get("decision"):
+            decision = a["decision"]
+            rows.append(
+                f"  - Decision · {decision['kind']} · Confirmed defect {decision['confirmed']} · {prose(decision['no_intervention'])}"
+            )
     rows += ["", "### Query and landing-page evidence", ""]
     for m in review["alignment"]:
         rows.append(
             f"- {m['id']} · {prose(m['query'])} · {prose(str(m['observed_url']))} → {prose(str(m['url']))} · {m['query_task']} / {m['primary']} · **{m['classification']}** · {m['reason']}"
         )
+        if m.get("fit", {}).get("topical_relevance"):
+            fit = m["fit"]
+            rows.append(
+                f"  - Topic · {fit['topical_relevance']} · Entity · {fit['entity_relevance']} · Task · {fit['task_satisfaction']} · Completion unverified"
+            )
         if m.get("diagnostic"):
             rows.append(
                 f"  - Decision check · {m['diagnostic']['first_gate']} · {m['diagnostic']['next_check']}"

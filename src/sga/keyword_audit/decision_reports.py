@@ -36,7 +36,7 @@ def display_observation(item):
             " / ".join(map(str, x[1:])) + " (" + str(x[0]) + ")" for x in obs
         )
     if isinstance(obs, dict) and "query" in obs and "metrics" in obs:
-        sample = obs["metrics"]
+        sample = obs["metrics"] or {}
         cta = obs.get("cta")
         return (
             f"“{obs['query']}” · {sample.get('impressions')} impressions, {sample.get('clicks')} clicks"
@@ -73,6 +73,7 @@ def action_rows(items):
     rows = []
     for key, a in items:
         r = a["rationale"]
+        decision = a.get("decision", {})
         rows.extend(
             [
                 "",
@@ -93,6 +94,8 @@ def action_rows(items):
                     if a["solution"] != a["instructions"]
                     else ""
                 ),
+                f"- **Decision** · {safe(decision.get('kind', a['category']))} · Confirmed defect {safe(decision.get('confirmed', 'unverified'))} · Outcome unverified.",
+                f"- **Withhold changes** · {safe(decision.get('no_intervention', a['exception']))}",
                 f"- **Dependencies** · {safe(a['dependencies'])}.",
                 f"- **Possible benefit** · {a['benefit']}",
                 f"- **Verify** · {a['verification']} {a['measurement']}",
@@ -236,6 +239,11 @@ def export_bundle(folder, baseline, review, benchmark, protocol, source_hash):
                 f"- Topic evidence · {safe(', '.join(m.get('matched', [])) or 'none')} · Cross-script hints · {safe(m.get('transliteration_hints') or 'none')}",
             ]
         )
+        fit = m.get("fit", {})
+        if "topical_relevance" in fit:
+            keyword.append(
+                f"- Topic · {fit['topical_relevance']} · Entity · {fit['entity_relevance']} · Task · {fit['task_satisfaction']} · Observed capability · {fit['capability']} · Completion unverified"
+            )
         for b in m["evidence"][:1]:
             keyword.append(f"- {safe(b['ref'])} · {safe(b['excerpt'])}")
         keyword.append("")

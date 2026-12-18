@@ -1,0 +1,18 @@
+{
+  "version": "1.0",
+  "cases": {
+    "technical": "missing title",
+    "healthy": "title present",
+    "onpage": "missing description",
+    "intent": "ambiguous",
+    "mapping": "alignment",
+    "competitor": "qualification",
+    "serp": "ranked observation",
+    "links": "unverified",
+    "backlinks": "single",
+    "performance": "field",
+    "structured": "parse error",
+    "recommend": "review",
+    "report": "references"
+  }
+}

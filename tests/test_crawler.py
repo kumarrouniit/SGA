@@ -1044,3 +1044,202 @@ def test_indented_json_ld_preserves_raw_bytes_and_validates_provenance():
     data["markup"] = markup + " "
     with pytest.raises(ValidationError, match="source_ref"):
         StructuredMarkupEvidence.model_validate(data)
+
+
+@pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+def test_redirect_chain_checks_each_page_before_request(status):
+    requested = []
+
+    def handler(request):
+        requested.append(request.url.path)
+        if request.url.path == "/robots.txt":
+            return response(request, content=b"User-agent: *\nDisallow: /end?q=1$\n")
+        target = "/middle" if request.url.path == "/" else "/end?q=1#fragment"
+        return response(request, status_code=status, headers={"location": target})
+
+    crawler = WebsiteCrawler(
+        crawler_settings(), resolver=public_resolver, transport=mock_transport(handler)
+    )
+    result = asyncio.run(crawler.crawl(CrawlRequest(url=ROOT, max_pages=1)))
+    assert requested == ["/robots.txt", "/", "/middle"]
+    assert result.request_count == 3
+    assert not result.pages
+    assert [failure.code for failure in result.failures] == ["robots_disallowed"]
+
+
+@pytest.mark.parametrize("policy", ["allow", "deny", "timeout", "loop"])
+def test_redirect_uses_destination_host_policy(policy):
+    requested = []
+    destination = "https://www.guavatrees.com/landing"
+
+    def handler(request):
+        requested.append(str(request.url))
+        if str(request.url) == ROOT + "robots.txt":
+            return response(request, content=b"User-agent: *\nDisallow: /landing\n")
+        if request.url.path == "/":
+            return response(request, status_code=302, headers={"location": destination})
+        if request.url.path == "/robots.txt":
+            if policy == "timeout":
+                raise httpx.ReadTimeout("fixture", request=request)
+            if policy == "loop":
+                return response(
+                    request, status_code=301, headers={"location": "/robots.txt"}
+                )
+            rules = (
+                ROBOTS if policy == "allow" else b"User-agent: *\nDisallow: /landing\n"
+            )
+            return response(request, content=rules)
+        return response(request)
+
+    crawler = WebsiteCrawler(
+        crawler_settings(), resolver=public_resolver, transport=mock_transport(handler)
+    )
+    result = asyncio.run(crawler.crawl(CrawlRequest(url=ROOT, max_pages=1)))
+    attempts = 2 if policy == "timeout" else 1
+    expected = [ROOT + "robots.txt", ROOT] + [
+        "https://www.guavatrees.com/robots.txt"
+    ] * attempts
+    if policy == "allow":
+        assert requested == expected + [destination]
+        assert len(result.pages[0].redirects) == 1
+        assert len(result.robots_evidence) == 2
+    else:
+        assert requested == expected
+        assert not result.pages
+        code = "robots_disallowed" if policy == "deny" else "robots_unavailable"
+        assert [failure.code for failure in result.failures] == [code]
+
+
+@pytest.mark.parametrize("route", ["direct", "redirect", "child", "unavailable"])
+def test_sitemap_policy_failure_is_scoped_to_discovery(route):
+    requested = []
+    target = "https://www.guavatrees.com/private.xml"
+
+    def handler(request):
+        requested.append(str(request.url))
+        if str(request.url) == ROOT + "robots.txt":
+            source = target if route == "direct" else ROOT + "index.xml"
+            return response(request, content=ROBOTS + f"Sitemap: {source}\n".encode())
+        if request.url.path == "/robots.txt":
+            if route == "unavailable":
+                return response(request, status_code=503)
+            return response(request, content=b"User-agent: *\nDisallow: /private.xml\n")
+        if request.url.path == "/index.xml":
+            if route == "child":
+                xml = f"<sitemapindex><sitemap><loc>{target}</loc></sitemap></sitemapindex>"
+                return response(
+                    request, content=xml.encode(), content_type="application/xml"
+                )
+            return response(request, status_code=307, headers={"location": target})
+        return response(request)
+
+    crawler = WebsiteCrawler(
+        crawler_settings(), resolver=public_resolver, transport=mock_transport(handler)
+    )
+    result = asyncio.run(crawler.crawl(CrawlRequest(url=ROOT, max_pages=1)))
+    assert target not in requested
+    assert requested.count("https://www.guavatrees.com/robots.txt") == 1
+    assert len(result.pages) == 1
+    assert [failure.code for failure in result.failures] == ["sitemap_unavailable"]
+    reason = "503" if route == "unavailable" else "disallowed"
+    assert reason in result.failures[0].message
+
+
+def test_denied_sitemaps_do_not_exhaust_discovery_budget() -> None:
+    requested = []
+
+    def handler(request):
+        requested.append(request.url.path)
+        if request.url.path == "/robots.txt":
+            rules = "User-agent: *\nDisallow: /private\n"
+            rules += "".join(f"Sitemap: {ROOT}private{i}.xml\n" for i in range(5))
+            rules += f"Sitemap: {ROOT}public.xml\n"
+            return response(request, content=rules.encode())
+        if request.url.path == "/public.xml":
+            return response(
+                request, content=b"<urlset/>", content_type="application/xml"
+            )
+        return response(request)
+
+    crawler = WebsiteCrawler(
+        crawler_settings(), resolver=public_resolver, transport=mock_transport(handler)
+    )
+    result = asyncio.run(crawler.crawl(CrawlRequest(url=ROOT, max_pages=1)))
+    assert requested == ["/robots.txt", "/public.xml", "/"]
+    assert len(result.sitemap_documents) == 1
+    assert len(result.failures) == 5
+    assert all("disallowed" in failure.message for failure in result.failures)
+
+
+@pytest.mark.parametrize(
+    "route", ["direct", "relative", "intermediate", "normalized", "retry"]
+)
+def test_prohibited_navigation_never_reaches_transport(route, caplog):
+    paths = []
+
+    def handler(request):
+        path = request.url.path
+        paths.append(path)
+        if path == "/robots.txt":
+            return response(request, content=b"User-agent: *\nDisallow: /excluded\n")
+        if path == "/folder/start":
+            if route == "retry" and paths.count(path) == 1:
+                raise httpx.ReadTimeout("synthetic timeout", request=request)
+            location = (
+                ROOT + "folder/../excluded" if route == "normalized" else "../excluded"
+            )
+            return response(
+                request,
+                status_code=302,
+                headers={"location": location + "?marker=synthetic"},
+            )
+        if path == "/excluded" and route == "intermediate":
+            return response(request, status_code=302, headers={"location": "/allowed"})
+        return response(request)
+
+    crawler = WebsiteCrawler(
+        crawler_settings(), resolver=public_resolver, transport=mock_transport(handler)
+    )
+    seed = "excluded" if route == "direct" else "folder/start"
+    result = asyncio.run(crawler.crawl(CrawlRequest(url=ROOT + seed, max_pages=1)))
+    attempts = 0 if route == "direct" else 2 if route == "retry" else 1
+    assert paths == ["/robots.txt"] + ["/folder/start"] * attempts
+    assert not result.pages
+    assert [item.code for item in result.failures] == ["robots_disallowed"]
+    assert len(result.page_attempts) == attempts
+    assert "marker=synthetic" not in result.model_dump_json() + caplog.text
+
+
+@pytest.mark.parametrize("mode", ["allowed", "redirect_loop", "redirect_limit"])
+def test_relative_redirect_bounds_and_policy_cache(mode):
+    paths = []
+
+    def handler(request):
+        path = request.url.path
+        paths.append(path)
+        if path == "/robots.txt":
+            return response(request, status_code=302, headers={"location": "/rules"})
+        if path == "/rules":
+            return response(request, content=ROBOTS)
+        step = int(path.rsplit("/", 1)[1])
+        if mode == "allowed" and step == 5:
+            return response(request)
+        target = "0" if mode == "redirect_loop" and step else str(step + 1)
+        return response(request, status_code=302, headers={"location": target})
+
+    crawler = WebsiteCrawler(
+        crawler_settings(), resolver=public_resolver, transport=mock_transport(handler)
+    )
+    result = asyncio.run(
+        crawler.crawl(CrawlRequest(url=ROOT + "folder/0", max_pages=1))
+    )
+    count = 2 if mode == "redirect_loop" else 6
+    assert paths == ["/robots.txt", "/rules"] + [f"/folder/{i}" for i in range(count)]
+    assert len(result.robots_attempts) == 1
+    if mode == "allowed":
+        assert str(result.pages[0].final_url) == ROOT + "folder/5"
+        assert len(result.pages[0].redirects) == 5
+        assert not result.failures
+    else:
+        assert not result.pages
+        assert [item.code for item in result.failures] == [mode]

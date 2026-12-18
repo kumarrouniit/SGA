@@ -1,0 +1,8 @@
+[
+  ["allow",200,"/store/",["index"],"technically indexable","self"],
+  ["disallow",200,"/store/",[],"potentially restricted","self"],
+  ["allow",200,"/archive",["none"],"explicitly non-indexable","unobserved"],
+  ["allow",410,"/store/",[],"explicitly non-indexable","self"],
+  ["allow",503,"/store/",[],"insufficient","self"],
+  ["allow",200,"/other",["index","noindex"],"conflicting","unobserved"]
+]

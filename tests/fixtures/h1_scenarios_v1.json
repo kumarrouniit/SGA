@@ -1,0 +1,29 @@
+{
+  "version": "1.0",
+  "cases": {
+    "A": "initialized",
+    "B": "forbidden_scope",
+    "C": "preview",
+    "D": "replayed",
+    "E": "granted",
+    "F": "unauthorized",
+    "G": "retained",
+    "H": "invalid_evidence",
+    "I": "recovery_blocked",
+    "J": "incompatible",
+    "K": "reusable",
+    "L": "superseded",
+    "M": "technical",
+    "N": "alignment",
+    "O": "review",
+    "P": "report",
+    "Q": "revision3",
+    "R": "approval_invalid",
+    "S": "reconciliation_required",
+    "T": "rollback",
+    "U": "bounded",
+    "V": "partial",
+    "W": "unauthorized",
+    "X": "unsupported_objective"
+  }
+}

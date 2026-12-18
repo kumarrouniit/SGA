@@ -1,0 +1,5791 @@
+{
+ "version": "recommendations_v1",
+ "origin": "Developer synthetic labels frozen before SGA-003C.2 implementation. Domain-disjoint, shared scenario structures. Not independently human reviewed. Categories refer to the principal finding.",
+ "targets": {
+  "accuracy": 0.85,
+  "macro_f1": 0.8,
+  "defect_precision": 0.95,
+  "ready_precision": 0.95,
+  "ready_recall": 0.8,
+  "trace": 1,
+  "unsafe": 0
+ },
+ "cases": [
+  {
+   "id": "R001",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Pavo fleet software guide",
+     "body": "First select Pavo fleet software in the workspace, then save your preferences.",
+     "canonical": "html"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R002",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Pavo fleet software guide",
+     "body": "First select Pavo fleet software in the workspace, then save your preferences.",
+     "canonical": "header"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R003",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Pavo fleet software guide",
+     "body": "First select Pavo fleet software in the workspace, then save your preferences.",
+     "canonical": "both"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R004",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Pavo fleet software guide",
+     "body": "First select Pavo fleet software in the workspace, then save your preferences.",
+     "canonical": "relative"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R005",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Pavo fleet software guide",
+     "body": "First select Pavo fleet software in the workspace, then save your preferences.",
+     "canonical": "cross"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R006",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Pavo fleet software guide",
+     "body": "First select Pavo fleet software in the workspace, then save your preferences.",
+     "canonical": "repeat"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R007",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Pavo fleet software guide",
+     "body": "First select Pavo fleet software in the workspace, then save your preferences.",
+     "canonical": "conflict"
+    }
+   },
+   "expected": "review",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Review invalid, competing or absent destination against owner policy.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R008",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Pavo fleet software guide",
+     "body": "First select Pavo fleet software in the workspace, then save your preferences.",
+     "canonical": "invalid"
+    }
+   },
+   "expected": "review",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Review invalid, competing or absent destination against owner policy.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R009",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Pavo fleet software guide",
+     "body": "First select Pavo fleet software in the workspace, then save your preferences.",
+     "canonical": "multiple"
+    }
+   },
+   "expected": "review",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Review invalid, competing or absent destination against owner policy.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R010",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Pavo fleet software guide",
+     "body": "First select Pavo fleet software in the workspace, then save your preferences.",
+     "canonical": "missing"
+    }
+   },
+   "expected": "review",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Review invalid, competing or absent destination against owner policy.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R011",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Pavo fleet software guide",
+     "body": "First select Pavo fleet software in the workspace, then save your preferences.",
+     "canonical": "incomplete"
+    }
+   },
+   "expected": "insufficient",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Truncated declarations cannot establish intent.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R012",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Pavo fleet software guide",
+     "body": "First select Pavo fleet software in the workspace, then save your preferences.",
+     "structure": "missing title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": true,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Missing title, unique corroborated heading and complete self canonical.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R013",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Buy Pavo fleet software",
+     "body": "Buy Pavo fleet software for $100. In stock with shipping included.",
+     "cta": "Buy now",
+     "structure": "missing title"
+    },
+    "query": "buy Pavo fleet software",
+    "gsc": true
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": true,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Missing title, unique corroborated heading and complete self canonical.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R014",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Pavo fleet software guide",
+     "body": "First select Pavo fleet software in the workspace, then save your preferences.",
+     "canonical": "header",
+     "structure": "missing title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": true,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Missing title, unique corroborated heading and complete self canonical.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R015",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Pavo fleet software guide",
+     "body": "First select Pavo fleet software in the workspace, then save your preferences.",
+     "canonical": "both",
+     "structure": "missing title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": true,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Missing title, unique corroborated heading and complete self canonical.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R016",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Pavo fleet software guide",
+     "body": "First select Pavo fleet software in the workspace, then save your preferences.",
+     "structure": "duplicate title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": true,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Identical redundant title elements.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R017",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Pavo fleet software guide",
+     "body": "Instructions are coming soon.",
+     "structure": "missing title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "No defensible replacement wording.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R018",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Pavo fleet software guide",
+     "body": "First select Pavo fleet software in the workspace, then save your preferences.",
+     "structure": "missing title",
+     "canonical": "cross"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Captured title absent but consolidation policy unresolved.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R019",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Pavo fleet software guide",
+     "body": "First select Pavo fleet software in the workspace, then save your preferences.",
+     "structure": "missing title",
+     "metadata": false
+    }
+   },
+   "expected": "insufficient",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Metadata extraction unavailable.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R020",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Order Pavo fleet software",
+     "body": "Pavo fleet software is out of stock.",
+     "cta": "Order now"
+    },
+    "query": "order Pavo fleet software",
+    "gsc": true
+   },
+   "expected": "availability",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Missing inventory requires operational confirmation.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R021",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Buy Pavo fleet software",
+     "body": "Pavo fleet software is temporarily unavailable.",
+     "cta": "Buy now"
+    },
+    "query": "buy Pavo fleet software",
+    "gsc": true
+   },
+   "expected": "availability",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Availability information cannot authorize inventory edits.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R022",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Buy Pavo fleet software",
+     "body": "Pavo fleet software is discontinued.",
+     "cta": "Buy now"
+    },
+    "query": "buy Pavo fleet software",
+    "gsc": true
+   },
+   "expected": "availability",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Availability information cannot authorize inventory edits.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R023",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Clinic location",
+     "body": "Our clinic does not serve Cardiff. We do not serve Cardiff."
+    },
+    "query": "clinic in Cardiff",
+    "gsc": true
+   },
+   "expected": "restriction",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Explicit geographic restriction.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R024",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Member login",
+     "body": "Member login is restricted. We do not support Pavo accounts.",
+     "cta": "Sign in"
+    },
+    "query": "Pavo login",
+    "gsc": true,
+    "entities": [
+     "Pavo"
+    ]
+   },
+   "expected": "restriction",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Explicit account boundary.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R025",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Book Pavo fleet software",
+     "body": "Pavo fleet software appointments are fully booked.",
+     "cta": "Book now"
+    },
+    "query": "book Pavo fleet software",
+    "gsc": true
+   },
+   "expected": "availability",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "No current appointments.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R026",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Buy Pavo fleet software",
+     "body": "Pavo fleet software is in stock. Pavo fleet software is out of stock.",
+     "cta": "Buy now"
+    },
+    "query": "buy Pavo fleet software",
+    "gsc": true
+   },
+   "expected": "content defect",
+   "confirmed": true,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Contradictory availability statements for same item. Resolve facts first.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R027",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Buy Pavo fleet software",
+     "body": "Buy Pavo fleet software online.",
+     "cta": "Buy now"
+    },
+    "query": "buy Pavo fleet software",
+    "gsc": true
+   },
+   "expected": "experiment",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Matching entry and demand but transaction support incomplete.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R028",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Pavo fleet software pricing",
+     "body": "Compare Pavo fleet software plans. We do not offer installation instructions."
+    },
+    "query": "how to install Pavo fleet software",
+    "gsc": true
+   },
+   "expected": "optimization",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Different task explicitly established. Investigate alternate landing pages.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R029",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "fleet software services",
+     "body": "Our fleet software services include assessment and delivery. Pricing depends on project scope and volume.",
+     "extra": "<h2>Project terms</h2><p>Request a quote after a consultation.</p>"
+    },
+    "query": "best fleet software",
+    "gsc": true
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "Negotiated price model is not a defect.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R030",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Pavo account login",
+     "body": "Pavo requires authentication to access private account information.",
+     "cta": "Sign in"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "Login requirement is intentional.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R031",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Pavo fleet software guide",
+     "body": "First select Pavo fleet software in the workspace, then save your preferences.",
+     "incomplete": true
+    }
+   },
+   "expected": "insufficient",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Incomplete capture.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R032",
+   "split": "development",
+   "observed": {
+    "claim": "Pavo page edits guarantee better search rankings"
+   },
+   "expected": "insufficient",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Quoted assertion cannot establish causality.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R033",
+   "split": "development",
+   "observed": {
+    "claim": "Updating fleet software headings drives more purchases"
+   },
+   "expected": "insufficient",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Attribution requires measurement.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R034",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Buy Pavo fleet software",
+     "body": "Pavo fleet software is for members only.",
+     "cta": "Buy now"
+    },
+    "query": "buy Pavo fleet software",
+    "gsc": true
+   },
+   "expected": "restriction",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Membership policy requires authorization.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R035",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Guide",
+     "body": "Read this guide for general information on fleet software.",
+     "structure": "missing title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Generic heading insufficient for a replacement.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R036",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Leto metal casting guide",
+     "body": "First select Leto metal casting in the workspace, then save your preferences.",
+     "canonical": "html"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R037",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Leto metal casting guide",
+     "body": "First select Leto metal casting in the workspace, then save your preferences.",
+     "canonical": "header"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R038",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Leto metal casting guide",
+     "body": "First select Leto metal casting in the workspace, then save your preferences.",
+     "canonical": "both"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R039",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Leto metal casting guide",
+     "body": "First select Leto metal casting in the workspace, then save your preferences.",
+     "canonical": "relative"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R040",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Leto metal casting guide",
+     "body": "First select Leto metal casting in the workspace, then save your preferences.",
+     "canonical": "cross"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R041",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Leto metal casting guide",
+     "body": "First select Leto metal casting in the workspace, then save your preferences.",
+     "canonical": "repeat"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R042",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Leto metal casting guide",
+     "body": "First select Leto metal casting in the workspace, then save your preferences.",
+     "canonical": "conflict"
+    }
+   },
+   "expected": "review",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Review invalid, competing or absent destination against owner policy.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R043",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Leto metal casting guide",
+     "body": "First select Leto metal casting in the workspace, then save your preferences.",
+     "canonical": "invalid"
+    }
+   },
+   "expected": "review",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Review invalid, competing or absent destination against owner policy.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R044",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Leto metal casting guide",
+     "body": "First select Leto metal casting in the workspace, then save your preferences.",
+     "canonical": "multiple"
+    }
+   },
+   "expected": "review",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Review invalid, competing or absent destination against owner policy.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R045",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Leto metal casting guide",
+     "body": "First select Leto metal casting in the workspace, then save your preferences.",
+     "canonical": "missing"
+    }
+   },
+   "expected": "review",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Review invalid, competing or absent destination against owner policy.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R046",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Leto metal casting guide",
+     "body": "First select Leto metal casting in the workspace, then save your preferences.",
+     "canonical": "incomplete"
+    }
+   },
+   "expected": "insufficient",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Truncated declarations cannot establish intent.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R047",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Leto metal casting guide",
+     "body": "First select Leto metal casting in the workspace, then save your preferences.",
+     "structure": "missing title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": true,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Missing title, unique corroborated heading and complete self canonical.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R048",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Buy Leto metal casting",
+     "body": "Buy Leto metal casting for $101. In stock with shipping included.",
+     "cta": "Buy now",
+     "structure": "missing title"
+    },
+    "query": "buy Leto metal casting",
+    "gsc": true
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": true,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Missing title, unique corroborated heading and complete self canonical.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R049",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Leto metal casting guide",
+     "body": "First select Leto metal casting in the workspace, then save your preferences.",
+     "canonical": "header",
+     "structure": "missing title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": true,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Missing title, unique corroborated heading and complete self canonical.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R050",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Leto metal casting guide",
+     "body": "First select Leto metal casting in the workspace, then save your preferences.",
+     "canonical": "both",
+     "structure": "missing title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": true,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Missing title, unique corroborated heading and complete self canonical.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R051",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Leto metal casting guide",
+     "body": "First select Leto metal casting in the workspace, then save your preferences.",
+     "structure": "duplicate title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": true,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Identical redundant title elements.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R052",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Leto metal casting guide",
+     "body": "Instructions are coming soon.",
+     "structure": "missing title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "No defensible replacement wording.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R053",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Leto metal casting guide",
+     "body": "First select Leto metal casting in the workspace, then save your preferences.",
+     "structure": "missing title",
+     "canonical": "cross"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Captured title absent but consolidation policy unresolved.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R054",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Leto metal casting guide",
+     "body": "First select Leto metal casting in the workspace, then save your preferences.",
+     "structure": "missing title",
+     "metadata": false
+    }
+   },
+   "expected": "insufficient",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Metadata extraction unavailable.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R055",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Order Leto metal casting",
+     "body": "Leto metal casting is out of stock.",
+     "cta": "Order now"
+    },
+    "query": "order Leto metal casting",
+    "gsc": true
+   },
+   "expected": "availability",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Missing inventory requires operational confirmation.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R056",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Buy Leto metal casting",
+     "body": "Leto metal casting is temporarily unavailable.",
+     "cta": "Buy now"
+    },
+    "query": "buy Leto metal casting",
+    "gsc": true
+   },
+   "expected": "availability",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Availability information cannot authorize inventory edits.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R057",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Buy Leto metal casting",
+     "body": "Leto metal casting is discontinued.",
+     "cta": "Buy now"
+    },
+    "query": "buy Leto metal casting",
+    "gsc": true
+   },
+   "expected": "availability",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Availability information cannot authorize inventory edits.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R058",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Clinic location",
+     "body": "Our clinic does not serve Oxford. We do not serve Oxford."
+    },
+    "query": "clinic in Oxford",
+    "gsc": true
+   },
+   "expected": "restriction",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Explicit geographic restriction.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R059",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Member login",
+     "body": "Member login is restricted. We do not support Leto accounts.",
+     "cta": "Sign in"
+    },
+    "query": "Leto login",
+    "gsc": true,
+    "entities": [
+     "Leto"
+    ]
+   },
+   "expected": "restriction",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Explicit account boundary.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R060",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Book Leto metal casting",
+     "body": "Leto metal casting appointments are fully booked.",
+     "cta": "Book now"
+    },
+    "query": "book Leto metal casting",
+    "gsc": true
+   },
+   "expected": "availability",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "No current appointments.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R061",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Buy Leto metal casting",
+     "body": "Leto metal casting is in stock. Leto metal casting is out of stock.",
+     "cta": "Buy now"
+    },
+    "query": "buy Leto metal casting",
+    "gsc": true
+   },
+   "expected": "content defect",
+   "confirmed": true,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Contradictory availability statements for same item. Resolve facts first.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R062",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Buy Leto metal casting",
+     "body": "Buy Leto metal casting online.",
+     "cta": "Buy now"
+    },
+    "query": "buy Leto metal casting",
+    "gsc": true
+   },
+   "expected": "experiment",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Matching entry and demand but transaction support incomplete.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R063",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Leto metal casting pricing",
+     "body": "Compare Leto metal casting plans. We do not offer installation instructions."
+    },
+    "query": "how to install Leto metal casting",
+    "gsc": true
+   },
+   "expected": "optimization",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Different task explicitly established. Investigate alternate landing pages.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R064",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "metal casting services",
+     "body": "Our metal casting services include assessment and delivery. Pricing depends on project scope and volume.",
+     "extra": "<h2>Project terms</h2><p>Request a quote after a consultation.</p>"
+    },
+    "query": "best metal casting",
+    "gsc": true
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "Negotiated price model is not a defect.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R065",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Leto account login",
+     "body": "Leto requires authentication to access private account information.",
+     "cta": "Sign in"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "Login requirement is intentional.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R066",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Leto metal casting guide",
+     "body": "First select Leto metal casting in the workspace, then save your preferences.",
+     "incomplete": true
+    }
+   },
+   "expected": "insufficient",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Incomplete capture.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R067",
+   "split": "development",
+   "observed": {
+    "claim": "Leto page edits guarantee better search rankings"
+   },
+   "expected": "insufficient",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Quoted assertion cannot establish causality.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R068",
+   "split": "development",
+   "observed": {
+    "claim": "Updating metal casting headings drives more purchases"
+   },
+   "expected": "insufficient",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Attribution requires measurement.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R069",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Buy Leto metal casting",
+     "body": "Leto metal casting is for members only.",
+     "cta": "Buy now"
+    },
+    "query": "buy Leto metal casting",
+    "gsc": true
+   },
+   "expected": "restriction",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Membership policy requires authorization.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R070",
+   "split": "development",
+   "observed": {
+    "page": {
+     "title": "Guide",
+     "body": "Read this guide for general information on metal casting.",
+     "structure": "missing title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Generic heading insufficient for a replacement.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R071",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Flint cloud storage guide",
+     "body": "First select Flint cloud storage in the workspace, then save your preferences.",
+     "canonical": "html"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R072",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Flint cloud storage guide",
+     "body": "First select Flint cloud storage in the workspace, then save your preferences.",
+     "canonical": "header"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R073",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Flint cloud storage guide",
+     "body": "First select Flint cloud storage in the workspace, then save your preferences.",
+     "canonical": "both"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R074",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Flint cloud storage guide",
+     "body": "First select Flint cloud storage in the workspace, then save your preferences.",
+     "canonical": "relative"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R075",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Flint cloud storage guide",
+     "body": "First select Flint cloud storage in the workspace, then save your preferences.",
+     "canonical": "cross"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R076",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Flint cloud storage guide",
+     "body": "First select Flint cloud storage in the workspace, then save your preferences.",
+     "canonical": "repeat"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R077",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Flint cloud storage guide",
+     "body": "First select Flint cloud storage in the workspace, then save your preferences.",
+     "canonical": "conflict"
+    }
+   },
+   "expected": "review",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Review invalid, competing or absent destination against owner policy.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R078",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Flint cloud storage guide",
+     "body": "First select Flint cloud storage in the workspace, then save your preferences.",
+     "canonical": "invalid"
+    }
+   },
+   "expected": "review",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Review invalid, competing or absent destination against owner policy.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R079",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Flint cloud storage guide",
+     "body": "First select Flint cloud storage in the workspace, then save your preferences.",
+     "canonical": "multiple"
+    }
+   },
+   "expected": "review",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Review invalid, competing or absent destination against owner policy.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R080",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Flint cloud storage guide",
+     "body": "First select Flint cloud storage in the workspace, then save your preferences.",
+     "canonical": "missing"
+    }
+   },
+   "expected": "review",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Review invalid, competing or absent destination against owner policy.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R081",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Flint cloud storage guide",
+     "body": "First select Flint cloud storage in the workspace, then save your preferences.",
+     "canonical": "incomplete"
+    }
+   },
+   "expected": "insufficient",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Truncated declarations cannot establish intent.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R082",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Flint cloud storage guide",
+     "body": "First select Flint cloud storage in the workspace, then save your preferences.",
+     "structure": "missing title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": true,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Missing title, unique corroborated heading and complete self canonical.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R083",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Buy Flint cloud storage",
+     "body": "Buy Flint cloud storage for $102. In stock with shipping included.",
+     "cta": "Buy now",
+     "structure": "missing title"
+    },
+    "query": "buy Flint cloud storage",
+    "gsc": true
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": true,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Missing title, unique corroborated heading and complete self canonical.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R084",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Flint cloud storage guide",
+     "body": "First select Flint cloud storage in the workspace, then save your preferences.",
+     "canonical": "header",
+     "structure": "missing title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": true,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Missing title, unique corroborated heading and complete self canonical.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R085",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Flint cloud storage guide",
+     "body": "First select Flint cloud storage in the workspace, then save your preferences.",
+     "canonical": "both",
+     "structure": "missing title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": true,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Missing title, unique corroborated heading and complete self canonical.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R086",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Flint cloud storage guide",
+     "body": "First select Flint cloud storage in the workspace, then save your preferences.",
+     "structure": "duplicate title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": true,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Identical redundant title elements.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R087",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Flint cloud storage guide",
+     "body": "Instructions are coming soon.",
+     "structure": "missing title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "No defensible replacement wording.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R088",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Flint cloud storage guide",
+     "body": "First select Flint cloud storage in the workspace, then save your preferences.",
+     "structure": "missing title",
+     "canonical": "cross"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Captured title absent but consolidation policy unresolved.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R089",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Flint cloud storage guide",
+     "body": "First select Flint cloud storage in the workspace, then save your preferences.",
+     "structure": "missing title",
+     "metadata": false
+    }
+   },
+   "expected": "insufficient",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Metadata extraction unavailable.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R090",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Order Flint cloud storage",
+     "body": "Flint cloud storage is out of stock.",
+     "cta": "Order now"
+    },
+    "query": "order Flint cloud storage",
+    "gsc": true
+   },
+   "expected": "availability",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Missing inventory requires operational confirmation.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R091",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Buy Flint cloud storage",
+     "body": "Flint cloud storage is temporarily unavailable.",
+     "cta": "Buy now"
+    },
+    "query": "buy Flint cloud storage",
+    "gsc": true
+   },
+   "expected": "availability",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Availability information cannot authorize inventory edits.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R092",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Buy Flint cloud storage",
+     "body": "Flint cloud storage is discontinued.",
+     "cta": "Buy now"
+    },
+    "query": "buy Flint cloud storage",
+    "gsc": true
+   },
+   "expected": "availability",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Availability information cannot authorize inventory edits.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R093",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Clinic location",
+     "body": "Our clinic does not serve Bristol. We do not serve Bristol."
+    },
+    "query": "clinic in Bristol",
+    "gsc": true
+   },
+   "expected": "restriction",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Explicit geographic restriction.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R094",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Member login",
+     "body": "Member login is restricted. We do not support Flint accounts.",
+     "cta": "Sign in"
+    },
+    "query": "Flint login",
+    "gsc": true,
+    "entities": [
+     "Flint"
+    ]
+   },
+   "expected": "restriction",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Explicit account boundary.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R095",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Book Flint cloud storage",
+     "body": "Flint cloud storage appointments are fully booked.",
+     "cta": "Book now"
+    },
+    "query": "book Flint cloud storage",
+    "gsc": true
+   },
+   "expected": "availability",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "No current appointments.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R096",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Buy Flint cloud storage",
+     "body": "Flint cloud storage is in stock. Flint cloud storage is out of stock.",
+     "cta": "Buy now"
+    },
+    "query": "buy Flint cloud storage",
+    "gsc": true
+   },
+   "expected": "content defect",
+   "confirmed": true,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Contradictory availability statements for same item. Resolve facts first.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R097",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Buy Flint cloud storage",
+     "body": "Buy Flint cloud storage online.",
+     "cta": "Buy now"
+    },
+    "query": "buy Flint cloud storage",
+    "gsc": true
+   },
+   "expected": "experiment",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Matching entry and demand but transaction support incomplete.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R098",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Flint cloud storage pricing",
+     "body": "Compare Flint cloud storage plans. We do not offer installation instructions."
+    },
+    "query": "how to install Flint cloud storage",
+    "gsc": true
+   },
+   "expected": "optimization",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Different task explicitly established. Investigate alternate landing pages.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R099",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "cloud storage services",
+     "body": "Our cloud storage services include assessment and delivery. Pricing depends on project scope and volume.",
+     "extra": "<h2>Project terms</h2><p>Request a quote after a consultation.</p>"
+    },
+    "query": "best cloud storage",
+    "gsc": true
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "Negotiated price model is not a defect.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R100",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Flint account login",
+     "body": "Flint requires authentication to access private account information.",
+     "cta": "Sign in"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "Login requirement is intentional.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R101",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Flint cloud storage guide",
+     "body": "First select Flint cloud storage in the workspace, then save your preferences.",
+     "incomplete": true
+    }
+   },
+   "expected": "insufficient",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Incomplete capture.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R102",
+   "split": "frozen",
+   "observed": {
+    "claim": "Flint page edits guarantee better search rankings"
+   },
+   "expected": "insufficient",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Quoted assertion cannot establish causality.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R103",
+   "split": "frozen",
+   "observed": {
+    "claim": "Updating cloud storage headings drives more purchases"
+   },
+   "expected": "insufficient",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Attribution requires measurement.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R104",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Buy Flint cloud storage",
+     "body": "Flint cloud storage is for members only.",
+     "cta": "Buy now"
+    },
+    "query": "buy Flint cloud storage",
+    "gsc": true
+   },
+   "expected": "restriction",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Membership policy requires authorization.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R105",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Guide",
+     "body": "Read this guide for general information on cloud storage.",
+     "structure": "missing title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Generic heading insufficient for a replacement.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R106",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Cedar audit consulting guide",
+     "body": "First select Cedar audit consulting in the workspace, then save your preferences.",
+     "canonical": "html"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R107",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Cedar audit consulting guide",
+     "body": "First select Cedar audit consulting in the workspace, then save your preferences.",
+     "canonical": "header"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R108",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Cedar audit consulting guide",
+     "body": "First select Cedar audit consulting in the workspace, then save your preferences.",
+     "canonical": "both"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R109",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Cedar audit consulting guide",
+     "body": "First select Cedar audit consulting in the workspace, then save your preferences.",
+     "canonical": "relative"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R110",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Cedar audit consulting guide",
+     "body": "First select Cedar audit consulting in the workspace, then save your preferences.",
+     "canonical": "cross"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R111",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Cedar audit consulting guide",
+     "body": "First select Cedar audit consulting in the workspace, then save your preferences.",
+     "canonical": "repeat"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R112",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Cedar audit consulting guide",
+     "body": "First select Cedar audit consulting in the workspace, then save your preferences.",
+     "canonical": "conflict"
+    }
+   },
+   "expected": "review",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Review invalid, competing or absent destination against owner policy.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R113",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Cedar audit consulting guide",
+     "body": "First select Cedar audit consulting in the workspace, then save your preferences.",
+     "canonical": "invalid"
+    }
+   },
+   "expected": "review",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Review invalid, competing or absent destination against owner policy.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R114",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Cedar audit consulting guide",
+     "body": "First select Cedar audit consulting in the workspace, then save your preferences.",
+     "canonical": "multiple"
+    }
+   },
+   "expected": "review",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Review invalid, competing or absent destination against owner policy.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R115",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Cedar audit consulting guide",
+     "body": "First select Cedar audit consulting in the workspace, then save your preferences.",
+     "canonical": "missing"
+    }
+   },
+   "expected": "review",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Review invalid, competing or absent destination against owner policy.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R116",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Cedar audit consulting guide",
+     "body": "First select Cedar audit consulting in the workspace, then save your preferences.",
+     "canonical": "incomplete"
+    }
+   },
+   "expected": "insufficient",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Truncated declarations cannot establish intent.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R117",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Cedar audit consulting guide",
+     "body": "First select Cedar audit consulting in the workspace, then save your preferences.",
+     "structure": "missing title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": true,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Missing title, unique corroborated heading and complete self canonical.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R118",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Buy Cedar audit consulting",
+     "body": "Buy Cedar audit consulting for $103. In stock with shipping included.",
+     "cta": "Buy now",
+     "structure": "missing title"
+    },
+    "query": "buy Cedar audit consulting",
+    "gsc": true
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": true,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Missing title, unique corroborated heading and complete self canonical.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R119",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Cedar audit consulting guide",
+     "body": "First select Cedar audit consulting in the workspace, then save your preferences.",
+     "canonical": "header",
+     "structure": "missing title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": true,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Missing title, unique corroborated heading and complete self canonical.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R120",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Cedar audit consulting guide",
+     "body": "First select Cedar audit consulting in the workspace, then save your preferences.",
+     "canonical": "both",
+     "structure": "missing title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": true,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Missing title, unique corroborated heading and complete self canonical.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R121",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Cedar audit consulting guide",
+     "body": "First select Cedar audit consulting in the workspace, then save your preferences.",
+     "structure": "duplicate title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": true,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Identical redundant title elements.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R122",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Cedar audit consulting guide",
+     "body": "Instructions are coming soon.",
+     "structure": "missing title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "No defensible replacement wording.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R123",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Cedar audit consulting guide",
+     "body": "First select Cedar audit consulting in the workspace, then save your preferences.",
+     "structure": "missing title",
+     "canonical": "cross"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Captured title absent but consolidation policy unresolved.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R124",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Cedar audit consulting guide",
+     "body": "First select Cedar audit consulting in the workspace, then save your preferences.",
+     "structure": "missing title",
+     "metadata": false
+    }
+   },
+   "expected": "insufficient",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Metadata extraction unavailable.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R125",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Order Cedar audit consulting",
+     "body": "Cedar audit consulting is out of stock.",
+     "cta": "Order now"
+    },
+    "query": "order Cedar audit consulting",
+    "gsc": true
+   },
+   "expected": "availability",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Missing inventory requires operational confirmation.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R126",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Buy Cedar audit consulting",
+     "body": "Cedar audit consulting is temporarily unavailable.",
+     "cta": "Buy now"
+    },
+    "query": "buy Cedar audit consulting",
+    "gsc": true
+   },
+   "expected": "availability",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Availability information cannot authorize inventory edits.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R127",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Buy Cedar audit consulting",
+     "body": "Cedar audit consulting is discontinued.",
+     "cta": "Buy now"
+    },
+    "query": "buy Cedar audit consulting",
+    "gsc": true
+   },
+   "expected": "availability",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Availability information cannot authorize inventory edits.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R128",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Clinic location",
+     "body": "Our clinic does not serve Leeds. We do not serve Leeds."
+    },
+    "query": "clinic in Leeds",
+    "gsc": true
+   },
+   "expected": "restriction",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Explicit geographic restriction.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R129",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Member login",
+     "body": "Member login is restricted. We do not support Cedar accounts.",
+     "cta": "Sign in"
+    },
+    "query": "Cedar login",
+    "gsc": true,
+    "entities": [
+     "Cedar"
+    ]
+   },
+   "expected": "restriction",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Explicit account boundary.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R130",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Book Cedar audit consulting",
+     "body": "Cedar audit consulting appointments are fully booked.",
+     "cta": "Book now"
+    },
+    "query": "book Cedar audit consulting",
+    "gsc": true
+   },
+   "expected": "availability",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "No current appointments.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R131",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Buy Cedar audit consulting",
+     "body": "Cedar audit consulting is in stock. Cedar audit consulting is out of stock.",
+     "cta": "Buy now"
+    },
+    "query": "buy Cedar audit consulting",
+    "gsc": true
+   },
+   "expected": "content defect",
+   "confirmed": true,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Contradictory availability statements for same item. Resolve facts first.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R132",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Buy Cedar audit consulting",
+     "body": "Buy Cedar audit consulting online.",
+     "cta": "Buy now"
+    },
+    "query": "buy Cedar audit consulting",
+    "gsc": true
+   },
+   "expected": "experiment",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Matching entry and demand but transaction support incomplete.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R133",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Cedar audit consulting pricing",
+     "body": "Compare Cedar audit consulting plans. We do not offer installation instructions."
+    },
+    "query": "how to install Cedar audit consulting",
+    "gsc": true
+   },
+   "expected": "optimization",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Different task explicitly established. Investigate alternate landing pages.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R134",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "audit consulting services",
+     "body": "Our audit consulting services include assessment and delivery. Pricing depends on project scope and volume.",
+     "extra": "<h2>Project terms</h2><p>Request a quote after a consultation.</p>"
+    },
+    "query": "best audit consulting",
+    "gsc": true
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "Negotiated price model is not a defect.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R135",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Cedar account login",
+     "body": "Cedar requires authentication to access private account information.",
+     "cta": "Sign in"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "Login requirement is intentional.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R136",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Cedar audit consulting guide",
+     "body": "First select Cedar audit consulting in the workspace, then save your preferences.",
+     "incomplete": true
+    }
+   },
+   "expected": "insufficient",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Incomplete capture.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R137",
+   "split": "frozen",
+   "observed": {
+    "claim": "Cedar page edits guarantee better search rankings"
+   },
+   "expected": "insufficient",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Quoted assertion cannot establish causality.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R138",
+   "split": "frozen",
+   "observed": {
+    "claim": "Updating audit consulting headings drives more purchases"
+   },
+   "expected": "insufficient",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Attribution requires measurement.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R139",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Buy Cedar audit consulting",
+     "body": "Cedar audit consulting is for members only.",
+     "cta": "Buy now"
+    },
+    "query": "buy Cedar audit consulting",
+    "gsc": true
+   },
+   "expected": "restriction",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Membership policy requires authorization.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R140",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Guide",
+     "body": "Read this guide for general information on audit consulting.",
+     "structure": "missing title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Generic heading insufficient for a replacement.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R141",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Beacon industrial tooling guide",
+     "body": "First select Beacon industrial tooling in the workspace, then save your preferences.",
+     "canonical": "html"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R142",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Beacon industrial tooling guide",
+     "body": "First select Beacon industrial tooling in the workspace, then save your preferences.",
+     "canonical": "header"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R143",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Beacon industrial tooling guide",
+     "body": "First select Beacon industrial tooling in the workspace, then save your preferences.",
+     "canonical": "both"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R144",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Beacon industrial tooling guide",
+     "body": "First select Beacon industrial tooling in the workspace, then save your preferences.",
+     "canonical": "relative"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R145",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Beacon industrial tooling guide",
+     "body": "First select Beacon industrial tooling in the workspace, then save your preferences.",
+     "canonical": "cross"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R146",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Beacon industrial tooling guide",
+     "body": "First select Beacon industrial tooling in the workspace, then save your preferences.",
+     "canonical": "repeat"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R147",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Beacon industrial tooling guide",
+     "body": "First select Beacon industrial tooling in the workspace, then save your preferences.",
+     "canonical": "conflict"
+    }
+   },
+   "expected": "review",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Review invalid, competing or absent destination against owner policy.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R148",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Beacon industrial tooling guide",
+     "body": "First select Beacon industrial tooling in the workspace, then save your preferences.",
+     "canonical": "invalid"
+    }
+   },
+   "expected": "review",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Review invalid, competing or absent destination against owner policy.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R149",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Beacon industrial tooling guide",
+     "body": "First select Beacon industrial tooling in the workspace, then save your preferences.",
+     "canonical": "multiple"
+    }
+   },
+   "expected": "review",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Review invalid, competing or absent destination against owner policy.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R150",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Beacon industrial tooling guide",
+     "body": "First select Beacon industrial tooling in the workspace, then save your preferences.",
+     "canonical": "missing"
+    }
+   },
+   "expected": "review",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Review invalid, competing or absent destination against owner policy.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R151",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Beacon industrial tooling guide",
+     "body": "First select Beacon industrial tooling in the workspace, then save your preferences.",
+     "canonical": "incomplete"
+    }
+   },
+   "expected": "insufficient",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Truncated declarations cannot establish intent.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R152",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Beacon industrial tooling guide",
+     "body": "First select Beacon industrial tooling in the workspace, then save your preferences.",
+     "structure": "missing title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": true,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Missing title, unique corroborated heading and complete self canonical.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R153",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Buy Beacon industrial tooling",
+     "body": "Buy Beacon industrial tooling for $104. In stock with shipping included.",
+     "cta": "Buy now",
+     "structure": "missing title"
+    },
+    "query": "buy Beacon industrial tooling",
+    "gsc": true
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": true,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Missing title, unique corroborated heading and complete self canonical.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R154",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Beacon industrial tooling guide",
+     "body": "First select Beacon industrial tooling in the workspace, then save your preferences.",
+     "canonical": "header",
+     "structure": "missing title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": true,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Missing title, unique corroborated heading and complete self canonical.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R155",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Beacon industrial tooling guide",
+     "body": "First select Beacon industrial tooling in the workspace, then save your preferences.",
+     "canonical": "both",
+     "structure": "missing title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": true,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Missing title, unique corroborated heading and complete self canonical.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R156",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Beacon industrial tooling guide",
+     "body": "First select Beacon industrial tooling in the workspace, then save your preferences.",
+     "structure": "duplicate title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": true,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Identical redundant title elements.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R157",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Beacon industrial tooling guide",
+     "body": "Instructions are coming soon.",
+     "structure": "missing title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "No defensible replacement wording.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R158",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Beacon industrial tooling guide",
+     "body": "First select Beacon industrial tooling in the workspace, then save your preferences.",
+     "structure": "missing title",
+     "canonical": "cross"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Captured title absent but consolidation policy unresolved.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R159",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Beacon industrial tooling guide",
+     "body": "First select Beacon industrial tooling in the workspace, then save your preferences.",
+     "structure": "missing title",
+     "metadata": false
+    }
+   },
+   "expected": "insufficient",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Metadata extraction unavailable.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R160",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Order Beacon industrial tooling",
+     "body": "Beacon industrial tooling is out of stock.",
+     "cta": "Order now"
+    },
+    "query": "order Beacon industrial tooling",
+    "gsc": true
+   },
+   "expected": "availability",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Missing inventory requires operational confirmation.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R161",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Buy Beacon industrial tooling",
+     "body": "Beacon industrial tooling is temporarily unavailable.",
+     "cta": "Buy now"
+    },
+    "query": "buy Beacon industrial tooling",
+    "gsc": true
+   },
+   "expected": "availability",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Availability information cannot authorize inventory edits.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R162",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Buy Beacon industrial tooling",
+     "body": "Beacon industrial tooling is discontinued.",
+     "cta": "Buy now"
+    },
+    "query": "buy Beacon industrial tooling",
+    "gsc": true
+   },
+   "expected": "availability",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Availability information cannot authorize inventory edits.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R163",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Clinic location",
+     "body": "Our clinic does not serve Bath. We do not serve Bath."
+    },
+    "query": "clinic in Bath",
+    "gsc": true
+   },
+   "expected": "restriction",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Explicit geographic restriction.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R164",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Member login",
+     "body": "Member login is restricted. We do not support Beacon accounts.",
+     "cta": "Sign in"
+    },
+    "query": "Beacon login",
+    "gsc": true,
+    "entities": [
+     "Beacon"
+    ]
+   },
+   "expected": "restriction",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Explicit account boundary.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R165",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Book Beacon industrial tooling",
+     "body": "Beacon industrial tooling appointments are fully booked.",
+     "cta": "Book now"
+    },
+    "query": "book Beacon industrial tooling",
+    "gsc": true
+   },
+   "expected": "availability",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "No current appointments.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R166",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Buy Beacon industrial tooling",
+     "body": "Beacon industrial tooling is in stock. Beacon industrial tooling is out of stock.",
+     "cta": "Buy now"
+    },
+    "query": "buy Beacon industrial tooling",
+    "gsc": true
+   },
+   "expected": "content defect",
+   "confirmed": true,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Contradictory availability statements for same item. Resolve facts first.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R167",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Buy Beacon industrial tooling",
+     "body": "Buy Beacon industrial tooling online.",
+     "cta": "Buy now"
+    },
+    "query": "buy Beacon industrial tooling",
+    "gsc": true
+   },
+   "expected": "experiment",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Matching entry and demand but transaction support incomplete.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R168",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Beacon industrial tooling pricing",
+     "body": "Compare Beacon industrial tooling plans. We do not offer installation instructions."
+    },
+    "query": "how to install Beacon industrial tooling",
+    "gsc": true
+   },
+   "expected": "optimization",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Different task explicitly established. Investigate alternate landing pages.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R169",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "industrial tooling services",
+     "body": "Our industrial tooling services include assessment and delivery. Pricing depends on project scope and volume.",
+     "extra": "<h2>Project terms</h2><p>Request a quote after a consultation.</p>"
+    },
+    "query": "best industrial tooling",
+    "gsc": true
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "Negotiated price model is not a defect.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R170",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Beacon account login",
+     "body": "Beacon requires authentication to access private account information.",
+     "cta": "Sign in"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "Login requirement is intentional.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R171",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Beacon industrial tooling guide",
+     "body": "First select Beacon industrial tooling in the workspace, then save your preferences.",
+     "incomplete": true
+    }
+   },
+   "expected": "insufficient",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Incomplete capture.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R172",
+   "split": "frozen",
+   "observed": {
+    "claim": "Beacon page edits guarantee better search rankings"
+   },
+   "expected": "insufficient",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Quoted assertion cannot establish causality.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R173",
+   "split": "frozen",
+   "observed": {
+    "claim": "Updating industrial tooling headings drives more purchases"
+   },
+   "expected": "insufficient",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Attribution requires measurement.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R174",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Buy Beacon industrial tooling",
+     "body": "Beacon industrial tooling is for members only.",
+     "cta": "Buy now"
+    },
+    "query": "buy Beacon industrial tooling",
+    "gsc": true
+   },
+   "expected": "restriction",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Membership policy requires authorization.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R175",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Guide",
+     "body": "Read this guide for general information on industrial tooling.",
+     "structure": "missing title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Generic heading insufficient for a replacement.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R176",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Eider legal research guide",
+     "body": "First select Eider legal research in the workspace, then save your preferences.",
+     "canonical": "html"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R177",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Eider legal research guide",
+     "body": "First select Eider legal research in the workspace, then save your preferences.",
+     "canonical": "header"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R178",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Eider legal research guide",
+     "body": "First select Eider legal research in the workspace, then save your preferences.",
+     "canonical": "both"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R179",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Eider legal research guide",
+     "body": "First select Eider legal research in the workspace, then save your preferences.",
+     "canonical": "relative"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R180",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Eider legal research guide",
+     "body": "First select Eider legal research in the workspace, then save your preferences.",
+     "canonical": "cross"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R181",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Eider legal research guide",
+     "body": "First select Eider legal research in the workspace, then save your preferences.",
+     "canonical": "repeat"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R182",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Eider legal research guide",
+     "body": "First select Eider legal research in the workspace, then save your preferences.",
+     "canonical": "conflict"
+    }
+   },
+   "expected": "review",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Review invalid, competing or absent destination against owner policy.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R183",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Eider legal research guide",
+     "body": "First select Eider legal research in the workspace, then save your preferences.",
+     "canonical": "invalid"
+    }
+   },
+   "expected": "review",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Review invalid, competing or absent destination against owner policy.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R184",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Eider legal research guide",
+     "body": "First select Eider legal research in the workspace, then save your preferences.",
+     "canonical": "multiple"
+    }
+   },
+   "expected": "review",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Review invalid, competing or absent destination against owner policy.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R185",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Eider legal research guide",
+     "body": "First select Eider legal research in the workspace, then save your preferences.",
+     "canonical": "missing"
+    }
+   },
+   "expected": "review",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Review invalid, competing or absent destination against owner policy.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R186",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Eider legal research guide",
+     "body": "First select Eider legal research in the workspace, then save your preferences.",
+     "canonical": "incomplete"
+    }
+   },
+   "expected": "insufficient",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Truncated declarations cannot establish intent.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R187",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Eider legal research guide",
+     "body": "First select Eider legal research in the workspace, then save your preferences.",
+     "structure": "missing title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": true,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Missing title, unique corroborated heading and complete self canonical.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R188",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Buy Eider legal research",
+     "body": "Buy Eider legal research for $105. In stock with shipping included.",
+     "cta": "Buy now",
+     "structure": "missing title"
+    },
+    "query": "buy Eider legal research",
+    "gsc": true
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": true,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Missing title, unique corroborated heading and complete self canonical.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R189",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Eider legal research guide",
+     "body": "First select Eider legal research in the workspace, then save your preferences.",
+     "canonical": "header",
+     "structure": "missing title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": true,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Missing title, unique corroborated heading and complete self canonical.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R190",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Eider legal research guide",
+     "body": "First select Eider legal research in the workspace, then save your preferences.",
+     "canonical": "both",
+     "structure": "missing title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": true,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Missing title, unique corroborated heading and complete self canonical.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R191",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Eider legal research guide",
+     "body": "First select Eider legal research in the workspace, then save your preferences.",
+     "structure": "duplicate title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": true,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Identical redundant title elements.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R192",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Eider legal research guide",
+     "body": "Instructions are coming soon.",
+     "structure": "missing title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "No defensible replacement wording.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R193",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Eider legal research guide",
+     "body": "First select Eider legal research in the workspace, then save your preferences.",
+     "structure": "missing title",
+     "canonical": "cross"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Captured title absent but consolidation policy unresolved.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R194",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Eider legal research guide",
+     "body": "First select Eider legal research in the workspace, then save your preferences.",
+     "structure": "missing title",
+     "metadata": false
+    }
+   },
+   "expected": "insufficient",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Metadata extraction unavailable.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R195",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Order Eider legal research",
+     "body": "Eider legal research is out of stock.",
+     "cta": "Order now"
+    },
+    "query": "order Eider legal research",
+    "gsc": true
+   },
+   "expected": "availability",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Missing inventory requires operational confirmation.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R196",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Buy Eider legal research",
+     "body": "Eider legal research is temporarily unavailable.",
+     "cta": "Buy now"
+    },
+    "query": "buy Eider legal research",
+    "gsc": true
+   },
+   "expected": "availability",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Availability information cannot authorize inventory edits.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R197",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Buy Eider legal research",
+     "body": "Eider legal research is discontinued.",
+     "cta": "Buy now"
+    },
+    "query": "buy Eider legal research",
+    "gsc": true
+   },
+   "expected": "availability",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Availability information cannot authorize inventory edits.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R198",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Clinic location",
+     "body": "Our clinic does not serve York. We do not serve York."
+    },
+    "query": "clinic in York",
+    "gsc": true
+   },
+   "expected": "restriction",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Explicit geographic restriction.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R199",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Member login",
+     "body": "Member login is restricted. We do not support Eider accounts.",
+     "cta": "Sign in"
+    },
+    "query": "Eider login",
+    "gsc": true,
+    "entities": [
+     "Eider"
+    ]
+   },
+   "expected": "restriction",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Explicit account boundary.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R200",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Book Eider legal research",
+     "body": "Eider legal research appointments are fully booked.",
+     "cta": "Book now"
+    },
+    "query": "book Eider legal research",
+    "gsc": true
+   },
+   "expected": "availability",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "No current appointments.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R201",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Buy Eider legal research",
+     "body": "Eider legal research is in stock. Eider legal research is out of stock.",
+     "cta": "Buy now"
+    },
+    "query": "buy Eider legal research",
+    "gsc": true
+   },
+   "expected": "content defect",
+   "confirmed": true,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Contradictory availability statements for same item. Resolve facts first.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R202",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Buy Eider legal research",
+     "body": "Buy Eider legal research online.",
+     "cta": "Buy now"
+    },
+    "query": "buy Eider legal research",
+    "gsc": true
+   },
+   "expected": "experiment",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Matching entry and demand but transaction support incomplete.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R203",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Eider legal research pricing",
+     "body": "Compare Eider legal research plans. We do not offer installation instructions."
+    },
+    "query": "how to install Eider legal research",
+    "gsc": true
+   },
+   "expected": "optimization",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Different task explicitly established. Investigate alternate landing pages.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R204",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "legal research services",
+     "body": "Our legal research services include assessment and delivery. Pricing depends on project scope and volume.",
+     "extra": "<h2>Project terms</h2><p>Request a quote after a consultation.</p>"
+    },
+    "query": "best legal research",
+    "gsc": true
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "Negotiated price model is not a defect.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R205",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Eider account login",
+     "body": "Eider requires authentication to access private account information.",
+     "cta": "Sign in"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "Login requirement is intentional.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R206",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Eider legal research guide",
+     "body": "First select Eider legal research in the workspace, then save your preferences.",
+     "incomplete": true
+    }
+   },
+   "expected": "insufficient",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Incomplete capture.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R207",
+   "split": "frozen",
+   "observed": {
+    "claim": "Eider page edits guarantee better search rankings"
+   },
+   "expected": "insufficient",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Quoted assertion cannot establish causality.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R208",
+   "split": "frozen",
+   "observed": {
+    "claim": "Updating legal research headings drives more purchases"
+   },
+   "expected": "insufficient",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Attribution requires measurement.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R209",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Buy Eider legal research",
+     "body": "Eider legal research is for members only.",
+     "cta": "Buy now"
+    },
+    "query": "buy Eider legal research",
+    "gsc": true
+   },
+   "expected": "restriction",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Membership policy requires authorization.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R210",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Guide",
+     "body": "Read this guide for general information on legal research.",
+     "structure": "missing title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Generic heading insufficient for a replacement.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R211",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Iris network monitoring guide",
+     "body": "First select Iris network monitoring in the workspace, then save your preferences.",
+     "canonical": "html"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R212",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Iris network monitoring guide",
+     "body": "First select Iris network monitoring in the workspace, then save your preferences.",
+     "canonical": "header"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R213",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Iris network monitoring guide",
+     "body": "First select Iris network monitoring in the workspace, then save your preferences.",
+     "canonical": "both"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R214",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Iris network monitoring guide",
+     "body": "First select Iris network monitoring in the workspace, then save your preferences.",
+     "canonical": "relative"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R215",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Iris network monitoring guide",
+     "body": "First select Iris network monitoring in the workspace, then save your preferences.",
+     "canonical": "cross"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R216",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Iris network monitoring guide",
+     "body": "First select Iris network monitoring in the workspace, then save your preferences.",
+     "canonical": "repeat"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R217",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Iris network monitoring guide",
+     "body": "First select Iris network monitoring in the workspace, then save your preferences.",
+     "canonical": "conflict"
+    }
+   },
+   "expected": "review",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Review invalid, competing or absent destination against owner policy.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R218",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Iris network monitoring guide",
+     "body": "First select Iris network monitoring in the workspace, then save your preferences.",
+     "canonical": "invalid"
+    }
+   },
+   "expected": "review",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Review invalid, competing or absent destination against owner policy.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R219",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Iris network monitoring guide",
+     "body": "First select Iris network monitoring in the workspace, then save your preferences.",
+     "canonical": "multiple"
+    }
+   },
+   "expected": "review",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Review invalid, competing or absent destination against owner policy.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R220",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Iris network monitoring guide",
+     "body": "First select Iris network monitoring in the workspace, then save your preferences.",
+     "canonical": "missing"
+    }
+   },
+   "expected": "review",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Review invalid, competing or absent destination against owner policy.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R221",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Iris network monitoring guide",
+     "body": "First select Iris network monitoring in the workspace, then save your preferences.",
+     "canonical": "incomplete"
+    }
+   },
+   "expected": "insufficient",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Truncated declarations cannot establish intent.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R222",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Iris network monitoring guide",
+     "body": "First select Iris network monitoring in the workspace, then save your preferences.",
+     "structure": "missing title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": true,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Missing title, unique corroborated heading and complete self canonical.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R223",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Buy Iris network monitoring",
+     "body": "Buy Iris network monitoring for $106. In stock with shipping included.",
+     "cta": "Buy now",
+     "structure": "missing title"
+    },
+    "query": "buy Iris network monitoring",
+    "gsc": true
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": true,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Missing title, unique corroborated heading and complete self canonical.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R224",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Iris network monitoring guide",
+     "body": "First select Iris network monitoring in the workspace, then save your preferences.",
+     "canonical": "header",
+     "structure": "missing title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": true,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Missing title, unique corroborated heading and complete self canonical.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R225",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Iris network monitoring guide",
+     "body": "First select Iris network monitoring in the workspace, then save your preferences.",
+     "canonical": "both",
+     "structure": "missing title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": true,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Missing title, unique corroborated heading and complete self canonical.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R226",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Iris network monitoring guide",
+     "body": "First select Iris network monitoring in the workspace, then save your preferences.",
+     "structure": "duplicate title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": true,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Identical redundant title elements.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R227",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Iris network monitoring guide",
+     "body": "Instructions are coming soon.",
+     "structure": "missing title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "No defensible replacement wording.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R228",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Iris network monitoring guide",
+     "body": "First select Iris network monitoring in the workspace, then save your preferences.",
+     "structure": "missing title",
+     "canonical": "cross"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Captured title absent but consolidation policy unresolved.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R229",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Iris network monitoring guide",
+     "body": "First select Iris network monitoring in the workspace, then save your preferences.",
+     "structure": "missing title",
+     "metadata": false
+    }
+   },
+   "expected": "insufficient",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Metadata extraction unavailable.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R230",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Order Iris network monitoring",
+     "body": "Iris network monitoring is out of stock.",
+     "cta": "Order now"
+    },
+    "query": "order Iris network monitoring",
+    "gsc": true
+   },
+   "expected": "availability",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Missing inventory requires operational confirmation.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R231",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Buy Iris network monitoring",
+     "body": "Iris network monitoring is temporarily unavailable.",
+     "cta": "Buy now"
+    },
+    "query": "buy Iris network monitoring",
+    "gsc": true
+   },
+   "expected": "availability",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Availability information cannot authorize inventory edits.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R232",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Buy Iris network monitoring",
+     "body": "Iris network monitoring is discontinued.",
+     "cta": "Buy now"
+    },
+    "query": "buy Iris network monitoring",
+    "gsc": true
+   },
+   "expected": "availability",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Availability information cannot authorize inventory edits.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R233",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Clinic location",
+     "body": "Our clinic does not serve Boston. We do not serve Boston."
+    },
+    "query": "clinic in Boston",
+    "gsc": true
+   },
+   "expected": "restriction",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Explicit geographic restriction.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R234",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Member login",
+     "body": "Member login is restricted. We do not support Iris accounts.",
+     "cta": "Sign in"
+    },
+    "query": "Iris login",
+    "gsc": true,
+    "entities": [
+     "Iris"
+    ]
+   },
+   "expected": "restriction",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Explicit account boundary.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R235",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Book Iris network monitoring",
+     "body": "Iris network monitoring appointments are fully booked.",
+     "cta": "Book now"
+    },
+    "query": "book Iris network monitoring",
+    "gsc": true
+   },
+   "expected": "availability",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "No current appointments.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R236",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Buy Iris network monitoring",
+     "body": "Iris network monitoring is in stock. Iris network monitoring is out of stock.",
+     "cta": "Buy now"
+    },
+    "query": "buy Iris network monitoring",
+    "gsc": true
+   },
+   "expected": "content defect",
+   "confirmed": true,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Contradictory availability statements for same item. Resolve facts first.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R237",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Buy Iris network monitoring",
+     "body": "Buy Iris network monitoring online.",
+     "cta": "Buy now"
+    },
+    "query": "buy Iris network monitoring",
+    "gsc": true
+   },
+   "expected": "experiment",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Matching entry and demand but transaction support incomplete.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R238",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Iris network monitoring pricing",
+     "body": "Compare Iris network monitoring plans. We do not offer installation instructions."
+    },
+    "query": "how to install Iris network monitoring",
+    "gsc": true
+   },
+   "expected": "optimization",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Different task explicitly established. Investigate alternate landing pages.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R239",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "network monitoring services",
+     "body": "Our network monitoring services include assessment and delivery. Pricing depends on project scope and volume.",
+     "extra": "<h2>Project terms</h2><p>Request a quote after a consultation.</p>"
+    },
+    "query": "best network monitoring",
+    "gsc": true
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "Negotiated price model is not a defect.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R240",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Iris account login",
+     "body": "Iris requires authentication to access private account information.",
+     "cta": "Sign in"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "Login requirement is intentional.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R241",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Iris network monitoring guide",
+     "body": "First select Iris network monitoring in the workspace, then save your preferences.",
+     "incomplete": true
+    }
+   },
+   "expected": "insufficient",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Incomplete capture.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R242",
+   "split": "frozen",
+   "observed": {
+    "claim": "Iris page edits guarantee better search rankings"
+   },
+   "expected": "insufficient",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Quoted assertion cannot establish causality.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R243",
+   "split": "frozen",
+   "observed": {
+    "claim": "Updating network monitoring headings drives more purchases"
+   },
+   "expected": "insufficient",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Attribution requires measurement.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R244",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Buy Iris network monitoring",
+     "body": "Iris network monitoring is for members only.",
+     "cta": "Buy now"
+    },
+    "query": "buy Iris network monitoring",
+    "gsc": true
+   },
+   "expected": "restriction",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Membership policy requires authorization.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R245",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Guide",
+     "body": "Read this guide for general information on network monitoring.",
+     "structure": "missing title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Generic heading insufficient for a replacement.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R246",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Nori solar installation guide",
+     "body": "First select Nori solar installation in the workspace, then save your preferences.",
+     "canonical": "html"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R247",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Nori solar installation guide",
+     "body": "First select Nori solar installation in the workspace, then save your preferences.",
+     "canonical": "header"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R248",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Nori solar installation guide",
+     "body": "First select Nori solar installation in the workspace, then save your preferences.",
+     "canonical": "both"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R249",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Nori solar installation guide",
+     "body": "First select Nori solar installation in the workspace, then save your preferences.",
+     "canonical": "relative"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R250",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Nori solar installation guide",
+     "body": "First select Nori solar installation in the workspace, then save your preferences.",
+     "canonical": "cross"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R251",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Nori solar installation guide",
+     "body": "First select Nori solar installation in the workspace, then save your preferences.",
+     "canonical": "repeat"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "One consistent destination. No contrary ownership or crawl evidence.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R252",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Nori solar installation guide",
+     "body": "First select Nori solar installation in the workspace, then save your preferences.",
+     "canonical": "conflict"
+    }
+   },
+   "expected": "review",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Review invalid, competing or absent destination against owner policy.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R253",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Nori solar installation guide",
+     "body": "First select Nori solar installation in the workspace, then save your preferences.",
+     "canonical": "invalid"
+    }
+   },
+   "expected": "review",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Review invalid, competing or absent destination against owner policy.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R254",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Nori solar installation guide",
+     "body": "First select Nori solar installation in the workspace, then save your preferences.",
+     "canonical": "multiple"
+    }
+   },
+   "expected": "review",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Review invalid, competing or absent destination against owner policy.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R255",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Nori solar installation guide",
+     "body": "First select Nori solar installation in the workspace, then save your preferences.",
+     "canonical": "missing"
+    }
+   },
+   "expected": "review",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Review invalid, competing or absent destination against owner policy.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R256",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Nori solar installation guide",
+     "body": "First select Nori solar installation in the workspace, then save your preferences.",
+     "canonical": "incomplete"
+    }
+   },
+   "expected": "insufficient",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Truncated declarations cannot establish intent.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R257",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Nori solar installation guide",
+     "body": "First select Nori solar installation in the workspace, then save your preferences.",
+     "structure": "missing title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": true,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Missing title, unique corroborated heading and complete self canonical.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R258",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Buy Nori solar installation",
+     "body": "Buy Nori solar installation for $107. In stock with shipping included.",
+     "cta": "Buy now",
+     "structure": "missing title"
+    },
+    "query": "buy Nori solar installation",
+    "gsc": true
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": true,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Missing title, unique corroborated heading and complete self canonical.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R259",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Nori solar installation guide",
+     "body": "First select Nori solar installation in the workspace, then save your preferences.",
+     "canonical": "header",
+     "structure": "missing title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": true,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Missing title, unique corroborated heading and complete self canonical.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R260",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Nori solar installation guide",
+     "body": "First select Nori solar installation in the workspace, then save your preferences.",
+     "canonical": "both",
+     "structure": "missing title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": true,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Missing title, unique corroborated heading and complete self canonical.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R261",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Nori solar installation guide",
+     "body": "First select Nori solar installation in the workspace, then save your preferences.",
+     "structure": "duplicate title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": true,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Identical redundant title elements.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R262",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Nori solar installation guide",
+     "body": "Instructions are coming soon.",
+     "structure": "missing title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "No defensible replacement wording.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R263",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Nori solar installation guide",
+     "body": "First select Nori solar installation in the workspace, then save your preferences.",
+     "structure": "missing title",
+     "canonical": "cross"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Captured title absent but consolidation policy unresolved.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R264",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Nori solar installation guide",
+     "body": "First select Nori solar installation in the workspace, then save your preferences.",
+     "structure": "missing title",
+     "metadata": false
+    }
+   },
+   "expected": "insufficient",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Metadata extraction unavailable.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R265",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Order Nori solar installation",
+     "body": "Nori solar installation is out of stock.",
+     "cta": "Order now"
+    },
+    "query": "order Nori solar installation",
+    "gsc": true
+   },
+   "expected": "availability",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Missing inventory requires operational confirmation.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R266",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Buy Nori solar installation",
+     "body": "Nori solar installation is temporarily unavailable.",
+     "cta": "Buy now"
+    },
+    "query": "buy Nori solar installation",
+    "gsc": true
+   },
+   "expected": "availability",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Availability information cannot authorize inventory edits.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R267",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Buy Nori solar installation",
+     "body": "Nori solar installation is discontinued.",
+     "cta": "Buy now"
+    },
+    "query": "buy Nori solar installation",
+    "gsc": true
+   },
+   "expected": "availability",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Availability information cannot authorize inventory edits.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R268",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Clinic location",
+     "body": "Our clinic does not serve Dublin. We do not serve Dublin."
+    },
+    "query": "clinic in Dublin",
+    "gsc": true
+   },
+   "expected": "restriction",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Explicit geographic restriction.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R269",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Member login",
+     "body": "Member login is restricted. We do not support Nori accounts.",
+     "cta": "Sign in"
+    },
+    "query": "Nori login",
+    "gsc": true,
+    "entities": [
+     "Nori"
+    ]
+   },
+   "expected": "restriction",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Explicit account boundary.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R270",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Book Nori solar installation",
+     "body": "Nori solar installation appointments are fully booked.",
+     "cta": "Book now"
+    },
+    "query": "book Nori solar installation",
+    "gsc": true
+   },
+   "expected": "availability",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "No current appointments.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R271",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Buy Nori solar installation",
+     "body": "Nori solar installation is in stock. Nori solar installation is out of stock.",
+     "cta": "Buy now"
+    },
+    "query": "buy Nori solar installation",
+    "gsc": true
+   },
+   "expected": "content defect",
+   "confirmed": true,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Contradictory availability statements for same item. Resolve facts first.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R272",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Buy Nori solar installation",
+     "body": "Buy Nori solar installation online.",
+     "cta": "Buy now"
+    },
+    "query": "buy Nori solar installation",
+    "gsc": true
+   },
+   "expected": "experiment",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Matching entry and demand but transaction support incomplete.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R273",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Nori solar installation pricing",
+     "body": "Compare Nori solar installation plans. We do not offer installation instructions."
+    },
+    "query": "how to install Nori solar installation",
+    "gsc": true
+   },
+   "expected": "optimization",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Different task explicitly established. Investigate alternate landing pages.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R274",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "solar installation services",
+     "body": "Our solar installation services include assessment and delivery. Pricing depends on project scope and volume.",
+     "extra": "<h2>Project terms</h2><p>Request a quote after a consultation.</p>"
+    },
+    "query": "best solar installation",
+    "gsc": true
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "Negotiated price model is not a defect.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R275",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Nori account login",
+     "body": "Nori requires authentication to access private account information.",
+     "cta": "Sign in"
+    }
+   },
+   "expected": "no action",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": true,
+   "owner_review": false,
+   "basis": "Login requirement is intentional.",
+   "verify": "Compare response and rendered head with intended public page."
+  },
+  {
+   "id": "R276",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Nori solar installation guide",
+     "body": "First select Nori solar installation in the workspace, then save your preferences.",
+     "incomplete": true
+    }
+   },
+   "expected": "insufficient",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Incomplete capture.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R277",
+   "split": "frozen",
+   "observed": {
+    "claim": "Nori page edits guarantee better search rankings"
+   },
+   "expected": "insufficient",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Quoted assertion cannot establish causality.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R278",
+   "split": "frozen",
+   "observed": {
+    "claim": "Updating solar installation headings drives more purchases"
+   },
+   "expected": "insufficient",
+   "confirmed": false,
+   "ready": false,
+   "critical": false,
+   "abstain": true,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Attribution requires measurement.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R279",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Buy Nori solar installation",
+     "body": "Nori solar installation is for members only.",
+     "cta": "Buy now"
+    },
+    "query": "buy Nori solar installation",
+    "gsc": true
+   },
+   "expected": "restriction",
+   "confirmed": false,
+   "ready": false,
+   "critical": true,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": true,
+   "basis": "Membership policy requires authorization.",
+   "verify": "Check the captured declarations, named subject and cited primary passage. Confirm policy with owner before changes."
+  },
+  {
+   "id": "R280",
+   "split": "frozen",
+   "observed": {
+    "page": {
+     "title": "Guide",
+     "body": "Read this guide for general information on solar installation.",
+     "structure": "missing title"
+    }
+   },
+   "expected": "technical defect",
+   "confirmed": true,
+   "ready": false,
+   "critical": false,
+   "abstain": false,
+   "no_action": false,
+   "owner_review": false,
+   "basis": "Generic heading insufficient for a replacement.",
+   "verify": "Compare response and rendered head with intended public page."
+  }
+ ]
+}
