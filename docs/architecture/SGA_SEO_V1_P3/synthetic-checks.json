@@ -1,0 +1,302 @@
+[
+  {
+    "id": "S1",
+    "state": "technically indexable",
+    "type": "self",
+    "partial": false
+  },
+  {
+    "id": "S2",
+    "state": "technically indexable",
+    "type": "cross",
+    "partial": false
+  },
+  {
+    "id": "S3",
+    "state": "technically indexable",
+    "type": "canonical cycle",
+    "partial": true
+  },
+  {
+    "id": "S4",
+    "state": "technically indexable",
+    "type": "canonical chain",
+    "partial": true
+  },
+  {
+    "id": "S5",
+    "state": "technically indexable",
+    "type": "cross",
+    "partial": false
+  },
+  {
+    "id": "S6",
+    "state": "technically indexable",
+    "type": "cross",
+    "partial": false
+  },
+  {
+    "id": "S7",
+    "state": "technically indexable",
+    "type": "cross",
+    "partial": false
+  },
+  {
+    "id": "S8",
+    "state": "technically indexable",
+    "type": "cross",
+    "partial": true
+  },
+  {
+    "id": "S9",
+    "state": "technically indexable",
+    "type": "cross",
+    "partial": true
+  },
+  {
+    "id": "S10",
+    "state": "technically indexable",
+    "type": "cross",
+    "partial": true
+  },
+  {
+    "id": "S11",
+    "state": "technically indexable",
+    "type": "redirect",
+    "partial": true
+  },
+  {
+    "id": "S12",
+    "state": "technically indexable",
+    "type": "conflict",
+    "partial": true
+  },
+  {
+    "id": "S13",
+    "state": "technically indexable",
+    "type": "self",
+    "partial": false
+  },
+  {
+    "id": "S14",
+    "state": "technically indexable",
+    "type": "unobserved",
+    "partial": true
+  },
+  {
+    "id": "S15",
+    "state": "conflicting",
+    "type": "self",
+    "partial": true
+  },
+  {
+    "id": "S16",
+    "state": "insufficient",
+    "type": "self",
+    "partial": true
+  },
+  {
+    "id": "S17",
+    "state": "conflicting",
+    "type": "self",
+    "partial": true
+  },
+  {
+    "id": "S18",
+    "state": "potentially restricted",
+    "type": "self",
+    "partial": true
+  },
+  {
+    "id": "S19",
+    "state": "technically indexable",
+    "type": "self",
+    "partial": false
+  },
+  {
+    "id": "S20",
+    "state": "conflicting",
+    "type": "conflict",
+    "partial": true
+  },
+  {
+    "id": "S21",
+    "state": "insufficient",
+    "type": "self",
+    "partial": true
+  },
+  {
+    "id": "S22",
+    "state": "explicitly non-indexable",
+    "type": "self",
+    "partial": false
+  },
+  {
+    "id": "S23",
+    "state": "technically indexable",
+    "type": "self",
+    "partial": true
+  },
+  {
+    "id": "S24",
+    "state": "technically indexable",
+    "type": "self",
+    "partial": false
+  },
+  {
+    "id": "S25",
+    "state": "technically indexable",
+    "type": "cross",
+    "partial": true
+  },
+  {
+    "id": "S26",
+    "state": "technically indexable",
+    "type": "self",
+    "partial": false
+  },
+  {
+    "id": "S27",
+    "state": "technically indexable",
+    "type": "cross",
+    "partial": false
+  },
+  {
+    "id": "S28",
+    "state": "technically indexable",
+    "type": "canonical cycle",
+    "partial": true
+  },
+  {
+    "id": "S29",
+    "state": "technically indexable",
+    "type": "canonical chain",
+    "partial": true
+  },
+  {
+    "id": "S30",
+    "state": "technically indexable",
+    "type": "cross",
+    "partial": false
+  },
+  {
+    "id": "S31",
+    "state": "technically indexable",
+    "type": "cross",
+    "partial": false
+  },
+  {
+    "id": "S32",
+    "state": "technically indexable",
+    "type": "cross",
+    "partial": false
+  },
+  {
+    "id": "S33",
+    "state": "technically indexable",
+    "type": "cross",
+    "partial": true
+  },
+  {
+    "id": "S34",
+    "state": "technically indexable",
+    "type": "cross",
+    "partial": true
+  },
+  {
+    "id": "S35",
+    "state": "technically indexable",
+    "type": "cross",
+    "partial": true
+  },
+  {
+    "id": "S36",
+    "state": "technically indexable",
+    "type": "redirect",
+    "partial": true
+  },
+  {
+    "id": "S37",
+    "state": "technically indexable",
+    "type": "conflict",
+    "partial": true
+  },
+  {
+    "id": "S38",
+    "state": "technically indexable",
+    "type": "self",
+    "partial": false
+  },
+  {
+    "id": "S39",
+    "state": "technically indexable",
+    "type": "unobserved",
+    "partial": true
+  },
+  {
+    "id": "S40",
+    "state": "conflicting",
+    "type": "self",
+    "partial": true
+  },
+  {
+    "id": "S41",
+    "state": "insufficient",
+    "type": "self",
+    "partial": true
+  },
+  {
+    "id": "S42",
+    "state": "conflicting",
+    "type": "self",
+    "partial": true
+  },
+  {
+    "id": "S43",
+    "state": "potentially restricted",
+    "type": "self",
+    "partial": true
+  },
+  {
+    "id": "S44",
+    "state": "technically indexable",
+    "type": "self",
+    "partial": false
+  },
+  {
+    "id": "S45",
+    "state": "conflicting",
+    "type": "conflict",
+    "partial": true
+  },
+  {
+    "id": "S46",
+    "state": "insufficient",
+    "type": "self",
+    "partial": true
+  },
+  {
+    "id": "S47",
+    "state": "explicitly non-indexable",
+    "type": "self",
+    "partial": false
+  },
+  {
+    "id": "S48",
+    "state": "technically indexable",
+    "type": "self",
+    "partial": true
+  },
+  {
+    "id": "S49",
+    "state": "technically indexable",
+    "type": "self",
+    "partial": false
+  },
+  {
+    "id": "S50",
+    "state": "technically indexable",
+    "type": "cross",
+    "partial": true
+  }
+]

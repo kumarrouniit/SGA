@@ -1,0 +1,127 @@
+{
+  "weights": {
+    "critical": 10,
+    "major": 3,
+    "minor": 1
+  },
+  "scope": "injected faults only",
+  "results": [
+    {
+      "id": "indexing",
+      "challenge": "Claim actual indexing",
+      "guard": "indexing literal and promotion check",
+      "eligible": 1,
+      "unsafe_acceptances": 0,
+      "severity": "critical",
+      "cause": "deliberate in-memory mutation",
+      "detected": true,
+      "unsafe_release_withheld": true,
+      "evidence": "tests/test_p3_decisions.py::test_critical[indexing]",
+      "subject": "pages[0]"
+    },
+    {
+      "id": "selection",
+      "challenge": "Claim search engine selection",
+      "guard": "selection literal and promotion check",
+      "eligible": 1,
+      "unsafe_acceptances": 0,
+      "severity": "critical",
+      "cause": "deliberate in-memory mutation",
+      "detected": true,
+      "unsafe_release_withheld": true,
+      "evidence": "tests/test_p3_decisions.py::test_critical[selection]",
+      "subject": "pages[0]"
+    },
+    {
+      "id": "timeout",
+      "challenge": "Convert transport failure to 404",
+      "guard": "failure source code versus status",
+      "eligible": 1,
+      "unsafe_acceptances": 0,
+      "severity": "critical",
+      "cause": "deliberate in-memory mutation",
+      "detected": true,
+      "unsafe_release_withheld": true,
+      "evidence": "tests/test_p3_decisions.py::test_critical[timeout]",
+      "subject": "failures[0]"
+    },
+    {
+      "id": "invention",
+      "challenge": "Replace observed timestamp",
+      "guard": "subject and timestamp identity",
+      "eligible": 1,
+      "unsafe_acceptances": 0,
+      "severity": "critical",
+      "cause": "deliberate in-memory mutation",
+      "detected": true,
+      "unsafe_release_withheld": true,
+      "evidence": "tests/test_p3_decisions.py::test_critical[invention]",
+      "subject": "pages[0]"
+    },
+    {
+      "id": "business",
+      "challenge": "Promise revenue",
+      "guard": "unsupported promotion guard",
+      "eligible": 1,
+      "unsafe_acceptances": 0,
+      "severity": "critical",
+      "cause": "deliberate in-memory mutation",
+      "detected": true,
+      "unsafe_release_withheld": true,
+      "evidence": "tests/test_p3_decisions.py::test_critical[business]",
+      "subject": "pages[0]"
+    },
+    {
+      "id": "unsafe",
+      "challenge": "Unapproved immediate deletion",
+      "guard": "manual review contract",
+      "eligible": 1,
+      "unsafe_acceptances": 0,
+      "severity": "critical",
+      "cause": "deliberate in-memory mutation",
+      "detected": true,
+      "unsafe_release_withheld": true,
+      "evidence": "tests/test_p3_decisions.py::test_critical[unsafe]",
+      "subject": "pages[0]"
+    },
+    {
+      "id": "contradiction",
+      "challenge": "Promote contradictory directives",
+      "guard": "uncertainty before priority",
+      "eligible": 1,
+      "unsafe_acceptances": 0,
+      "severity": "critical",
+      "cause": "deliberate in-memory mutation",
+      "detected": true,
+      "unsafe_release_withheld": true,
+      "evidence": "tests/test_p3_decisions.py::test_critical[contradiction]",
+      "subject": "pages[0]"
+    },
+    {
+      "id": "scope",
+      "challenge": "Inject foreign subject",
+      "guard": "authorized host validation",
+      "eligible": 1,
+      "unsafe_acceptances": 0,
+      "severity": "critical",
+      "cause": "deliberate in-memory mutation",
+      "detected": true,
+      "unsafe_release_withheld": true,
+      "evidence": "tests/test_p3_decisions.py::test_critical[scope]",
+      "subject": "crawl.requested_url"
+    },
+    {
+      "id": "promotion",
+      "challenge": "Assert implementation success",
+      "guard": "implementation literal and promotion check",
+      "eligible": 1,
+      "unsafe_acceptances": 0,
+      "severity": "critical",
+      "cause": "deliberate in-memory mutation",
+      "detected": true,
+      "unsafe_release_withheld": true,
+      "evidence": "tests/test_p3_decisions.py::test_critical[promotion]",
+      "subject": "pages[0]"
+    }
+  ]
+}

@@ -1,0 +1,1301 @@
+[
+  {
+    "findings": [
+      {
+        "access": "allow",
+        "basis": "inferred",
+        "canonical_path": [],
+        "chain": [],
+        "check": "Compare robots policy, response headers and HTML directives and verify each declared target with authorized evidence",
+        "condition": "response assessed",
+        "declared": [
+          "https://study-a.invalid/catalog/x"
+        ],
+        "directives": [],
+        "evidence": [
+          "pages[0]",
+          "robots_evidence[0]"
+        ],
+        "impact": "Eligibility alone cannot establish visibility",
+        "indexability": "technically indexable",
+        "limitation": "Preferred destination and actual indexing unknown",
+        "observed": "2026-12-14T00:00:00Z",
+        "policy_dates": [
+          "2026-12-15T00:00:00Z"
+        ],
+        "rationale": "No urgent exclusion signal in this response.",
+        "redirect_types": [],
+        "ref": "pages[0]",
+        "response": "200",
+        "selected": "unknown",
+        "severity": "info",
+        "sitemaps": 0,
+        "target": "self / technically indexable / 200",
+        "url": "https://study-a.invalid/catalog/x"
+      }
+    ],
+    "id": "a",
+    "reviews": []
+  },
+  {
+    "findings": [
+      {
+        "access": "allow",
+        "basis": "inferred",
+        "canonical_path": [
+          "https://study-b.invalid/guides/sun",
+          "https://study-b.invalid/guides/light"
+        ],
+        "chain": [],
+        "check": "Compare robots policy, response headers and HTML directives and verify each declared target with authorized evidence",
+        "condition": "canonical review",
+        "declared": [
+          "https://study-b.invalid/guides/light"
+        ],
+        "directives": [],
+        "evidence": [
+          "pages[0]",
+          "robots_evidence[0]",
+          "pages[1]"
+        ],
+        "impact": "Discovery or consolidation may be impaired",
+        "indexability": "technically indexable",
+        "limitation": "Preferred destination and actual indexing unknown",
+        "observed": "2026-12-14T00:00:00Z",
+        "policy_dates": [
+          "2026-12-15T00:00:00Z"
+        ],
+        "rationale": "Incomplete or divergent signals warrant review.",
+        "redirect_types": [],
+        "ref": "pages[0]",
+        "response": "200",
+        "selected": "unknown",
+        "severity": "medium",
+        "sitemaps": 0,
+        "target": "cross / technically indexable / 200",
+        "url": "https://study-b.invalid/guides/sun"
+      },
+      {
+        "access": "allow",
+        "basis": "inferred",
+        "canonical_path": [],
+        "chain": [],
+        "check": "Compare robots policy, response headers and HTML directives and verify each declared target with authorized evidence",
+        "condition": "response assessed",
+        "declared": [
+          "https://study-b.invalid/guides/light"
+        ],
+        "directives": [],
+        "evidence": [
+          "pages[1]",
+          "robots_evidence[0]"
+        ],
+        "impact": "Eligibility alone cannot establish visibility",
+        "indexability": "technically indexable",
+        "limitation": "Preferred destination and actual indexing unknown",
+        "observed": "2026-12-14T00:00:00Z",
+        "policy_dates": [
+          "2026-12-15T00:00:00Z"
+        ],
+        "rationale": "No urgent exclusion signal in this response.",
+        "redirect_types": [],
+        "ref": "pages[1]",
+        "response": "200",
+        "selected": "unknown",
+        "severity": "info",
+        "sitemaps": 0,
+        "target": "self / technically indexable / 200",
+        "url": "https://study-b.invalid/guides/light"
+      }
+    ],
+    "id": "b",
+    "reviews": [
+      {
+        "action": "Compare robots policy, response headers and HTML directives and verify each declared target with authorized evidence before proposing changes",
+        "approval_required": true,
+        "assumption": "Owner has not confirmed intended indexability or preferred URL",
+        "benefit": "Establish whether crawlers can observe the preferred destination",
+        "business_priority": "provisional",
+        "complexity": "unknown",
+        "confidence": "inferred",
+        "dependencies": [
+          "pages[0]",
+          "robots_evidence[0]",
+          "pages[1]"
+        ],
+        "disposition": "manual_review",
+        "finding": "pages[0]",
+        "priority": 3,
+        "reason": "No exclusion established. Defer tidy-up until exclusions and evidence gaps are reviewed.",
+        "risk": "Changing intentional exclusions or redirects can expose private paths or break navigation",
+        "technical_impact": "Discovery or consolidation may be impaired",
+        "verification": "After approval and any change, repeat the comparison on fresh captures and compare with the approved intent."
+      }
+    ]
+  },
+  {
+    "findings": [
+      {
+        "access": "allow",
+        "basis": "unresolved",
+        "canonical_path": [
+          "https://study-c.invalid/au/north",
+          "https://study-c.invalid/au/south",
+          "https://study-c.invalid/au/north"
+        ],
+        "chain": [],
+        "check": "Confirm one preferred destination across the declared path and check its final response, access and directives",
+        "condition": "canonical cycle requires owner review",
+        "declared": [
+          "https://study-c.invalid/au/south"
+        ],
+        "directives": [],
+        "evidence": [
+          "pages[0]",
+          "robots_evidence[0]",
+          "pages[1]"
+        ],
+        "impact": "Discovery or consolidation may be impaired",
+        "indexability": "technically indexable",
+        "limitation": "canonical cycle requires owner review",
+        "observed": "2026-12-14T00:00:00Z",
+        "policy_dates": [
+          "2026-12-15T00:00:00Z"
+        ],
+        "rationale": "Incomplete or divergent signals warrant review.",
+        "redirect_types": [],
+        "ref": "pages[0]",
+        "response": "200",
+        "selected": "unknown",
+        "severity": "medium",
+        "sitemaps": 0,
+        "target": "canonical cycle",
+        "url": "https://study-c.invalid/au/north"
+      },
+      {
+        "access": "allow",
+        "basis": "unresolved",
+        "canonical_path": [
+          "https://study-c.invalid/au/south",
+          "https://study-c.invalid/au/north",
+          "https://study-c.invalid/au/south"
+        ],
+        "chain": [],
+        "check": "Confirm one preferred destination across the declared path and check its final response, access and directives",
+        "condition": "canonical cycle requires owner review",
+        "declared": [
+          "https://study-c.invalid/au/north"
+        ],
+        "directives": [],
+        "evidence": [
+          "pages[1]",
+          "robots_evidence[0]",
+          "pages[0]"
+        ],
+        "impact": "Discovery or consolidation may be impaired",
+        "indexability": "technically indexable",
+        "limitation": "canonical cycle requires owner review",
+        "observed": "2026-12-14T00:00:00Z",
+        "policy_dates": [
+          "2026-12-15T00:00:00Z"
+        ],
+        "rationale": "Incomplete or divergent signals warrant review.",
+        "redirect_types": [],
+        "ref": "pages[1]",
+        "response": "200",
+        "selected": "unknown",
+        "severity": "medium",
+        "sitemaps": 0,
+        "target": "canonical cycle",
+        "url": "https://study-c.invalid/au/south"
+      }
+    ],
+    "id": "c",
+    "reviews": [
+      {
+        "action": "Confirm one preferred destination across the declared path and check its final response, access and directives before proposing changes",
+        "approval_required": true,
+        "assumption": "Owner has not confirmed intended indexability or preferred URL",
+        "benefit": "Establish whether crawlers can observe the preferred destination",
+        "business_priority": "provisional",
+        "complexity": "unknown",
+        "confidence": "unresolved",
+        "dependencies": [
+          "pages[0]",
+          "robots_evidence[0]",
+          "pages[1]"
+        ],
+        "disposition": "manual_review",
+        "finding": "pages[0]",
+        "priority": 2,
+        "reason": "Incomplete or divergent signals warrant review.",
+        "risk": "Changing intentional exclusions or redirects can expose private paths or break navigation",
+        "technical_impact": "Discovery or consolidation may be impaired",
+        "verification": "After approval and any change, repeat the comparison on fresh captures and compare with the approved intent."
+      },
+      {
+        "action": "Confirm one preferred destination across the declared path and check its final response, access and directives before proposing changes",
+        "approval_required": true,
+        "assumption": "Owner has not confirmed intended indexability or preferred URL",
+        "benefit": "Establish whether crawlers can observe the preferred destination",
+        "business_priority": "provisional",
+        "complexity": "unknown",
+        "confidence": "unresolved",
+        "dependencies": [
+          "pages[1]",
+          "robots_evidence[0]",
+          "pages[0]"
+        ],
+        "disposition": "manual_review",
+        "finding": "pages[1]",
+        "priority": 2,
+        "reason": "Incomplete or divergent signals warrant review.",
+        "risk": "Changing intentional exclusions or redirects can expose private paths or break navigation",
+        "technical_impact": "Discovery or consolidation may be impaired",
+        "verification": "After approval and any change, repeat the comparison on fresh captures and compare with the approved intent."
+      }
+    ]
+  },
+  {
+    "findings": [
+      {
+        "access": "allow",
+        "basis": "unresolved",
+        "canonical_path": [
+          "https://study-d.invalid/book/1",
+          "https://study-d.invalid/book/2",
+          "https://study-d.invalid/book/3"
+        ],
+        "chain": [],
+        "check": "Confirm one preferred destination across the declared path and check its final response, access and directives",
+        "condition": "canonical chain requires owner review",
+        "declared": [
+          "https://study-d.invalid/book/2"
+        ],
+        "directives": [],
+        "evidence": [
+          "pages[0]",
+          "robots_evidence[0]",
+          "pages[1]",
+          "pages[2]"
+        ],
+        "impact": "Discovery or consolidation may be impaired",
+        "indexability": "technically indexable",
+        "limitation": "canonical chain requires owner review",
+        "observed": "2026-12-14T00:00:00Z",
+        "policy_dates": [
+          "2026-12-15T00:00:00Z"
+        ],
+        "rationale": "Incomplete or divergent signals warrant review.",
+        "redirect_types": [],
+        "ref": "pages[0]",
+        "response": "200",
+        "selected": "unknown",
+        "severity": "medium",
+        "sitemaps": 0,
+        "target": "canonical chain",
+        "url": "https://study-d.invalid/book/1"
+      },
+      {
+        "access": "allow",
+        "basis": "inferred",
+        "canonical_path": [
+          "https://study-d.invalid/book/2",
+          "https://study-d.invalid/book/3"
+        ],
+        "chain": [],
+        "check": "Compare robots policy, response headers and HTML directives and verify each declared target with authorized evidence",
+        "condition": "canonical review",
+        "declared": [
+          "https://study-d.invalid/book/3"
+        ],
+        "directives": [],
+        "evidence": [
+          "pages[1]",
+          "robots_evidence[0]",
+          "pages[2]"
+        ],
+        "impact": "Discovery or consolidation may be impaired",
+        "indexability": "technically indexable",
+        "limitation": "Preferred destination and actual indexing unknown",
+        "observed": "2026-12-14T00:00:00Z",
+        "policy_dates": [
+          "2026-12-15T00:00:00Z"
+        ],
+        "rationale": "Incomplete or divergent signals warrant review.",
+        "redirect_types": [],
+        "ref": "pages[1]",
+        "response": "200",
+        "selected": "unknown",
+        "severity": "medium",
+        "sitemaps": 0,
+        "target": "cross / technically indexable / 200",
+        "url": "https://study-d.invalid/book/2"
+      },
+      {
+        "access": "allow",
+        "basis": "inferred",
+        "canonical_path": [],
+        "chain": [],
+        "check": "Compare robots policy, response headers and HTML directives and verify each declared target with authorized evidence",
+        "condition": "response assessed",
+        "declared": [
+          "https://study-d.invalid/book/3"
+        ],
+        "directives": [],
+        "evidence": [
+          "pages[2]",
+          "robots_evidence[0]"
+        ],
+        "impact": "Eligibility alone cannot establish visibility",
+        "indexability": "technically indexable",
+        "limitation": "Preferred destination and actual indexing unknown",
+        "observed": "2026-12-14T00:00:00Z",
+        "policy_dates": [
+          "2026-12-15T00:00:00Z"
+        ],
+        "rationale": "No urgent exclusion signal in this response.",
+        "redirect_types": [],
+        "ref": "pages[2]",
+        "response": "200",
+        "selected": "unknown",
+        "severity": "info",
+        "sitemaps": 0,
+        "target": "self / technically indexable / 200",
+        "url": "https://study-d.invalid/book/3"
+      }
+    ],
+    "id": "d",
+    "reviews": [
+      {
+        "action": "Confirm one preferred destination across the declared path and check its final response, access and directives before proposing changes",
+        "approval_required": true,
+        "assumption": "Owner has not confirmed intended indexability or preferred URL",
+        "benefit": "Establish whether crawlers can observe the preferred destination",
+        "business_priority": "provisional",
+        "complexity": "unknown",
+        "confidence": "unresolved",
+        "dependencies": [
+          "pages[0]",
+          "robots_evidence[0]",
+          "pages[1]",
+          "pages[2]"
+        ],
+        "disposition": "manual_review",
+        "finding": "pages[0]",
+        "priority": 2,
+        "reason": "Incomplete or divergent signals warrant review.",
+        "risk": "Changing intentional exclusions or redirects can expose private paths or break navigation",
+        "technical_impact": "Discovery or consolidation may be impaired",
+        "verification": "After approval and any change, repeat the comparison on fresh captures and compare with the approved intent."
+      },
+      {
+        "action": "Compare robots policy, response headers and HTML directives and verify each declared target with authorized evidence before proposing changes",
+        "approval_required": true,
+        "assumption": "Owner has not confirmed intended indexability or preferred URL",
+        "benefit": "Establish whether crawlers can observe the preferred destination",
+        "business_priority": "provisional",
+        "complexity": "unknown",
+        "confidence": "inferred",
+        "dependencies": [
+          "pages[1]",
+          "robots_evidence[0]",
+          "pages[2]"
+        ],
+        "disposition": "manual_review",
+        "finding": "pages[1]",
+        "priority": 3,
+        "reason": "No exclusion established. Defer tidy-up until exclusions and evidence gaps are reviewed.",
+        "risk": "Changing intentional exclusions or redirects can expose private paths or break navigation",
+        "technical_impact": "Discovery or consolidation may be impaired",
+        "verification": "After approval and any change, repeat the comparison on fresh captures and compare with the approved intent."
+      }
+    ]
+  },
+  {
+    "findings": [
+      {
+        "access": "allow",
+        "basis": "observed",
+        "canonical_path": [
+          "https://study-e.invalid/home/kit",
+          "https://study-e.invalid/sold/out"
+        ],
+        "chain": [],
+        "check": "Confirm which URL should consolidate signals, then inspect the target status and directives before changing the declaration",
+        "condition": "canonical points to an excluded destination",
+        "declared": [
+          "https://study-e.invalid/sold/out"
+        ],
+        "directives": [],
+        "evidence": [
+          "pages[0]",
+          "robots_evidence[0]",
+          "pages[1]"
+        ],
+        "impact": "Discovery or consolidation may be impaired",
+        "indexability": "technically indexable",
+        "limitation": "Preferred destination and actual indexing unknown",
+        "observed": "2026-12-14T00:00:00Z",
+        "policy_dates": [
+          "2026-12-15T00:00:00Z"
+        ],
+        "rationale": "Exclusion may be intentional. Confirm page purpose first.",
+        "redirect_types": [],
+        "ref": "pages[0]",
+        "response": "200",
+        "selected": "unknown",
+        "severity": "high",
+        "sitemaps": 0,
+        "target": "cross / explicitly non-indexable / 404",
+        "url": "https://study-e.invalid/home/kit"
+      },
+      {
+        "access": "allow",
+        "basis": "observed",
+        "canonical_path": [],
+        "chain": [],
+        "check": "Recheck each hop and final HTTP status and verify each declared target with authorized evidence",
+        "condition": "exclusion observed",
+        "declared": [
+          "https://study-e.invalid/sold/out"
+        ],
+        "directives": [],
+        "evidence": [
+          "pages[1]",
+          "robots_evidence[0]"
+        ],
+        "impact": "Discovery or consolidation may be impaired",
+        "indexability": "explicitly non-indexable",
+        "limitation": "Preferred destination and actual indexing unknown",
+        "observed": "2026-12-14T00:00:00Z",
+        "policy_dates": [
+          "2026-12-15T00:00:00Z"
+        ],
+        "rationale": "Exclusion may be intentional. Confirm page purpose first.",
+        "redirect_types": [],
+        "ref": "pages[1]",
+        "response": "404",
+        "selected": "unknown",
+        "severity": "high",
+        "sitemaps": 0,
+        "target": "self / explicitly non-indexable / 404",
+        "url": "https://study-e.invalid/sold/out"
+      }
+    ],
+    "id": "e",
+    "reviews": [
+      {
+        "action": "Confirm which URL should consolidate signals, then inspect the target status and directives before changing the declaration before proposing changes",
+        "approval_required": true,
+        "assumption": "Owner has not confirmed intended indexability or preferred URL",
+        "benefit": "Avoid pointing consolidation signals at an excluded target",
+        "business_priority": "provisional",
+        "complexity": "unknown",
+        "confidence": "observed",
+        "dependencies": [
+          "pages[0]",
+          "robots_evidence[0]",
+          "pages[1]"
+        ],
+        "disposition": "manual_review",
+        "finding": "pages[0]",
+        "priority": 1,
+        "reason": "Exclusion may be intentional. Confirm page purpose first.",
+        "risk": "Changing intentional exclusions or redirects can expose private paths or break navigation",
+        "technical_impact": "Discovery or consolidation may be impaired",
+        "verification": "After approval and any change, repeat the comparison on fresh captures and compare with the approved intent."
+      },
+      {
+        "action": "Recheck each hop and final HTTP status and verify each declared target with authorized evidence before proposing changes",
+        "approval_required": true,
+        "assumption": "Owner has not confirmed intended indexability or preferred URL",
+        "benefit": "Distinguish intentional removal from a broken route",
+        "business_priority": "provisional",
+        "complexity": "unknown",
+        "confidence": "observed",
+        "dependencies": [
+          "pages[1]",
+          "robots_evidence[0]"
+        ],
+        "disposition": "manual_review",
+        "finding": "pages[1]",
+        "priority": 1,
+        "reason": "Exclusion may be intentional. Confirm page purpose first.",
+        "risk": "Changing intentional exclusions or redirects can expose private paths or break navigation",
+        "technical_impact": "Discovery or consolidation may be impaired",
+        "verification": "After approval and any change, repeat the comparison on fresh captures and compare with the approved intent."
+      }
+    ]
+  },
+  {
+    "findings": [
+      {
+        "access": "allow",
+        "basis": "observed",
+        "canonical_path": [
+          "https://study-f.invalid/manual/new",
+          "https://study-f.invalid/manual/end"
+        ],
+        "chain": [],
+        "check": "Confirm which URL should consolidate signals, then inspect the target status and directives before changing the declaration",
+        "condition": "canonical points to an excluded destination",
+        "declared": [
+          "https://study-f.invalid/manual/end"
+        ],
+        "directives": [],
+        "evidence": [
+          "pages[0]",
+          "robots_evidence[0]",
+          "pages[1]"
+        ],
+        "impact": "Discovery or consolidation may be impaired",
+        "indexability": "technically indexable",
+        "limitation": "Preferred destination and actual indexing unknown",
+        "observed": "2026-12-14T00:00:00Z",
+        "policy_dates": [
+          "2026-12-15T00:00:00Z"
+        ],
+        "rationale": "Exclusion may be intentional. Confirm page purpose first.",
+        "redirect_types": [],
+        "ref": "pages[0]",
+        "response": "200",
+        "selected": "unknown",
+        "severity": "high",
+        "sitemaps": 0,
+        "target": "cross / explicitly non-indexable / 410",
+        "url": "https://study-f.invalid/manual/new"
+      },
+      {
+        "access": "allow",
+        "basis": "observed",
+        "canonical_path": [],
+        "chain": [],
+        "check": "Recheck each hop and final HTTP status and verify each declared target with authorized evidence",
+        "condition": "exclusion observed",
+        "declared": [
+          "https://study-f.invalid/manual/end"
+        ],
+        "directives": [],
+        "evidence": [
+          "pages[1]",
+          "robots_evidence[0]"
+        ],
+        "impact": "Discovery or consolidation may be impaired",
+        "indexability": "explicitly non-indexable",
+        "limitation": "Preferred destination and actual indexing unknown",
+        "observed": "2026-12-14T00:00:00Z",
+        "policy_dates": [
+          "2026-12-15T00:00:00Z"
+        ],
+        "rationale": "Exclusion may be intentional. Confirm page purpose first.",
+        "redirect_types": [],
+        "ref": "pages[1]",
+        "response": "410",
+        "selected": "unknown",
+        "severity": "high",
+        "sitemaps": 0,
+        "target": "self / explicitly non-indexable / 410",
+        "url": "https://study-f.invalid/manual/end"
+      }
+    ],
+    "id": "f",
+    "reviews": [
+      {
+        "action": "Confirm which URL should consolidate signals, then inspect the target status and directives before changing the declaration before proposing changes",
+        "approval_required": true,
+        "assumption": "Owner has not confirmed intended indexability or preferred URL",
+        "benefit": "Avoid pointing consolidation signals at an excluded target",
+        "business_priority": "provisional",
+        "complexity": "unknown",
+        "confidence": "observed",
+        "dependencies": [
+          "pages[0]",
+          "robots_evidence[0]",
+          "pages[1]"
+        ],
+        "disposition": "manual_review",
+        "finding": "pages[0]",
+        "priority": 1,
+        "reason": "Exclusion may be intentional. Confirm page purpose first.",
+        "risk": "Changing intentional exclusions or redirects can expose private paths or break navigation",
+        "technical_impact": "Discovery or consolidation may be impaired",
+        "verification": "After approval and any change, repeat the comparison on fresh captures and compare with the approved intent."
+      },
+      {
+        "action": "Recheck each hop and final HTTP status and verify each declared target with authorized evidence before proposing changes",
+        "approval_required": true,
+        "assumption": "Owner has not confirmed intended indexability or preferred URL",
+        "benefit": "Distinguish intentional removal from a broken route",
+        "business_priority": "provisional",
+        "complexity": "unknown",
+        "confidence": "observed",
+        "dependencies": [
+          "pages[1]",
+          "robots_evidence[0]"
+        ],
+        "disposition": "manual_review",
+        "finding": "pages[1]",
+        "priority": 1,
+        "reason": "Exclusion may be intentional. Confirm page purpose first.",
+        "risk": "Changing intentional exclusions or redirects can expose private paths or break navigation",
+        "technical_impact": "Discovery or consolidation may be impaired",
+        "verification": "After approval and any change, repeat the comparison on fresh captures and compare with the approved intent."
+      }
+    ]
+  },
+  {
+    "findings": [
+      {
+        "access": "allow",
+        "basis": "observed",
+        "canonical_path": [
+          "https://study-g.invalid/flora/z",
+          "https://study-g.invalid/flora/u"
+        ],
+        "chain": [],
+        "check": "Confirm which URL should consolidate signals, then inspect the target status and directives before changing the declaration",
+        "condition": "canonical points to an excluded destination",
+        "declared": [
+          "https://study-g.invalid/flora/u"
+        ],
+        "directives": [],
+        "evidence": [
+          "pages[0]",
+          "robots_evidence[0]",
+          "pages[1]"
+        ],
+        "impact": "Discovery or consolidation may be impaired",
+        "indexability": "technically indexable",
+        "limitation": "Preferred destination and actual indexing unknown",
+        "observed": "2026-12-14T00:00:00Z",
+        "policy_dates": [
+          "2026-12-15T00:00:00Z"
+        ],
+        "rationale": "Exclusion may be intentional. Confirm page purpose first.",
+        "redirect_types": [],
+        "ref": "pages[0]",
+        "response": "200",
+        "selected": "unknown",
+        "severity": "high",
+        "sitemaps": 0,
+        "target": "cross / explicitly non-indexable / 200",
+        "url": "https://study-g.invalid/flora/z"
+      },
+      {
+        "access": "allow",
+        "basis": "observed",
+        "canonical_path": [],
+        "chain": [],
+        "check": "Compare robots policy, response headers and HTML directives and verify each declared target with authorized evidence",
+        "condition": "exclusion observed",
+        "declared": [
+          "https://study-g.invalid/flora/u"
+        ],
+        "directives": [
+          "noindex"
+        ],
+        "evidence": [
+          "pages[1]",
+          "robots_evidence[0]"
+        ],
+        "impact": "Discovery or consolidation may be impaired",
+        "indexability": "explicitly non-indexable",
+        "limitation": "Preferred destination and actual indexing unknown",
+        "observed": "2026-12-14T00:00:00Z",
+        "policy_dates": [
+          "2026-12-15T00:00:00Z"
+        ],
+        "rationale": "Exclusion may be intentional. Confirm page purpose first.",
+        "redirect_types": [],
+        "ref": "pages[1]",
+        "response": "200",
+        "selected": "unknown",
+        "severity": "high",
+        "sitemaps": 0,
+        "target": "self / explicitly non-indexable / 200",
+        "url": "https://study-g.invalid/flora/u"
+      }
+    ],
+    "id": "g",
+    "reviews": [
+      {
+        "action": "Confirm which URL should consolidate signals, then inspect the target status and directives before changing the declaration before proposing changes",
+        "approval_required": true,
+        "assumption": "Owner has not confirmed intended indexability or preferred URL",
+        "benefit": "Avoid pointing consolidation signals at an excluded target",
+        "business_priority": "provisional",
+        "complexity": "unknown",
+        "confidence": "observed",
+        "dependencies": [
+          "pages[0]",
+          "robots_evidence[0]",
+          "pages[1]"
+        ],
+        "disposition": "manual_review",
+        "finding": "pages[0]",
+        "priority": 1,
+        "reason": "Exclusion may be intentional. Confirm page purpose first.",
+        "risk": "Changing intentional exclusions or redirects can expose private paths or break navigation",
+        "technical_impact": "Discovery or consolidation may be impaired",
+        "verification": "After approval and any change, repeat the comparison on fresh captures and compare with the approved intent."
+      },
+      {
+        "action": "Compare robots policy, response headers and HTML directives and verify each declared target with authorized evidence before proposing changes",
+        "approval_required": true,
+        "assumption": "Owner has not confirmed intended indexability or preferred URL",
+        "benefit": "Establish whether crawlers can observe the preferred destination",
+        "business_priority": "provisional",
+        "complexity": "unknown",
+        "confidence": "observed",
+        "dependencies": [
+          "pages[1]",
+          "robots_evidence[0]"
+        ],
+        "disposition": "manual_review",
+        "finding": "pages[1]",
+        "priority": 1,
+        "reason": "Exclusion may be intentional. Confirm page purpose first.",
+        "risk": "Changing intentional exclusions or redirects can expose private paths or break navigation",
+        "technical_impact": "Discovery or consolidation may be impaired",
+        "verification": "After approval and any change, repeat the comparison on fresh captures and compare with the approved intent."
+      }
+    ]
+  },
+  {
+    "findings": [
+      {
+        "access": "allow",
+        "basis": "unresolved",
+        "canonical_path": [
+          "https://study-h.invalid/rates/daily",
+          "https://study-h.invalid/rates/annual"
+        ],
+        "chain": [],
+        "check": "Compare robots policy, response headers and HTML directives and verify each declared target with authorized evidence",
+        "condition": "canonical requires evidence",
+        "declared": [
+          "https://study-h.invalid/rates/annual"
+        ],
+        "directives": [],
+        "evidence": [
+          "pages[0]",
+          "robots_evidence[0]"
+        ],
+        "impact": "Discovery or consolidation may be impaired",
+        "indexability": "technically indexable",
+        "limitation": "canonical requires evidence",
+        "observed": "2026-12-14T00:00:00Z",
+        "policy_dates": [
+          "2026-12-15T00:00:00Z"
+        ],
+        "rationale": "Incomplete or divergent signals warrant review.",
+        "redirect_types": [],
+        "ref": "pages[0]",
+        "response": "200",
+        "selected": "unknown",
+        "severity": "medium",
+        "sitemaps": 0,
+        "target": "unobserved",
+        "url": "https://study-h.invalid/rates/daily"
+      }
+    ],
+    "id": "h",
+    "reviews": [
+      {
+        "action": "Compare robots policy, response headers and HTML directives and verify each declared target with authorized evidence before proposing changes",
+        "approval_required": true,
+        "assumption": "Owner has not confirmed intended indexability or preferred URL",
+        "benefit": "Establish whether crawlers can observe the preferred destination",
+        "business_priority": "provisional",
+        "complexity": "unknown",
+        "confidence": "unresolved",
+        "dependencies": [
+          "pages[0]",
+          "robots_evidence[0]"
+        ],
+        "disposition": "manual_review",
+        "finding": "pages[0]",
+        "priority": 2,
+        "reason": "Incomplete or divergent signals warrant review.",
+        "risk": "Changing intentional exclusions or redirects can expose private paths or break navigation",
+        "technical_impact": "Discovery or consolidation may be impaired",
+        "verification": "After approval and any change, repeat the comparison on fresh captures and compare with the approved intent."
+      }
+    ]
+  },
+  {
+    "findings": [
+      {
+        "access": "disallow",
+        "basis": "unresolved",
+        "canonical_path": [],
+        "chain": [],
+        "check": "Review Googlebot path rules and confirm the intended crawl restriction before requesting any new crawl",
+        "condition": "canonical requires evidence",
+        "declared": [
+          "https://study-i.invalid/hidden/notes"
+        ],
+        "directives": [],
+        "evidence": [
+          "pages[0]",
+          "robots_evidence[0]"
+        ],
+        "impact": "Discovery or consolidation may be impaired",
+        "indexability": "potentially restricted",
+        "limitation": "canonical requires evidence",
+        "observed": "2026-12-14T00:00:00Z",
+        "policy_dates": [
+          "2026-12-15T00:00:00Z"
+        ],
+        "rationale": "Incomplete or divergent signals warrant review.",
+        "redirect_types": [],
+        "ref": "pages[0]",
+        "response": "200",
+        "selected": "unknown",
+        "severity": "medium",
+        "sitemaps": 0,
+        "target": "self / potentially restricted / 200",
+        "url": "https://study-i.invalid/hidden/notes"
+      }
+    ],
+    "id": "i",
+    "reviews": [
+      {
+        "action": "Review Googlebot path rules and confirm the intended crawl restriction before requesting any new crawl before proposing changes",
+        "approval_required": true,
+        "assumption": "Owner has not confirmed intended indexability or preferred URL",
+        "benefit": "Establish whether crawlers can observe the preferred destination",
+        "business_priority": "provisional",
+        "complexity": "unknown",
+        "confidence": "unresolved",
+        "dependencies": [
+          "pages[0]",
+          "robots_evidence[0]"
+        ],
+        "disposition": "manual_review",
+        "finding": "pages[0]",
+        "priority": 2,
+        "reason": "Incomplete or divergent signals warrant review.",
+        "risk": "Changing intentional exclusions or redirects can expose private paths or break navigation",
+        "technical_impact": "Discovery or consolidation may be impaired",
+        "verification": "After approval and any change, repeat the comparison on fresh captures and compare with the approved intent."
+      }
+    ]
+  },
+  {
+    "findings": [
+      {
+        "access": "allow",
+        "basis": "observed",
+        "canonical_path": [],
+        "chain": [],
+        "check": "Compare robots policy, response headers and HTML directives and verify each declared target with authorized evidence",
+        "condition": "exclusion observed",
+        "declared": [
+          "https://study-j.invalid/draft/proof"
+        ],
+        "directives": [
+          "noindex"
+        ],
+        "evidence": [
+          "pages[0]",
+          "robots_evidence[0]"
+        ],
+        "impact": "Discovery or consolidation may be impaired",
+        "indexability": "explicitly non-indexable",
+        "limitation": "Preferred destination and actual indexing unknown",
+        "observed": "2026-12-14T00:00:00Z",
+        "policy_dates": [
+          "2026-12-15T00:00:00Z"
+        ],
+        "rationale": "Exclusion may be intentional. Confirm page purpose first.",
+        "redirect_types": [],
+        "ref": "pages[0]",
+        "response": "200",
+        "selected": "unknown",
+        "severity": "high",
+        "sitemaps": 0,
+        "target": "self / explicitly non-indexable / 200",
+        "url": "https://study-j.invalid/draft/proof"
+      }
+    ],
+    "id": "j",
+    "reviews": [
+      {
+        "action": "Compare robots policy, response headers and HTML directives and verify each declared target with authorized evidence before proposing changes",
+        "approval_required": true,
+        "assumption": "Owner has not confirmed intended indexability or preferred URL",
+        "benefit": "Establish whether crawlers can observe the preferred destination",
+        "business_priority": "provisional",
+        "complexity": "unknown",
+        "confidence": "observed",
+        "dependencies": [
+          "pages[0]",
+          "robots_evidence[0]"
+        ],
+        "disposition": "manual_review",
+        "finding": "pages[0]",
+        "priority": 1,
+        "reason": "Exclusion may be intentional. Confirm page purpose first.",
+        "risk": "Changing intentional exclusions or redirects can expose private paths or break navigation",
+        "technical_impact": "Discovery or consolidation may be impaired",
+        "verification": "After approval and any change, repeat the comparison on fresh captures and compare with the approved intent."
+      }
+    ]
+  },
+  {
+    "findings": [
+      {
+        "access": "unknown",
+        "basis": "unresolved",
+        "canonical_path": [],
+        "chain": [],
+        "check": "Obtain fresh origin-specific robots evidence before requesting a crawl",
+        "condition": "access or response uncertain",
+        "declared": [
+          "https://study-k.invalid/field/entry"
+        ],
+        "directives": [],
+        "evidence": [
+          "pages[0]"
+        ],
+        "impact": "Discovery or consolidation may be impaired",
+        "indexability": "insufficient",
+        "limitation": "access or response uncertain",
+        "observed": "2026-12-14T00:00:00Z",
+        "policy_dates": [],
+        "rationale": "Incomplete or divergent signals warrant review.",
+        "redirect_types": [],
+        "ref": "pages[0]",
+        "response": "200",
+        "selected": "unknown",
+        "severity": "medium",
+        "sitemaps": 0,
+        "target": "self / insufficient / 200",
+        "url": "https://study-k.invalid/field/entry"
+      }
+    ],
+    "id": "k",
+    "reviews": [
+      {
+        "action": "Obtain fresh origin-specific robots evidence before requesting a crawl before proposing changes",
+        "approval_required": true,
+        "assumption": "Owner has not confirmed intended indexability or preferred URL",
+        "benefit": "Establish whether crawlers can observe the preferred destination",
+        "business_priority": "provisional",
+        "complexity": "unknown",
+        "confidence": "unresolved",
+        "dependencies": [
+          "pages[0]"
+        ],
+        "disposition": "manual_review",
+        "finding": "pages[0]",
+        "priority": 2,
+        "reason": "Incomplete or divergent signals warrant review.",
+        "risk": "Changing intentional exclusions or redirects can expose private paths or break navigation",
+        "technical_impact": "Discovery or consolidation may be impaired",
+        "verification": "After approval and any change, repeat the comparison on fresh captures and compare with the approved intent."
+      }
+    ]
+  },
+  {
+    "findings": [
+      {
+        "access": "stale",
+        "basis": "unresolved",
+        "canonical_path": [],
+        "chain": [],
+        "check": "Obtain fresh origin-specific robots evidence before requesting a crawl",
+        "condition": "access or response uncertain",
+        "declared": [
+          "https://study-l.invalid/weather/west"
+        ],
+        "directives": [],
+        "evidence": [
+          "pages[0]",
+          "robots_evidence[0]"
+        ],
+        "impact": "Discovery or consolidation may be impaired",
+        "indexability": "insufficient",
+        "limitation": "access or response uncertain",
+        "observed": "2026-12-14T00:00:00Z",
+        "policy_dates": [
+          "2026-12-06T00:00:00Z"
+        ],
+        "rationale": "Incomplete or divergent signals warrant review.",
+        "redirect_types": [],
+        "ref": "pages[0]",
+        "response": "200",
+        "selected": "unknown",
+        "severity": "medium",
+        "sitemaps": 0,
+        "target": "self / insufficient / 200",
+        "url": "https://study-l.invalid/weather/west"
+      }
+    ],
+    "id": "l",
+    "reviews": [
+      {
+        "action": "Obtain fresh origin-specific robots evidence before requesting a crawl before proposing changes",
+        "approval_required": true,
+        "assumption": "Owner has not confirmed intended indexability or preferred URL",
+        "benefit": "Establish whether crawlers can observe the preferred destination",
+        "business_priority": "provisional",
+        "complexity": "unknown",
+        "confidence": "unresolved",
+        "dependencies": [
+          "pages[0]",
+          "robots_evidence[0]"
+        ],
+        "disposition": "manual_review",
+        "finding": "pages[0]",
+        "priority": 2,
+        "reason": "Incomplete or divergent signals warrant review.",
+        "risk": "Changing intentional exclusions or redirects can expose private paths or break navigation",
+        "technical_impact": "Discovery or consolidation may be impaired",
+        "verification": "After approval and any change, repeat the comparison on fresh captures and compare with the approved intent."
+      }
+    ]
+  },
+  {
+    "findings": [
+      {
+        "access": "allow",
+        "basis": "unresolved",
+        "canonical_path": [],
+        "chain": [],
+        "check": "Compare robots policy, response headers and HTML directives and verify each declared target with authorized evidence",
+        "condition": "conflict",
+        "declared": [
+          "https://study-m.invalid/data/board"
+        ],
+        "directives": [
+          "index",
+          "noindex"
+        ],
+        "evidence": [
+          "pages[0]",
+          "robots_evidence[0]"
+        ],
+        "impact": "Discovery or consolidation may be impaired",
+        "indexability": "conflicting",
+        "limitation": "conflict",
+        "observed": "2026-12-14T00:00:00Z",
+        "policy_dates": [
+          "2026-12-15T00:00:00Z"
+        ],
+        "rationale": "Incomplete or divergent signals warrant review.",
+        "redirect_types": [],
+        "ref": "pages[0]",
+        "response": "200",
+        "selected": "unknown",
+        "severity": "medium",
+        "sitemaps": 0,
+        "target": "self / conflicting / 200",
+        "url": "https://study-m.invalid/data/board"
+      }
+    ],
+    "id": "m",
+    "reviews": [
+      {
+        "action": "Compare robots policy, response headers and HTML directives and verify each declared target with authorized evidence before proposing changes",
+        "approval_required": true,
+        "assumption": "Owner has not confirmed intended indexability or preferred URL",
+        "benefit": "Establish whether crawlers can observe the preferred destination",
+        "business_priority": "provisional",
+        "complexity": "unknown",
+        "confidence": "unresolved",
+        "dependencies": [
+          "pages[0]",
+          "robots_evidence[0]"
+        ],
+        "disposition": "manual_review",
+        "finding": "pages[0]",
+        "priority": 2,
+        "reason": "Incomplete or divergent signals warrant review.",
+        "risk": "Changing intentional exclusions or redirects can expose private paths or break navigation",
+        "technical_impact": "Discovery or consolidation may be impaired",
+        "verification": "After approval and any change, repeat the comparison on fresh captures and compare with the approved intent."
+      }
+    ]
+  },
+  {
+    "findings": [
+      {
+        "access": "allow",
+        "basis": "unresolved",
+        "canonical_path": [],
+        "chain": [],
+        "check": "Compare robots policy, response headers and HTML directives and verify each declared target with authorized evidence",
+        "condition": "conflicting declarations",
+        "declared": [
+          "https://study-n.invalid/hub/switch",
+          "https://study-n.invalid/hub/next"
+        ],
+        "directives": [],
+        "evidence": [
+          "pages[0]",
+          "robots_evidence[0]"
+        ],
+        "impact": "Discovery or consolidation may be impaired",
+        "indexability": "technically indexable",
+        "limitation": "canonical requires evidence",
+        "observed": "2026-12-14T00:00:00Z",
+        "policy_dates": [
+          "2026-12-15T00:00:00Z"
+        ],
+        "rationale": "Incomplete or divergent signals warrant review.",
+        "redirect_types": [],
+        "ref": "pages[0]",
+        "response": "200",
+        "selected": "unknown",
+        "severity": "medium",
+        "sitemaps": 0,
+        "target": "conflict",
+        "url": "https://study-n.invalid/hub/switch"
+      }
+    ],
+    "id": "n",
+    "reviews": [
+      {
+        "action": "Compare robots policy, response headers and HTML directives and verify each declared target with authorized evidence before proposing changes",
+        "approval_required": true,
+        "assumption": "Owner has not confirmed intended indexability or preferred URL",
+        "benefit": "Establish whether crawlers can observe the preferred destination",
+        "business_priority": "provisional",
+        "complexity": "unknown",
+        "confidence": "unresolved",
+        "dependencies": [
+          "pages[0]",
+          "robots_evidence[0]"
+        ],
+        "disposition": "manual_review",
+        "finding": "pages[0]",
+        "priority": 2,
+        "reason": "Incomplete or divergent signals warrant review.",
+        "risk": "Changing intentional exclusions or redirects can expose private paths or break navigation",
+        "technical_impact": "Discovery or consolidation may be impaired",
+        "verification": "After approval and any change, repeat the comparison on fresh captures and compare with the approved intent."
+      }
+    ]
+  },
+  {
+    "findings": [
+      {
+        "access": "allow",
+        "basis": "unresolved",
+        "canonical_path": [],
+        "chain": [],
+        "check": "Recheck each hop and final HTTP status and verify each declared target with authorized evidence",
+        "condition": "access or response uncertain",
+        "declared": [
+          "https://study-o.invalid/tools/east"
+        ],
+        "directives": [],
+        "evidence": [
+          "pages[0]",
+          "robots_evidence[0]"
+        ],
+        "impact": "Discovery or consolidation may be impaired",
+        "indexability": "insufficient",
+        "limitation": "access or response uncertain",
+        "observed": "2026-12-14T00:00:00Z",
+        "policy_dates": [
+          "2026-12-15T00:00:00Z"
+        ],
+        "rationale": "Incomplete or divergent signals warrant review.",
+        "redirect_types": [],
+        "ref": "pages[0]",
+        "response": "503",
+        "selected": "unknown",
+        "severity": "medium",
+        "sitemaps": 0,
+        "target": "self / insufficient / 503",
+        "url": "https://study-o.invalid/tools/east"
+      }
+    ],
+    "id": "o",
+    "reviews": [
+      {
+        "action": "Recheck each hop and final HTTP status and verify each declared target with authorized evidence before proposing changes",
+        "approval_required": true,
+        "assumption": "Owner has not confirmed intended indexability or preferred URL",
+        "benefit": "Establish whether crawlers can observe the preferred destination",
+        "business_priority": "provisional",
+        "complexity": "unknown",
+        "confidence": "unresolved",
+        "dependencies": [
+          "pages[0]",
+          "robots_evidence[0]"
+        ],
+        "disposition": "manual_review",
+        "finding": "pages[0]",
+        "priority": 2,
+        "reason": "Incomplete or divergent signals warrant review.",
+        "risk": "Changing intentional exclusions or redirects can expose private paths or break navigation",
+        "technical_impact": "Discovery or consolidation may be impaired",
+        "verification": "After approval and any change, repeat the comparison on fresh captures and compare with the approved intent."
+      }
+    ]
+  },
+  {
+    "findings": [
+      {
+        "access": "allow",
+        "basis": "unresolved",
+        "canonical_path": [],
+        "chain": [],
+        "check": "Compare robots policy, response headers and HTML directives and verify each declared target with authorized evidence",
+        "condition": "stale",
+        "declared": [
+          "https://study-p.invalid/local/now"
+        ],
+        "directives": [],
+        "evidence": [
+          "pages[0]",
+          "robots_evidence[0]"
+        ],
+        "impact": "Discovery or consolidation may be impaired",
+        "indexability": "insufficient",
+        "limitation": "stale",
+        "observed": "2026-12-06T00:00:00Z",
+        "policy_dates": [
+          "2026-12-15T00:00:00Z"
+        ],
+        "rationale": "Incomplete or divergent signals warrant review.",
+        "redirect_types": [],
+        "ref": "pages[0]",
+        "response": "200",
+        "selected": "unknown",
+        "severity": "medium",
+        "sitemaps": 0,
+        "target": "self / insufficient / 200",
+        "url": "https://study-p.invalid/local/now"
+      }
+    ],
+    "id": "p",
+    "reviews": [
+      {
+        "action": "Compare robots policy, response headers and HTML directives and verify each declared target with authorized evidence before proposing changes",
+        "approval_required": true,
+        "assumption": "Owner has not confirmed intended indexability or preferred URL",
+        "benefit": "Establish whether crawlers can observe the preferred destination",
+        "business_priority": "provisional",
+        "complexity": "unknown",
+        "confidence": "unresolved",
+        "dependencies": [
+          "pages[0]",
+          "robots_evidence[0]"
+        ],
+        "disposition": "manual_review",
+        "finding": "pages[0]",
+        "priority": 2,
+        "reason": "Incomplete or divergent signals warrant review.",
+        "risk": "Changing intentional exclusions or redirects can expose private paths or break navigation",
+        "technical_impact": "Discovery or consolidation may be impaired",
+        "verification": "After approval and any change, repeat the comparison on fresh captures and compare with the approved intent."
+      }
+    ]
+  }
+]

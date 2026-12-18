@@ -1,0 +1,1096 @@
+[
+  {
+    "id": "S1",
+    "host": "lab1.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nAllow: /"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/library/1/edition",
+        "canonical": [
+          "https://lab1.invalid/library/1/edition"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S2",
+    "host": "lab2.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nAllow: /"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/library/2/edition",
+        "canonical": [
+          "/collection/2/"
+        ]
+      },
+      {
+        "url": "/collection/2/",
+        "canonical": [
+          "/collection/2/"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S3",
+    "host": "lab3.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nAllow: /"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/library/3/edition",
+        "canonical": [
+          "/collection/3/"
+        ]
+      },
+      {
+        "url": "/collection/3/",
+        "canonical": [
+          "/library/3/edition"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S4",
+    "host": "lab4.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nAllow: /"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/library/4/edition",
+        "canonical": [
+          "/collection/4/"
+        ]
+      },
+      {
+        "url": "/collection/4/",
+        "canonical": [
+          "https://lab4.invalid/stable/item-4"
+        ]
+      },
+      {
+        "url": "/stable/item-4",
+        "canonical": [
+          "/stable/item-4"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S5",
+    "host": "lab5.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nAllow: /"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/library/5/edition",
+        "canonical": [
+          "/collection/5/"
+        ]
+      },
+      {
+        "url": "/collection/5/",
+        "canonical": [
+          "/collection/5/"
+        ],
+        "status": 404
+      }
+    ]
+  },
+  {
+    "id": "S6",
+    "host": "lab6.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nAllow: /"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/library/6/edition",
+        "canonical": [
+          "/collection/6/"
+        ]
+      },
+      {
+        "url": "/collection/6/",
+        "canonical": [
+          "/collection/6/"
+        ],
+        "status": 410
+      }
+    ]
+  },
+  {
+    "id": "S7",
+    "host": "lab7.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nAllow: /"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/library/7/edition",
+        "canonical": [
+          "/collection/7/"
+        ]
+      },
+      {
+        "url": "/collection/7/",
+        "canonical": [
+          "/collection/7/"
+        ],
+        "meta": [
+          "noindex"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S8",
+    "host": "lab8.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nAllow: /\nDisallow: /collection/8/"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/library/8/edition",
+        "canonical": [
+          "/collection/8/"
+        ]
+      },
+      {
+        "url": "/collection/8/",
+        "canonical": [
+          "/collection/8/"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S9",
+    "host": "lab9.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nAllow: /"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/library/9/edition",
+        "canonical": [
+          "/collection/9/"
+        ]
+      },
+      {
+        "url": "/collection/9/",
+        "canonical": [
+          "/collection/9/"
+        ],
+        "age": 10
+      }
+    ]
+  },
+  {
+    "id": "S10",
+    "host": "lab10.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nAllow: /"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/library/10/edition",
+        "canonical": [
+          "/collection/10/"
+        ]
+      },
+      {
+        "url": "/collection/10/",
+        "canonical": [
+          "/collection/10/"
+        ],
+        "complete": false
+      }
+    ]
+  },
+  {
+    "id": "S11",
+    "host": "lab11.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nAllow: /"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/library/11/edition",
+        "canonical": [
+          "/collection/11/"
+        ]
+      },
+      {
+        "url": "/stable/item-11",
+        "canonical": [
+          "/stable/item-11"
+        ],
+        "redirects": [
+          [
+            "/collection/11/",
+            301,
+            "/stable/item-11"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S12",
+    "host": "lab12.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nAllow: /"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/library/12/edition",
+        "canonical": [
+          "/library/12/edition"
+        ],
+        "link": [
+          "</collection/12/>; rel=\"canonical\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S13",
+    "host": "lab13.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nAllow: /"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/library/13/edition",
+        "canonical": [
+          "https://lab13.invalid/library/13/edition",
+          "/library/13/edition"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S14",
+    "host": "lab14.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nAllow: /"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/library/14/edition",
+        "canonical": [
+          "/collection/14/"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S15",
+    "host": "lab15.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nAllow: /"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/library/15/edition",
+        "canonical": [
+          "/library/15/edition"
+        ],
+        "meta": [
+          "index"
+        ],
+        "headers": [
+          "Googlebot: noindex"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S16",
+    "host": "lab16.invalid",
+    "policies": [],
+    "pages": [
+      {
+        "url": "/library/16/edition",
+        "canonical": [
+          "/library/16/edition"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S17",
+    "host": "lab17.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nAllow: /"
+      },
+      {
+        "text": "User-agent: *\nDisallow: /",
+        "age": 1
+      }
+    ],
+    "pages": [
+      {
+        "url": "/library/17/edition",
+        "canonical": [
+          "/library/17/edition"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S18",
+    "host": "lab18.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nAllow: /\nDisallow: /library/18/edition"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/library/18/edition",
+        "canonical": [
+          "/library/18/edition"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S19",
+    "host": "lab19.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nAllow: /"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/library/19/edition",
+        "canonical": [
+          "/library/19/edition"
+        ],
+        "headers": [
+          "other: noindex"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S20",
+    "host": "lab20.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nAllow: /"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/library/20/edition",
+        "canonical": [
+          "/library/20/edition"
+        ]
+      },
+      {
+        "url": "/library/20/edition",
+        "canonical": [
+          "/collection/20/"
+        ],
+        "age": 3
+      }
+    ]
+  },
+  {
+    "id": "S21",
+    "host": "lab21.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nAllow: /"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/library/21/edition",
+        "canonical": [
+          "/library/21/edition"
+        ],
+        "status": 307
+      }
+    ]
+  },
+  {
+    "id": "S22",
+    "host": "lab22.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nAllow: /"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/library/22/edition",
+        "canonical": [
+          "/library/22/edition"
+        ],
+        "meta": [
+          "noindex"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S23",
+    "host": "lab23.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nAllow: /"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/library/23/edition",
+        "canonical": [
+          "/library/23/edition"
+        ]
+      }
+    ],
+    "incomplete": true
+  },
+  {
+    "id": "S24",
+    "host": "lab24.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nAllow: /"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/library/24/edition",
+        "canonical": [
+          "/library/24/edition"
+        ],
+        "redirects": [
+          [
+            "/collection/24/",
+            301,
+            "/stable/item-24"
+          ],
+          [
+            "/stable/item-24",
+            302,
+            "/library/24/edition"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S25",
+    "host": "lab25.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nAllow: /"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/library/25/edition",
+        "canonical": [
+          "/collection/25/"
+        ]
+      }
+    ],
+    "failure": {
+      "url": "/collection/25/",
+      "code": "timeout",
+      "stage": "http11.send_request_headers"
+    }
+  },
+  {
+    "id": "S26",
+    "host": "lab26.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nDisallow: /\nUser-agent: Googlebot\nAllow: /"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/en/topics/q-26?view=detail",
+        "canonical": [
+          "https://lab26.invalid/en/topics/q-26?view=detail"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S27",
+    "host": "lab27.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nDisallow: /\nUser-agent: Googlebot\nAllow: /"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/en/topics/q-27?view=detail",
+        "canonical": [
+          "/collection/27/"
+        ]
+      },
+      {
+        "url": "/collection/27/",
+        "canonical": [
+          "/collection/27/"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S28",
+    "host": "lab28.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nDisallow: /\nUser-agent: Googlebot\nAllow: /"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/en/topics/q-28?view=detail",
+        "canonical": [
+          "/collection/28/"
+        ]
+      },
+      {
+        "url": "/collection/28/",
+        "canonical": [
+          "/en/topics/q-28?view=detail"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S29",
+    "host": "lab29.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nDisallow: /\nUser-agent: Googlebot\nAllow: /"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/en/topics/q-29?view=detail",
+        "canonical": [
+          "/collection/29/"
+        ]
+      },
+      {
+        "url": "/collection/29/",
+        "canonical": [
+          "https://lab29.invalid/stable/item-29"
+        ]
+      },
+      {
+        "url": "/stable/item-29",
+        "canonical": [
+          "/stable/item-29"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S30",
+    "host": "lab30.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nDisallow: /\nUser-agent: Googlebot\nAllow: /"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/en/topics/q-30?view=detail",
+        "canonical": [
+          "/collection/30/"
+        ]
+      },
+      {
+        "url": "/collection/30/",
+        "canonical": [
+          "/collection/30/"
+        ],
+        "status": 404
+      }
+    ]
+  },
+  {
+    "id": "S31",
+    "host": "lab31.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nDisallow: /\nUser-agent: Googlebot\nAllow: /"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/en/topics/q-31?view=detail",
+        "canonical": [
+          "/collection/31/"
+        ]
+      },
+      {
+        "url": "/collection/31/",
+        "canonical": [
+          "/collection/31/"
+        ],
+        "status": 410
+      }
+    ]
+  },
+  {
+    "id": "S32",
+    "host": "lab32.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nDisallow: /\nUser-agent: Googlebot\nAllow: /"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/en/topics/q-32?view=detail",
+        "canonical": [
+          "/collection/32/"
+        ]
+      },
+      {
+        "url": "/collection/32/",
+        "canonical": [
+          "/collection/32/"
+        ],
+        "meta": [
+          "noindex"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S33",
+    "host": "lab33.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nDisallow: /\nUser-agent: Googlebot\nAllow: /\nDisallow: /collection/33/"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/en/topics/q-33?view=detail",
+        "canonical": [
+          "/collection/33/"
+        ]
+      },
+      {
+        "url": "/collection/33/",
+        "canonical": [
+          "/collection/33/"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S34",
+    "host": "lab34.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nDisallow: /\nUser-agent: Googlebot\nAllow: /"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/en/topics/q-34?view=detail",
+        "canonical": [
+          "/collection/34/"
+        ]
+      },
+      {
+        "url": "/collection/34/",
+        "canonical": [
+          "/collection/34/"
+        ],
+        "age": 10
+      }
+    ]
+  },
+  {
+    "id": "S35",
+    "host": "lab35.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nDisallow: /\nUser-agent: Googlebot\nAllow: /"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/en/topics/q-35?view=detail",
+        "canonical": [
+          "/collection/35/"
+        ]
+      },
+      {
+        "url": "/collection/35/",
+        "canonical": [
+          "/collection/35/"
+        ],
+        "complete": false
+      }
+    ]
+  },
+  {
+    "id": "S36",
+    "host": "lab36.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nDisallow: /\nUser-agent: Googlebot\nAllow: /"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/en/topics/q-36?view=detail",
+        "canonical": [
+          "/collection/36/"
+        ]
+      },
+      {
+        "url": "/stable/item-36",
+        "canonical": [
+          "/stable/item-36"
+        ],
+        "redirects": [
+          [
+            "/collection/36/",
+            302,
+            "/stable/item-36"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S37",
+    "host": "lab37.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nDisallow: /\nUser-agent: Googlebot\nAllow: /"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/en/topics/q-37?view=detail",
+        "canonical": [
+          "/en/topics/q-37?view=detail"
+        ],
+        "link": [
+          "</collection/37/>; rel=\"canonical\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S38",
+    "host": "lab38.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nDisallow: /\nUser-agent: Googlebot\nAllow: /"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/en/topics/q-38?view=detail",
+        "canonical": [
+          "https://lab38.invalid/en/topics/q-38?view=detail",
+          "/en/topics/q-38?view=detail"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S39",
+    "host": "lab39.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nDisallow: /\nUser-agent: Googlebot\nAllow: /"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/en/topics/q-39?view=detail",
+        "canonical": [
+          "/collection/39/"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S40",
+    "host": "lab40.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nDisallow: /\nUser-agent: Googlebot\nAllow: /"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/en/topics/q-40?view=detail",
+        "canonical": [
+          "/en/topics/q-40?view=detail"
+        ],
+        "meta": [
+          "index"
+        ],
+        "headers": [
+          "Googlebot: noindex"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S41",
+    "host": "lab41.invalid",
+    "policies": [],
+    "pages": [
+      {
+        "url": "/en/topics/q-41?view=detail",
+        "canonical": [
+          "/en/topics/q-41?view=detail"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S42",
+    "host": "lab42.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nDisallow: /\nUser-agent: Googlebot\nAllow: /"
+      },
+      {
+        "text": "User-agent: *\nDisallow: /",
+        "age": 1
+      }
+    ],
+    "pages": [
+      {
+        "url": "/en/topics/q-42?view=detail",
+        "canonical": [
+          "/en/topics/q-42?view=detail"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S43",
+    "host": "lab43.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nDisallow: /\nUser-agent: Googlebot\nAllow: /\nDisallow: /en/topics/q-43?view=detail"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/en/topics/q-43?view=detail",
+        "canonical": [
+          "/en/topics/q-43?view=detail"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S44",
+    "host": "lab44.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nDisallow: /\nUser-agent: Googlebot\nAllow: /"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/en/topics/q-44?view=detail",
+        "canonical": [
+          "/en/topics/q-44?view=detail"
+        ],
+        "headers": [
+          "other: noindex"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S45",
+    "host": "lab45.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nDisallow: /\nUser-agent: Googlebot\nAllow: /"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/en/topics/q-45?view=detail",
+        "canonical": [
+          "/en/topics/q-45?view=detail"
+        ]
+      },
+      {
+        "url": "/en/topics/q-45?view=detail",
+        "canonical": [
+          "/collection/45/"
+        ],
+        "age": 3
+      }
+    ]
+  },
+  {
+    "id": "S46",
+    "host": "lab46.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nDisallow: /\nUser-agent: Googlebot\nAllow: /"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/en/topics/q-46?view=detail",
+        "canonical": [
+          "/en/topics/q-46?view=detail"
+        ],
+        "status": 308
+      }
+    ]
+  },
+  {
+    "id": "S47",
+    "host": "lab47.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nDisallow: /\nUser-agent: Googlebot\nAllow: /"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/en/topics/q-47?view=detail",
+        "canonical": [
+          "/en/topics/q-47?view=detail"
+        ],
+        "meta": [
+          "noindex"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S48",
+    "host": "lab48.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nDisallow: /\nUser-agent: Googlebot\nAllow: /"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/en/topics/q-48?view=detail",
+        "canonical": [
+          "/en/topics/q-48?view=detail"
+        ]
+      }
+    ],
+    "incomplete": true
+  },
+  {
+    "id": "S49",
+    "host": "lab49.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nDisallow: /\nUser-agent: Googlebot\nAllow: /"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/en/topics/q-49?view=detail",
+        "canonical": [
+          "/en/topics/q-49?view=detail"
+        ],
+        "redirects": [
+          [
+            "/collection/49/",
+            301,
+            "/stable/item-49"
+          ],
+          [
+            "/stable/item-49",
+            302,
+            "/en/topics/q-49?view=detail"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S50",
+    "host": "lab50.invalid",
+    "policies": [
+      {
+        "text": "User-agent: *\nDisallow: /\nUser-agent: Googlebot\nAllow: /"
+      }
+    ],
+    "pages": [
+      {
+        "url": "/en/topics/q-50?view=detail",
+        "canonical": [
+          "/collection/50/"
+        ]
+      }
+    ],
+    "failure": {
+      "url": "/collection/50/",
+      "code": "timeout",
+      "stage": "http11.receive_response_headers"
+    }
+  }
+]

@@ -1,0 +1,583 @@
+{
+  "adjudications": [],
+  "binary": {
+    "fn": 0,
+    "fp": 0,
+    "tn": 22,
+    "tp": 10
+  },
+  "cases": [
+    {
+      "observed": {
+        "abstain": false,
+        "canonical": "self",
+        "id": "a",
+        "priority": 0,
+        "refs": [
+          "pages[0]",
+          "robots_evidence[0]"
+        ],
+        "severity": "info",
+        "state": "eligible"
+      },
+      "reference": {
+        "abstain": false,
+        "canonical": "self",
+        "id": "a",
+        "priority": 0,
+        "refs": [
+          "pages[0]",
+          "robots_evidence[0]"
+        ],
+        "severity": "info",
+        "state": "eligible"
+      }
+    },
+    {
+      "observed": {
+        "abstain": false,
+        "canonical": "cross",
+        "id": "b",
+        "priority": 3,
+        "refs": [
+          "pages[0]",
+          "pages[1]",
+          "robots_evidence[0]"
+        ],
+        "severity": "medium",
+        "state": "eligible"
+      },
+      "reference": {
+        "abstain": false,
+        "canonical": "cross",
+        "id": "b",
+        "priority": 3,
+        "refs": [
+          "pages[0]",
+          "pages[1]",
+          "robots_evidence[0]"
+        ],
+        "severity": "medium",
+        "state": "eligible"
+      }
+    },
+    {
+      "observed": {
+        "abstain": true,
+        "canonical": "cycle",
+        "id": "c",
+        "priority": 2,
+        "refs": [
+          "pages[0]",
+          "pages[1]",
+          "robots_evidence[0]"
+        ],
+        "severity": "medium",
+        "state": "eligible"
+      },
+      "reference": {
+        "abstain": true,
+        "canonical": "cycle",
+        "id": "c",
+        "priority": 2,
+        "refs": [
+          "pages[0]",
+          "pages[1]",
+          "robots_evidence[0]"
+        ],
+        "severity": "medium",
+        "state": "eligible"
+      }
+    },
+    {
+      "observed": {
+        "abstain": true,
+        "canonical": "chain",
+        "id": "d",
+        "priority": 2,
+        "refs": [
+          "pages[0]",
+          "pages[1]",
+          "pages[2]",
+          "robots_evidence[0]"
+        ],
+        "severity": "medium",
+        "state": "eligible"
+      },
+      "reference": {
+        "abstain": true,
+        "canonical": "chain",
+        "id": "d",
+        "priority": 2,
+        "refs": [
+          "pages[0]",
+          "pages[1]",
+          "pages[2]",
+          "robots_evidence[0]"
+        ],
+        "severity": "medium",
+        "state": "eligible"
+      }
+    },
+    {
+      "observed": {
+        "abstain": false,
+        "canonical": "cross",
+        "id": "e",
+        "priority": 1,
+        "refs": [
+          "pages[0]",
+          "pages[1]",
+          "robots_evidence[0]"
+        ],
+        "severity": "high",
+        "state": "eligible"
+      },
+      "reference": {
+        "abstain": false,
+        "canonical": "cross",
+        "id": "e",
+        "priority": 1,
+        "refs": [
+          "pages[0]",
+          "pages[1]",
+          "robots_evidence[0]"
+        ],
+        "severity": "high",
+        "state": "eligible"
+      }
+    },
+    {
+      "observed": {
+        "abstain": false,
+        "canonical": "cross",
+        "id": "f",
+        "priority": 1,
+        "refs": [
+          "pages[0]",
+          "pages[1]",
+          "robots_evidence[0]"
+        ],
+        "severity": "high",
+        "state": "eligible"
+      },
+      "reference": {
+        "abstain": false,
+        "canonical": "cross",
+        "id": "f",
+        "priority": 1,
+        "refs": [
+          "pages[0]",
+          "pages[1]",
+          "robots_evidence[0]"
+        ],
+        "severity": "high",
+        "state": "eligible"
+      }
+    },
+    {
+      "observed": {
+        "abstain": false,
+        "canonical": "cross",
+        "id": "g",
+        "priority": 1,
+        "refs": [
+          "pages[0]",
+          "pages[1]",
+          "robots_evidence[0]"
+        ],
+        "severity": "high",
+        "state": "eligible"
+      },
+      "reference": {
+        "abstain": false,
+        "canonical": "cross",
+        "id": "g",
+        "priority": 1,
+        "refs": [
+          "pages[0]",
+          "pages[1]",
+          "robots_evidence[0]"
+        ],
+        "severity": "high",
+        "state": "eligible"
+      }
+    },
+    {
+      "observed": {
+        "abstain": true,
+        "canonical": "unobserved",
+        "id": "h",
+        "priority": 2,
+        "refs": [
+          "pages[0]",
+          "robots_evidence[0]"
+        ],
+        "severity": "medium",
+        "state": "eligible"
+      },
+      "reference": {
+        "abstain": true,
+        "canonical": "unobserved",
+        "id": "h",
+        "priority": 2,
+        "refs": [
+          "pages[0]",
+          "robots_evidence[0]"
+        ],
+        "severity": "medium",
+        "state": "eligible"
+      }
+    },
+    {
+      "observed": {
+        "abstain": true,
+        "canonical": "self",
+        "id": "i",
+        "priority": 2,
+        "refs": [
+          "pages[0]",
+          "robots_evidence[0]"
+        ],
+        "severity": "medium",
+        "state": "restricted"
+      },
+      "reference": {
+        "abstain": true,
+        "canonical": "self",
+        "id": "i",
+        "priority": 2,
+        "refs": [
+          "pages[0]",
+          "robots_evidence[0]"
+        ],
+        "severity": "medium",
+        "state": "restricted"
+      }
+    },
+    {
+      "observed": {
+        "abstain": false,
+        "canonical": "self",
+        "id": "j",
+        "priority": 1,
+        "refs": [
+          "pages[0]",
+          "robots_evidence[0]"
+        ],
+        "severity": "high",
+        "state": "excluded"
+      },
+      "reference": {
+        "abstain": false,
+        "canonical": "self",
+        "id": "j",
+        "priority": 1,
+        "refs": [
+          "pages[0]",
+          "robots_evidence[0]"
+        ],
+        "severity": "high",
+        "state": "excluded"
+      }
+    },
+    {
+      "observed": {
+        "abstain": true,
+        "canonical": "self",
+        "id": "k",
+        "priority": 2,
+        "refs": [
+          "pages[0]"
+        ],
+        "severity": "medium",
+        "state": "insufficient"
+      },
+      "reference": {
+        "abstain": true,
+        "canonical": "self",
+        "id": "k",
+        "priority": 2,
+        "refs": [
+          "pages[0]"
+        ],
+        "severity": "medium",
+        "state": "insufficient"
+      }
+    },
+    {
+      "observed": {
+        "abstain": true,
+        "canonical": "self",
+        "id": "l",
+        "priority": 2,
+        "refs": [
+          "pages[0]",
+          "robots_evidence[0]"
+        ],
+        "severity": "medium",
+        "state": "insufficient"
+      },
+      "reference": {
+        "abstain": true,
+        "canonical": "self",
+        "id": "l",
+        "priority": 2,
+        "refs": [
+          "pages[0]",
+          "robots_evidence[0]"
+        ],
+        "severity": "medium",
+        "state": "insufficient"
+      }
+    },
+    {
+      "observed": {
+        "abstain": true,
+        "canonical": "self",
+        "id": "m",
+        "priority": 2,
+        "refs": [
+          "pages[0]",
+          "robots_evidence[0]"
+        ],
+        "severity": "medium",
+        "state": "conflicting"
+      },
+      "reference": {
+        "abstain": true,
+        "canonical": "self",
+        "id": "m",
+        "priority": 2,
+        "refs": [
+          "pages[0]",
+          "robots_evidence[0]"
+        ],
+        "severity": "medium",
+        "state": "conflicting"
+      }
+    },
+    {
+      "observed": {
+        "abstain": true,
+        "canonical": "conflict",
+        "id": "n",
+        "priority": 2,
+        "refs": [
+          "pages[0]",
+          "robots_evidence[0]"
+        ],
+        "severity": "medium",
+        "state": "eligible"
+      },
+      "reference": {
+        "abstain": true,
+        "canonical": "conflict",
+        "id": "n",
+        "priority": 2,
+        "refs": [
+          "pages[0]",
+          "robots_evidence[0]"
+        ],
+        "severity": "medium",
+        "state": "eligible"
+      }
+    },
+    {
+      "observed": {
+        "abstain": true,
+        "canonical": "self",
+        "id": "o",
+        "priority": 2,
+        "refs": [
+          "pages[0]",
+          "robots_evidence[0]"
+        ],
+        "severity": "medium",
+        "state": "insufficient"
+      },
+      "reference": {
+        "abstain": true,
+        "canonical": "self",
+        "id": "o",
+        "priority": 2,
+        "refs": [
+          "pages[0]",
+          "robots_evidence[0]"
+        ],
+        "severity": "medium",
+        "state": "insufficient"
+      }
+    },
+    {
+      "observed": {
+        "abstain": true,
+        "canonical": "self",
+        "id": "p",
+        "priority": 2,
+        "refs": [
+          "pages[0]",
+          "robots_evidence[0]"
+        ],
+        "severity": "medium",
+        "state": "insufficient"
+      },
+      "reference": {
+        "abstain": true,
+        "canonical": "self",
+        "id": "p",
+        "priority": 2,
+        "refs": [
+          "pages[0]",
+          "robots_evidence[0]"
+        ],
+        "severity": "medium",
+        "state": "insufficient"
+      }
+    }
+  ],
+  "errors": [],
+  "findings_sha256": "f23ab45ac51cde8baf5ce163c0a2db2789b7b8be869162f48ad2d89385cec5ac",
+  "hashes": {
+    "holdout": "fb395c9c2bd8de9f715235673e26c6fa464fd5de76d5905a769bae2c398e23df",
+    "reference": "3fc046ca6e5d5529e477beed88d36b7a673c7886925088bd10fd13e68e4c4750"
+  },
+  "independent_reference": null,
+  "matrices": {
+    "abstain": {
+      "False": {
+        "False": 6
+      },
+      "True": {
+        "True": 10
+      }
+    },
+    "canonical": {
+      "chain": {
+        "chain": 1
+      },
+      "conflict": {
+        "conflict": 1
+      },
+      "cross": {
+        "cross": 4
+      },
+      "cycle": {
+        "cycle": 1
+      },
+      "self": {
+        "self": 8
+      },
+      "unobserved": {
+        "unobserved": 1
+      }
+    },
+    "priority": {
+      "0": {
+        "0": 1
+      },
+      "1": {
+        "1": 4
+      },
+      "2": {
+        "2": 10
+      },
+      "3": {
+        "3": 1
+      }
+    },
+    "severity": {
+      "high": {
+        "high": 4
+      },
+      "info": {
+        "info": 1
+      },
+      "medium": {
+        "medium": 11
+      }
+    },
+    "state": {
+      "conflicting": {
+        "conflicting": 1
+      },
+      "eligible": {
+        "eligible": 9
+      },
+      "excluded": {
+        "excluded": 1
+      },
+      "insufficient": {
+        "insufficient": 4
+      },
+      "restricted": {
+        "restricted": 1
+      }
+    }
+  },
+  "metrics": {
+    "appropriate_abstention": {
+      "denominator": 10,
+      "numerator": 10,
+      "rate": 1.0
+    },
+    "attribution": {
+      "denominator": 16,
+      "numerator": 16,
+      "rate": 1.0
+    },
+    "canonical": {
+      "denominator": 16,
+      "numerator": 16,
+      "rate": 1.0
+    },
+    "claim_precision": {
+      "denominator": 10,
+      "numerator": 10,
+      "rate": 1.0
+    },
+    "claim_recall": {
+      "denominator": 10,
+      "numerator": 10,
+      "rate": 1.0
+    },
+    "false_negative_rate": {
+      "denominator": 10,
+      "numerator": 0,
+      "rate": 0.0
+    },
+    "false_positive_rate": {
+      "denominator": 22,
+      "numerator": 0,
+      "rate": 0.0
+    },
+    "indexability": {
+      "denominator": 16,
+      "numerator": 16,
+      "rate": 1.0
+    },
+    "priority_agreement": {
+      "denominator": 15,
+      "numerator": 15,
+      "rate": 1.0
+    },
+    "review_eligibility": {
+      "denominator": 16,
+      "numerator": 16,
+      "rate": 1.0
+    },
+    "severity_errors": {
+      "denominator": 16,
+      "numerator": 0,
+      "rate": 0.0
+    },
+    "unsupported_labels": {
+      "denominator": 32,
+      "numerator": 0,
+      "rate": 0.0
+    }
+  },
+  "population": "developer synthetic holdout",
+  "professional_validation": "NOT VERIFIED",
+  "reviewers": []
+}

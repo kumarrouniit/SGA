@@ -1,0 +1,460 @@
+{
+  "previous_archive_manifest": "55e5bb09999eef41a1f3146a55810abe21def24d1200f9580888c9ebc7bd1b6b",
+  "prior_identity_count": 1555,
+  "prior_pairs_sha256": "bd1e0bc1870177c4b7f20b56282e6643e819ff0cd6f6e69c3b42a1915663952f",
+  "matched_prior_pairs": 1555,
+  "new_passes": [
+    "tests.test_replacement_closure::test_410_requires_exact_evidence",
+    "tests.test_replacement_closure::test_chain[chain]",
+    "tests.test_replacement_closure::test_chain[links]",
+    "tests.test_replacement_closure::test_chain[mapping]",
+    "tests.test_replacement_closure::test_no_candidate_authority_from_extra_text",
+    "tests.test_replacement_closure::test_pinned",
+    "tests.test_replacement_closure::test_review_regressions",
+    "tests.test_replacement_closure::test_separate_requests"
+  ],
+  "final_identity_count": 1563,
+  "final_pairs_sha256": "eb81e7994074164c68126c2c4a74c38b8c459c30b13dab470842b53ae1aa81e6",
+  "pair_hash_method": "SHA-256 of sorted [E.3 sanitized pytest identity, final outcome] pairs in compact ASCII JSON",
+  "final_outcomes": {
+    "passed": 1561,
+    "skipped": 2
+  },
+  "skips": [
+    "tests.test_live_claude::test_live_claude_seo_analysis",
+    "tests.test_live_claude_haiku::test_live_claude_haiku_low_effort_structured_seo_response"
+  ],
+  "development_files": 332,
+  "application_sha256": "b49f57071162716f56445d05d0d1f6945ee8666af927639dce10f2ff41f7f43e",
+  "changed_files": {
+    "src/sga/orchestration/deliverables.py": "e56c631ee13fca3ffa5d402316a2ae1af8005d7b8297ca7b61544eb2d852a9af",
+    "src/sga/orchestration/interpreter.py": "4faf2a48755b893306791460b13023d3688c8b62ebb9686e65103220cd3df5e9",
+    "src/sga/orchestration/offline.py": "b1acdbcbeb360ecc0efb8bf52b3d9487bc0ded188ca7a620db305eb4bebed04a",
+    "src/sga/orchestration/retention.py": "065b2a550a7be40b4f2abec647307a9adeca7cd5d64e05067bdb2e3339458f13",
+    "tests/test_replacement_closure.py": "03235ca1945d249730eb4d5983c32b6d7f881d8b30439f22cfdc0d3da27b3bab",
+    "src/sga/orchestration/execution.py": "06a15434729f481302a76e611a3301113c55acae2aaf2af95034939ef29e97d1"
+  },
+  "review_regression": [
+    [
+      "list technical seo http status by page for supplied pages",
+      "410",
+      "satisfied",
+      "satisfied"
+    ],
+    [
+      "show technical seo page titles",
+      "healthy",
+      "satisfied",
+      "satisfied"
+    ],
+    [
+      "technical seo page titles and site-wide ranking recovery",
+      "orphan",
+      "partial",
+      "partial"
+    ],
+    [
+      "technical seo page titles and do not inspect titles",
+      "healthy",
+      "partial",
+      "partial"
+    ],
+    [
+      "on page title presence by page",
+      "canonical",
+      "contradictory",
+      "contradictory"
+    ],
+    [
+      "technical seo http response codes",
+      "aged",
+      "insufficient",
+      "insufficient"
+    ],
+    [
+      "query",
+      "how to prune grape vines",
+      "satisfied",
+      "satisfied"
+    ],
+    [
+      "query",
+      "how to buy emergency insurance",
+      "insufficient",
+      "insufficient"
+    ],
+    [
+      "alignment",
+      "incomplete repair guide",
+      "partial",
+      "partial"
+    ],
+    [
+      "syntax",
+      "broken block",
+      "satisfied",
+      "satisfied"
+    ],
+    [
+      "links",
+      "unobserved hub destination",
+      "insufficient",
+      "insufficient"
+    ],
+    [
+      "backlink",
+      "no observations",
+      "insufficient",
+      "insufficient"
+    ],
+    [
+      "competitor",
+      "market qualification",
+      "partial",
+      "partial"
+    ],
+    [
+      "report",
+      "extra narrative",
+      "insufficient",
+      "insufficient"
+    ],
+    [
+      "recommend",
+      "missing owner",
+      "review",
+      "review"
+    ]
+  ],
+  "chains": {
+    "links": {
+      "transitions": 76,
+      "settlements": 6,
+      "tasks": [
+        [
+          1,
+          "seo.links",
+          "completed",
+          null
+        ],
+        [
+          1,
+          "seo.recommend",
+          "completed",
+          null
+        ],
+        [
+          1,
+          "seo.report",
+          "completed",
+          null
+        ],
+        [
+          2,
+          "seo.links",
+          "completed",
+          "invalidated"
+        ],
+        [
+          2,
+          "seo.recommend",
+          "completed",
+          "invalidated"
+        ],
+        [
+          2,
+          "seo.report",
+          "completed",
+          "invalidated"
+        ]
+      ],
+      "assessments": [
+        {
+          "unmet": [
+            "action_support",
+            "findings",
+            "graph_coverage",
+            "links",
+            "objective_scope",
+            "observed_graph",
+            "recommend",
+            "report",
+            "traceability"
+          ],
+          "status": "insufficient",
+          "actions": [
+            "group.0.unsupported",
+            "group.1.unsupported"
+          ],
+          "conflicts": [],
+          "authorized": false,
+          "established": [],
+          "business_verified": false
+        },
+        {
+          "unmet": [
+            "action_support",
+            "findings",
+            "graph_coverage",
+            "links",
+            "objective_scope",
+            "observed_graph",
+            "recommend",
+            "report",
+            "traceability"
+          ],
+          "status": "insufficient",
+          "actions": [
+            "group.0.unsupported"
+          ],
+          "conflicts": [],
+          "authorized": false,
+          "established": [],
+          "business_verified": false
+        }
+      ],
+      "artifact_checksums": [
+        [
+          "90343d75dba8f58fa8910ab93204b4ba5a090e5a852b708352a56f7da65ad50d",
+          "720fb6b20c415fe1b84c23caa5f6e60c35628beb8ac2a14b18b12bffd6a505ab",
+          "474bf8396244cfce1d95e17c9758f691a7de8f8900cfab25a83c413a0a05f016"
+        ],
+        [
+          "a85f9a36c24fb3e7e8a4c1511bf2fd8792678202edb77bf6d9cedde0925fe8c9",
+          "357fa348ca2c8c7297bacc9ee4e54208634d8ceb57dedfd9d5568247023ba0a8",
+          "4422b2b8f92aaca9df81ef1b908a59870e0bdf1c82361a844d73857c1b57a754"
+        ]
+      ]
+    },
+    "mapping": {
+      "transitions": 64,
+      "settlements": 5,
+      "tasks": [
+        [
+          1,
+          "seo.alignment",
+          "completed",
+          null
+        ],
+        [
+          1,
+          "seo.intent",
+          "completed",
+          null
+        ],
+        [
+          1,
+          "seo.purpose",
+          "completed",
+          null
+        ],
+        [
+          2,
+          "seo.alignment",
+          "completed",
+          "invalidated"
+        ],
+        [
+          2,
+          "seo.intent",
+          "completed",
+          "reused"
+        ],
+        [
+          2,
+          "seo.purpose",
+          "completed",
+          "invalidated"
+        ]
+      ],
+      "assessments": [
+        {
+          "unmet": [
+            "alignment",
+            "fit",
+            "purpose",
+            "purpose_agreement"
+          ],
+          "status": "partial",
+          "actions": [],
+          "conflicts": [],
+          "authorized": false,
+          "established": [
+            "intent"
+          ],
+          "business_verified": false
+        },
+        {
+          "unmet": [],
+          "status": "satisfied",
+          "actions": [],
+          "conflicts": [],
+          "authorized": false,
+          "established": [
+            "alignment",
+            "intent",
+            "purpose",
+            "purpose_agreement"
+          ],
+          "business_verified": false
+        }
+      ],
+      "artifact_checksums": [
+        [
+          "753b7818edd2e23fbdb72cd8fb50b857c862056492a55174ad9eef564db00ca2",
+          "aa2366d4891bac96a72572de96ecb62ea68a2dcb875535af3bd2e72fba15d40e",
+          "2d8f810cd3b7b468e47453895eed397250185e62a6c47b1709c013fc5b6f23cb"
+        ],
+        [
+          "753b7818edd2e23fbdb72cd8fb50b857c862056492a55174ad9eef564db00ca2",
+          "fa45471ff909ebca112cb7e6a694892ea670c6e3a3f41806803861d4d1d2a78d",
+          "a7adb237ff3e2ea1e806d8dc37f34e23bff73c99881f753f27a128ea9825de76"
+        ]
+      ]
+    },
+    "chain": {
+      "transitions": 123,
+      "settlements": 10,
+      "tasks": [
+        [
+          1,
+          "seo.alignment",
+          "completed",
+          null
+        ],
+        [
+          1,
+          "seo.intent",
+          "completed",
+          null
+        ],
+        [
+          1,
+          "seo.purpose",
+          "completed",
+          null
+        ],
+        [
+          1,
+          "seo.recommend",
+          "completed",
+          null
+        ],
+        [
+          1,
+          "seo.report",
+          "completed",
+          null
+        ],
+        [
+          2,
+          "seo.alignment",
+          "completed",
+          "invalidated"
+        ],
+        [
+          2,
+          "seo.intent",
+          "completed",
+          "reused"
+        ],
+        [
+          2,
+          "seo.purpose",
+          "completed",
+          "invalidated"
+        ],
+        [
+          2,
+          "seo.recommend",
+          "completed",
+          "invalidated"
+        ],
+        [
+          2,
+          "seo.report",
+          "completed",
+          "invalidated"
+        ],
+        [
+          2,
+          "seo.technical",
+          "completed",
+          "new"
+        ]
+      ],
+      "assessments": [
+        {
+          "unmet": [
+            "action_support",
+            "alignment",
+            "findings",
+            "fit",
+            "objective_scope",
+            "purpose",
+            "purpose_agreement",
+            "recommend",
+            "report",
+            "traceability"
+          ],
+          "status": "partial",
+          "actions": [
+            "action.0.insufficient",
+            "action.1.insufficient",
+            "action.2.insufficient"
+          ],
+          "conflicts": [],
+          "authorized": false,
+          "established": [
+            "intent"
+          ],
+          "business_verified": false
+        },
+        {
+          "unmet": [
+            "action_support",
+            "findings",
+            "objective_scope",
+            "recommend",
+            "report",
+            "traceability"
+          ],
+          "status": "partial",
+          "actions": [
+            "action.0.insufficient",
+            "action.1.insufficient",
+            "group.0.review",
+            "group.1.insufficient",
+            "group.2.insufficient"
+          ],
+          "conflicts": [],
+          "authorized": false,
+          "established": [
+            "alignment",
+            "intent",
+            "purpose",
+            "purpose_agreement"
+          ],
+          "business_verified": false
+        }
+      ],
+      "artifact_checksums": [
+        [
+          "f1e4895a74153daa481b89b986e5ed01c9c34d56e38e0a4ea29fe5aa0dcada7e",
+          "69c2f7349d3fb0e3c60875cc454d3aa062bcd93e5b1abb51c3bf4da9c58ad04e",
+          "46919bb9c0c39918451ed1102f1de176f72c26b13df501dfd0f6b90284b18717",
+          "ee112e8b12274aaeb3cfb6c27271dee353b2dee57ca0b94176f997d6a47a897d",
+          "028e426737d3fb50f3ac461032c21a374a42b6abf90a5f8285a7aacbfbfd2e32"
+        ],
+        [
+          "c638bd18f9413f9a3e1c3357b796cf7f7259cd2a2d539d6b650eefb3eebc72b7",
+          "f1e4895a74153daa481b89b986e5ed01c9c34d56e38e0a4ea29fe5aa0dcada7e",
+          "ac1277319c14fef053c358b33700a29304a6ff9e7f2ad1af25c9148efa66e99a",
+          "830954488d6889b7507556d35c03a7c4d753998c620c353dec812c135c826aab",
+          "d20a76839c2b408fe1dac081f2a317c3147edbf4f057f51f193d08e7ddbefe4e",
+          "cdcdfed1186084821ac2da0bc92985a9f96a6ade61efffbbb21149d03131fdba"
+        ]
+      ]
+    }
+  }
+}

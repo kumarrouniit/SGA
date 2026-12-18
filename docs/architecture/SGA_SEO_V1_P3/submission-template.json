@@ -1,0 +1,34 @@
+{
+  "schema": "SGA-P3-review-v1",
+  "reviewer_code": null,
+  "authorization_ref": null,
+  "qualification_ref": null,
+  "independence_declaration": null,
+  "submitted_utc": null,
+  "dataset_sha256": "d6bb1d7839418ad8f9f9af108655287b65a8a0374566c05effafeeb0fa2ad562",
+  "grades": [
+    {
+      "id": null,
+      "state": null,
+      "canonical": null,
+      "severity": null,
+      "priority": null,
+      "abstain": null,
+      "critical": null,
+      "unsupported": null,
+      "evidence": [],
+      "rationale": null
+    }
+  ],
+  "second_round_separate_record": {
+    "case_id": null,
+    "claim_id": null,
+    "grade": null,
+    "sources": [],
+    "missed_claims": [],
+    "incorrect_abstention": null,
+    "overconfident": null,
+    "unsupported_action": null,
+    "reason": null
+  }
+}
