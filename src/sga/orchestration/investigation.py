@@ -10,7 +10,7 @@ from pydantic import AnyHttpUrl, BaseModel, ConfigDict
 
 from sga.crawler.robots import RobotsPolicy
 from sga.crawler.service import _robots_sitemap_locations, _validate_robots_content
-from sga.technical_audit.engine import _unique_pages
+from sga.technical_audit.engine import HTTP_REVIEW, _unique_pages
 from sga.technical_audit.indexability import (
     _canonical_declarations,
     _robots,
@@ -85,6 +85,13 @@ class Finding(Model):
     limitation: str
     impact: str
     check: str
+
+    @property
+    def effective_noindex(self) -> Literal["conditional", "unverified", "not observed"]:
+        """Keep the observed conflict separate from Google's conditional interpretation."""
+        if self.response != "200" or "noindex" not in self.directives:
+            return "not observed"
+        return "conditional" if self.access == "allow" else "unverified"
 
 
 class Review(Model):
@@ -316,7 +323,9 @@ def observations(crawl, now):
             refs.extend(by_url[u] + redirects[u])
         if gap:
             state = "conflicting" if gap == "conflict" else "insufficient"
-        elif status in ("404", "410") or (status == "200" and "noindex" in rules):
+        elif status in ("403", "404", "410") or (
+            status == "200" and policy == "allow" and "noindex" in rules
+        ):
             state = "explicitly non-indexable"
         elif status != "200" or not p.indexability_declarations_complete:
             state = "insufficient"
@@ -404,6 +413,13 @@ def observations(crawl, now):
             if p and status == "200" and not p.indexability_declarations_complete
             else ""
         )
+        if (
+            not problem
+            and status == "200"
+            and policy == "disallow"
+            and "noindex" in flags
+        ):
+            problem = "Googlebot blocked. Declared noindex visibility unverified"
         if not problem and (
             policy not in ("allow", "disallow") or state == "insufficient"
         ):
@@ -482,6 +498,12 @@ def observations(crawl, now):
             check = "Trace the declared destination to its terminal response and compare it with the owner-approved preferred URL"
         elif declared:
             check += " and verify each declared target with authorized evidence"
+        if status in ("403", "429"):
+            check = HTTP_REVIEW[int(status)][1]
+            if not gap:
+                condition = "access denied" if status == "403" else "rate limited"
+        elif status == "200" and "noindex" in flags and policy == "disallow":
+            check = "Confirm intended access and whether Googlebot can observe noindex without exposing private content"
         yield Finding(
             ref=ref,
             url=u,
@@ -599,8 +621,12 @@ def verify(crawl, rows, native, now):
         )
         if x.indexability == "explicitly non-indexable":
             c.require(
-                p.http_status in (404, 410)
-                or (p.http_status == 200 and "noindex" in directives(p)),
+                p.http_status in (403, 404, 410)
+                or (
+                    p.http_status == 200
+                    and policy == "allow"
+                    and "noindex" in directives(p)
+                ),
                 "unsupported exclusion",
             )
         if x.indexability == "potentially restricted":
@@ -651,6 +677,16 @@ def verify(crawl, rows, native, now):
             and x.indexability != "technically indexable",
             "failure mismatch",
         )
+
+
+def google_effect(x):
+    if x.response in ("403", "429"):
+        return HTTP_REVIEW[int(x.response)][0]
+    if x.effective_noindex == "unverified":
+        return "Declared noindex. Googlebot visibility unverified because access is blocked or unknown."
+    if x.effective_noindex == "conditional":
+        return "Google applies noindex over permissive directives if it fetches this response. Actual indexing unknown."
+    return ""
 
 
 def render(q, rows, reviews, coverage):
@@ -712,6 +748,7 @@ def render(q, rows, reviews, coverage):
         "Indexability",
         [
             f"{x.ref} {x.indexability} • recognized directives {', '.join(x.directives) or 'none shown'}"
+            + (" • " + effect if (effect := google_effect(x)) else "")
             for x in rows
         ],
     )

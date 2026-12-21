@@ -53,6 +53,7 @@ _INTENT_MAP: dict[str, IntentV2] = {
     "informational": "informational",
     "navigational": "navigational",
     "commercial": "commercial",
+    "local": "local",
     "commercial_investigation": "commercial_investigation",
     "transactional": "transactional",
     "mixed": "mixed",

@@ -50,12 +50,25 @@ def _google_robots_header_rules(headers: list[str]) -> set[str]:
                 directive = value.strip()
             if agent in {"", "googlebot"} and directive in {
                 "index",
+                "all",
                 "noindex",
                 "nofollow",
                 "none",
             }:
                 rules.add(directive)
     return rules
+
+
+HTTP_REVIEW = {
+    403: (
+        "Access denied. Google treats a persistent 403 as unavailable content and may drop the URL over time.",
+        "Confirm intended access and inspect authorization or firewall rules. Keep private resources protected",
+    ),
+    429: (
+        "Rate limited. Google can slow crawling and retain previously indexed URLs temporarily. Persistent errors may lead to removal.",
+        "Respect Retry-After, reduce request rate and review capacity before an authorized retry",
+    ),
+}
 
 
 class TechnicalAuditEngine:
@@ -197,7 +210,11 @@ class TechnicalAuditEngine:
                         observed_statuses[normalized] = page.http_status
         for failure in failures:
             normalized = _normalize_url(failure.url)
-            if normalized and failure.http_status is not None:
+            if (
+                normalized
+                and failure.code == "http_error"
+                and failure.http_status is not None
+            ):
                 observed_statuses[normalized] = failure.http_status
 
         for sitemap_url in sitemap_urls:
@@ -221,7 +238,9 @@ class TechnicalAuditEngine:
                     ("sitemap.url", url),
                     ("crawl.http_status", str(status)),
                 ],
-                recommendation=(
+                recommendation=HTTP_REVIEW[status][1]
+                if status in HTTP_REVIEW
+                else (
                     "Verify whether the sitemap entry is intended to resolve; "
                     "update the sitemap or URL behavior only after confirming intent."
                 ),
@@ -279,10 +298,14 @@ class TechnicalAuditEngine:
                 url=url,
                 status="verified",
                 priority="medium",
-                justification="The supplied crawl evidence records a client-error response.",
+                justification=HTTP_REVIEW[status][0]
+                if status in HTTP_REVIEW
+                else "The supplied crawl evidence records a client-error response.",
                 title=f"Observed HTTP {status}",
                 evidence=[("page.http_status", str(status))],
-                recommendation=(
+                recommendation=HTTP_REVIEW[status][1]
+                if status in HTTP_REVIEW
+                else (
                     "Review the requested resource and intended response; do not "
                     "change it without confirming the URL's purpose."
                 ),
@@ -798,19 +821,19 @@ class TechnicalAuditEngine:
                 confidence=1.0,
                 timestamp=timestamp,
                 limitations=[
-                    "The audit cannot determine intent or confirm search-engine indexing status."
+                    "Google must be able to fetch the directive. This observation alone cannot confirm crawl access or indexing status."
                 ],
                 acceptance="Compare the directive with the approved indexation policy and verify the rendered response.",
                 discriminator="noindex",
             )
-        if "noindex" in directives and "index" in directives:
+        if "noindex" in directives and directives & {"index", "all"}:
             _add_finding(
                 findings,
                 rule_id="META_ROBOTS_INDEX_CONFLICT",
                 url=_affected_url(page),
                 status="verified",
                 priority="medium",
-                justification="Both index and noindex are present in the extracted directives.",
+                justification="Permissive and restrictive directives coexist. Google applies noindex if it can fetch this response.",
                 title="Conflicting robots index directives",
                 evidence=evidence,
                 recommendation="Review the page template and specify one intended indexation directive.",
@@ -944,6 +967,26 @@ class TechnicalAuditEngine:
                     ],
                     acceptance="Follow the authorized redirect chain and assert it terminates at the approved destination.",
                     discriminator=failure.message,
+                )
+            elif failure.code == "http_error" and failure.http_status in HTTP_REVIEW:
+                reason, check = HTTP_REVIEW[failure.http_status]
+                _add_finding(
+                    findings,
+                    rule_id="HTTP_4XX_OBSERVED",
+                    url=failure.final_url or failure.url,
+                    status="verified",
+                    priority="medium",
+                    justification=reason,
+                    title=f"Observed HTTP {failure.http_status}",
+                    evidence=[("crawl.failure.http_status", str(failure.http_status))],
+                    recommendation=check,
+                    confidence=1.0,
+                    timestamp=timestamp,
+                    limitations=[
+                        "One response cannot establish persistence or actual indexing."
+                    ],
+                    acceptance="Confirm intended access and status with fresh authorized evidence.",
+                    discriminator=str(failure.http_status),
                 )
             elif failure.http_status is not None and failure.http_status >= 500:
                 _add_finding(
@@ -1088,7 +1131,8 @@ class TechnicalAuditEngine:
                     {
                         failure.http_status
                         for failure in matching_failures
-                        if failure.http_status is not None
+                        if failure.code == "http_error"
+                        and failure.http_status is not None
                         and 400 <= failure.http_status < 500
                     }
                 )
@@ -1123,7 +1167,9 @@ class TechnicalAuditEngine:
                             ("link.url", str(link.url)),
                             ("destination.http_status", str(status_code)),
                         ],
-                        recommendation="Confirm the destination's intended behavior and update the link only if a correct replacement is verified.",
+                        recommendation=HTTP_REVIEW[status_code][1]
+                        if status_code in HTTP_REVIEW
+                        else "Confirm the destination's intended behavior and update the link only if a correct replacement is verified.",
                         confidence=1.0,
                         timestamp=page.fetched_at or timestamp,
                         limitations=[

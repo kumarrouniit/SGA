@@ -50,7 +50,12 @@ class RobotsPolicy:
                 if rules:
                     self.groups.append((agents, rules))
                     agents, rules = [], []
-                agents.append(value.lower())
+                # Google accepts a trailing wildcard or a version on its product token.
+                # Do not treat Googlebot-News, Googlebot-Image or other bots as Googlebot.
+                agent = value.lower()
+                if re.fullmatch(r"googlebot(?:\*|/[0-9]+(?:\.[0-9]+)*)?", agent):
+                    agent = "googlebot"
+                agents.append(agent)
             elif agents and name in {"allow", "disallow"}:
                 # Empty directives end the agent list without matching URLs.
                 rules.append((_normalize(value), name == "allow"))
