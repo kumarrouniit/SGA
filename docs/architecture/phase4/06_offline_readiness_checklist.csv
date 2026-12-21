@@ -1,0 +1,16 @@
+gate_id,check,accountable,required_evidence,status,notes
+G01,Protocol owner approval,Rouniit,"Signed version ID, hash, date, scoring rubric",PENDING,"Threshold numbers predeclared, full protocol not owner-frozen"
+G02,Property ownership and delegation,Property controller + Rouniit,"Right-to-audit evidence, permitted origin, scope, expiry",BLOCKED,No property selected; no real intake
+G03,Data handling authorization,Rouniit + property controller,"Purpose, minimization, de-id, access, encryption, retention/deletion, incidents, revocation",BLOCKED,Before any real evidence
+G04,Pre-label intake screening,Evaluation coordinator,"Input/related-site fingerprint inventory, exclusions, review log",PREPARED_NOT_EXECUTED,P3 screen exists; semantic/related-site review is human-controlled
+G05,Partition design,Evaluation coordinator + Rouniit,"Cluster splits, preregistered strata, sample size, holdout isolation",PENDING,No property samples
+G06,Two reviewers independence,Coordinator,"Human identity, SEO competence, independence, conflict records",BLOCKED,No qualified human reviewers confirmed
+G07,Third adjudicator,Coordinator,"Separate identity, competency and conflict record",BLOCKED,All criticals and disagreements
+G08,Reviewer packet and custody,Custodian,"Blinded packets, no model answers, immutable dual submissions",PENDING,"Use P3 review contract, restrict evidence outside Git"
+G09,Scoring and denominator freeze,Rouniit + methodology reviewer,"Five targets, denominators, abstention, severity, tie/no-action policy",PENDING,Cannot change after holdout without fresh sample
+G10,Confidence calibration,Evaluation lead,Development/calibration-only mapping and metrics pin,PENDING,No calibration data
+G11,Eight-capability rubrics,SEO experts,Companion rubric coverage and eligibility per capability,PENDING,P3 originally narrower than eight domains
+G12,Confidentiality decisions,Rouniit,Per-item keep/move/gitignore/sanitize entries,PENDING,96 visible candidates; history scan outstanding
+G13,PR review and green CQA,Maintainer,"Reviewed SHA, reviewer identity/verdict and hosted run",NOT_APPLICABLE,No repository changes in this package
+G14,Production safety boundary,Maintainer,"No live crawl, production activation or BRIDGE-001",ENFORCED_BY_SCOPE,This package is documentation and synthetic-only
+G15,Human owner delivery gate,Independent SEO reviewer,Expert sign-off before any property-owner report,BLOCKED,No professional report delivery authorized
