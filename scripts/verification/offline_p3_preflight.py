@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Synthetic-only smoke test for existing SGA P3 coordinator utilities.
 
-No network, no site crawling, no client data. Tempfile records only.
+Trusted checkout only. intake reads historical fixtures via history for screening.
+No crawling or new property evidence. Generated records use temporary storage.
 This is NOT a substitute for full local CQA, authorization review, or human assessment.
 """
 
@@ -22,61 +23,7 @@ def main():
     spec = importlib.util.spec_from_file_location("p3_evaluation_readonly", module_path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    case = {
-        "id": "gate001_synthetic_case_001",
-        "host": "gate001-synthetic-test.invalid",
-        "pages": [
-            {
-                "url": "/gate001-readiness",
-                "status": 200,
-                "meta": [],
-                "canonical": ["/gate001-readiness"],
-            }
-        ],
-    }
-    checks = []
-    with tempfile.TemporaryDirectory(prefix="sga-p4-gate-synthetic-") as td:
-        folder = Path(td)
-        lock = mod.intake(
-            folder,
-            "gate001",
-            1,
-            "synthetic",
-            "SYNTHETIC-ONLY-NO-PROPERTY-AUTH",
-            [case],
-            [],
-        )
-        payload = mod.read_lock(lock)
-        assert payload["origin"] == "synthetic" and payload["properties"] == 1
-        checks.append("synthetic_intake_and_sha_lock")
-        try:
-            mod.intake(
-                folder, "duplicate", 1, "synthetic", "SYNTHETIC", [case, case], []
-            )
-        except ValueError:
-            checks.append("reject_duplicate_population")
-        else:
-            raise AssertionError("duplicate case accepted")
-        try:
-            mod.intake(folder, "unauthorized", 1, "live", "", [case], [])
-        except ValueError:
-            checks.append("reject_unsupported_origin")
-        else:
-            raise AssertionError("unapproved origin accepted")
-        try:
-            mod.seal_submission(folder, lock, "A", "", "", [])
-        except ValueError:
-            checks.append("reject_missing_reviewer_metadata")
-        else:
-            raise AssertionError("missing reviewer metadata accepted")
-        path, _pin = lock
-        path.write_bytes(path.read_bytes() + b" ")
-        try:
-            mod.read_lock(lock)
-        except ValueError:
-            checks.append("reject_tampered_lock")
-        else:
-            raise AssertionError("tampered lock accepted")
+    checks = verify(mod)
     print(
         json.dumps(
             {
@@ -89,6 +36,137 @@ def main():
             indent=2,
         )
     )
+
+
+def verify(mod):
+    """Exercise one invalid input at a time against a valid synthetic control."""
+    checks = []
+
+    def rejected(name, reason, function, *args):
+        try:
+            function(*args)
+        except ValueError as exc:
+            if exc.args != (reason,):
+                raise RuntimeError(f"{name}: unexpected rejection") from None
+        else:
+            raise RuntimeError(f"{name}: accepted invalid input")
+        checks.append(name)
+
+    case = {
+        "id": "gate001_synthetic_case_001",
+        "host": "gate001-synthetic-test.invalid",
+        "pages": [
+            {
+                "url": "/gate001-readiness",
+                "status": 200,
+                "meta": [],
+                "canonical": ["/gate001-readiness"],
+            }
+        ],
+    }
+    auth = "SYNTHETIC-ONLY-NO-PROPERTY-AUTH"
+    grade = {
+        "id": case["id"],
+        "severity": "info",
+        "priority": 4,
+        "critical": False,
+        "unsupported": False,
+        "abstain": False,
+        "state": "technically indexable",
+        "canonical": "self",
+        "evidence": ["pages[0]"],
+        "rationale": "Synthetic self-canonical response for schema verification only.",
+    }
+    with tempfile.TemporaryDirectory(prefix="sga-p4-gate-synthetic-") as td:
+        folder = Path(td)
+        lock = mod.intake(folder, "gate001", 1, "synthetic", auth, [case], [])
+        payload = mod.read_lock(lock)
+        if payload["origin"] != "synthetic" or payload["properties"] != 1:
+            raise RuntimeError("invalid synthetic intake")
+        checks.append("synthetic_intake_and_sha_lock")
+
+        rejected(
+            "reject_duplicate_population",
+            "population overlap",
+            mod.intake,
+            folder,
+            "duplicate",
+            1,
+            "synthetic",
+            auth,
+            [case, case],
+            [],
+        )
+        rejected(
+            "reject_unsupported_origin",
+            "provenance",
+            mod.intake,
+            folder,
+            "origin",
+            1,
+            "live",
+            auth,
+            [case],
+            [],
+        )
+        rejected(
+            "reject_missing_authorization",
+            "provenance",
+            mod.intake,
+            folder,
+            "authorization",
+            1,
+            "synthetic",
+            "",
+            [case],
+            [],
+        )
+
+        reviewer, qualification = "synthetic-reviewer", "synthetic-qualification"
+        submission = mod.seal_submission(
+            folder, lock, "A", reviewer, qualification, [grade]
+        )
+        if mod.read_lock(submission)["grades"] != [grade]:
+            raise RuntimeError("invalid synthetic judgment")
+        checks.append("synthetic_judgment_control")
+        rejected(
+            "reject_missing_reviewer_identity",
+            "reviewer metadata",
+            mod.seal_submission,
+            folder,
+            lock,
+            "B",
+            "",
+            qualification,
+            [grade],
+        )
+        rejected(
+            "reject_missing_reviewer_qualification",
+            "reviewer metadata",
+            mod.seal_submission,
+            folder,
+            lock,
+            "B",
+            reviewer,
+            "",
+            [grade],
+        )
+        rejected(
+            "reject_incomplete_judgments",
+            "incomplete judgments",
+            mod.seal_submission,
+            folder,
+            lock,
+            "B",
+            reviewer,
+            qualification,
+            [],
+        )
+
+        path, _pin = lock
+        path.write_bytes(path.read_bytes() + b" ")
+        rejected("reject_tampered_lock", "freeze violation", mod.read_lock, lock)
+    return checks
 
 
 if __name__ == "__main__":

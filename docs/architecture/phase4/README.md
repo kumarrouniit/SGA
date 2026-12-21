@@ -18,7 +18,9 @@ Keep item-level inventories, decision registers, internal handoffs and completed
 
 The Python script verifies a constrained sample of P3 intake/freeze/screen guards; it **cannot validate the full human review process**, input authorization, data protection, semantic deduplication or eight-capability accuracy. It creates no files in SGA; runs against existing `tests/p3_evaluation.py` in a supplied local repo directory.
 
-Run from the root of a reviewed SGA checkout with Python assertions enabled.
+Run only from a trusted, reviewed SGA checkout. The command dynamically imports and executes Python from the supplied checkout. It generates a synthetic `.invalid` case. Phase 3 `intake()` indirectly reads historical fixtures through `history()` for overlap screening. This collects no new real-world evidence.
+
+Use independently controlled, de-identified reviewer packets limited to approved evidence for the assigned cases. Never distribute the checkout, historical fixtures, prediction outputs, answer keys or restricted records in those packets. Manage second-round output review separately under controlled access.
 
 ```bash
 python -B scripts/verification/offline_p3_preflight.py "$PWD"

@@ -16,6 +16,10 @@ Verified from GitHub `main` code: `tests/p3_evaluation.py`, `tests/p3_study.py`,
 
 **Gate 001 design:** Do not modify P3 helpers yet. Reuse their tested contracts and add externally governed owner-approval, rights checking, reviewer vetting and companion rubrics only when their requirements are specifically approved. Technical state, canonical, priority, abstention and supporting citations use the P3 submission schema. Business-aware priorities, keyword intent/mapping, report quality and end-to-end orchestration need separate preregistered companion rubrics rather than coercion into P3 fields.
 
+## Preflight custody boundary
+
+The preflight dynamically executes the supplied checkout's Phase 3 Python module. Use only a trusted, reviewed checkout. The new case uses a synthetic `.invalid` host, but `intake()` calls `history()` to read historical fixtures for overlap checks. This local read collects no new real-world evidence. Keep historical fixtures, prediction outputs, answer keys and restricted records out of independent reviewer packets. A separate custodian must limit each packet to the de-identified evidence authorized for its assigned cases. Release second-round outputs through a separate controlled channel only after both reference submissions are locked.
+
 ## Eight capability coverage plan (not executed on real sites)
 
 | Capability | Offline synthetic readiness target | T3 requirement |

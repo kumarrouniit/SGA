@@ -2,8 +2,8 @@
   "protocol_status": "NOT_FROZEN",
   "artifacts": {
     "SGA_P4_Complete_Scoring_Rubric_v0.2_DRAFT.md": {
-      "sha256": "378309cda8ffd818d3fb4b060a6c2cb252609f9cb57d4c3be7773a19c0dedce0",
-      "bytes": 23180
+      "sha256": "56751744eb64d2c9e01a5e49607f71bffe0900793870b7f8a82f6156a6736367",
+      "bytes": 25321
     },
     "SGA_P4_Owner_Approval_v0.2_DRAFT.md": {
       "sha256": "13e541eb016c5c6578f46e72f033f76ddf168f4014b6063eea33105725df6cd5",
