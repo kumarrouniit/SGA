@@ -1,0 +1,344 @@
+{
+  "reconciliation": {
+    "status": "PASS",
+    "commit": "34b2c1d807973c6f5847c196bd46c4e32eb79f83",
+    "unique": 1701,
+    "counts": {
+      "passed": 1699,
+      "skipped": 2
+    },
+    "new": 0,
+    "resolved": 141,
+    "overlap_passed": 44
+  },
+  "local_security": "BLOCKED",
+  "hosted": "NOT VERIFIED",
+  "branch_protection": "NOT VERIFIED",
+  "publication": "BLOCKED",
+  "production": "BLOCKED",
+  "preflight_failures": [
+    {
+      "batches": [],
+      "status": "FAIL",
+      "seconds": 4.980540475997259
+    },
+    {
+      "batches": [],
+      "status": "FAIL",
+      "seconds": 2.021561150002526
+    }
+  ],
+  "static": {
+    "baseline": "f9c550798c2f22ebfd157ec56974cca234f52470d38653374848fa5eb3a14b9b",
+    "benchmark": "PASS",
+    "branch": "codex/cqa-001",
+    "commit": "34b2c1d807973c6f5847c196bd46c4e32eb79f83",
+    "controls": "PASS",
+    "delta": {
+      "assertion_files": [],
+      "rename_candidates": 0
+    },
+    "format_exceptions": 17,
+    "inventory": {
+      "benchmarks_changed": [],
+      "changed": [],
+      "missing": []
+    },
+    "job": "static",
+    "level": "CRITICAL",
+    "lock": "def7325ef2b244543a5723affb4787242f651e6d407a79e5f258ba29b391fd25",
+    "postgresql": "NOT EXECUTED",
+    "python": "3.12.11",
+    "run": "local",
+    "seconds": 5.043,
+    "security": "NOT EXECUTED",
+    "selected": [
+      "postgresql",
+      "security",
+      "seo-regression",
+      "static",
+      "unit"
+    ],
+    "status": "PASS"
+  },
+  "unit": {
+    "baseline": "f9c550798c2f22ebfd157ec56974cca234f52470d38653374848fa5eb3a14b9b",
+    "batches": [
+      {
+        "count": 291,
+        "exit": 0,
+        "modules": [
+          "api",
+          "auth",
+          "crawler",
+          "technical_audit",
+          "claim_reliability",
+          "orchestration_registry",
+          "p3_decisions"
+        ],
+        "seconds": 15.531
+      }
+    ],
+    "benchmark": "PASS",
+    "branch": "codex/cqa-001",
+    "changed": [],
+    "commit": "34b2c1d807973c6f5847c196bd46c4e32eb79f83",
+    "counts": {
+      "error": 0,
+      "failure": 0,
+      "passed": 291,
+      "skipped": 0
+    },
+    "discovered": 1701,
+    "failed": [],
+    "inventory": {
+      "benchmarks_changed": [],
+      "changed": [],
+      "missing": []
+    },
+    "job": "unit",
+    "level": "CRITICAL",
+    "lock": "def7325ef2b244543a5723affb4787242f651e6d407a79e5f258ba29b391fd25",
+    "missing": [],
+    "new": [],
+    "not_executed": 1410,
+    "postgresql": "NOT EXECUTED",
+    "python": "3.12.11",
+    "run": "local",
+    "seconds": 28.851,
+    "security": "NOT EXECUTED",
+    "selected": [
+      "postgresql",
+      "security",
+      "seo-regression",
+      "static",
+      "unit"
+    ],
+    "status": "PASS",
+    "unexpected_skips": []
+  },
+  "seo-regression": {
+    "baseline": "f9c550798c2f22ebfd157ec56974cca234f52470d38653374848fa5eb3a14b9b",
+    "batches": [
+      {
+        "count": 1701,
+        "exit": 0,
+        "modules": [
+          "all"
+        ],
+        "seconds": 97.502
+      }
+    ],
+    "benchmark": "PASS",
+    "branch": "codex/cqa-001",
+    "changed": [],
+    "commit": "34b2c1d807973c6f5847c196bd46c4e32eb79f83",
+    "counts": {
+      "error": 0,
+      "failure": 0,
+      "passed": 1558,
+      "skipped": 143
+    },
+    "failed": [],
+    "inventory": {
+      "benchmarks_changed": [],
+      "changed": [],
+      "missing": []
+    },
+    "job": "seo-regression",
+    "level": "CRITICAL",
+    "lock": "def7325ef2b244543a5723affb4787242f651e6d407a79e5f258ba29b391fd25",
+    "missing": [],
+    "new": [],
+    "not_executed": 0,
+    "postgresql": "NOT EXECUTED",
+    "python": "3.12.11",
+    "run": "local",
+    "seconds": 98.209,
+    "security": "NOT EXECUTED",
+    "selected": [
+      "postgresql",
+      "security",
+      "seo-regression",
+      "static",
+      "unit"
+    ],
+    "status": "PASS",
+    "unexpected_skips": []
+  },
+  "postgresql": {
+    "batches": [
+      {
+        "modules": [
+          "orchestration_persistence",
+          "orchestration_execution",
+          "offline_graph",
+          "verification_ledger",
+          "hardening_dag",
+          "revision_chains",
+          "replacement_closure",
+          "supersession",
+          "orchestration_interface",
+          "boundary_h1",
+          "database_postgres"
+        ],
+        "count": 133,
+        "seconds": 1470.594,
+        "exit": 0
+      },
+      {
+        "modules": [
+          "investigation"
+        ],
+        "count": 33,
+        "seconds": 11.343,
+        "exit": 0
+      },
+      {
+        "modules": [
+          "investigation_recovery"
+        ],
+        "count": 10,
+        "seconds": 26.439,
+        "exit": 0
+      },
+      {
+        "modules": [
+          "p3_process"
+        ],
+        "count": 9,
+        "seconds": 106.321,
+        "exit": 0
+      }
+    ],
+    "status": "PASS",
+    "missing": [],
+    "unexpected_skips": [],
+    "changed": [],
+    "new": [],
+    "failed": [],
+    "counts": {
+      "passed": 185
+    },
+    "not_executed": 0,
+    "database": {
+      "migration": "0010_verification",
+      "collision_checks": 5,
+      "chain_sql": 9413,
+      "chain_transitions": 121,
+      "serial": [
+        [
+          1.811922624001454,
+          698,
+          13
+        ],
+        [
+          1.6900454369970248,
+          698,
+          13
+        ],
+        [
+          1.6841540690002148,
+          698,
+          13
+        ],
+        [
+          1.6930412290021195,
+          698,
+          13
+        ],
+        [
+          1.8016428760020062,
+          698,
+          13
+        ]
+      ],
+      "baseline_sql": [
+        698,
+        9413
+      ],
+      "baseline_transitions": [
+        13,
+        121
+      ]
+    },
+    "seconds": 1617.696146634,
+    "commit": "34b2c1d807973c6f5847c196bd46c4e32eb79f83",
+    "lock": "def7325ef2b244543a5723affb4787242f651e6d407a79e5f258ba29b391fd25",
+    "run": "local",
+    "baseline": "f9c550798c2f22ebfd157ec56974cca234f52470d38653374848fa5eb3a14b9b",
+    "level": "CRITICAL",
+    "branch": "codex/cqa-001",
+    "python": "3.12.11",
+    "job": "postgresql",
+    "metadata_source": "Retrospective local join under unchanged HEAD, lock and baseline. Direct runner.execute invocation."
+  },
+  "security": {
+    "audit": "NOT EXECUTED",
+    "baseline": "f9c550798c2f22ebfd157ec56974cca234f52470d38653374848fa5eb3a14b9b",
+    "batches": [
+      {
+        "count": 125,
+        "exit": 0,
+        "modules": [
+          "auth",
+          "auth_cache_middleware",
+          "orchestration_controls",
+          "orchestration_planning_security",
+          "investigation_calibration",
+          "p3_decisions"
+        ],
+        "seconds": 19.155
+      }
+    ],
+    "benchmark": "PASS",
+    "branch": "codex/cqa-001",
+    "changed": [],
+    "commit": "34b2c1d807973c6f5847c196bd46c4e32eb79f83",
+    "counts": {
+      "error": 0,
+      "failure": 0,
+      "passed": 125,
+      "skipped": 0
+    },
+    "error": "dependency audit pending",
+    "failed": [],
+    "inventory": {
+      "benchmarks_changed": [],
+      "changed": [],
+      "missing": []
+    },
+    "job": "security",
+    "level": "CRITICAL",
+    "lock": "def7325ef2b244543a5723affb4787242f651e6d407a79e5f258ba29b391fd25",
+    "missing": [],
+    "new": [],
+    "not_executed": 1576,
+    "postgresql": "NOT EXECUTED",
+    "python": "3.12.11",
+    "run": "local",
+    "scan": {
+      "dir": {
+        "needs_review": 0,
+        "reviewed_prose": 1,
+        "verified_checksum": 6
+      },
+      "git": {
+        "needs_review": 0,
+        "reviewed_prose": 3,
+        "verified_checksum": 0
+      }
+    },
+    "seconds": 110.264,
+    "security": "BLOCKED",
+    "selected": [
+      "postgresql",
+      "security",
+      "seo-regression",
+      "static",
+      "unit"
+    ],
+    "status": "BLOCKED",
+    "unexpected_skips": []
+  }
+}
