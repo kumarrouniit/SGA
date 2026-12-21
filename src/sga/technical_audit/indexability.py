@@ -62,7 +62,9 @@ def _robots(page):
         for value in page.x_robots_tags or []
     ]
     rules = {
-        token.strip().casefold() for row in html for token in row["value"].split(",")
+        token.casefold()
+        for row in html
+        for token in row["value"].replace(",", " ").split()
     } | _google_robots_header_rules(page.x_robots_tags or [])
     if "none" in rules:
         rules.add("noindex")
@@ -285,7 +287,7 @@ def _assess_page(page, record, responses, intent):
                 finding(
                     "CANONICAL_TARGET_EXCLUDED",
                     "Canonical target has an explicit noindex directive",
-                    f"The fetched canonical target {destination} contains an HTML or HTTP directive excluding it from indexing. Confirm whether that exclusion is intentional.",
+                    f"The target {destination} declares noindex. Verify Googlebot can observe it and confirm owner intent.",
                     verify_canonical,
                     fix=fix,
                 )
@@ -306,7 +308,7 @@ def _assess_page(page, record, responses, intent):
                 )
     rules = record["robots_rules"]
     if "noindex" in rules:
-        conflict = "index" in rules
+        conflict = not {"index", "all"}.isdisjoint(rules)
         if policy and policy.indexable is False and not conflict:
             snapshot["conditions"].append("intentional_noindex")
         else:
@@ -323,9 +325,9 @@ def _assess_page(page, record, responses, intent):
                 "Conflicting index directives"
                 if conflict
                 else "Explicit noindex on the declaring URL",
-                "The response contains both index and noindex."
+                "Conflicting declarations. Google applies noindex if it can fetch this response."
                 if conflict
-                else "The response explicitly excludes this URL from indexing.",
+                else "The response declares noindex. Its effect requires Googlebot access.",
                 "Refetch this URL and compare the raw HTML meta robots and HTTP X-Robots-Tag values with the approved policy. Preserve unrelated directives.",
                 fix=change,
             )

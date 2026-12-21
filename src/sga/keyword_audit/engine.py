@@ -743,6 +743,7 @@ def _build_candidates(
             normalized,
             brand_names,
             explicit_intents.get(normalized, set()),
+            supports_local=True,
         )
         candidates.append(
             KeywordCandidate(
@@ -775,14 +776,18 @@ def _infer_intent(
     text: str,
     brand_names: list[str],
     explicit_intents: set[SearchIntent],
+    *,
+    supports_local: bool = False,
 ) -> tuple[SearchIntent, IntentEvidenceSufficiency]:
     if len(explicit_intents) > 1:
         return "mixed", "high"
     if explicit_intents:
         return next(iter(explicit_intents)), "high"
     result = interpret(text, brand_names)
-    # This older contract cannot express a standalone local intent.
-    if result.primary in {"local", "unknown"}:
+    # Preserve the original three-argument projection for pre-local consumers.
+    if result.primary == "unknown" or (
+        result.primary == "local" and not supports_local
+    ):
         return "unknown", "insufficient"
     if result.primary == "commercial":
         return "commercial_investigation", result.confidence
@@ -902,6 +907,7 @@ def _map_keywords(
                 ),
                 request.brand_names,
                 set(),
+                supports_local=True,
             )[0]
         )
     topic_map: dict[str, set[str]] = defaultdict(set)

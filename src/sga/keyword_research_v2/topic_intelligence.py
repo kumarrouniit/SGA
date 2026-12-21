@@ -111,6 +111,7 @@ _KNOWN_INTENTS = frozenset(
         "navigational",
         "commercial",
         "commercial_investigation",
+        "local",
         "transactional",
     }
 )
@@ -1679,6 +1680,7 @@ def _fixture_assignment(
         "navigational",
         "commercial",
         "commercial_investigation",
+        "local",
         "transactional",
         "mixed",
         "unknown",

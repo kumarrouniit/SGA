@@ -6,7 +6,8 @@ Authority and source digests remain the responsibility of the locked ledger.
 
 import re
 from datetime import timedelta
-from urllib.parse import urldefrag, urljoin, urlsplit
+from fnmatch import fnmatchcase
+from urllib.parse import quote, urldefrag, urljoin, urlsplit
 
 from pydantic import AnyHttpUrl
 
@@ -51,6 +52,106 @@ def html_targets(page):
         yield target
 
 
+def _path_bytes(value):
+    # Compare escaped octets without decoding reserved delimiters.
+    def octet(match):
+        char = chr(int(match[1], 16))
+        return char if re.fullmatch(r"[A-Za-z0-9._~-]", char) else match[0].upper()
+
+    return re.sub(r"%([0-9a-fA-F]{2})", octet, quote(value, safe="/:?#@!$&'()*+,;=%"))
+
+
+def _google_access(text, location):
+    """Independent replay from raw groups. Only '*' and a final '$' are operators."""
+    target = _path_bytes(
+        (location.path or "/") + ("?" + location.query if location.query else "")
+    )
+    groups = {1: [], 2: []}
+    group = 0
+    rules_started = False
+    has_agent = False
+    specific = False
+    for raw in text.splitlines():
+        line = raw.split("#", 1)[0].strip()
+        if not line:
+            continue
+        key, sep, path = line.partition(":")
+        key = key.strip().casefold()
+        path = path.strip()
+        if not sep or key not in {
+            "allow",
+            "disallow",
+            "sitemap",
+            "request-rate",
+            "crawl-delay",
+            "content-signal",
+            "user-agent",
+        }:
+            return "invalid"
+        if key == "user-agent":
+            if not path:
+                return "invalid"
+            if rules_started:
+                group = 0
+            rules_started = False
+            has_agent = True
+            token = path.lower().removesuffix("*")
+            product, slash, version = token.partition("/")
+            if product == "googlebot" and (
+                not slash
+                or (
+                    not path.endswith("*")
+                    and all(
+                        part.isascii() and part.isdigit() for part in version.split(".")
+                    )
+                )
+            ):
+                group = 2
+                specific = True
+            elif path == "*":
+                group = max(group, 1)
+        elif key in {"allow", "disallow"}:
+            if not has_agent:
+                return "invalid"
+            rules_started = True
+            if group and path:
+                groups[group].append((path, key))
+    matches = [(-1, "allow")]
+    for raw_path, action in groups[2 if specific else 1]:
+        path = _path_bytes(raw_path)
+        pattern = path.removesuffix("$").replace("?", "[?]")
+        if fnmatchcase(target, pattern if path.endswith("$") else pattern + "*"):
+            weight = len(
+                re.sub(r"%[0-9A-F]{2}", "_", path.removesuffix("$").replace("*", ""))
+            )
+            matches.append((weight, action))
+    # Alphabetical tie break puts allow first.
+    return min(matches, key=lambda pair: (-pair[0], pair[1]))[1]
+
+
+def _policy_witness(crawl, x, now):
+    location = urlsplit(x.url)
+    origin = f"{location.scheme}://{location.netloc}/robots.txt"
+    conclusions = set()
+    for i, r in enumerate(crawl.robots_evidence):
+        if str(AnyHttpUrl(r.url)) != origin:
+            continue
+        require(
+            f"robots_evidence[{i}]" in x.evidence and r.captured_at <= now,
+            "policy provenance",
+        )
+        if now - r.captured_at > timedelta(days=7):
+            conclusions.add("stale")
+        elif r.http_status != 200 or str(AnyHttpUrl(r.final_url)) != origin:
+            conclusions.add("unavailable")
+        else:
+            conclusions.add(_google_access(r.content, location))
+    expected = (
+        "conflict" if len(conclusions) > 1 else next(iter(conclusions), "unknown")
+    )
+    require(x.access == expected, "policy semantics")
+
+
 def corroborate(crawl, rows, now):
     require(len(rows) == len(crawl.pages) + len(crawl.failures), "missing observation")
     pages = {f"pages[{i}]": p for i, p in enumerate(crawl.pages)}
@@ -66,6 +167,56 @@ def corroborate(crawl, rows, now):
             and x.selected == "unknown",
             "attribution",
         )
+        _policy_witness(crawl, x, now)
+        if i < len(pages):
+            require(
+                x.response == str(crawl.pages[i].http_status), "HTTP source mismatch"
+            )
+        else:
+            source = crawl.failures[i - len(pages)]
+            status = (
+                str(source.http_status)
+                if source.code == "http_error" and source.http_status
+                else source.code
+            )
+            require(x.response == status, "failure status mismatch")
+        if x.response == "429":
+            require(
+                x.indexability in ("insufficient", "conflicting")
+                and x.basis == "unresolved"
+                and "Retry-After" in x.check,
+                "rate limit witness",
+            )
+        if x.response == "403":
+            page = crawl.pages[i] if i < len(pages) else None
+            if (
+                now - x.observed <= timedelta(days=7)
+                and x.access != "conflict"
+                and sum(row.url == x.url for row in rows) == 1
+                and not any(
+                    str(h.source_url) == x.url for p in crawl.pages for h in p.redirects
+                )
+                and (
+                    page is None
+                    or (
+                        not page.redirects
+                        and str(page.requested_url or page.final_url) == x.url
+                        and not page.x_robots_tags
+                        and not page.meta_robots
+                        and not page.meta_robots_declarations
+                    )
+                )
+            ):
+                require(
+                    x.indexability == "explicitly non-indexable", "denial consequence"
+                )
+            require(
+                x.indexability
+                in ("explicitly non-indexable", "insufficient", "conflicting")
+                and "authorization" in x.check
+                and "Retry-After" not in x.check,
+                "forbidden witness",
+            )
         if i >= len(pages):
             f = crawl.failures[i - len(pages)]
             require(
@@ -94,8 +245,33 @@ def corroborate(crawl, rows, now):
         tokens = raw_tokens(p)
         excluded = bool(tokens & {"noindex", "none"})
         require(("noindex" in x.directives) == excluded, "directive witness")
+        require(
+            set(x.directives) & {"index", "all", "none"}
+            == tokens & {"index", "all", "none"},
+            "permissive directive witness",
+        )
+        if excluded and p.http_status == 200:
+            require(
+                x.effective_noindex
+                == ("conditional" if x.access == "allow" else "unverified"),
+                "effective directive witness",
+            )
         stale = now - p.fetched_at > timedelta(days=7)
         conflict = excluded and bool(tokens & {"index", "all"})
+        if excluded and p.http_status == 200 and x.access != "allow":
+            require(
+                x.indexability
+                in ("potentially restricted", "conflicting", "insufficient")
+                and x.basis == "unresolved",
+                "unobservable exclusion",
+            )
+        if p.http_status == 200 and x.access == "disallow":
+            require(
+                x.indexability
+                in ("potentially restricted", "conflicting", "insufficient")
+                and x.severity != "info",
+                "blocked source",
+            )
         if (
             stale
             or conflict
@@ -136,7 +312,8 @@ def corroborate(crawl, rows, now):
             )
         if x.indexability == "explicitly non-indexable":
             require(
-                p.http_status in (404, 410) or (p.http_status == 200 and excluded),
+                p.http_status in (403, 404, 410)
+                or (p.http_status == 200 and excluded and x.access == "allow"),
                 "unsubstantiated exclusion",
             )
         if (
@@ -220,7 +397,9 @@ def corroborate(crawl, rows, now):
                 "target evidence",
             )
         high = x.basis != "unresolved" and (
-            p.http_status in (404, 410) or excluded or "non-indexable" in x.target
+            p.http_status in (403, 404, 410)
+            or (p.http_status == 200 and excluded)
+            or "non-indexable" in x.target
         )
         require(
             (x.severity == "high") == high

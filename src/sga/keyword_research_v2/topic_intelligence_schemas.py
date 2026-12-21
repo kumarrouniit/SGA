@@ -56,6 +56,7 @@ class KeywordPageEvidenceV23(StrictModel):
         "navigational",
         "commercial",
         "commercial_investigation",
+        "local",
         "transactional",
         "mixed",
         "unknown",
