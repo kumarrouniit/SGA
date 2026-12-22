@@ -7,7 +7,7 @@ PYTHONPATH=src python -B tests/p4_calibration.py | shasum -a 256
 PYTHONPATH=src python -B -m pytest -q --tb=short --noconftest -p no:cacheprovider tests/test_p4_calibration.py
 ```
 
-Expected JSON SHA-256 is `8367a289128b95dfb8a1d4e0a74f6455a0766933b57c5ee5506ac3e892b93481`. The generator emits the full input register, synthetic reference comparisons, judgments, reliability counts, priority examples and 12 design scenarios. Hash stdout without editing line endings. Keep regression and study outputs separate.
+CAL-002 JSON SHA-256 is `d7f3bc5d560b60d176b881fd49db1dd0e912865253bfe73038193d503f91cb16`. The earlier CAL-001 output at dd802d2 had SHA-256 `8367a289128b95dfb8a1d4e0a74f6455a0766933b57c5ee5506ac3e892b93481`. The generator emits the full input register, synthetic reference comparisons, judgments, reliability counts, priority examples and 12 design scenarios. Hash stdout without editing line endings. Keep regression and study outputs separate.
 
 ## Population and contamination register
 
@@ -55,7 +55,15 @@ Empty or unseen bands receive no estimate. Abstentions have no forecast of appro
 
 ## Illustrative business priorities
 
-Six separate arithmetic fixtures, no SGA rankings or professional judgments. Lock context sufficiency before viewing rankings. Score each distinct action once at an acceptable rank among the first min(5, eligible actions). Complete 5/5, duplicate 4/5, missing 3/5, preregistered tie 3/3. Incomplete context excludes one property and two potential slots. The zero-action property contributes no slots and correctly receives no action. Unknown eligibility would require a separate register before operational use.
+Six separate arithmetic fixtures, no SGA rankings or professional judgments. Lock context sufficiency before viewing rankings. Score each distinct action once at an acceptable rank among the first min(5, eligible actions). Complete 5/5, duplicate 4/5, missing 3/5, preregistered tie 3/3. Incomplete context excludes one property and two potential slots. The zero-action property contributes no slots and correctly receives no action. CAL-002 corrects CAL-R02 by tracking unknown eligibility separately.
+
+- A null reference (`groups=None`) explicitly means unknown eligibility. An empty reference without affirmative context also produces `priority_unscorable_eligibility`. These properties remain in the coverage denominator, with null k and credit, no assumed slot count and no false-positive penalty.
+- An empty reference with confirmed context means `no_action`, with k zero. Only this state permits no-action false positives. Empty tie groups are invalid.
+- Known actions without ranking context produce `priority_unscorable_context`. Report those excluded properties and known potential slots separately from unknown eligibility. Neither unscorable state contributes primary slots or credit.
+
+The six original examples remain unchanged. The sole JSON addition is `unknown_eligibility` equal to zero in the illustrative priority summary. Regression cases exercise unknown eligibility separately. In a four-property test, one ranked case contributes 1/2 slots and coverage is 1/4. The confirmed zero case alone incurs one false positive. The known unrankable case excludes two slots. The unknown case has no determinable slot count.
+
+This helper trusts supplied reference and context flags. It cannot establish reference validity, reviewer independence or safety. Require independent pre-ranking adjudication before operational use.
 
 Total 15/18 slots and 4/6 rankable properties. Both excluded and zero-action properties remain in coverage. Score unsupported recommendations, factual assertions, false positives and harm independently, even outside the rank denominator. No coverage minimum follows from this example.
 

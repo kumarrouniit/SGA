@@ -119,3 +119,41 @@ def test_design_effect():
     )
     with pytest.raises(ValueError):
         cal.design(20, 5, 1.1)
+
+
+@pytest.mark.parametrize("groups,context", [(None, True), (None, False), ([], False)])
+def test_unknown_eligibility(groups, context):
+    r = cal.priorities([("unknown", groups, context, ["A"])])
+    row = r["records"][0]
+    assert row["state"] == "priority_unscorable_eligibility"
+    assert row["k"] is None and row["credit"] is None
+    assert r["unknown_eligibility"] == r["eligible"] == 1
+    assert r["no_action"] == r["false_positive_actions"] == 0
+    assert r["excluded_slots"] == r["slots"] == r["excluded"] == 0
+    assert r["primary"] is None and r["coverage"] == 0
+
+
+def test_separate_eligibility_denominators():
+    r = cal.priorities(
+        [
+            ("confirmed", [], True, ["A"]),
+            ("unranked", [["A"], ["B"]], False, ["B"]),
+            ("unknown", [], False, ["A", "B"]),
+            ("ranked", [["A"], ["B"]], True, ["A"]),
+        ]
+    )
+    assert [(p["state"], p["k"]) for p in r["records"]] == [
+        ("no_action", 0),
+        ("priority_unscorable_context", 2),
+        ("priority_unscorable_eligibility", None),
+        ("rankable", 2),
+    ]
+    assert r["no_action"] == r["unknown_eligibility"] == r["excluded"] == 1
+    assert r["false_positive_actions"] == 1 and r["excluded_slots"] == 2
+    assert (r["credited"], r["slots"], r["primary"]) == (1, 2, 0.5)
+    assert r["eligible"] == 4 and r["coverage"] == 1 / 4
+
+
+def test_empty_tie_group_cannot_confirm_zero():
+    with pytest.raises(ValueError, match="empty tie group"):
+        cal.priorities([("invalid", [[]], True, ["A"])])

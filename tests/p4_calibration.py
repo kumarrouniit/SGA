@@ -290,15 +290,26 @@ def reliability(rows, forecast):
 
 
 def priorities(properties):
-    """An ordered list of tied action groups defines acceptable rank intervals."""
+    """None means unknown eligibility. Empty groups require affirmative context
+    to confirm zero actions. Nonempty groups establish eligibility independently
+    of whether context permits ordering the tied action groups.
+    """
+    unknown = 0
     credited = slots = rankable = excluded = potential = no_action = false_positive = 0
     records = []
     for family, groups, context, ranking in properties:
-        actions = [item for group in groups for item in group]
+        if groups is not None and any(not group for group in groups):
+            raise ValueError("empty tie group")
+        actions = [item for group in (groups or []) for item in group]
         if len(actions) != len(set(actions)):
             raise ValueError("duplicate reference")
         k = min(5, len(actions))
-        if not k:
+        if groups is None or (not k and context is not True):
+            unknown += 1
+            state = "priority_unscorable_eligibility"
+            k = None
+            score = None
+        elif not k:
             no_action += 1
             false_positive += len(ranking)
             state = "no_action"
@@ -336,6 +347,7 @@ def priorities(properties):
         "coverage": ratio(rankable, len(records)),
         "excluded": excluded,
         "excluded_slots": potential,
+        "unknown_eligibility": unknown,
         "no_action": no_action,
         "false_positive_actions": false_positive,
         "credited": credited,
