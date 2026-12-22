@@ -372,3 +372,114 @@ def test_unknown_rankable_family_cannot_mask_unavoidable_failure(fixture):
     d = gate.evaluate(**make(plan=plan))
     assert gate_result(d, "top_five").outcome == gate.Outcome.FAIL
     assert gate_result(d, "top_five").pending == 1
+
+
+def add_zero_action_property(plan, proposed, property_id="zero-actions"):
+    plan["priorities"].append(
+        {"property": property_id, "groups": [], "context": True, "ranking": proposed}
+    )
+
+
+def test_zero_actions_with_no_proposal_passes(fixture):
+    _, plan, make = fixture
+    add_zero_action_property(plan, [None])
+    d = gate.evaluate(**make(plan=plan))
+    audit = json.loads(d.audit_json)["ranking"]
+    assert d.outcome == gate.Outcome.PASS
+    assert audit["no_action"] == 1
+    assert audit["false_positive_actions"] == 0 and not audit["false_positive_details"]
+
+
+@pytest.mark.parametrize(
+    "proposed", [["action-0"], ["action-0", None, "action-1", "action-0"]]
+)
+def test_zero_action_proposals_block_perfect_rankings(fixture, proposed):
+    _, plan, make = fixture
+    add_zero_action_property(plan, proposed)
+    d = gate.evaluate(**make(plan=plan))
+    counted = [x for x in proposed if x is not None]
+    assert all(g.outcome == gate.Outcome.PASS for g in d.gates)
+    assert gate_result(d, "top_five").credited == 20
+    assert d.outcome == gate.Outcome.BLOCKED
+    assert d.blockers == ("unresolved_zero_action_false_positive_assessment",)
+    details = json.loads(d.machine())["audit"]["ranking"]
+    assert details["false_positive_actions"] == len(counted)
+    assert details["false_positive_details"] == [
+        {
+            "property": "zero-actions",
+            "proposed_action_ids": counted,
+            "count": len(counted),
+        }
+    ]
+    assert f"zero-action property zero-actions: {len(counted)} proposals" in d.text()
+
+
+def test_false_positive_counts_preserve_property_boundaries(fixture):
+    _, plan, make = fixture
+    add_zero_action_property(plan, ["action-0"])
+    add_zero_action_property(plan, ["action-1", "action-2"], "second-zero")
+    d = gate.evaluate(**make(plan=plan))
+    audit = json.loads(d.audit_json)["ranking"]
+    assert audit["false_positive_actions"] == 3
+    rows = {r["property"]: r for r in audit["false_positive_details"]}
+    assert rows["zero-actions"]["count"] == 1
+    assert rows["second-zero"]["proposed_action_ids"] == ["action-1", "action-2"]
+
+
+@pytest.mark.parametrize("failure", ["confirmed_harm", "top_five"])
+def test_false_positive_blocker_preserves_independent_failure(fixture, failure):
+    votes, plan, make = fixture
+    add_zero_action_property(plan, ["action-0"])
+    v = deepcopy(votes)
+    adjudication = None
+    if failure == "confirmed_harm":
+        v[20]["safety"] = "harmful"
+        adjudication = [v[20]]
+    else:
+        plan["priorities"][0]["ranking"] = []
+    d = gate.evaluate(**make(v, v, adjudicator=adjudication, plan=plan))
+    assert d.outcome == gate.Outcome.FAIL and failure in d.failures
+    assert "unresolved_zero_action_false_positive_assessment" in d.blockers
+    assert json.loads(d.audit_json)["ranking"]["false_positive_actions"] == 1
+
+
+def test_false_positive_and_unresolved_adjudication_both_visible(fixture):
+    votes, plan, make = fixture
+    add_zero_action_property(plan, ["action-0"])
+    v = deepcopy(votes)
+    v[0]["correctness"] = "wrong"
+    d = gate.evaluate(**make(rows_b=v, plan=plan))
+    assert d.outcome == gate.Outcome.BLOCKED
+    assert "unresolved_zero_action_false_positive_assessment" in d.blockers
+    assert any(reason.startswith("mandatory_adjudication:") for reason in d.blockers)
+
+
+def test_unknown_eligibility_is_not_automatically_a_false_positive(fixture):
+    _, plan, make = fixture
+    add_zero_action_property(plan, ["action-0"])
+    plan["priorities"][-1]["groups"] = None
+    d = gate.evaluate(**make(plan=plan))
+    audit = json.loads(d.audit_json)["ranking"]
+    assert d.outcome == gate.Outcome.BLOCKED and "gate:top_five" in d.blockers
+    assert audit["unknown_eligibility"] == 1
+    assert audit["no_action"] == audit["false_positive_actions"] == 0
+    assert not audit["false_positive_details"]
+
+
+def test_factual_gate_uses_canonical_denominator_and_reports_occurrences(fixture):
+    votes, plan, make = fixture
+    plan["claims"][1]["canonical"] = plan["claims"][0]["canonical"]
+    v = deepcopy(votes)
+    v[2]["correctness"] = "wrong"
+    d = gate.evaluate(**make(v, v, plan=plan))
+    primary = gate_result(d, "factual_accuracy")
+    assert (primary.credited, primary.denominator, primary.threshold_percent) == (
+        18,
+        19,
+        95,
+    )
+    assert d.outcome == gate.Outcome.FAIL
+    assert json.loads(d.audit_json)["factual_accuracy"] == {
+        "canonical_primary": {"credited": 18, "denominator": 19, "pending": 0},
+        "occurrence_secondary": {"credited": 19, "denominator": 20, "pending": 0},
+    }

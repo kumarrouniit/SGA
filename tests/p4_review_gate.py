@@ -52,6 +52,17 @@ class Decision:
                 f"{g.name}: {g.outcome}, {g.credited}/{g.denominator} {measure}, "
                 f"{g.pending} pending"
             )
+        audit = json.loads(self.audit_json)
+        for reference, counts in audit.get("factual_accuracy", {}).items():
+            rows.append(
+                f"factual_accuracy ({reference}): {counts['credited']}/{counts['denominator']}, "
+                f"{counts['pending']} pending"
+            )
+        for item in (audit.get("ranking") or {}).get("false_positive_details", []):
+            rows.append(
+                f"zero-action property {item['property']}: {item['count']} proposals "
+                f"({', '.join(item['proposed_action_ids'])})"
+            )
         rows.extend(f"FAIL {f}" for f in self.failures)
         rows.extend(f"BLOCKED {b}" for b in self.blockers)
         return "\n".join(rows)
@@ -202,12 +213,21 @@ def ranking(inventory):
         )
         properties.append((row["property"], groups, row["context"], ordered))
     result = priorities(properties)
-    # Null represents a missing slot, not a false-positive action on zero-action properties.
-    result["false_positive_actions"] = sum(
-        sum(x is not None for x in row["ranking"])
-        for row in result["records"]
-        if row["state"] == "no_action"
-    )
+    details = []
+    for row in result["records"]:
+        if row["state"] != "no_action":
+            continue
+        proposed = [action for action in row["ranking"] if action is not None]
+        if proposed:
+            details.append(
+                {
+                    "property": row["family"],
+                    "proposed_action_ids": proposed,
+                    "count": len(proposed),
+                }
+            )
+    result["false_positive_details"] = details
+    result["false_positive_actions"] = sum(row["count"] for row in details)
     return result
 
 
@@ -222,6 +242,14 @@ def ratio_gate(name, threshold, grades):
     else:
         state = Outcome.PASS
     return Gate(name, state, credited, total, pending, threshold)
+
+
+def grade_counts(grades):
+    return {
+        "credited": grades.count(True),
+        "denominator": len(grades),
+        "pending": grades.count(None),
+    }
 
 
 def grouped(occurrences):
@@ -360,6 +388,8 @@ def evaluate(
     gates = []
     rankings = None
     provenance_groups = []
+    factual = []
+    factual_groups = []
     if plan is not None:
         claims = plan["claims"]
         actions = plan["recommendations"]
@@ -371,21 +401,17 @@ def evaluate(
                 blockers.append("unmapped_assertion:" + "/".join(key))
         provenance = [(r, source_grade(votes.get(unit_key(r)))) for r in claims]
         provenance_groups = grouped(provenance)
+        factual = [
+            (r, factual_grade(votes.get(unit_key(r)))) for r in claims if r["factual"]
+        ]
+        factual_groups = grouped(factual)
         gates += [
             ratio_gate(
                 "provenance",
                 100,
                 [grade for _, grade in provenance],
             ),
-            ratio_gate(
-                "factual_accuracy",
-                95,
-                grouped(
-                    (r, factual_grade(votes.get(unit_key(r))))
-                    for r in claims
-                    if r["factual"]
-                ),
-            ),
+            ratio_gate("factual_accuracy", 95, factual_groups),
             ratio_gate(
                 "recommendation_acceptance",
                 90,
@@ -398,6 +424,8 @@ def evaluate(
             lambda: ranking(plan), blockers, "ranking_inventory_invalid"
         )
         if rankings is not None:
+            if rankings["false_positive_actions"]:
+                blockers.append("unresolved_zero_action_false_positive_assessment")
             credited, denom = rankings["credited"], rankings["slots"]
             unknown = rankings["unknown_eligibility"]
             max_extra = 5 * unknown
@@ -445,10 +473,10 @@ def evaluate(
             "review": comparison,
             "inventory": plan,
             "ranking": rankings,
-            "canonical_provenance": {
-                "credited": provenance_groups.count(True),
-                "denominator": len(provenance_groups),
-                "pending": provenance_groups.count(None),
+            "canonical_provenance": grade_counts(provenance_groups),
+            "factual_accuracy": {
+                "canonical_primary": grade_counts(factual_groups),
+                "occurrence_secondary": grade_counts([grade for _, grade in factual]),
             },
             "confirmed_harm_units": harm_units,
         }
