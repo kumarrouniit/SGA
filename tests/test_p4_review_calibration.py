@@ -199,3 +199,55 @@ def test_five_gates_reproduce():
         "all_five",
     }
     assert result["passes"]["all_five"] <= min(result["passes"].values())
+
+
+@pytest.mark.parametrize(
+    "provenance,refs,output,abstention",
+    [
+        ("supported", ["E1"], "decisive", "na"),
+        ("supported", ["E1", "E2"], "decisive", "na"),
+        ("unsupported", ["E2"], "decisive", "na"),
+        ("na", ["E2"], "decisive", "na"),
+        ("na", ["E1", "E2"], "abstained", "justified"),
+    ],
+)
+def test_provenance_reference_roles(provenance, refs, output, abstention):
+    row = rating(
+        "synthetic",
+        "scope",
+        evidence_ids=refs,
+        provenance=provenance,
+        output_state=output,
+        abstention=abstention,
+        correctness="wrong" if provenance == "supported" else "na",
+        completeness="partial",
+        safety="suspected_harm" if provenance == "supported" else "na",
+    )
+    assert cal.validate_rating(row, {"E1", "E2"}) == row
+
+
+@pytest.mark.parametrize("refs", [["E2"], ["E2", "E2"]])
+def test_proposed_output_cannot_support_its_own_claim(refs):
+    with pytest.raises(ValueError, match="supported provenance requires E1"):
+        cal.validate_rating(
+            rating("synthetic", "scope", evidence_ids=refs), {"E1", "E2"}
+        )
+
+
+def test_adjudication_requires_source_evidence(materials):
+    manifest, _ = materials
+    case, subunit = next(iter(cal.expected_units(manifest)))
+    ungrounded = rating(case, subunit, evidence_ids=["E2"])
+    a = submission(manifest, "A", [])
+    b = submission(manifest, "B", [])
+    adjudication = cal.seal(
+        {
+            "reviewer": "MOCK-C",
+            "submission_sha256": [a["sha256"], b["sha256"]],
+            "ratings": [ungrounded],
+        }
+    )
+    with pytest.raises(ValueError, match="supported provenance requires E1"):
+        cal.report(manifest, a, b, adjudication)
+    with pytest.raises(ValueError, match="supported provenance requires E1"):
+        cal.report(manifest, submission(manifest, "A", [ungrounded]), b)

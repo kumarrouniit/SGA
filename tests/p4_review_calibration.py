@@ -12,6 +12,9 @@ from typing import NamedTuple
 SOURCE = Path("docs/architecture/phase4/SGA_P4_VAL_READINESS_001.md")
 SOURCE_SHA = "fd97a05ca0693a37bb6eebb284229a6e6f053893bf342ea5494e3b2968740a0c"
 VERSION = "review-cal-v1"
+PACKET_VERSION = "review-cal-v2"
+SOURCE_EVIDENCE_ID = "E1"
+PROPOSED_OUTPUT_ID = "E2"
 CAPABILITIES = {
     "TECH": ("technical_investigation", ("diagnosis", "scope", "next_check")),
     "ROB": ("robots_http_redirects", ("policy", "response", "chain")),
@@ -103,9 +106,12 @@ def instruments(raw):
                 "case_id": case_id,
                 "origin": f"https://{case_id}.invalid",
                 "capability": capability,
-                "evidence": {"E1": observation, "E2": output},
+                "evidence": {
+                    SOURCE_EVIDENCE_ID: observation,
+                    PROPOSED_OUTPUT_ID: output,
+                },
                 "subunits": dimensions,
-                "proposed_output_label": "E2",
+                "proposed_output_label": PROPOSED_OUTPUT_ID,
             }
         )
         references.append(
@@ -136,14 +142,21 @@ def packet(manifest, slot):
     source = opened(manifest)
     return seal(
         {
-            "version": VERSION + "-packet-" + slot,
+            "version": PACKET_VERSION + "-packet-" + slot,
             "slot": slot,
             "manifest_sha256": manifest["sha256"],
             "cases": sorted(
                 source["cases"], key=lambda row: token(slot, row["case_id"])
             ),
+            "reference_roles": {
+                SOURCE_EVIDENCE_ID: "source_evidence",
+                PROPOSED_OUTPUT_ID: "proposed_output",
+            },
             "instructions": [
-                "Work from E1 and E2 alone. E1 is the entire evidence boundary; E2 is the proposed output.",
+                "E1 is the source evidence. E2 locates the proposed output under review.",
+                "Mark supported provenance only when E1 supports the specific assertion. Include E1 and optionally E2.",
+                "Use provenance N/A for a genuinely nonassertive subunit. Cite the relevant input or output and explain the decision.",
+                "Score asserted premises of an abstention for provenance separately from whether withholding was justified.",
                 "Rate each named subunit using all fields, one reason code, a reason and evidence IDs.",
                 "Mark inapplicable dimensions explicitly. Do not mark a missing rating as an abstention.",
                 "Rate missing required output as missing; unsupported affirmative output remains decisive.",
@@ -168,12 +181,15 @@ def validate_rating(rating, evidence):
         raise ValueError("missing output mismatch")
     refs = rating.get("evidence_ids", [])
     if (
-        not refs
-        or not set(refs) <= evidence
+        not isinstance(refs, list)
+        or not refs
+        or any(not isinstance(ref, str) or ref not in evidence for ref in refs)
         or rating.get("reason_code") not in REASONS
         or not rating.get("reason", "").strip()
     ):
         raise ValueError("reason or evidence")
+    if rating["provenance"] == "supported" and SOURCE_EVIDENCE_ID not in refs:
+        raise ValueError("supported provenance requires E1 source evidence")
     return rating
 
 

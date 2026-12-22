@@ -17,12 +17,14 @@ The generator pins the exact source bytes and requires three rows for each of ei
 
 The independent reference package contains the authored baseline answers for post-lock comparison. It is a **custodian artifact**, with a manifest binding and its own digest. The generated exports are exclusive-create in distinct owner-only directories and are kept outside tracked source. JSON hashes are SHA-256 of canonical payload bytes (sorted keys, compact separators, UTF-8 with standard JSON escaping). Compare each against a separately retained custodian pin. A digest detects change relative to a trusted pin. It provides neither identity authentication nor enforceable blindness. The original authored examples already coexist with their answers in the repository. Keep reviewers away from the source checkout, ask about prior exposure and replace compromised cases before any independent scoring. Case IDs are opaque labels, with no secrecy property.
 
-| Envelope | Payload SHA-256 for v1 |
+| Envelope | Current payload SHA-256 |
 |---|---|
 | Manifest | 8f3eb15c6d62bf5601cb8d0243085bbb55ccc0f6cc50c33486f0c2d033c2ffc9 |
-| Packet A | c0c46a00659b2063610338ae1bc6f3f3af94081a15e6e45ea28d73fb664f22a5 |
-| Packet B | c27516734cfb9009851945cd8ebb74388a5aaa3372d33dbb2bd4712ce915eb0e |
+| Packet A | bf8acfff76fbe1b9b893bf1be5343fd42339f007752ce60200b863f623184819 |
+| Packet B | 651af2cc5c82a2aec25cfbc407fb1df040970b41007aea61284ba2ef15df786f |
 | Reference | 9c65aeca534782fb05dc4c58fc66e287a6d05bd7e372bacef3be78a0c2dac0dc |
+
+The CAL-002 packet versions are `review-cal-v2-packet-A` and `review-cal-v2-packet-B`. Only the packet version, reference-role metadata and instructions changed. Case IDs, payload evidence, ordering, manifest and reference digests are stable. CAL-001 submissions remain tied to their original packets and should remain in the audit trail. Obtain new submissions bound to the revised packet checksums for CAL-002.
 
 ## Scoring records and reviewer agreement
 
@@ -49,6 +51,12 @@ Use the local Python API in `tests/p4_review_calibration.py` (add `tests` to PYT
 
 The report includes paired, agreeing, disagreeing, missing-A, missing-B and total unit counts by capability. Raw agreement and disagreement use jointly rated units, with empty paired denominators reported as N/A. Missing rates use all expected units for the relevant reviewer. Agreement means exact agreement on every scored dimension and disregards differences in explanatory wording. Report field-level disagreement and safety flags. Route missing ratings, any disagreement, and shared suspected or harmful judgments to a distinct adjudicator. Preserve the two raw votes, changed fields, final record and remaining unresolved units. An adjudicated unresolved safety flag blocks delivery. Structured scores and agreement are synthetic during engineering tests, including the mock mixed report and mock safety dispute.
 
+### CAL-002 evidence-reference rule (REV-R01)
+
+`E1` identifies the authorized source observation in the synthetic packet. `E2` identifies output text under review. A `supported` provenance rating must include `E1`. Referencing both is useful when locating the assertion as well as its source. An E2-only reference can show what the system said and support an `unsupported` finding. It cannot establish support for the assertion it quotes. Reviewers and adjudicators follow the same structural check. Citing E1 grants no automatic correctness, completeness, safety or factual support. The reviewer must explain the claim-to-source connection.
+
+Use provenance N/A only for genuinely nonassertive subunits, such as an appropriately withheld benefit estimate with no asserted premise. Cite the material the decision refers to and explain the reason. If an abstention asserts a factual premise, score its provenance independently from whether the abstention was justified. Substantive findings elsewhere in the same report retain separate judgments.
+
 ## Illustrative five-gate sensitivity
 
 The simulation draws equal-size independent families, one shared two-point latent risk effect per family across all gates, then Bernoulli outcomes conditional on that effect. The effect magnitude is a risk perturbation, not a measured ICC. Conditional baseline probabilities are .995 provenance, .97 factual correctness, .93 accepted recommendations, .90 acceptable priority and .005 harm. Provenance and harm load at one tenth of the family perturbation. All fields for a unit share the missingness event. Priority eligibility is sampled once per family. The toy design creates one claim, assertion and proposal per unit and up to five ranking slots per rankable family. In deployment, each denominator requires its own validated eligibility and yield model.
@@ -72,5 +80,13 @@ Apply the original gates of 100% provenance, ≥95% verified factual accuracy, �
 | Verify trusted execution | Separate network and restricted-path controls and result custody must be independently tested. SHA-256 and local file permissions alone do not establish isolation |
 | Decide protocol and delivery | Approve rubrics and adjudication criteria, inference options, independent roles and actual operational acceptance before exposure. Require human release review before any authorized delivery |
 | Review confidentiality | All 96 item decisions remain private and pending. Historical Git exposure requires separate review |
+
+The AI technical review at `21df60e7898d4dbf0189c96d6bafc7aaed96a71b` identified three low-severity, nonblocking operational requirements. All remain open.
+
+| Finding | Future requirement |
+|---|---|
+| REV-R02 — Adjudication completeness | Preserve unresolved decisions in the report. An operational acceptance gate must explicitly block while any mandatory adjudication or critical safety assessment remains unresolved. This includes required missing ratings and disputed or flagged safety cases. |
+| REV-R03 — Reviewer independence | Distinct reviewer identifiers, digests and sealed records provide structural checks. Independently verify human identity, competence, independence, blindness, prior answer exposure and custody before operational use. |
+| REV-R04 — Statistical simulation limitations | The simplified family dependence, missingness and ranking eligibility are illustrative. Operational power, sample sizes, confidence interval coverage and professional accuracy require independent justification. Use gate-specific denominators, cluster-aware inference and preregistered owner approval. |
 
 Independent technical, statistical and SEO-methodology reviewers should verify source-to-packet fidelity, blind custody limits, score decomposition, agreement denominators and five-gate assumptions at the exact PR revision. Actual expert scores, reviewer agreement, access controls and T3 performance remain unverified. No protocol freeze is recorded.
