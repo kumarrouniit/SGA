@@ -192,7 +192,11 @@ def test_sparse_missing_and_repeated_occurrences():
 def test_unadjudicated_records_block_joint_simulation():
     r = ivr.sensitivity(3, 1, 1, 1, 0, 1, 0, runs=5)
     assert r["passes"]["joint"] == 0 and r["totals"]["unresolved_safety"] == 15
-    assert r["zero_affected_family_upper_if_complete_independent"] == pytest.approx(
+    observed = r["observed_simulation_family_bound"]
+    assert observed["observed_affected_families_across_runs"] == 0
+    assert observed["upper_95"] is None
+    assert "complete_ascertainment" in observed["unmet"]
+    assert r["hypothetical_zero_event_family_design"]["upper_95"] == pytest.approx(
         1 - 0.05 ** (1 / 3)
     )
     with pytest.raises(ValueError):
@@ -222,3 +226,51 @@ def test_engineering_pass_does_not_clear_any_operational_prerequisite(custody):
     offered = replace(decision, operational_approval=True)
     rejected = ivr.readiness(synthetic_result=offered)
     assert "invalid_synthetic_decision" in rejected["issues"]
+
+
+@pytest.mark.parametrize(
+    "unmet",
+    [
+        None,
+        "zero_observed_events",
+        "independent_families",
+        "complete_ascertainment",
+        "common_family_rate",
+    ],
+)
+def test_conditional_family_bound(unmet):
+    conditions = dict.fromkeys(
+        (
+            "zero_observed_events",
+            "independent_families",
+            "complete_ascertainment",
+            "common_family_rate",
+        ),
+        True,
+    )
+    if unmet:
+        conditions[unmet] = False
+    bound = ivr.zero_event_family_bound(60, **conditions)
+    if unmet:
+        assert bound["upper_95"] is None
+        assert bound["status"] == "not_applicable" and bound["unmet"] == [unmet]
+    else:
+        assert bound["upper_95"] == pytest.approx(1 - 0.05 ** (1 / 60))
+        assert bound["status"] == "applicable_under_stated_assumptions"
+
+
+def test_observed_nonzero_suppresses_bound_even_when_detection_complete():
+    r = ivr.sensitivity(*ivr.SCENARIOS[0])
+    observed = r["observed_simulation_family_bound"]
+    assert observed["observed_affected_families_across_runs"] > 0
+    assert observed["unmet"] == ["zero_observed_events"]
+    assert observed["upper_95"] is None
+    assert r["hypothetical_zero_event_family_design"]["upper_95"] is not None
+
+
+def test_observed_complete_zero_event_run_has_conditional_bound():
+    r = ivr.sensitivity(3, 1, 1, 1, 0, 0, 0, runs=1)
+    observed = r["observed_simulation_family_bound"]
+    assert observed["observed_affected_families_across_runs"] == 0
+    assert observed["upper_95"] == pytest.approx(1 - 0.05 ** (1 / 3))
+    assert all(observed["assumptions"].values())

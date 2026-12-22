@@ -222,6 +222,33 @@ def rate_ok(credits, total, percent):
     return total > 0 and 100 * credits >= percent * total
 
 
+def zero_event_family_bound(
+    families,
+    *,
+    zero_observed_events,
+    independent_families,
+    complete_ascertainment,
+    common_family_rate,
+):
+    """One-sided 95% binomial upper bound conditional on the declared assumptions."""
+    if type(families) is not int or families < 1:
+        raise ValueError("positive independent family count required")
+    assumptions = {
+        "zero_observed_events": zero_observed_events is True,
+        "independent_families": independent_families is True,
+        "complete_ascertainment": complete_ascertainment is True,
+        "common_family_rate": common_family_rate is True,
+    }
+    unmet = [name for name, met in assumptions.items() if not met]
+    return {
+        "families_per_run": families,
+        "assumptions": assumptions,
+        "status": "not_applicable" if unmet else "applicable_under_stated_assumptions",
+        "unmet": unmet,
+        "upper_95": None if unmet else 1 - 0.05 ** (1 / families),
+    }
+
+
 def sensitivity(
     families,
     max_yield,
@@ -299,8 +326,28 @@ def sensitivity(
         "passes": dict(outcomes),
         "totals": dict(totals),
         "joint_mc_se": math.sqrt(fraction * (1 - fraction) / runs),
-        "zero_affected_family_upper_if_complete_independent": 1
-        - 0.05 ** (1 / families),
+        "hypothetical_zero_event_family_design": {
+            "kind": "assumed zero-event design illustration",
+            **zero_event_family_bound(
+                families,
+                zero_observed_events=True,
+                independent_families=True,
+                complete_ascertainment=True,
+                common_family_rate=True,
+            ),
+        },
+        "observed_simulation_family_bound": {
+            "kind": "per-run bound conditional on the reported scenario outcomes",
+            "observed_affected_families_across_runs": totals["affected_families"],
+            **zero_event_family_bound(
+                families,
+                zero_observed_events=totals["affected_families"] == 0,
+                independent_families=True,
+                complete_ascertainment=missing == adjudication_gap == 0
+                and totals["unresolved_safety"] == 0,
+                common_family_rate=True,
+            ),
+        },
     }
 
 
